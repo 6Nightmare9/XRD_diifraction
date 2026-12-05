@@ -326,7 +326,7 @@ b = a = 4.7606 ✓ (без правки осталось бы b = 5.55). Для 
 | `cli_rank_model_cell.json` | `xrd-core rank --background-mode model --refine-cell` — Rwp/ΔRwp совпадают с окном |
 | `cli_cif.json`, `cli_cif_b555.json` | `xrd-core cif` для штатного CIF и для копии с b ≠ a (D7) |
 | `cli_refine.json` | Эталонные числа команды `xrd-core refine` (совпадают с GUI) |
-| `cod_1000017_b555.cif` | Копия CIF с `_cell_length_b = 5.5500(5)) для проверки D7 |
+| `cod_1000017_b555.cif` | Копия CIF с `_cell_length_b = 5.5500(5)` для проверки D7 |
 
 ### Команды ядра (контрольные числа не менялись)
 
@@ -342,3 +342,25 @@ n_observations 4501 | n_independent_parameters 3 | converged (ftol), 27 итер
 ```
 
 Те же значения, что в отчёте этапа 3 (Rp 0,402816 / Rwp 0,687724) — регрессий нет.
+
+### Побочное наблюдение (вне D1–D8): предупреждения Qt при старте окна
+
+При запуске окно печатает в консоль два предупреждения:
+
+```
+Series not in the chart. Please addSeries to chart first.
+Series not in the chart. Please addSeries to chart first.
+```
+
+Локализовано трассировкой `gdb` (точка останова `QAbstractSeries::attachAxis`): оба предупреждения
+даёт **не** новый ряд `теоретическая дифрактограмма`, а панель шумоподавления —
+`qt/src/panels/denoise_panel.cpp:168-175`: ряд `series_removed_` («удалено фильтром») создаётся и
+подключается к осям (`attachAxis(axis_x_)`, `attachAxis(axis_removed_)`), но **не добавляется в график**
+(нет `chart_->addSeries(series_removed_)`). Из-за этого Qt пишет предупреждение, а сам ряд не может
+отображаться.
+
+Это код, существовавший до проверяемых правок (последнее касание — коммит `8c8c834`; в правках
+D1–D8 панель `denoise_panel.cpp` не менялась), на результаты приёмки D1–D8 не влияет; сообщаю как
+наблюдение для ведущего агента. Ряд `теоретическая дифрактограмма` подключён к осям корректно
+(`qt/src/plotpanel.cpp:116-118`: `addSeries` → `attachAxis`), что подтверждено отрисовкой пунктирной
+кривой на главном графике (D2).
