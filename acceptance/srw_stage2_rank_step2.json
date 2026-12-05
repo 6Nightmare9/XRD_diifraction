@@ -1,0 +1,523 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-05T15:14:58Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "candidates": [
+    {
+      "phase_id": "COD-5000093",
+      "decision": "recommended",
+      "decision_reason": "улучшение 1,83 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 2",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.21967620440045788,
+        "rwp_after": 0.20137689991738644,
+        "delta_rwp": 0.018299304483071432,
+        "delta_rwp_percent_points": 1.8299304483071432,
+        "n_newly_explained": 2,
+        "n_matched": 12,
+        "n_exclusive": 2
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_deg": 25.303701233646546,
+          "intensity": 1000
+        },
+        {
+          "hkl": [
+            0,
+            2,
+            1
+          ],
+          "two_theta_deg": 25.987790704477533,
+          "intensity": 529.013916
+        },
+        {
+          "hkl": [
+            1,
+            1,
+            2
+          ],
+          "two_theta_deg": 36.39912305800754,
+          "intensity": 249.782761
+        },
+        {
+          "hkl": [
+            1,
+            3,
+            0
+          ],
+          "two_theta_deg": 36.77603235109451,
+          "intensity": 279.823944
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            1
+          ],
+          "two_theta_deg": 44.32632012544504,
+          "intensity": 422.432312
+        },
+        {
+          "hkl": [
+            1,
+            3,
+            2
+          ],
+          "two_theta_deg": 48.02709251539372,
+          "intensity": 282.95517
+        },
+        {
+          "hkl": [
+            1,
+            1,
+            3
+          ],
+          "two_theta_deg": 50.234315569738214,
+          "intensity": 231.367142
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 5.88,
+          "intensity": 15.48468419735994
+        },
+        {
+          "two_theta_deg": 6.46,
+          "intensity": 22.15185610022303
+        },
+        {
+          "two_theta_deg": 7,
+          "intensity": 15.210625812071868
+        },
+        {
+          "two_theta_deg": 7.32,
+          "intensity": 15.25201637166073
+        },
+        {
+          "two_theta_deg": 8.280000000000001,
+          "intensity": 19.05701332992102
+        },
+        {
+          "two_theta_deg": 8.84,
+          "intensity": 27.061818338045526
+        },
+        {
+          "two_theta_deg": 9.66,
+          "intensity": 18.75200429445698
+        },
+        {
+          "two_theta_deg": 10.24,
+          "intensity": 14.680361844676
+        },
+        {
+          "two_theta_deg": 24.62,
+          "intensity": 14.973701802914093
+        },
+        {
+          "two_theta_deg": 31.28,
+          "intensity": 15.957041231895737
+        },
+        {
+          "two_theta_deg": 54.92,
+          "intensity": 19.01554775558606
+        },
+        {
+          "two_theta_deg": 59.68,
+          "intensity": 15.079776842032715
+        },
+        {
+          "two_theta_deg": 60.120000000000005,
+          "intensity": 97.91341791709856
+        },
+        {
+          "two_theta_deg": 67.94,
+          "intensity": 18.98273273579672
+        },
+        {
+          "two_theta_deg": 74.78,
+          "intensity": 26.07931384537688
+        },
+        {
+          "two_theta_deg": 76.92,
+          "intensity": 19.944234863919014
+        },
+        {
+          "two_theta_deg": 78.44,
+          "intensity": 17.047341308309093
+        },
+        {
+          "two_theta_deg": 89.38,
+          "intensity": 23.733684027281413
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-2013050",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 0,17 п.п. ниже порога 1,00 п.п.",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.21967620440045788,
+        "rwp_after": 0.21798977097839972,
+        "delta_rwp": 0.0016864334220581534,
+        "delta_rwp_percent_points": 0.16864334220581534,
+        "n_newly_explained": 9,
+        "n_matched": 60,
+        "n_exclusive": 13
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            1,
+            0,
+            11
+          ],
+          "two_theta_deg": 34.84978044817453,
+          "intensity": 317.418549
+        },
+        {
+          "hkl": [
+            3,
+            0,
+            6
+          ],
+          "two_theta_deg": 56.58507261480941,
+          "intensity": 216.54332
+        },
+        {
+          "hkl": [
+            4,
+            -2,
+            0
+          ],
+          "two_theta_deg": 62.99757480403285,
+          "intensity": 517.402039
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 5.88,
+          "intensity": 15.48468419735994
+        },
+        {
+          "two_theta_deg": 6.46,
+          "intensity": 22.15185610022303
+        },
+        {
+          "two_theta_deg": 7,
+          "intensity": 15.210625812071868
+        },
+        {
+          "two_theta_deg": 7.32,
+          "intensity": 15.25201637166073
+        },
+        {
+          "two_theta_deg": 8.280000000000001,
+          "intensity": 19.05701332992102
+        },
+        {
+          "two_theta_deg": 8.84,
+          "intensity": 27.061818338045526
+        },
+        {
+          "two_theta_deg": 9.66,
+          "intensity": 18.75200429445698
+        },
+        {
+          "two_theta_deg": 10.24,
+          "intensity": 14.680361844676
+        },
+        {
+          "two_theta_deg": 24.62,
+          "intensity": 14.973701802914093
+        },
+        {
+          "two_theta_deg": 31.28,
+          "intensity": 15.957041231895737
+        },
+        {
+          "two_theta_deg": 54.92,
+          "intensity": 19.01554775558606
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-9005887",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 0,02 п.п. ниже порога 1,00 п.п.",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.21967620440045788,
+        "rwp_after": 0.21951871531979586,
+        "delta_rwp": 0.0001574890806620155,
+        "delta_rwp_percent_points": 0.01574890806620155,
+        "n_newly_explained": 1,
+        "n_matched": 3,
+        "n_exclusive": 1
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 59.424018113654284,
+          "intensity": 334.947632
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 5.88,
+          "intensity": 15.48468419735994
+        },
+        {
+          "two_theta_deg": 6.46,
+          "intensity": 22.15185610022303
+        },
+        {
+          "two_theta_deg": 7,
+          "intensity": 15.210625812071868
+        },
+        {
+          "two_theta_deg": 7.32,
+          "intensity": 15.25201637166073
+        },
+        {
+          "two_theta_deg": 8.280000000000001,
+          "intensity": 19.05701332992102
+        },
+        {
+          "two_theta_deg": 8.84,
+          "intensity": 27.061818338045526
+        },
+        {
+          "two_theta_deg": 9.66,
+          "intensity": 18.75200429445698
+        },
+        {
+          "two_theta_deg": 10.24,
+          "intensity": 14.680361844676
+        },
+        {
+          "two_theta_deg": 24.62,
+          "intensity": 14.973701802914093
+        },
+        {
+          "two_theta_deg": 54.92,
+          "intensity": 19.01554775558606
+        },
+        {
+          "two_theta_deg": 59.68,
+          "intensity": 15.079776842032715
+        },
+        {
+          "two_theta_deg": 60.120000000000005,
+          "intensity": 97.91341791709856
+        },
+        {
+          "two_theta_deg": 67.94,
+          "intensity": 18.98273273579672
+        },
+        {
+          "two_theta_deg": 74.78,
+          "intensity": 26.07931384537688
+        },
+        {
+          "two_theta_deg": 76.92,
+          "intensity": 19.944234863919014
+        },
+        {
+          "two_theta_deg": 78.44,
+          "intensity": 17.047341308309093
+        },
+        {
+          "two_theta_deg": 87.5,
+          "intensity": 20.776906559114373
+        },
+        {
+          "two_theta_deg": 89.38,
+          "intensity": 23.733684027281413
+        },
+        {
+          "two_theta_deg": 92.8,
+          "intensity": 19.93443465677196
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-2101169",
+      "decision": "rejected",
+      "decision_reason": "совместная подгонка ухудшила Rwp на -2,32 п.п. — кандидат не подтверждается",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.21967620440045788,
+        "rwp_after": 0.24284863998119288,
+        "delta_rwp": -0.023172435580735007,
+        "delta_rwp_percent_points": -2.3172435580735007,
+        "n_newly_explained": 0,
+        "n_matched": 3,
+        "n_exclusive": 0
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            1,
+            0,
+            -2
+          ],
+          "two_theta_deg": 24.169497543864885,
+          "intensity": 289.996674
+        },
+        {
+          "hkl": [
+            1,
+            0,
+            4
+          ],
+          "two_theta_deg": 33.18973265521809,
+          "intensity": 1000
+        },
+        {
+          "hkl": [
+            2,
+            -1,
+            0
+          ],
+          "two_theta_deg": 35.660026795631275,
+          "intensity": 736.718384
+        },
+        {
+          "hkl": [
+            2,
+            0,
+            -4
+          ],
+          "two_theta_deg": 49.507171373813456,
+          "intensity": 368.274261
+        },
+        {
+          "hkl": [
+            2,
+            -1,
+            6
+          ],
+          "two_theta_deg": 54.121873944336855,
+          "intensity": 442.127777
+        },
+        {
+          "hkl": [
+            3,
+            -1,
+            4
+          ],
+          "two_theta_deg": 62.493882793610574,
+          "intensity": 296.969879
+        },
+        {
+          "hkl": [
+            3,
+            0,
+            0
+          ],
+          "two_theta_deg": 64.05734668233677,
+          "intensity": 285.609772
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 5.88,
+          "intensity": 15.48468419735994
+        },
+        {
+          "two_theta_deg": 6.46,
+          "intensity": 22.15185610022303
+        },
+        {
+          "two_theta_deg": 7,
+          "intensity": 15.210625812071868
+        },
+        {
+          "two_theta_deg": 7.32,
+          "intensity": 15.25201637166073
+        },
+        {
+          "two_theta_deg": 8.280000000000001,
+          "intensity": 19.05701332992102
+        },
+        {
+          "two_theta_deg": 8.84,
+          "intensity": 27.061818338045526
+        },
+        {
+          "two_theta_deg": 9.66,
+          "intensity": 18.75200429445698
+        },
+        {
+          "two_theta_deg": 10.24,
+          "intensity": 14.680361844676
+        },
+        {
+          "two_theta_deg": 24.62,
+          "intensity": 14.973701802914093
+        },
+        {
+          "two_theta_deg": 31.28,
+          "intensity": 15.957041231895737
+        },
+        {
+          "two_theta_deg": 54.92,
+          "intensity": 19.01554775558606
+        },
+        {
+          "two_theta_deg": 59.68,
+          "intensity": 15.079776842032715
+        },
+        {
+          "two_theta_deg": 60.120000000000005,
+          "intensity": 97.91341791709856
+        },
+        {
+          "two_theta_deg": 67.94,
+          "intensity": 18.98273273579672
+        },
+        {
+          "two_theta_deg": 74.78,
+          "intensity": 26.07931384537688
+        },
+        {
+          "two_theta_deg": 76.92,
+          "intensity": 19.944234863919014
+        },
+        {
+          "two_theta_deg": 78.44,
+          "intensity": 17.047341308309093
+        },
+        {
+          "two_theta_deg": 87.5,
+          "intensity": 20.776906559114373
+        },
+        {
+          "two_theta_deg": 89.38,
+          "intensity": 23.733684027281413
+        },
+        {
+          "two_theta_deg": 92.8,
+          "intensity": 19.93443465677196
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "checked": true,
   "mdi": "/workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
   "profile_command": {
-    "command": "build/core/xrd-core profile --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_profile.json",
+    "command": "build/core/xrd-core profile --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_profile.json",
     "returncode": 0,
     "stdout": "",
     "stderr": ""
@@ -55,7 +55,7 @@
     "SYN-QZ"
   ],
   "rank_command": {
-    "command": "build/core/xrd-core rank --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_candidates.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_rank.json",
+    "command": "build/core/xrd-core rank --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_candidates.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_rank.json",
     "returncode": 0,
     "stdout": "",
     "stderr": ""
@@ -3620,7 +3620,7 @@
   "modes": {
     "из заголовка": {
       "command": {
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail",
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -3692,7 +3692,7 @@
     },
     "дублет Cu Kα1/Kα2": {
       "command": {
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/srw_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5",
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
