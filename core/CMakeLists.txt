@@ -143,6 +143,8 @@ if(BUILD_TESTING)
         tests/test_unicode_paths.cpp
         tests/test_import_physical.cpp
         tests/test_cell_refinement.cpp
+        tests/test_profile_computation.cpp
+        tests/test_analytic_profile_grids.cpp
     )
 
     set(XRD_OPTIONAL_TEST_SOURCES "")

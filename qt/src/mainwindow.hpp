@@ -240,6 +240,12 @@ private:
     bool updating_fwhm_ = false;   ///< защита от обратной записи в поле FWHM
     QString last_profile_;
     QString last_project_;
+    // Снимок состояния, для которого запущена текущая фоновая задача, и
+    // результат этой задачи: ответ применяется только к тому же образцу и
+    // той же ревизии настроек.
+    xrdqt::TaskRequest task_request_;
+    xrd::ProfileComputation task_computation_;
+    xrd::RankingSession task_session_;
 };
 
 }  // namespace xrdqt

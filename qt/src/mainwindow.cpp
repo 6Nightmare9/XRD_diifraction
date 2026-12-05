@@ -118,9 +118,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                     return;
                 }
                 switch (kind) {
-                    case TaskKind::Refine:
+                    case TaskKind::Refine: {
+                        // Ответ применяется только к тому образцу и той ревизии
+                        // настроек, для которых он был посчитан.
+                        std::string error;
+                        if (!bridge_->applyRefinement(task_request_, task_computation_,
+                                                      error)) {
+                            setStatus(tr("Результат не применён: %1")
+                                          .arg(QString::fromStdString(error)));
+                            refreshAll();
+                            break;
+                        }
                         showRefinementResult();
                         break;
+                    }
                     case TaskKind::RefinePhase:
                         showRefinementResult();
                         showProperties(tr("Активная фаза"),
@@ -130,28 +141,39 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                                       .arg(task_phase_id_));
                         break;
                     case TaskKind::Rank:
-                        refreshCandidateList();
-                        if (!bridge_->sample.candidates.empty()) {
-                            const xrd::CandidateEvaluation& best =
-                                bridge_->sample.candidates.front();
-                            showProperties(tr("Рекомендованная фаза"),
-                                           candidateDetails(best.phase_id));
-                        }
-                        setStatus(tr("Оценено кандидатов: %1")
-                                      .arg(bridge_->sample.candidates.size()));
-                        break;
                     case TaskKind::RankAll:
+                    case TaskKind::RankOne: {
+                        // Ответ применяется только к тому образцу и той ревизии
+                        // настроек, для которых он был посчитан: поздняя
+                        // оценка не должна попасть в другой образец.
+                        std::string error;
+                        if (!bridge_->applyRanking(task_request_, task_session_, error)) {
+                            setStatus(tr("Результат не применён: %1")
+                                          .arg(QString::fromStdString(error)));
+                            refreshAll();
+                            break;
+                        }
                         refreshCandidateList();
-                        setStatus(tr("Оценено кандидатов: %1 из %2 в базе")
-                                      .arg(bridge_->sample.candidates.size())
-                                      .arg(bridge_->sample.candidates_pool.size()));
+                        if (kind == TaskKind::RankAll) {
+                            setStatus(tr("Оценено кандидатов: %1 из %2 в базе")
+                                          .arg(bridge_->sample.candidates.size())
+                                          .arg(bridge_->sample.candidates_pool.size()));
+                        } else if (kind == TaskKind::RankOne) {
+                            showProperties(tr("Кандидат"),
+                                           candidateDetails(task_phase_id_.toStdString()));
+                            setStatus(tr("Кандидат %1 оценён").arg(task_phase_id_));
+                        } else {
+                            if (!bridge_->sample.candidates.empty()) {
+                                const xrd::CandidateEvaluation& best =
+                                    bridge_->sample.candidates.front();
+                                showProperties(tr("Рекомендованная фаза"),
+                                               candidateDetails(best.phase_id));
+                            }
+                            setStatus(tr("Оценено кандидатов: %1")
+                                          .arg(bridge_->sample.candidates.size()));
+                        }
                         break;
-                    case TaskKind::RankOne:
-                        refreshCandidateList();
-                        showProperties(tr("Кандидат"),
-                                       candidateDetails(task_phase_id_.toStdString()));
-                        setStatus(tr("Кандидат %1 оценён").arg(task_phase_id_));
-                        break;
+                    }
                     case TaskKind::None:
                         refreshAll();
                         break;
@@ -890,15 +912,24 @@ void MainWindow::onRefine() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    // Снимок состояния снимается в потоке окна: он привязывает ответ
+    // фоновой задачи к этому образцу и к этой ревизии настроек.
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRefine(request, error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     // Уточнение считается в фоне: ядро работает с образцом целиком, а окно
     // остаётся живым (прогресс, отмена).
     startTask(TaskKind::Refine, tr("Уточнение"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(5, "Подготовка данных образца");
                   if (sink.cancelled()) return;
-                  if (!bridge_->refine(error)) {
-                      sink.fail(error);
+                  task_computation_ = bridge_->computeRefinement(request);
+                  if (!task_computation_.ok()) {
+                      sink.fail(task_computation_.error);
                       return;
                   }
                   sink.report(100, "Уточнение завершено");
@@ -968,16 +999,22 @@ void MainWindow::onEvaluateCandidates() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    // Снимок состояния снимается до запуска фоновой задачи: ответ
+    // применяется только к этому образцу и этой ревизии настроек.
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::Preselected,
+                              std::string(), error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     // Пробная подгонка кандидатов считается в фоне.
     startTask(TaskKind::Rank, tr("Оценка кандидатов"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(10, "Оценка кандидатов: пробная подгонка");
                   if (sink.cancelled()) return;
-                  if (!bridge_->rank(error)) {
-                      sink.fail(error);
-                      return;
-                  }
+                  task_session_ = bridge_->computeRanking(request);
                   sink.report(100, "Оценка завершена");
               });
 }
@@ -996,15 +1033,19 @@ void MainWindow::onEvaluateAllCandidates() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::All, std::string(),
+                              error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     startTask(TaskKind::RankAll, tr("Оценка всех кандидатов"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(10, "Оценка всех кандидатов: пробная подгонка");
                   if (sink.cancelled()) return;
-                  if (!bridge_->rankAll(error)) {
-                      sink.fail(error);
-                      return;
-                  }
+                  task_session_ = bridge_->computeRanking(request);
                   sink.report(100, "Оценка завершена");
               });
 }
@@ -1499,16 +1540,20 @@ void MainWindow::onCandidateActivated(QTreeWidgetItem* item, int column) {
             return;
         }
         task_phase_id_ = item->text(0);
+        xrdqt::TaskRequest request;
+        std::string error;
+        if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::OnePhase, id,
+                                  error)) {
+            setStatus(QString::fromStdString(error));
+            return;
+        }
+        task_request_ = request;
         startTask(TaskKind::RankOne, tr("Оценка кандидата %1").arg(task_phase_id_),
-                  [this, id](xrdqt::ProgressSink& sink) {
-                      std::string error;
+                  [this, id, request](xrdqt::ProgressSink& sink) {
                       sink.report(10, "Пробная подгонка кандидата " +
                                            QString::fromStdString(id).toStdString());
                       if (sink.cancelled()) return;
-                      if (!bridge_->rankOne(id, error)) {
-                          sink.fail(error);
-                          return;
-                      }
+                      task_session_ = bridge_->computeRanking(request);
                       sink.report(100, "Оценка завершена");
                   });
         return;

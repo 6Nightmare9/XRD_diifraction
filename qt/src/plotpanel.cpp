@@ -235,7 +235,19 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
         if (i < sample.background.size()) {
             background_points.append(QPointF(sample.x[i], sample.background[i]));
         }
-        if (sample.has_refinement) {
+        // Расчётная кривая и остаток берутся из ЕДИНОГО результата
+        // расчёта: тот же массив, что и в отчёте, поэтому график и экспорт
+        // не могут разойтись.
+        if (sample.has_computation) {
+            const std::vector<double>& calculated = sample.computation.calculated;
+            if (i < calculated.size()) {
+                calculated_points.append(QPointF(sample.x[i], calculated[i]));
+            }
+            const std::vector<double>& residual = sample.computation.residual;
+            if (i < residual.size()) {
+                residual_points.append(QPointF(sample.x[i], residual[i]));
+            }
+        } else if (sample.has_refinement) {
             const std::vector<double>& calculated = sample.refinement.calculated;
             if (i < calculated.size()) {
                 calculated_points.append(QPointF(sample.x[i], calculated[i]));
@@ -323,6 +335,10 @@ void PlotPanel::rebuildPhases(const Bridge& bridge) {
         chart_->addSeries(series);
         series->attachAxis(axis_x_);
         series->attachAxis(axis_y_);
+        // Скрытие фазы в легенде — только показ: на расчёт и экспорт не влияет.
+        if (p < sample.phase_visible.size()) {
+            series->setVisible(sample.phase_visible[p] != 0);
+        }
         phase_lines_.push_back(series);
     }
 }
@@ -331,12 +347,14 @@ void PlotPanel::rebuildDifference(const Bridge& bridge) {
     const Sample& sample = bridge.sample;
     QList<QPointF> points;
     double limit = 0.0;
-    if (sample.has_refinement) {
+    if (sample.has_computation || sample.has_refinement) {
         // Масштаб и смещение — только для показа: экспортируемые остатки
-        // (sample.refinement.residual) от них не зависят.
+        // (результат расчёта) от них не зависят.
+        const std::vector<double>& residual =
+            sample.has_computation ? sample.computation.residual
+                                   : sample.refinement.residual;
         const std::vector<double> shown =
-            differenceCurveForDisplay(sample.refinement.residual, difference_scale_,
-                                      difference_offset_);
+            differenceCurveForDisplay(residual, difference_scale_, difference_offset_);
         for (std::size_t i = 0; i < shown.size() && i < sample.x.size(); ++i) {
             points.append(QPointF(sample.x[i], shown[i]));
             if (std::isfinite(shown[i])) {
