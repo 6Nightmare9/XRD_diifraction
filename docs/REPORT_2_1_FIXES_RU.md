@@ -111,8 +111,16 @@
 
 | Что | Где |
 |---|---|
-| Windows-поставка | `dist/windows.zip` (SHA-256 — в `dist/SHA256SUMS.txt`) |
+| Windows-поставка | `dist/xrdtoolkit-2.1.0-windows.zip` (имя содержит версию релиза; в 2.0.0 архив назывался `windows.zip`) |
 | Полный архив | `dist/xrdtoolkit-2.1.0-gui.zip` |
+| Контрольные суммы | `dist/SHA256SUMS.txt`:
+
+```
+1b55994b7cfb7bdc2a831ea98388930bb63ae046016606638257cdc82c1aaefd  xrdtoolkit-2.1.0-gui.zip
+de5d101e2fac154d8fd2720f262e861478199f042fd8c7ca1101a4d5e5dd7d64  xrdtoolkit-2.1.0-windows.zip
+```
+
+| Ревизия исходников | `8a5a919fddfaba5244f75247c5e879ce1c39a81860dfbfea9e42d83af383c2f3` (полный SHA, он же в манифесте поставки) |
 | Отчёт запуска из распакованного архива | `acceptance/verify_report.txt`, `acceptance/verify_report.json` |
 | Сводка по SrW | `acceptance/srw_n5_final/srw_n5_summary.json`, `srw_n5_summary.csv`, два графика |
 | Исходное состояние цикла | `docs/BASELINE_2_1_FIXES_RU.md` |
