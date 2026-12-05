@@ -414,7 +414,7 @@ void MainWindow::buildUi() {
     cancel_button_->setToolTip(tr("Прервать фоновую задачу: уточнение или "
                                   "оценку кандидатов."));
     save_project_button_ = new QPushButton(tr("Сохранить проект…"), actions_box);
-    QPushButton* load_project_button = new QPushButton(tr("Загрузить проект…"),
+    load_project_button_ = new QPushButton(tr("Загрузить проект…"),
                                                         actions_box);
     export_button_ = new QPushButton(tr("Экспорт отчёта…"), actions_box);
     actions_layout->addWidget(refine_button_);
@@ -423,7 +423,7 @@ void MainWindow::buildUi() {
     actions_layout->addWidget(add_phase_button_);
     actions_layout->addWidget(cancel_button_);
     actions_layout->addWidget(save_project_button_);
-    actions_layout->addWidget(load_project_button);
+    actions_layout->addWidget(load_project_button_);
     actions_layout->addWidget(export_button_);
     undo_button_ = new QPushButton(tr("Отменить правку"), actions_box);
     undo_button_->setToolTip(tr("Вернуть состояние до последней ручной правки "
@@ -442,7 +442,9 @@ void MainWindow::buildUi() {
     right_scroll->setMinimumWidth(340);
     right_scroll->setMaximumWidth(560);
     // Горизонтальная прокрутка не нужна: содержимое переносится по словам.
-    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // Горизонтальная прокрутка доступна: при 1280×800 содержимое шире
+    // вьюпорта, и подписи кнопок уходили за край (кнопки выглядели пустыми).
+    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
     QSplitter* side = new QSplitter(Qt::Horizontal, this);
     side->addWidget(left);
@@ -495,7 +497,7 @@ void MainWindow::buildUi() {
     });
     connect(save_project_button_, &QPushButton::clicked, this,
             &MainWindow::onSaveProject);
-    connect(load_project_button, &QPushButton::clicked, this,
+    connect(load_project_button_, &QPushButton::clicked, this,
             &MainWindow::onLoadProject);
     connect(reset_anchors_button_, &QPushButton::clicked, this,
             &MainWindow::onResetAnchors);
@@ -634,6 +636,7 @@ void MainWindow::buildUi() {
                        refine_button_,       evaluate_button_,
                        evaluate_all_button_, add_phase_button_,
                        export_button_,       save_project_button_,
+                       load_project_button_,
                        candidate_tree_};
     // Панель фаз на время фоновой задачи тоже блокируется: мостом в это
     // время владеет поток задачи.
@@ -1179,6 +1182,12 @@ void MainWindow::onSaveProject() {
 }
 
 void MainWindow::onLoadProject() {
+    // Пока идёт фоновая задача, проект не грузится: иначе её ответ
+    // пришлось бы применять к уже сменённому образцу.
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
     const QString path = QFileDialog::getOpenFileName(
         this, tr("Загрузить проект"), QString(), tr("Проект (*.json)"));
     if (path.isEmpty()) return;
@@ -1235,6 +1244,9 @@ void MainWindow::onLoadProject() {
         bridge_->refine(refine_error);
     }
     refreshAll();
+    // Метка образца обновляется: без этого на экране остаётся
+    // предыдущий образец, хотя загружен другой.
+    syncUiWithSample();
     setStatus(tr("Проект загружен: %1").arg(path));
 }
 
@@ -2017,7 +2029,17 @@ void MainWindow::showImportSummary(const ImportSummary& summary) {
     // Подробный отчёт по каждому файлу показывается, когда файлов было
     // несколько или хотя бы один не принят (ошибка либо дубликат).
     if (summary.results.size() > 1 || summary.errors > 0 || summary.duplicates > 0) {
-        QMessageBox::information(this, tr("Импорт файлов"), text + "\n\n" + total);
+        // Диалог не должен быть выше экрана: при импорте каталога список
+        // занимал больше высоты дисплея, и кнопку «OK» было не нажать.
+        constexpr std::size_t kMaxShown = 20;
+        QString shown = text;
+        if (summary.results.size() > kMaxShown) {
+            QStringList lines = text.split('\n');
+            shown = lines.mid(0, static_cast<int>(kMaxShown)).join('\n');
+            shown += tr("\n… и ещё %1 файлов (полный список — в журнале импорта)")
+                         .arg(summary.results.size() - kMaxShown);
+        }
+        QMessageBox::information(this, tr("Импорт файлов"), shown + "\n\n" + total);
     }
 }
 

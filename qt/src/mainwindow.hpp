@@ -215,6 +215,7 @@ private:
     QPushButton* reset_anchors_button_ = nullptr;
     QPushButton* reset_peaks_button_ = nullptr;
     QPushButton* undo_button_ = nullptr;
+    QPushButton* load_project_button_ = nullptr;
     QAction* action_open_profile_ = nullptr;
     QAction* action_open_model_ = nullptr;
     QAction* action_open_database_ = nullptr;

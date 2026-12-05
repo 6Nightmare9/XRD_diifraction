@@ -401,6 +401,9 @@ std::vector<xrd::Peak> Bridge::effectivePeaks() const {
 }
 
 bool Bridge::setPeakFwhm(int index, double fwhm_deg, std::string& error) {
+    // Состояние сохраняется до правки: иначе «Отменить правку» отменяла
+    // чужую правку, а поле FWHM оставалось старым.
+    pushUndoState();
     const std::vector<xrd::Peak> peaks = effectivePeaks();
     if (index < 0 || index >= static_cast<int>(peaks.size())) {
         error = "пик не выбран";
