@@ -276,13 +276,21 @@ bool Bridge::detectPeaks(std::string& error) {
     // Сглаживание для детекции пиков берётся из настроек панели
     // шумоподавления: раньше здесь были жёстко зашиты 11 точек и порядок 3,
     // и параметры панели в расчёт не попадали.
-    int window_points = denoise_options_.enabled ? denoise_options_.window_points : 3;
-    if (window_points < 3) window_points = 3;
-    if (window_points % 2 == 0) window_points += 1;
+    // Выключенное сглаживание — это отсутствие фильтра: сигнал детекции
+    // равен исходному сигналу (так же, как в модуле шумоподавления ядра).
+    // Раньше здесь всё равно применялся фильтр в три точки, и режим
+    // «сглаживание выключено» не был отличим от режима «окно 3 точки».
+    int window_points = denoise_options_.window_points;
     int poly_order = denoise_options_.poly_order;
-    if (poly_order < 1) poly_order = 1;
-    if (poly_order >= window_points) poly_order = window_points - 1;
-    sample.smoothed = xrd::savgolSmooth(sample.raw, window_points, poly_order);
+    if (!denoise_options_.enabled) {
+        sample.smoothed = sample.raw;
+    } else {
+        if (window_points < 3) window_points = 3;
+        if (window_points % 2 == 0) window_points += 1;
+        if (poly_order < 1) poly_order = 1;
+        if (poly_order >= window_points) poly_order = window_points - 1;
+        sample.smoothed = xrd::savgolSmooth(sample.raw, window_points, poly_order);
+    }
     xrd::PeakConfig config;
     config.threshold_mode = "fraction";
     config.min_height_fraction = 0.02;
@@ -320,6 +328,18 @@ bool Bridge::recompute(std::string& error) {
 
 void Bridge::updateSpectrum() {
     sample.spectrum = sample.radiation.components();
+}
+
+void Bridge::syncPhaseVisibility() {
+    // Видимость фаз в легенде — только показ. При изменении состава активного
+    // набора прежние значения сохраняются, новые фазы видимы.
+    const std::size_t count = sample.active.size();
+    if (sample.phase_visible.size() > count) {
+        sample.phase_visible.resize(count);
+    }
+    while (sample.phase_visible.size() < count) {
+        sample.phase_visible.push_back(1);
+    }
 }
 
 void Bridge::updateWeights() {
@@ -444,11 +464,19 @@ void Bridge::setMaskRange(bool enabled, double from_deg, double to_deg) {
 // --- Состояние измерения для подгонки ----------------------------------------
 
 xrd::FitInput Bridge::fitInput() const {
+    // Вход строится на полной сетке образца, с маской: срез по маске делает
+    // ядро. Так устроен и вход командной строки — числа совпадают.
     xrd::FitInput input;
     input.sample_id = sample.sample_id;
+    input.profile_id = sample.label;
+    input.source_path = sample.path;
     input.settings_revision = sample.settings_revision;
+    input.x = sample.x;
+    input.mask = sample.mask;
+    if (input.mask.size() != sample.x.size()) {
+        input.mask.assign(sample.x.size(), 1);
+    }
     for (std::size_t i = 0; i < sample.x.size(); ++i) {
-        if (i < sample.mask.size() && !sample.mask[i]) continue;
         const double background =
             (i < sample.background.size()) ? sample.background[i] : 0.0;
         const bool subtracted = sample.subtract_background;
@@ -456,7 +484,6 @@ xrd::FitInput Bridge::fitInput() const {
             subtracted
                 ? ((i < sample.corrected.size()) ? sample.corrected[i] : sample.y[i])
                 : ((i < sample.raw.size()) ? sample.raw[i] : sample.y[i]);
-        input.x.push_back(sample.x[i]);
         input.y.push_back(observed);
         // Фон входит в модель; если он вычтен из сигнала на предобработке, то
         // в модель он не входит, но вычитается при счёте R-факторов — иначе
@@ -473,11 +500,10 @@ xrd::FitInput Bridge::fitInput() const {
         input.has_sigma = false;
         input.sigma.clear();
     }
-    // Веса точек среза — из состояния (та же схема, что и в уточнении).
+    // Веса точек — из состояния (та же схема, что и в уточнении).
     input.weights.assign(input.y.size(), 1.0);
-    for (std::size_t i = 0; i < input.source_index.size(); ++i) {
-        const std::size_t index = input.source_index[i];
-        if (index < sample.weights.size()) input.weights[i] = sample.weights[index];
+    for (std::size_t i = 0; i < sample.weights.size() && i < input.weights.size(); ++i) {
+        input.weights[i] = sample.weights[i];
     }
     // Пики образца (найденные и ручные) — с ними сверяются линии фаз.
     input.peaks = effectivePeaks();
@@ -488,6 +514,10 @@ xrd::FitInput Bridge::fitInput() const {
                                 : xrd::IntensitySource::Raw;
     input.weights_scheme = sample.weights_scheme;
     return input;
+}
+
+xrd::FitInput Bridge::slicedFitInput() const {
+    return xrd::sliceFitInput(fitInput());
 }
 
 xrd::RankingPolicy Bridge::rankingPolicy() const {
@@ -608,7 +638,13 @@ xrd::Json profileJsonBlock(const Sample& sample) {
         raw_json.push(xrd::Json::number(
             i < sample.raw.size() ? sample.raw[i] : 0.0));
     }
-    if (sample.has_refinement) {
+    if (sample.has_computation) {
+        // Блок читает ЕДИНЫЙ результат расчёта: график, метрики и экспорт
+        // показывают одни и те же массивы.
+        for (const double value : sample.computation.observed) {
+            observed_json.push(xrd::Json::number(value));
+        }
+    } else if (sample.has_refinement) {
         for (const double value : sample.refinement.observed) {
             observed_json.push(xrd::Json::number(value));
         }
@@ -621,7 +657,38 @@ xrd::Json profileJsonBlock(const Sample& sample) {
     profile_json.set("two_theta_deg", two_theta_json);
     profile_json.set("observed", observed_json);
     profile_json.set("raw", raw_json);
-    if (sample.has_refinement) {
+    if (sample.has_computation) {
+        xrd::Json calculated_json = xrd::Json::array();
+        for (const double value : sample.computation.calculated) {
+            calculated_json.push(xrd::Json::number(value));
+        }
+        xrd::Json background_points = xrd::Json::array();
+        for (const double value : sample.computation.background) {
+            background_points.push(xrd::Json::number(value));
+        }
+        xrd::Json phase_sum_json = xrd::Json::array();
+        for (const double value : sample.computation.phase_sum) {
+            phase_sum_json.push(xrd::Json::number(value));
+        }
+        xrd::Json offset_json = xrd::Json::array();
+        for (const double value : sample.computation.refinement.background_offset) {
+            offset_json.push(xrd::Json::number(value));
+        }
+        xrd::Json residual_json = xrd::Json::array();
+        for (const double value : sample.computation.residual) {
+            residual_json.push(xrd::Json::number(value));
+        }
+        xrd::Json mask_json = xrd::Json::array();
+        for (const char flag : sample.computation.mask) {
+            mask_json.push(xrd::Json::boolean(flag != 0));
+        }
+        profile_json.set("calculated", calculated_json);
+        profile_json.set("background", background_points);
+        profile_json.set("phase_sum", phase_sum_json);
+        profile_json.set("background_offset", offset_json);
+        profile_json.set("residual", residual_json);
+        profile_json.set("mask", mask_json);
+    } else if (sample.has_refinement) {
         xrd::Json calculated_json = xrd::Json::array();
         for (const double value : sample.refinement.calculated) {
             calculated_json.push(xrd::Json::number(value));
@@ -670,7 +737,7 @@ bool Bridge::refine(const std::vector<xrd::SpectrumComponent>& spectrum,
     return refine(error);
 }
 
-bool Bridge::refine(std::string& error) {
+bool Bridge::prepareRefine(TaskRequest& request, std::string& error) const {
     if (sample.x.empty()) {
         error = "профиль не загружен";
         return false;
@@ -679,26 +746,110 @@ bool Bridge::refine(std::string& error) {
         error = "не выбран спектр излучения";
         return false;
     }
-    const std::vector<xrd::ReferencePhase> phases = activePhases();
-    if (phases.empty()) {
+    if (sample.active.empty()) {
         error = "не выбрано ни одной активной фазы";
         return false;
     }
-    // Итоговое уточнение и пробная оценка кандидатов берут одно и то же
-    // состояние измерения: интенсивности, маску, фон, пики, спектр и веса.
-    const xrd::FitInput input = fitInput();
-    if (input.y.size() < 5) {
+    request.sample_id = sample.sample_id;
+    request.revision = sample.settings_revision;
+    request.input = fitInput();
+    request.active = sample.active;
+    request.config = makeRefineConfig();
+    request.policy = rankingPolicy();
+    if (request.input.n_selected() < 5) {
         error = "после маски осталось слишком мало точек профиля";
         return false;
     }
-    xrd::RefineResult result = xrd::ranking::fit(input, phases);
-    expandToFullGrid(result, sample.x, input.source_index);
-    sample.refinement = result;
+    return true;
+}
+
+bool Bridge::prepareRank(TaskRequest& request, RankScope scope,
+                         const std::string& phase_id, std::string& error) const {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+    if (sample.candidates_pool.empty()) {
+        error = "нет кандидатов для оценки";
+        return false;
+    }
+    std::vector<std::size_t> subset;
+    if (scope == RankScope::All) {
+        for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+            subset.push_back(i);
+        }
+    } else if (scope == RankScope::OnePhase) {
+        for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+            if (sample.candidates_pool[i].phase.phase_id == phase_id) {
+                subset.push_back(i);
+                break;
+            }
+        }
+        if (subset.empty()) {
+            error = "кандидат не найден в списке отобранных";
+            return false;
+        }
+    } else {
+        for (const std::size_t index : sample.preselected) {
+            if (index < sample.candidates_pool.size()) subset.push_back(index);
+        }
+        if (subset.empty()) {
+            for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+                subset.push_back(i);
+            }
+        }
+    }
+    request.sample_id = sample.sample_id;
+    request.revision = sample.settings_revision;
+    request.input = fitInput();
+    request.active = sample.active;
+    request.subset = subset;
+    request.config = makeRefineConfig();
+    request.policy = rankingPolicy();
+    for (const std::size_t index : subset) {
+        if (index < sample.candidates_pool.size()) {
+            request.candidates.push_back(sample.candidates_pool[index]);
+        }
+    }
+    if (request.candidates.empty()) {
+        error = "нет кандидатов для оценки";
+        return false;
+    }
+    if (request.input.n_selected() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    return true;
+}
+
+bool Bridge::applyRefinement(const TaskRequest& request,
+                             const xrd::ProfileComputation& computation,
+                             std::string& error) {
+    // Ответ поздней фоновой задачи не применяется к изменившемуся состоянию:
+    // он был посчитан для другой ревизии настроек или для другого образца.
+    if (!isCurrent(request.sample_id, request.revision)) {
+        error = "состояние образца изменилось — результат не применён";
+        return false;
+    }
+    if (!computation.ok()) {
+        error = computation.error;
+        return false;
+    }
+    sample.refinement = computation.refinement;
+    expandToFullGrid(sample.refinement, sample.x,
+                      xrd::sliceFitInput(request.input).source_index);
+    sample.computation = computation;
+    sample.has_computation = true;
     sample.has_refinement = true;
     sample.refinement_stale = false;
     if (!sample.candidates_stale) sample.stale_reasons.clear();
     // Количественный анализ по Хиллу–Хоуарду: массовые доли по масштабному
     // коэффициенту фазы и коэффициенту рассеяния (I/Ic).
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
     sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
     sample.has_quantification = true;
     sample.properties = phaseProperties();
@@ -707,6 +858,29 @@ bool Bridge::refine(std::string& error) {
         return false;
     }
     return true;
+}
+
+xrd::ProfileComputation Bridge::computeRefinement(
+    const TaskRequest& request) const {
+    const xrd::AnalysisService service;
+    std::vector<xrd::PhaseModel> phases;
+    phases.reserve(request.active.size());
+    for (const PhaseModel& model : request.active) {
+        xrd::PhaseModel item;
+        item.phase = model.phase;
+        item.label = model.label;
+        phases.push_back(item);
+    }
+    xrd::RefinementOptions options;
+    options.config = request.config;
+    return service.compute_profile(request.input, phases, options);
+}
+
+bool Bridge::refine(std::string& error) {
+    TaskRequest request;
+    if (!prepareRefine(request, error)) return false;
+    const xrd::ProfileComputation computation = computeRefinement(request);
+    return applyRefinement(request, computation, error);
 }
 
 bool Bridge::refine(const std::string& sample_id, unsigned long long revision,
@@ -870,79 +1044,69 @@ bool Bridge::rank(const std::vector<xrd::SpectrumComponent>& spectrum,
 }
 
 bool Bridge::rank(std::string& error) {
-    std::vector<std::size_t> subset;
-    for (const std::size_t index : sample.preselected) {
-        if (index < sample.candidates_pool.size()) subset.push_back(index);
-    }
-    if (subset.empty()) {
-        for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
-            subset.push_back(i);
-        }
-    }
-    return rankSubset(subset, error);
+    TaskRequest request;
+    if (!prepareRank(request, RankScope::Preselected, std::string(), error)) return false;
+    const xrd::RankingSession session = computeRanking(request);
+    return applyRanking(request, session, error);
 }
 
 bool Bridge::rankAll(std::string& error) {
-    std::vector<std::size_t> subset;
-    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
-        subset.push_back(i);
-    }
-    return rankSubset(subset, error);
+    TaskRequest request;
+    if (!prepareRank(request, RankScope::All, std::string(), error)) return false;
+    const xrd::RankingSession session = computeRanking(request);
+    return applyRanking(request, session, error);
 }
 
 bool Bridge::rankOne(const std::string& phase_id, std::string& error) {
-    std::vector<std::size_t> subset;
-    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
-        if (sample.candidates_pool[i].phase.phase_id == phase_id) {
-            subset.push_back(i);
-            break;
-        }
-    }
-    if (subset.empty()) {
-        error = "кандидат не найден в списке отобранных";
-        return false;
-    }
-    return rankSubset(subset, error);
+    TaskRequest request;
+    if (!prepareRank(request, RankScope::OnePhase, phase_id, error)) return false;
+    const xrd::RankingSession session = computeRanking(request);
+    return applyRanking(request, session, error);
 }
 
 bool Bridge::rankSubset(const std::vector<std::size_t>& subset, std::string& error) {
-    if (sample.x.empty()) {
-        error = "профиль не загружен";
-        return false;
-    }
-    if (sample.candidates_pool.empty()) {
-        error = "нет кандидатов для оценки";
-        return false;
-    }
-    if (subset.empty()) {
-        error = "нет кандидатов для оценки";
-        return false;
-    }
-    if (sample.spectrum.empty()) {
-        error = "не выбран спектр излучения";
-        return false;
-    }
-    std::vector<xrd::ReferencePhase> candidates;
+    TaskRequest request;
+    if (!prepareRank(request, RankScope::All, std::string(), error)) return false;
+    // Явный список кандидатов (как в прежнем вызове rankSubset) имеет приоритет
+    // над всем пулом.
+    request.subset = subset;
+    request.candidates.clear();
     for (const std::size_t index : subset) {
-        if (index >= sample.candidates_pool.size()) continue;
-        candidates.push_back(sample.candidates_pool[index].phase);
+        if (index < sample.candidates_pool.size()) {
+            request.candidates.push_back(sample.candidates_pool[index]);
+        }
     }
-    if (candidates.empty()) {
+    if (request.candidates.empty()) {
         error = "нет кандидатов для оценки";
         return false;
     }
+    const xrd::RankingSession session = computeRanking(request);
+    return applyRanking(request, session, error);
+}
 
+xrd::RankingSession Bridge::computeRanking(const TaskRequest& request) const {
     // Пробная оценка идёт по тому же состоянию измерения, что и итоговое
     // уточнение: правило решения и его формулировки живут в ядре
     // (core/src/ranking.cpp), в окне остаётся только показ результата.
-    const xrd::FitInput input = fitInput();
-    if (input.y.size() < 5) {
-        error = "после маски осталось слишком мало точек профиля";
+    const xrd::FitInput input = xrd::sliceFitInput(request.input);
+    std::vector<xrd::ReferencePhase> active;
+    active.reserve(request.active.size());
+    for (const PhaseModel& model : request.active) active.push_back(model.phase);
+    std::vector<xrd::ReferencePhase> candidates;
+    candidates.reserve(request.candidates.size());
+    for (const PhaseModel& model : request.candidates) candidates.push_back(model.phase);
+    return xrd::ranking::rankWithFitInput(input, active, candidates, request.policy);
+}
+
+bool Bridge::applyRanking(const TaskRequest& request,
+                          const xrd::RankingSession& session,
+                          std::string& error) {
+    // Ответ поздней фоновой задачи не применяется к изменившемуся состоянию:
+    // он был посчитан для другой ревизии настроек или для другого образца.
+    if (!isCurrent(request.sample_id, request.revision)) {
+        error = "состояние образца изменилось — результат не применён";
         return false;
     }
-    const xrd::RankingSession session = xrd::ranking::rankWithFitInput(
-        input, activePhases(), candidates, rankingPolicy());
-
     for (std::size_t i = 0; i < session.suggestions.size(); ++i) {
         const xrd::PhaseSuggestion& suggestion = session.suggestions[i];
         xrd::CandidateEvaluation evaluation;
@@ -1066,24 +1230,20 @@ bool Bridge::removePhase(const std::string& phase_id, std::string& error) {
         kept.push_back(active);
     }
     sample.active = kept;
+    syncPhaseVisibility();
     markStale("снята активная фаза");
 
-    const xrd::FitInput input = fitInput();
-    if (input.y.size() < 5) {
-        error = "после маски осталось слишком мало точек профиля";
-        return false;
-    }
     const std::vector<xrd::ReferencePhase> phases = activePhases();
     if (!phases.empty()) {
-        xrd::RefineResult result = xrd::ranking::fit(input, phases);
-        expandToFullGrid(result, sample.x, input.source_index);
-        sample.refinement = result;
-        sample.has_refinement = true;
-        sample.refinement_stale = false;
-        sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
-        sample.has_quantification = true;
+        // Совместное уточнение оставшихся фаз — тем же единым результатом
+        // расчёта, что и итоговое уточнение.
+        TaskRequest request;
+        if (!prepareRefine(request, error)) return false;
+        const xrd::ProfileComputation computation = computeRefinement(request);
+        if (!applyRefinement(request, computation, error)) return false;
     } else {
         sample.has_refinement = false;
+        sample.has_computation = false;
         sample.has_quantification = false;
     }
 
@@ -1141,9 +1301,10 @@ bool Bridge::addPhaseAndRerank(const std::string& phase_id, std::string& error) 
     // Активный набор изменён — прежние результаты помечаются устаревшими,
     // а новая ревизия настроек отличает новый результат от старого.
     sample.active.push_back(*found);
+    syncPhaseVisibility();
     markStale("добавлена активная фаза");
 
-    const xrd::FitInput input = fitInput();
+    const xrd::FitInput input = slicedFitInput();
     if (input.y.size() < 5) {
         error = "после маски осталось слишком мало точек профиля";
         return false;
@@ -1151,14 +1312,12 @@ bool Bridge::addPhaseAndRerank(const std::string& phase_id, std::string& error) 
     const std::vector<xrd::ReferencePhase> phases = activePhases();
 
     // Совместное уточнение активного набора — тем же состоянием, что и
-    // пробная оценка кандидатов.
-    xrd::RefineResult result = xrd::ranking::fit(input, phases);
-    expandToFullGrid(result, sample.x, input.source_index);
-    sample.refinement = result;
-    sample.has_refinement = true;
-    sample.refinement_stale = false;
-    sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
-    sample.has_quantification = true;
+    // пробная оценка кандидатов, и тем же единым результатом расчёта, что
+    // и итоговое уточнение.
+    TaskRequest request;
+    if (!prepareRefine(request, error)) return false;
+    const xrd::ProfileComputation computation = computeRefinement(request);
+    if (!applyRefinement(request, computation, error)) return false;
 
     // Повторная оценка оставшихся кандидатов: под новым активным набором у
     // них меняются Rwp до, улучшение и число совпадений.
@@ -1445,16 +1604,69 @@ std::vector<std::size_t> Bridge::preselectCandidates(
 
 // --- Сохранение и загрузка проекта -------------------------------------------
 
+namespace {
+
+/// Версия схемы проекта.
+///
+/// xrdtoolkit/2 — первая версия: образец, излучение, фон, ручные пики и
+/// ширины, схема весов, принятые фазы.
+/// xrdtoolkit/3 — текущая версия: добавлены маска точек, настройки
+/// сглаживания, флаг уточнения решёток, спектр излучения, файлы структур и
+/// относительные пути внутри переносимого каталога.
+constexpr const char* kProjectSchema = "xrdtoolkit/3";
+
+/// Путь файла относительно каталога проекта.
+///
+/// Переносимый каталог проекта сохраняется целиком: файлы внутри него
+/// записываются относительными путями, поэтому каталог переносится вместе с
+/// проектом. Файл вне каталога записывается абсолютным путём.
+std::string projectRelativePath(const std::string& file,
+                                const std::filesystem::path& project_dir) {
+    if (file.empty()) return file;
+    std::error_code code;
+    const std::filesystem::path relative = std::filesystem::relative(
+        std::filesystem::path(file), project_dir, code);
+    if (code) return file;
+    const std::string text = relative.generic_string();
+    if (text.empty()) return file;
+    // Путь вне каталога проекта (../..) остаётся абсолютным.
+    if (text == ".." || text.rfind("../", 0) == 0) return file;
+    return text;
+}
+
+/// Путь из проекта: относительный отсчитывается от каталога проекта.
+std::filesystem::path projectResolvedPath(const std::string& stored,
+                                           const std::filesystem::path& project_dir) {
+    const std::filesystem::path path(stored);
+    if (path.is_absolute()) return path;
+    return project_dir / path;
+}
+
+/// Существует ли файл на диске.
+bool projectFileExists(const std::filesystem::path& path) {
+    std::error_code code;
+    return std::filesystem::exists(path, code);
+}
+
+}  // namespace
+
 bool Bridge::saveProject(const std::string& path, std::string& error) const {
     if (!sample.loaded) {
         error = "нечего сохранять: образец не загружен";
         return false;
     }
+    const std::filesystem::path project_path = xrd::existingPath(path);
+    const std::filesystem::path project_dir =
+        project_path.has_parent_path() ? project_path.parent_path()
+                                       : std::filesystem::path(".");
     xrd::Json root = xrd::Json::object();
     root.set("kind", xrd::Json::string("project"));
-    root.set("schema", xrd::Json::string("xrdtoolkit/2"));
+    root.set("schema", xrd::Json::string(kProjectSchema));
     root.set("program", xrd::Json::string("xrdtoolkit-qt"));
-    root.set("sample_path", xrd::Json::string(sample.path));
+    // Источник измерения: путь внутри переносимого каталога сохраняется
+    // относительным, чтобы каталог можно было перенести целиком.
+    root.set("sample_path", xrd::Json::string(
+        projectRelativePath(sample.path, project_dir)));
     root.set("sample_label", xrd::Json::string(sample.label));
 
     xrd::Json radiation_json = xrd::Json::object();
@@ -1470,7 +1682,41 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
     radiation_json.set("header_lambda_A", sample.radiation.has_header_lambda
                                              ? xrd::Json::number(sample.radiation.header_lambda_A)
                                              : xrd::Json::null());
+    // Спектр излучения целиком: компоненты и отношение дублета. По нему
+    // восстанавливается режим «одночастотный / дублет / из заголовка».
+    xrd::Json spectrum_json = xrd::Json::array();
+    for (const xrd::SpectrumComponent& component : sample.spectrum) {
+        xrd::Json item = xrd::Json::object();
+        item.set("wavelength_A", xrd::Json::number(component.wavelength_A));
+        item.set("intensity_ratio", xrd::Json::number(component.intensity_ratio));
+        item.set("role", xrd::Json::string(component.role));
+        item.set("source", xrd::Json::string(component.source));
+        spectrum_json.push(item);
+    }
+    radiation_json.set("spectrum", spectrum_json);
     root.set("radiation", radiation_json);
+
+    // Настройки сглаживания: сглаживание — независимая операция, её
+    // параметры хранятся вместе с проектом.
+    xrd::Json denoise_json = xrd::Json::object();
+    denoise_json.set("enabled", xrd::Json::boolean(denoise_options_.enabled));
+    denoise_json.set("window_points", xrd::Json::integer(denoise_options_.window_points));
+    denoise_json.set("poly_order", xrd::Json::integer(denoise_options_.poly_order));
+    {
+        // Угловой охват окна считается по шагу сетки образца: окно задано
+        // в градусах, а фильтр работает по точкам.
+        const double step = sample.x.size() > 1
+                                ? (sample.x.back() - sample.x.front()) /
+                                      static_cast<double>(sample.x.size() - 1)
+                                : 0.0;
+        denoise_json.set("step_deg", xrd::Json::number(step));
+        denoise_json.set("window_width_deg",
+                         xrd::Json::number(step * denoise_options_.window_points));
+        denoise_json.set("units", xrd::Json::string(
+            "window_points — точки окна фильтра; window_width_deg — тот же "
+            "окон в градусах 2θ при шаге сетки образца"));
+    }
+    root.set("denoise", denoise_json);
 
     xrd::Json background_json = xrd::Json::object();
     background_json.set("method", xrd::Json::string(
@@ -1520,6 +1766,15 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
         if (!flag) ++masked;
     }
     mask_json.set("masked_points", xrd::Json::integer(masked));
+    // Маска сохраняется поточечно: без неё восстановленный проект считался
+    // бы по другому набору точек, а метрики — по другой шкале.
+    xrd::Json mask_points = xrd::Json::array();
+    for (const char flag : sample.mask) {
+        mask_points.push(xrd::Json::boolean(flag != 0));
+    }
+    mask_json.set("mask", mask_points);
+    // Разрешённые параметры уточнения: флаг уточнения решёток.
+    mask_json.set("refine_cell", xrd::Json::boolean(sample.refine_cell));
     root.set("analysis", mask_json);
 
     xrd::Json active_json = xrd::Json::array();
@@ -1528,6 +1783,14 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
         item.set("phase_id", xrd::Json::string(model.phase.phase_id));
         item.set("name", xrd::Json::string(model.phase.name));
         item.set("source", xrd::Json::string(model.phase.source));
+        // Файл структуры (CIF): путь внутри переносимого каталога — относительный.
+        if (model.phase.source.rfind("cif:", 0) == 0) {
+            item.set("cif_path",
+                     xrd::Json::string(projectRelativePath(
+                         model.phase.source.substr(4), project_dir)));
+        } else {
+            item.set("cif_path", xrd::Json::null());
+        }
         item.set("system", xrd::Json::string(xrd::crystalSystemName(model.phase.system)));
         xrd::Json cell = xrd::Json::object();
         cell.set("a", xrd::Json::number(model.phase.cell.a));
@@ -1560,12 +1823,43 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
     }
     root.set("active_phases", active_json);
 
-    std::ofstream stream{xrd::existingPath(path)};
-    if (!stream) {
-        error = "не удалось записать проект: " + path;
-        return false;
+    // Запись атомарная: сначала во временный файл рядом с проектом,
+    // затем переименование. Неудачное сохранение оставляет предыдущую
+    // рабочую версию проекта доступной.
+    const std::filesystem::path target = xrd::existingPath(path);
+    const std::filesystem::path temporary =
+        std::filesystem::path(target.string() + ".tmp");
+    {
+        std::ofstream stream{temporary};
+        if (!stream) {
+            error = "не удалось записать проект: " + path;
+            return false;
+        }
+        stream << root.dump(2);
+        stream.flush();
+        if (!stream) {
+            error = "не удалось записать проект: " + path;
+            std::error_code remove_code;
+            std::filesystem::remove(temporary, remove_code);
+            return false;
+        }
     }
-    stream << root.dump(2);
+    std::error_code rename_code;
+    std::filesystem::rename(temporary, target, rename_code);
+    if (rename_code) {
+        // Запасной путь: копирование с перезаписью (переименование может
+        // быть недоступно на некоторых файловых системах).
+        std::error_code copy_code;
+        std::filesystem::copy_file(temporary, target,
+                                   std::filesystem::copy_options::overwrite_existing,
+                                   copy_code);
+        std::error_code remove_code;
+        std::filesystem::remove(temporary, remove_code);
+        if (copy_code) {
+            error = "не удалось сохранить проект: " + copy_code.message();
+            return false;
+        }
+    }
     return true;
 }
 
@@ -1587,14 +1881,49 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
         error = "файл не является проектом xrdtoolkit: " + path;
         return false;
     }
-    // Профиль открывается первым: состояние проекта относится к нему.
-    const std::string sample_path = root["sample_path"].asString();
-    if (!sample.loaded && !sample_path.empty() && sample_path != sample.path) {
-        if (!loadProfile(sample_path, error)) {
-            error = "профиль проекта не прочитан: " + error;
-            return false;
-        }
+    // Версия схемы проекта: читаются и старые проекты (xrdtoolkit/2),
+    // отсутствующие в них поля берутся из настроек по умолчанию.
+    const std::string schema = root["schema"].asString("xrdtoolkit/2");
+    if (schema != "xrdtoolkit/2" && schema != kProjectSchema) {
+        error = "неизвестная версия схемы проекта: " + schema;
+        return false;
     }
+    project_path_ = path;
+    project_root_ = root;
+    const std::filesystem::path project_file = xrd::existingPath(path);
+    const std::filesystem::path project_dir =
+        project_file.has_parent_path() ? project_file.parent_path()
+                                       : std::filesystem::path(".");
+
+    // Файл измерения: относительный путь отсчитывается от каталога проекта.
+    const std::string stored_path = root["sample_path"].asString();
+    if (stored_path.empty()) {
+        error = "в проекте не указан файл измерения: " + path;
+        return false;
+    }
+    const std::filesystem::path resolved = projectResolvedPath(stored_path, project_dir);
+    if (!projectFileExists(resolved)) {
+        // Отсутствующий файл называется поимённо; текущее состояние образца
+        // при этом не разрушается — ссылку можно восстановить.
+        MissingFile missing;
+        missing.role = "measurement";
+        missing.path = resolved.string();
+        sample.missing_files.push_back(missing);
+        error = "файл измерения не найден: " + resolved.string();
+        return false;
+    }
+    if (!loadProfile(resolved.string(), error)) {
+        error = "профиль проекта не прочитан: " + error;
+        return false;
+    }
+    return applyProjectState(root, project_dir, error);
+}
+
+bool Bridge::applyProjectState(const xrd::Json& root,
+                                const std::filesystem::path& project_dir,
+                                std::string& error) {
+    sample.missing_files.clear();
+    sample.load_warnings.clear();
     const std::string sample_label = root["sample_label"].asString();
     if (!sample_label.empty()) sample.label = sample_label;
     const xrd::Json& radiation = root["radiation"];
@@ -1603,8 +1932,11 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
         sample.radiation.mode = xrd::RadiationMode::FromHeader;
     } else if (mode == "single") {
         sample.radiation.mode = xrd::RadiationMode::Single;
-    } else if (mode == "doublet") {
+    } else if (mode == "doublet" || mode == "cu_doublet") {
+        // «doublet» — имя из старых проектов, «cu_doublet» — текущее.
         sample.radiation.mode = xrd::RadiationMode::CuDoublet;
+    } else if (mode == "cu_ka1") {
+        sample.radiation.mode = xrd::RadiationMode::CuKa1;
     } else {
         sample.radiation.mode = xrd::RadiationMode::Custom;
     }
@@ -1614,6 +1946,25 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
     if (radiation["header_lambda_A"].isNumber()) {
         sample.radiation.header_lambda_A = radiation["header_lambda_A"].asNumber(0.0);
         sample.radiation.has_header_lambda = sample.radiation.header_lambda_A > 0.0;
+    }
+
+    // Настройки сглаживания: окно задано в градусах, поэтому число точек
+    // пересчитывается по шагу сетки ВОССТАНОВЛЕННОГО образца.
+    const xrd::Json& denoise = root["denoise"];
+    if (!denoise.isNull()) {
+        denoise_options_.enabled = denoise["enabled"].asBool(denoise_options_.enabled);
+        denoise_options_.poly_order = denoise["poly_order"].asInt(denoise_options_.poly_order);
+        denoise_options_.window_points =
+            denoise["window_points"].asInt(denoise_options_.window_points);
+        const double width_deg = denoise["window_width_deg"].asNumber(0.0);
+        const double step = sample.x.size() > 1
+                                ? (sample.x.back() - sample.x.front()) /
+                                      static_cast<double>(sample.x.size() - 1)
+                                : 0.0;
+        if (width_deg > 0.0 && step > 0.0) {
+            denoise_options_.window_points = xrd::denoiseWindowPoints(
+                width_deg, step, denoise_options_.window_points);
+        }
     }
 
     const xrd::Json& background = root["background"];
@@ -1653,6 +2004,16 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
 
     const xrd::Json& analysis = root["analysis"];
     sample.weights_scheme = analysis["weights_scheme"].asString(sample.weights_scheme);
+    // Разрешённые параметры уточнения: флаг уточнения решёток.
+    sample.refine_cell = analysis["refine_cell"].asBool(sample.refine_cell);
+    // Маска поточечно: без неё набор точек анализа был бы другим.
+    const xrd::Json& mask_points = analysis["mask"];
+    if (mask_points.size() == sample.x.size() && !sample.x.empty()) {
+        sample.mask.assign(sample.x.size(), 1);
+        for (std::size_t i = 0; i < mask_points.size(); ++i) {
+            sample.mask[i] = mask_points.at(i).asBool(true) ? 1 : 0;
+        }
+    }
 
     sample.active.clear();
     const xrd::Json& active = root["active_phases"];
@@ -1691,11 +2052,111 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
         if (item["rir_source"].isString()) {
             phase.rir_source = item["rir_source"].asString();
         }
+        // Файл структуры: если он есть на диске, ссылка обновляется на
+        // найденный путь; если файла нет, он называется поимённо, а фаза
+        // остаётся восстановленной из данных проекта. Другая структура с
+        // похожим именем не подставляется.
+        const xrd::Json& cif_path = item["cif_path"];
+        std::filesystem::path cif;
+        if (cif_path.isString() && !cif_path.asString().empty()) {
+            cif = projectResolvedPath(cif_path.asString(), project_dir);
+        } else if (phase.source.rfind("cif:", 0) == 0) {
+            // Старый проект: путь абсолютный. В переносимом каталоге ищем
+            // файл с тем же именем — подмена другой структуры не происходит.
+            const std::string name =
+                std::filesystem::path(phase.source.substr(4)).filename().string();
+            const std::filesystem::path candidate = project_dir / name;
+            if (!name.empty() && projectFileExists(candidate)) cif = candidate;
+        }
+        if (!cif.empty()) {
+            if (projectFileExists(cif)) {
+                phase.source = "cif:" + cif.string();
+            } else {
+                MissingFile missing;
+                missing.role = "cif";
+                missing.path = cif.string();
+                missing.phase_id = phase.phase_id;
+                sample.missing_files.push_back(missing);
+                sample.load_warnings.push_back(
+                    "файл структуры не найден: " + cif.string() +
+                    " (фаза " + phase.phase_id +
+                    " восстановлена из данных проекта; ссылку можно восстановить)");
+            }
+        }
         model.label = phase.name.empty() ? phase.phase_id : phase.name;
         sample.active.push_back(model);
     }
+    syncPhaseVisibility();
     updateSpectrum();
+    // Фон и пики пересчитываются по восстановленным настройкам.
+    std::string recompute_error;
+    if (!recompute(recompute_error)) {
+        error = "состояние проекта восстановлено, но фон и пики не пересчитаны: " +
+                recompute_error;
+        return false;
+    }
     markStale("загружен проект");
+    return true;
+}
+
+bool Bridge::relinkMeasurement(const std::string& path, std::string& error) {
+    if (project_root_.isNull()) {
+        error = "проект не загружен: восстанавливать нечего";
+        return false;
+    }
+    if (!projectFileExists(xrd::existingPath(path))) {
+        error = "файл измерения не найден: " + path;
+        return false;
+    }
+    std::string load_error;
+    if (!loadProfile(path, load_error)) {
+        error = "файл измерения не прочитан: " + load_error;
+        return false;
+    }
+    const std::filesystem::path project_file = xrd::existingPath(project_path_);
+    const std::filesystem::path project_dir =
+        project_file.has_parent_path() ? project_file.parent_path()
+                                       : std::filesystem::path(".");
+    if (!applyProjectState(project_root_, project_dir, error)) return false;
+    // Ссылка восстановлена — недостающих файлов больше нет.
+    sample.missing_files.clear();
+    return true;
+}
+
+bool Bridge::relinkCif(const std::string& phase_id, const std::string& path,
+                       std::string& error) {
+    if (!projectFileExists(xrd::existingPath(path))) {
+        error = "файл структуры не найден: " + path;
+        return false;
+    }
+    PhaseModel model;
+    if (!loadCifReference(path, model, error)) return false;
+    bool found = false;
+    for (PhaseModel& active : sample.active) {
+        if (active.phase.phase_id != phase_id) continue;
+        active.phase.system = model.phase.system;
+        active.phase.cell = model.phase.cell;
+        active.phase.hkl = model.phase.hkl;
+        active.phase.reference_intensities = model.phase.reference_intensities;
+        active.phase.source = "cif:" + path;
+        if (model.phase.has_rir) {
+            active.phase.rir = model.phase.rir;
+            active.phase.has_rir = true;
+            active.phase.rir_source = model.phase.rir_source;
+        }
+        found = true;
+    }
+    if (!found) {
+        error = "фаза не найдена в активном наборе: " + phase_id;
+        return false;
+    }
+    std::vector<MissingFile> remaining;
+    for (const MissingFile& missing : sample.missing_files) {
+        if (missing.role == "cif" && missing.phase_id == phase_id) continue;
+        remaining.push_back(missing);
+    }
+    sample.missing_files = remaining;
+    markStale("восстановлена ссылка на структуру");
     return true;
 }
 

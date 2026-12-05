@@ -14,10 +14,12 @@
 #include "xrd/cli.hpp"
 
 #include "xrd/absorption.hpp"
+#include "xrd/analysis_service.hpp"
 #include "xrd/background.hpp"
 #include "xrd/cif.hpp"
 #include "xrd/crystal.hpp"
 #include "xrd/csv.hpp"
+#include "xrd/denoise.hpp"
 #include "xrd/reference.hpp"
 #include "xrd/spectrum.hpp"
 
@@ -112,6 +114,10 @@ void printCommandUsage(const std::string& command) {
         "  --min-prominence X      порог значимости (0.02)\n"
         "  --min-distance X        минимальное расстояние между пиками, ° (0.3)\n"
         "  --smooth-window N       окно сглаживания, точек (11)\n"
+        "  --smooth-window-deg X   окно сглаживания в градусах 2θ; число точек\n"
+        "                         пересчитывается по шагу сетки образца\n"
+        "  --no-smooth             сглаживание выключено: сигнал детекции —\n"
+        "                         исходный сигнал без фильтра\n"
         "  --smooth-poly N         порядок полинома сглаживания (3)\n"
         "  --wavelength A          длина волны, Å (из заголовка файла)\n";
   } else if (command == "cif") {
@@ -915,11 +921,30 @@ int commandPeaks(const Options& opts) {
     corrected[i] = profile.intensity[i] - background[i];
   }
 
-  const xrd::PeakConfig cfg = peakConfig(opts);
-  // Сигнал детекции — сглаженный исходный сигнал (фон в него не вычтен):
-  // так же, как в эталонном конвейере Python.
+  xrd::PeakConfig cfg = peakConfig(opts);
+  // Окно сглаживания можно задать в градусах 2θ — тогда число точек
+  // пересчитывается по шагу сетки образца (как в окне). По умолчанию окно
+  // задаётся в точках.
+  if (has(opts, "smooth-window-deg")) {
+    const double width_deg = optDouble(opts, "smooth-window-deg", 0.0);
+    const double step = profile.step_mean();
+    if (!(width_deg > 0.0) || !(step > 0.0)) {
+      reportError("не удалось пересчитать окно сглаживания в градусах",
+                  "окно: " + std::to_string(width_deg) + "°, шаг сетки: " +
+                      std::to_string(step) + "°");
+      return 1;
+    }
+    cfg.smoothing_window_points =
+        xrd::denoiseWindowPoints(width_deg, step, cfg.smoothing_window_points);
+  }
+  // Сглаживание — независимая операция: без него сигнал детекции равен
+  // исходному сигналу, а фон считается и вычитается как обычно.
+  const bool smooth_enabled = !has(opts, "no-smooth");
   const std::vector<double> detection =
-      xrd::savgolSmooth(profile.intensity, cfg.smoothing_window_points, cfg.smoothing_polyorder);
+      smooth_enabled
+          ? xrd::savgolSmooth(profile.intensity, cfg.smoothing_window_points,
+                               cfg.smoothing_polyorder)
+          : profile.intensity;
   const double wavelength = primaryWavelength(profile, opts);
   const std::vector<xrd::Peak> peaks = xrd::detectPeaks(
       profile.two_theta_deg, profile.intensity, corrected, detection, background, cfg, wavelength);
@@ -968,6 +993,19 @@ int commandPeaks(const Options& opts) {
   config.set("min_distance_deg", xrd::Json::number(cfg.min_distance_deg));
   config.set("smoothing_window_points", xrd::Json::integer(cfg.smoothing_window_points));
   config.set("smoothing_polyorder", xrd::Json::integer(cfg.smoothing_polyorder));
+  // Единицы окон показаны явно: окно сглаживания задано в точках, его
+  // угловой охват — в градусах 2θ; минимальное расстояние между пиками —
+  // в градусах 2θ.
+  config.set("smoothing_enabled", xrd::Json::boolean(smooth_enabled));
+  {
+    const double step = profile.step_mean();
+    config.set("step_deg", xrd::Json::number(step));
+    config.set("smoothing_window_deg",
+                xrd::Json::number(step > 0.0 ? step * cfg.smoothing_window_points : 0.0));
+    config.set("units", xrd::Json::string(
+        "smoothing_window_points — точки; smoothing_window_deg и min_distance_deg — "
+        "градусы 2θ; snip_window — градусы 2θ"));
+  }
   config.set("background_method", xrd::Json::string(bg.method));
   config.set("background_degree", xrd::Json::integer(bg.degree));
   config.set("wavelength_A", xrd::Json::number(wavelength));
@@ -1376,37 +1414,63 @@ int commandRefine(const Options& opts) {
   const bool has_window = has(opts, "mask-from") || has(opts, "mask-to");
   const double mask_from = optDouble(opts, "mask-from", -1e30);
   const double mask_to = optDouble(opts, "mask-to", 1e30);
-  std::vector<double> fit_x = profile.two_theta_deg;
-  std::vector<double> fit_y = profile.intensity;
-  std::vector<double> fit_background = background;
-  std::vector<double> fit_sigma;
-  if (has_sigma_column) fit_sigma = profile.sigma;
-  std::size_t n_total = fit_x.size();
+  const std::size_t n_total = profile.two_theta_deg.size();
+  std::vector<char> mask(n_total, 1);
   if (has_window) {
-    std::vector<double> mx, my, mb, ms;
-    for (std::size_t i = 0; i < fit_x.size(); ++i) {
-      if (fit_x[i] < mask_from || fit_x[i] > mask_to) continue;
-      mx.push_back(fit_x[i]);
-      my.push_back(fit_y[i]);
-      if (i < fit_background.size()) mb.push_back(fit_background[i]);
-      if (has_sigma_column && i < fit_sigma.size()) ms.push_back(fit_sigma[i]);
+    for (std::size_t i = 0; i < n_total; ++i) {
+      if (profile.two_theta_deg[i] < mask_from || profile.two_theta_deg[i] > mask_to) {
+        mask[i] = 0;
+      }
     }
-    fit_x = mx;
-    fit_y = my;
-    fit_background.resize(fit_y.size(), 0.0);
-    fit_background = mb;
-    fit_sigma = ms;
   }
-  if (fit_x.size() < 2) {
-    reportError("после окна 2θ осталось слишком мало точек профиля",
-                "точек: " + std::to_string(fit_x.size()));
+
+  // Расчёт идёт через тот же прикладной сервис, что и нативное окно:
+  // один фон, одна маска, один спектр, одна подгонка — поэтому числа
+  // командной строки и окна совпадают, а не «сходятся».
+  xrd::FitInput fit_input;
+  fit_input.sample_id = input;
+  fit_input.profile_id = input;
+  fit_input.source_path = input;
+  fit_input.x = profile.two_theta_deg;
+  fit_input.y = profile.intensity;
+  fit_input.background = background;
+  fit_input.background_offset.assign(n_total, 0.0);
+  fit_input.mask = mask;
+  if (has_sigma_column) {
+    fit_input.sigma = profile.sigma;
+    fit_input.has_sigma = true;
+  }
+  fit_input.weights.assign(n_total, 1.0);
+  fit_input.spectrum = engineSpectrum(profile, opts);
+  fit_input.config = cfg;
+  fit_input.intensity_source = xrd::IntensitySource::Raw;
+  fit_input.weights_scheme = cfg.weights_scheme;
+
+  std::vector<xrd::PhaseModel> phase_models;
+  phase_models.reserve(phases.size());
+  for (const xrd::ReferencePhase& phase : phases) {
+    xrd::PhaseModel model;
+    model.phase = phase;
+    model.label = phase.name.empty() ? phase.phase_id : phase.name;
+    phase_models.push_back(model);
+  }
+  xrd::RefinementOptions refine_options;
+  refine_options.config = cfg;
+  refine_options.quantify = false;   // количественный анализ считается ниже отдельно
+  const xrd::AnalysisService service;
+  const xrd::ProfileComputation computation =
+      service.compute_profile(fit_input, phase_models, refine_options);
+  if (!computation.ok()) {
+    reportError("уточнение не выполнено", computation.error);
     return 1;
   }
-  const std::size_t n_selected = fit_x.size();
-
-  const xrd::RefineResult result =
-      xrd::refinePattern(fit_x, fit_y, phases, engineSpectrum(profile, opts), cfg,
-                         has_sigma_column ? &fit_sigma : nullptr, &fit_background);
+  const xrd::RefineResult& result = computation.refinement;
+  const std::size_t n_selected = computation.n_selected();
+  if (n_selected < 2) {
+    reportError("после окна 2θ осталось слишком мало точек профиля",
+                "точек: " + std::to_string(n_selected));
+    return 1;
+  }
 
   xrd::Json root = envelope("refinement");
   root.set("method", xrd::Json::string(cfg.method));
@@ -1690,6 +1754,7 @@ int commandRefine(const Options& opts) {
     fit_input.background = background;
     fit_input.background_offset.assign(profile.intensity.size(), 0.0);
     fit_input.weights.assign(profile.intensity.size(), 1.0);
+    fit_input.mask = mask;
     fit_input.spectrum = engineSpectrum(profile, opts);
     fit_input.config = cfg;
     fit_input.intensity_source = xrd::IntensitySource::Raw;
@@ -1701,6 +1766,8 @@ int commandRefine(const Options& opts) {
     fit_input.peaks = xrd::detectPeaks(
         profile.two_theta_deg, profile.intensity, profile.intensity, detection,
         background, peak_cfg, primaryWavelength(profile, opts));
+    // Свойства фаз считаются по тому же срезу, что и сама подгонка.
+    const xrd::FitInput sliced_input = xrd::sliceFitInput(fit_input);
     std::vector<xrd::PhaseMassFraction> masses;
     for (const xrd::PhaseQuantity& quantity : quant.phases) {
       xrd::PhaseMassFraction mass;
@@ -1712,7 +1779,7 @@ int commandRefine(const Options& opts) {
       masses.push_back(mass);
     }
     const std::vector<xrd::PhaseProperties> properties =
-        xrd::ranking::phaseProperties(fit_input, phases, result, masses);
+        xrd::ranking::phaseProperties(sliced_input, phases, result, masses);
     xrd::Json properties_json = xrd::Json::array();
     for (const xrd::PhaseProperties& props : properties) {
       xrd::Json entry = xrd::Json::object();
@@ -1790,6 +1857,42 @@ int commandRefine(const Options& opts) {
   root.set("background_intensity", numberArray(result.background));
   root.set("calculated_intensity", numberArray(result.calculated));
   root.set("residual", numberArray(result.residual));
+
+  // Блок профиля — тот же, что пишет отчёт окна: полная сетка образца,
+  // исходный сигнал, фон, наблюдаемый сигнал в шкале расчёта, полный
+  // расчёт и остаток. Точки вне маски помечаются null. По этому блоку
+  // сравниваются ЧИСЛЕННЫЕ массивы окна и командной строки.
+  {
+    xrd::Json profile_json = xrd::Json::object();
+    profile_json.set("two_theta_deg", numberArray(computation.x));
+    profile_json.set("raw", numberArray(computation.raw));
+    profile_json.set("background", numberArray(computation.background));
+    profile_json.set("observed", numberArray(computation.observed));
+    profile_json.set("calculated", numberArray(computation.calculated));
+    profile_json.set("phase_sum", numberArray(computation.phase_sum));
+    profile_json.set("residual", numberArray(computation.residual));
+    xrd::Json mask_json = xrd::Json::array();
+    for (const char flag : computation.mask) {
+      mask_json.push(xrd::Json::boolean(flag != 0));
+    }
+    profile_json.set("mask", mask_json);
+    profile_json.set("note", xrd::Json::string(
+        "остаток = observed − calculated; точки вне маски помечены null; "
+        "в шкале R-факторов наблюдаемый профиль равен observed + background_offset"));
+    root.set("profile", profile_json);
+  }
+
+  // Тождество остатка проверяется самим ядром: расхождение с допуском
+  // 1e-9 означало бы, что фон и фазовые вклады собраны не из одного
+  // результата расчёта.
+  {
+    std::string identity_reason;
+    if (!xrd::checkResidualIdentity(computation, identity_reason)) {
+      reportError("тождество остатка нарушено", identity_reason);
+      return 1;
+    }
+    root.set("residual_identity", xrd::Json::boolean(true));
+  }
 
   if (!emitJson(opts, root)) return 1;
 

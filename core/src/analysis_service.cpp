@@ -20,44 +20,45 @@
 
 #include "xrd/analysis_service.hpp"
 
+#include "xrd/ranking.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <limits>
 #include <utility>
 
 namespace xrd {
 namespace {
 
-/// Срез входа подгонки по маске: сигнал за вычетом применённого фона.
-///
-/// Фон вычитается здесь, а не внутри движка, — чтобы refine() и
-/// rank_candidates() получали буквально один и тот же сигнал.
-struct FitSlice {
-    std::vector<double> x;       ///< углы 2θ выбранных точек, °
-    std::vector<double> y;       ///< сигнал за вычетом фона
-    std::vector<double> sigma;   ///< неопределённости выбранных точек
-    bool has_sigma = false;      ///< пригодна ли модель неопределённостей
-};
+/// Значение массива по индексу (вне массива — ноль).
+double at(const std::vector<double>& values, std::size_t index) {
+    return index < values.size() ? values[index] : 0.0;
+}
 
-/// Срез FitInput по маске с вычитанием применённого фона.
-FitSlice sliceForFit(const FitInput& input) {
-    FitSlice slice;
-    const std::size_t n = input.x.size();
-    slice.x.reserve(n);
-    slice.y.reserve(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        if (i < input.mask.size() && input.mask[i] == 0) continue;
-        slice.x.push_back(input.x[i]);
-        double value = input.y[i];
-        if (i < input.background.size()) value -= input.background[i];
-        slice.y.push_back(value);
-        if (input.has_sigma && i < input.sigma.size()) {
-            slice.sigma.push_back(input.sigma[i]);
+/// Тот же массив, развёрнутый на полную сетку.
+///
+/// Маскированные точки помечаются NaN: они не входят ни в остаток, ни в
+/// метрики, но остаются на общей сетке, чтобы график и отчёт показывали
+/// общий масштаб профиля.
+std::vector<double> expandToFullGrid(const std::vector<double>& values,
+                                      const std::vector<double>& full_x,
+                                      const std::vector<std::size_t>& source_index) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    std::vector<double> out(full_x.size(), nan);
+    if (values.empty()) return out;
+    if (source_index.size() != values.size()) {
+        // Срез без маски: точки идут подряд.
+        for (std::size_t i = 0; i < values.size() && i < full_x.size(); ++i) {
+            out[i] = values[i];
         }
+        return out;
     }
-    slice.has_sigma = input.has_sigma && slice.sigma.size() == slice.y.size();
-    if (!slice.has_sigma) slice.sigma.clear();
-    return slice;
+    for (std::size_t j = 0; j < values.size() && j < source_index.size(); ++j) {
+        const std::size_t index = source_index[j];
+        if (index < out.size()) out[index] = values[j];
+    }
+    return out;
 }
 
 /// Эталонные фазы ядра из моделей фаз прикладного слоя.
@@ -142,6 +143,84 @@ double primaryWavelength(const std::vector<SpectrumComponent>& spectrum) {
 }  // namespace
 
 // --- Типы входа подгонки -----------------------------------------------------
+
+FitInput sliceFitInput(const FitInput& input) {
+    FitInput out;
+    out.sample_id = input.sample_id;
+    out.profile_id = input.profile_id;
+    out.source_path = input.source_path;
+    out.settings_revision = input.settings_revision;
+    out.spectrum = input.spectrum;
+    out.peaks = input.peaks;
+    out.config = input.config;
+    out.intensity_source = input.intensity_source;
+    out.weights_scheme = input.weights_scheme;
+    const std::size_t n = input.x.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        if (i < input.mask.size() && input.mask[i] == 0) continue;
+        out.x.push_back(input.x[i]);
+        out.y.push_back(at(input.y, i));
+        if (!input.background.empty()) out.background.push_back(at(input.background, i));
+        if (!input.background_offset.empty()) {
+            out.background_offset.push_back(at(input.background_offset, i));
+        }
+        if (input.has_sigma) out.sigma.push_back(at(input.sigma, i));
+        if (!input.weights.empty()) out.weights.push_back(at(input.weights, i));
+        out.source_index.push_back(i);
+    }
+    out.has_sigma = input.has_sigma && out.sigma.size() == out.y.size();
+    if (!out.has_sigma) out.sigma.clear();
+    if (!input.weights.empty() && out.weights.size() != out.y.size()) out.weights.clear();
+    return out;
+}
+
+std::size_t ProfileComputation::n_selected() const noexcept {
+    if (mask.empty()) return x.size();
+    std::size_t count = 0;
+    for (std::size_t i = 0; i < x.size() && i < mask.size(); ++i) {
+        if (mask[i] != 0) ++count;
+    }
+    return count;
+}
+
+bool checkResidualIdentity(const ProfileComputation& computation, std::string& reason,
+                            double tolerance) {
+    reason.clear();
+    if (!computation.ok()) {
+        reason = "расчёт не выполнен: " + computation.error;
+        return false;
+    }
+    const std::size_t n = computation.size();
+    if (computation.raw.size() != n || computation.background.size() != n ||
+        computation.calculated.size() != n || computation.phase_sum.size() != n ||
+        computation.residual.size() != n) {
+        reason = "массивы результата разной длины: расчёт собран не полностью";
+        return false;
+    }
+    double worst = 0.0;
+    std::size_t worst_index = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (!std::isfinite(computation.residual[i])) continue;
+        const double direct = computation.raw[i] -
+                              (computation.background[i] + computation.phase_sum[i]);
+        const double staged = (computation.raw[i] - computation.background[i]) -
+                              computation.phase_sum[i];
+        const double scale = 1.0 + std::fabs(computation.raw[i]);
+        const double error = std::max(std::fabs(direct - computation.residual[i]),
+                                      std::fabs(staged - computation.residual[i]));
+        if (error / scale > worst) {
+            worst = error / scale;
+            worst_index = i;
+        }
+    }
+    if (worst > tolerance) {
+        reason = "тождество остатка нарушено в точке " +
+                 std::to_string(worst_index) + ": расхождение " +
+                 std::to_string(worst) + " (допуск " + std::to_string(tolerance) + ")";
+        return false;
+    }
+    return true;
+}
 
 std::size_t FitInput::n_selected() const noexcept {
     if (mask.empty()) return x.size();
@@ -334,32 +413,121 @@ TheoryResult AnalysisService::calculate_theory(const TheoryRequest& request) con
     return xrd::calculateTheory(request);
 }
 
+ProfileComputation AnalysisService::compute_profile(
+    const FitInput& input,
+    const std::vector<PhaseModel>& active_phases,
+    const RefinementOptions& options) const {
+    ProfileComputation computation;
+    computation.sample_id = input.sample_id;
+    computation.profile_id = input.profile_id;
+    computation.source_path = input.source_path;
+    computation.settings_revision = input.settings_revision;
+    std::string reason;
+    if (!input.check(reason)) {
+        computation.error = reason;
+        return computation;
+    }
+    if (active_phases.empty()) {
+        computation.error = "не выбрано ни одной активной фазы";
+        return computation;
+    }
+
+    // Срез по маске — тот же для уточнения и для оценки кандидатов.
+    const FitInput slice = sliceFitInput(input);
+    const std::vector<ReferencePhase> phases = toReferencePhases(active_phases);
+    const RefineConfig config = configWithWeights(options.config, input);
+    const std::vector<double>* sigma =
+        (slice.has_sigma && slice.sigma.size() == slice.y.size()) ? &slice.sigma : nullptr;
+    // Фон входит в модель уточнения (background), а вычтенный на
+    // предобработке фон (background_offset) возвращает масштаб R-факторов.
+    // Так считают и окно, и командная строка.
+    const std::vector<double>* background =
+        (!slice.background.empty() && slice.background.size() == slice.y.size())
+            ? &slice.background
+            : nullptr;
+    const std::vector<double>* background_offset =
+        (!slice.background_offset.empty() && slice.background_offset.size() == slice.y.size())
+            ? &slice.background_offset
+            : nullptr;
+    try {
+        computation.refinement = refinePattern(slice.x, slice.y, phases, slice.spectrum,
+                                               config, sigma, background, background_offset);
+    } catch (const std::exception& error) {
+        computation.error = error.what();
+        return computation;
+    }
+
+    // --- восстановление полной сетки ---------------------------------------
+    const std::vector<double>& full_x = input.x;
+    computation.x = full_x;
+    computation.mask = input.mask;
+    if (computation.mask.empty()) computation.mask.assign(full_x.size(), 1);
+
+    // Исходный сигнал: наблюдаемый в шкале расчёта плюс вычтенный фон.
+    std::vector<double> raw_full(full_x.size(), 0.0);
+    for (std::size_t i = 0; i < full_x.size(); ++i) {
+        const double observed = at(input.y, i);
+        const double offset = at(input.background_offset, i);
+        raw_full[i] = (input.intensity_source == IntensitySource::BackgroundSubtracted)
+                          ? observed + offset
+                          : observed;
+    }
+    computation.raw = expandToFullGrid(raw_full, full_x, slice.source_index);
+
+    // Фон образца: модельный фон плюс вычтенный на предобработке.
+    std::vector<double> background_full(full_x.size(), 0.0);
+    for (std::size_t i = 0; i < full_x.size(); ++i) {
+        background_full[i] = at(input.background, i) + at(input.background_offset, i);
+    }
+    computation.background = expandToFullGrid(background_full, full_x, slice.source_index);
+
+    computation.observed = expandToFullGrid(input.y, full_x, slice.source_index);
+    computation.calculated =
+        expandToFullGrid(computation.refinement.calculated, full_x, slice.source_index);
+    computation.residual =
+        expandToFullGrid(computation.refinement.residual, full_x, slice.source_index);
+
+    // Сумма фазовых вкладов: полный расчёт минус фон, вошедший в модель.
+    // В режиме «фон вычтен» в модель фона входит ноль, поэтому фазовая
+    // сумма равна полному расчёту.
+    std::vector<double> model_background_full(full_x.size(), 0.0);
+    for (std::size_t i = 0; i < slice.source_index.size(); ++i) {
+        const std::size_t index = slice.source_index[i];
+        if (index >= model_background_full.size()) continue;
+        model_background_full[index] = at(computation.refinement.background, i);
+    }
+    std::vector<double> phase_sum_full(full_x.size(), 0.0);
+    for (std::size_t i = 0; i < full_x.size(); ++i) {
+        const double calculated = computation.calculated[i];
+        if (!std::isfinite(calculated)) continue;
+        phase_sum_full[i] = calculated - model_background_full[i];
+    }
+    computation.phase_sum = expandToFullGrid(phase_sum_full, full_x, slice.source_index);
+
+    computation.metrics = computation.refinement.metrics;
+    computation.has_metrics = true;
+    for (const PhaseModel& model : active_phases) {
+        computation.phase_ids.push_back(model.phase_id());
+    }
+    return computation;
+}
+
 RefinementResult AnalysisService::refine(const FitInput& input,
                                          const std::vector<PhaseModel>& active_phases,
                                          const RefinementOptions& options) const {
     RefinementResult result;
-    std::string reason;
-    if (!input.check(reason)) {
-        result.error = reason;
+    // Уточнение идёт через единый результат расчёта: тот же путь, что и в
+    // окне, и тот же, что в командной строке.
+    const ProfileComputation computation =
+        compute_profile(input, active_phases, options);
+    if (!computation.ok()) {
+        result.error = computation.error;
         return result;
     }
-    if (active_phases.empty()) {
-        result.error = "не выбрано ни одной активной фазы";
-        return result;
-    }
-    const FitSlice slice = sliceForFit(input);
-    const std::vector<ReferencePhase> phases = toReferencePhases(active_phases);
-    const RefineConfig config = configWithWeights(options.config, input);
-    const std::vector<double>* sigma = slice.has_sigma ? &slice.sigma : nullptr;
-    try {
-        result.refinement =
-            refinePattern(slice.x, slice.y, phases, input.spectrum, config, sigma);
-    } catch (const std::exception& error) {
-        result.error = error.what();
-        return result;
-    }
+    result.refinement = computation.refinement;
     if (options.quantify) {
         try {
+            const std::vector<ReferencePhase> phases = toReferencePhases(active_phases);
             result.quantification = quantifyPhases(phases, result.refinement.phases);
             result.has_quantification = true;
         } catch (const std::exception& error) {
@@ -391,16 +559,29 @@ RankingResult AnalysisService::rank_candidates(const FitInput& input,
     }
     const std::vector<ReferencePhase> active = toReferencePhases(active_phases);
 
-    // Тот же срез и та же подгонка, что и в refine(): Rwp кандидатов измеряется
-    // в той же шкале, что и Rwp уточнения.
-    const FitSlice slice = sliceForFit(input);
+    // Тот же срез, тот же фон и та же подгонка, что и в refine(): Rwp
+    // кандидатов измеряется в той же шкале, что и Rwp уточнения.
+    const FitInput slice = sliceFitInput(input);
     const RefineConfig config = configWithWeights(options.config, input);
-    const std::vector<double>* sigma = slice.has_sigma ? &slice.sigma : nullptr;
+    const std::vector<double>* sigma =
+        (slice.has_sigma && slice.sigma.size() == slice.y.size()) ? &slice.sigma : nullptr;
+    xrd::TrialOptions trial;
+    if (!slice.background.empty() && slice.background.size() == slice.y.size()) {
+        trial.background = &slice.background;
+    }
+    if (!slice.background_offset.empty() &&
+        slice.background_offset.size() == slice.y.size()) {
+        trial.background_offset = &slice.background_offset;
+    }
+    if (!slice.peaks.empty()) trial.observed_peaks = &slice.peaks;
+    if (!slice.weights.empty() && slice.weights.size() == slice.y.size()) {
+        trial.weights = &slice.weights;
+    }
     try {
-        result.candidates = rankCandidates(
-            slice.x, slice.y, active, candidate_phases, input.spectrum, config, sigma,
+        result.candidates = xrd::ranking::rankCandidates(
+            slice.x, slice.y, active, candidate_phases, slice.spectrum, config, sigma,
             ranking.min_delta_rwp_percent_points, ranking.min_exclusive_matches,
-            &result.unmatched_ref, &result.unmatched_obs);
+            &result.unmatched_ref, &result.unmatched_obs, trial);
     } catch (const std::exception& error) {
         result.error = error.what();
         return result;

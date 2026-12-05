@@ -16,11 +16,14 @@
 // окне и в отчёте.
 
 #include <cstddef>
+#include <filesystem>
 #include <string>
 #include <vector>
 
+#include "xrd/analysis_service.hpp"
 #include "xrd/background.hpp"
 #include "xrd/denoise.hpp"
+#include "xrd/json.hpp"
 #include "xrd/engine.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
@@ -95,6 +98,18 @@ struct PhaseDiagnostics {
     double quantifiable = -1.0;     ///< доля сильных линий, подтверждённых пиками (<0 — неизвестно)
 };
 
+/// Файл проекта, которого нет на диске.
+///
+/// Проект открывается даже без внешних файлов: недостающие файлы
+/// перечисляются поимённо (роль и путь), и ссылку на них можно восстановить
+/// (Bridge::relinkMeasurement, Bridge::relinkCif). Отсутствующая структура
+/// НЕ подменяется другой записью с похожим именем.
+struct MissingFile {
+    std::string role;      ///< measurement | cif
+    std::string path;      ///< путь, указанный в проекте
+    std::string phase_id;  ///< фаза, для которой нужен CIF (пусто — общий файл)
+};
+
 /// Профиль образца со всем, что вычислено по нему.
 /// Состояние ручных правок, сохранённое для отмены.
 struct UndoState {
@@ -132,6 +147,12 @@ struct Sample {
     std::vector<ManualPeak> manual_peaks;   ///< ручные пики
     std::vector<PeakWidth> peak_widths;     ///< ручные значения FWHM
     std::vector<PhaseModel> active;   ///< принятые фазы
+    /// Видимость фаз в легенде графика: ТОЛЬКО показ.
+    ///
+    /// Скрытие фазы в легенде не меняет ни расчёт, ни экспорт: суммарный
+    /// профиль и остаток остаются прежними. Удаление фазы из модели, напротив,
+    /// меняет расчёт.
+    std::vector<char> phase_visible;
     std::vector<PhaseModel> candidates_pool;   ///< кандидаты (база эталонов)
     std::vector<std::size_t> preselected;      ///< отобранные для оценки индексы пула
     std::vector<xrd::CandidateEvaluation> candidates;   ///< оценка кандидатов
@@ -140,6 +161,16 @@ struct Sample {
     std::vector<std::vector<xrd::UnmatchedObs>> unmatched_obs;
     bool has_refinement = false;
     xrd::RefineResult refinement;
+    /// ЕДИНЫЙ результат профильного расчёта.
+    ///
+    /// График, метрики, оценка кандидатов и экспорт читают именно его:
+    /// это полная сетка образца с исходным сигналом, фоном, маской,
+    /// наблюдаемым сигналом, полным расчётом, суммой фазовых вкладов и
+    /// остатком. Вертикальный сдвиг кривой, масштаб окна и скрытие фазы в
+    /// легенде меняют только показ и не трогают эти массивы.
+    xrd::ProfileComputation computation;
+    /// Результат расчёта посчитан и применим к текущему состоянию.
+    bool has_computation = false;
     /// Свойства активных фаз (ячейка, объём, определимость, вклад, доля).
     std::vector<xrd::PhaseProperties> properties;
     bool has_quantification = false;         ///< выполнен ли количественный анализ
@@ -153,6 +184,11 @@ struct Sample {
     std::string boundary = "clamp";
     double min_delta_rwp_percent_points = 1.0;  ///< порог улучшения Rwp для рекомендации, п.п.
     int min_exclusive_matches = 2;              ///< минимум уникальных совпадений для рекомендации
+    /// Файлы проекта, которых нет на диске (поимённо).
+    std::vector<MissingFile> missing_files;
+    /// Предупреждения при загрузке проекта (например, «структура не найдена,
+    /// фаза восстановлена из данных проекта»).
+    std::vector<std::string> load_warnings;
     // --- устаревание результатов ---
     bool refinement_stale = false;   ///< уточнение не соответствует текущему состоянию
     bool candidates_stale = false;   ///< оценка кандидатов не соответствует состоянию
@@ -166,6 +202,32 @@ struct Sample {
 /// преобразований не зависят. Проверяется отдельной проверкой.
 std::vector<double> differenceCurveForDisplay(const std::vector<double>& residual,
                                               double scale, double offset);
+
+/// Снимок состояния образца, для которого запущена фоновая задача.
+///
+/// Снимок снимается в потоке окна ДО запуска фоновой задачи, а ответ
+/// применяется только если к этому моменту состояние не изменилось: тот же
+/// образец (sample_id) и та же ревизия настроек (revision). Иначе ответ
+/// поздней задачи был бы применён к другому образцу или к устаревшим
+/// настройкам.
+struct TaskRequest {
+    /// Идентификатор образца, для которого запущен расчёт.
+    std::string sample_id;
+    /// Ревизия настроек на момент запуска.
+    unsigned long long revision = 0;
+    /// Снимок состояния измерения (полная сетка, маска, фон, спектр, веса).
+    xrd::FitInput input;
+    /// Активные фазы на момент запуска.
+    std::vector<PhaseModel> active;
+    /// Кандидаты к оценке (для задачи ранжирования).
+    std::vector<PhaseModel> candidates;
+    /// Индексы кандидатов в пуле образца (для задачи ранжирования).
+    std::vector<std::size_t> subset;
+    /// Пороги решения при ранжировании.
+    xrd::RankingPolicy policy;
+    /// Конфигурация уточнения на момент запуска.
+    xrd::RefineConfig config;
+};
 
 /// Обёртка над ядром: состояние образца и операции над ним.
 class Bridge {
@@ -230,9 +292,54 @@ public:
     /// @param phase_id идентификатор снимаемой фазы
     /// @param error    сообщение об ошибке
     bool removePhase(const std::string& phase_id, std::string& error);
+    /// Готовит снимок состояния для фонового уточнения.
+    ///
+    /// Снимок снимается в потоке окна; сам расчёт идёт в фоновой задаче, а
+    /// ответ применяется через applyRefinement() — только если состояние
+    /// образца не изменилось.
+    bool prepareRefine(TaskRequest& request, std::string& error) const;
+    /// Множество кандидатов, к которым применяется оценка.
+    enum class RankScope {
+        Preselected,  ///< отобранные пользователем (а если их нет — все)
+        All,          ///< все кандидаты пула
+        OnePhase,     ///< один кандидат по идентификатору фазы
+    };
+    /// Готовит снимок состояния для фоновой оценки кандидатов.
+    bool prepareRank(TaskRequest& request, RankScope scope,
+                     const std::string& phase_id, std::string& error) const;
+    /// Применяет результат уточнения: только если он посчитан для текущего
+    /// образца и текущей ревизии настроек.
+    bool applyRefinement(const TaskRequest& request,
+                         const xrd::ProfileComputation& computation,
+                         std::string& error);
+    /// Применяет результат оценки кандидатов: только если он посчитан для
+    /// текущего образца и текущей ревизии настроек.
+    bool applyRanking(const TaskRequest& request, const xrd::RankingSession& session,
+                      std::string& error);
+    /// Считает оценку кандидатов по снимку состояния, не меняя образец.
+    ///
+    /// Расчёт безопасно выполнять в фоновой задаче: состояние образца не
+    /// читается и не меняется — используется только снимок.
+    xrd::RankingSession computeRanking(const TaskRequest& request) const;
+    /// Считает уточнение по снимку состояния, не меняя образец.
+    ///
+    /// Расчёт безопасно выполнять в фоновой задаче: состояние образца не
+    /// читается и не меняется — используется только снимок.
+    xrd::ProfileComputation computeRefinement(const TaskRequest& request) const;
+    /// Приводит видимость фаз в легенде к составу активного набора.
+    ///
+    /// Видимость — только показ: ни расчёт, ни экспорт от неё не зависят.
+    void syncPhaseVisibility();
     /// Состояние измерения для подгонки: одно и то же для пробной оценки
     /// кандидатов и для итогового уточнения.
+    ///
+    /// Вход строится на ПОЛНОЙ сетке образца, с маской; срез по маске делает
+    /// ядро (xrd::sliceFitInput). Так вход у окна и у командной строки
+    /// устроен одинаково.
     xrd::FitInput fitInput() const;
+    /// Срез состояния измерения по маске — то, что идёт в пробную подгонку
+    /// кандидатов.
+    xrd::FitInput slicedFitInput() const;
     /// Пороги решения при ранжировании (из состояния образца).
     xrd::RankingPolicy rankingPolicy() const;
     /// Актуально ли состояние образца (идентификатор и ревизия настроек).
@@ -289,9 +396,28 @@ public:
     /// Маска точек по диапазону 2θ (пустой диапазон — маска выключена).
     void setMaskRange(bool enabled, double from_deg, double to_deg);
     /// Сохраняет состояние образца в файл проекта (JSON).
+    ///
+    /// Запись атомарная: сначала во временный файл рядом, затем
+    /// переименование. Неудачное сохранение оставляет предыдущую рабочую
+    /// версию проекта доступной.
     bool saveProject(const std::string& path, std::string& error) const;
     /// Загружает состояние образца из файла проекта (JSON).
+    ///
+    /// Читаются проекты версии xrdtoolkit/3 и более ранние (xrdtoolkit/2):
+    /// отсутствующие в старом проекте поля берутся из настроек по умолчанию.
+    /// Недостающие внешние файлы перечисляются в sample.missing_files
+    /// поимённо; структура при этом НЕ подменяется другой записью.
     bool loadProject(const std::string& path, std::string& error);
+    /// Восстанавливает ссылку на файл измерения: измерение читается заново,
+    /// а сохранённые настройки проекта применяются к нему.
+    bool relinkMeasurement(const std::string& path, std::string& error);
+    /// Восстанавливает ссылку на структуру (CIF) активной фазы.
+    ///
+    /// Фаза получает ячейку и отражения из указанного CIF; идентификатор
+    /// фазы сохраняется, поэтому подмена структуры «похожим именем» не
+    /// происходит.
+    bool relinkCif(const std::string& phase_id, const std::string& path,
+                   std::string& error);
     /// Дополняет фазы коэффициентом рассеяния из загруженной базы эталонов.
     /// Источник указывается тот, что записан в базе; если источник в базе не
     /// указан, он не выдумывается — остаётся пустым.
@@ -302,8 +428,19 @@ public:
     xrd::DenoiseOptions denoise_options_;
     /// История ручных правок: опорные точки, пики и их ширины.
     std::vector<UndoState> undo_states_;
+    /// Путь загруженного проекта и его содержимое: по ним ссылка на
+    /// отсутствующий файл восстанавливается без повторного открытия проекта.
+    std::string project_path_;
+    xrd::Json project_root_;
 
 private:
+    /// Применяет состояние проекта к уже загруженному образцу.
+    ///
+    /// Отдельно от чтения файла проекта: так же восстанавливается ссылка на
+    /// отсутствующий файл измерения — состояние применяется повторно.
+    bool applyProjectState(const xrd::Json& root,
+                           const std::filesystem::path& project_dir,
+                           std::string& error);
     /// Конфигурация уточнения — одна и та же для пробной и итоговой подгонки.
     xrd::RefineConfig makeRefineConfig() const;
     /// Эталонные фазы активного набора.
