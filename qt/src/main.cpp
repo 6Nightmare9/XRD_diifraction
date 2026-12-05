@@ -87,8 +87,9 @@ int selfTest(const Options& options) {
                   << ", Rwp = " << bridge.sample.refinement.metrics.Rwp
                   << ", RMSE = " << bridge.sample.refinement.metrics.RMSE << "\n";
         if (!bridge.sample.refinement.metrics.chi2_reason.empty()) {
-            std::cout << "χ²: недоступно — "
-                      << bridge.sample.refinement.metrics.chi2_reason << "\n";
+            // Причина уже начинается со слова «Недоступно» — так она выглядит
+            // и в отчёте, и в окне.
+            std::cout << "χ²: " << bridge.sample.refinement.metrics.chi2_reason << "\n";
         }
         // Массовые доли (Хилл–Хоуард по коэффициенту рассеяния I/Ic).
         if (bridge.sample.has_quantification) {

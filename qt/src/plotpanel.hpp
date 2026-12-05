@@ -50,6 +50,15 @@ public:
     EditMode editMode() const { return mode_; }
     /// Включает показ разностной кривой.
     void setDifferenceVisible(bool visible);
+    /// Вертикальный масштаб разностной кривой (только для показа).
+    void setDifferenceScale(double scale);
+    double differenceScale() const;
+    /// Вертикальное смещение разностной кривой (только для показа).
+    ///
+    /// Смещение и масштаб применяются к отрисовке: экспортируемые остатки и
+    /// метрики от них не зависят.
+    void setDifferenceOffset(double offset);
+    double differenceOffset() const;
     /// Показать или скрыть кривую остатка ΔI = Iнабл − Iрасч на графике.
     ///
     /// Кривая рисуется на собственной оси справа; на расчёт и экспорт не влияет.
@@ -126,6 +135,11 @@ private:
     QChartView* difference_view_ = nullptr;
     QChart* difference_chart_ = nullptr;
     QLineSeries* difference_ = nullptr;
+    QLineSeries* difference_zero_ = nullptr;   ///< нулевая линия разностной кривой
+    QValueAxis* difference_axis_x_ = nullptr;
+    QValueAxis* difference_axis_y_ = nullptr;
+    double difference_scale_ = 1.0;    ///< масштаб показа разностной кривой
+    double difference_offset_ = 0.0;   ///< смещение показа разностной кривой
 
     EditMode mode_ = EditMode::None;
     int drag_anchor_ = -1;

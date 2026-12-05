@@ -146,22 +146,40 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     anchors_->attachAxis(axis_x_);
     anchors_->attachAxis(axis_y_);
 
-    // Разностная кривая — отдельный график под основным.
+    // Разностная кривая — отдельный график под основным (как в Jana2006):
+    // своя ось, нулевая линия и симметричный диапазон по остатку.
     difference_view_ = new QChartView(parent);
     difference_chart_ = new QChart();
     difference_chart_->setAnimationOptions(QChart::NoAnimation);
     difference_chart_->setTheme(QChart::ChartThemeLight);
     difference_view_->setChart(difference_chart_);
     difference_view_->setRenderHint(QPainter::Antialiasing);
-    difference_chart_->addAxis(new QValueAxis(), Qt::AlignBottom);
-    difference_chart_->addAxis(new QValueAxis(), Qt::AlignLeft);
+    difference_axis_x_ = new QValueAxis();
+    difference_axis_x_->setTitleText("2θ, °");
+    difference_axis_y_ = new QValueAxis();
+    difference_axis_y_->setTitleText("ΔI, counts (пунктир — нуль)");
+    // Легенда в узкой панели съедает место под график и оставляет подписи осей
+    // нечитаемыми: пояснение перенесено в заголовок вертикальной оси.
+    difference_chart_->setMargins(QMargins(2, 2, 2, 2));
+    difference_chart_->legend()->setVisible(false);
+    difference_chart_->addAxis(difference_axis_x_, Qt::AlignBottom);
+    difference_chart_->addAxis(difference_axis_y_, Qt::AlignLeft);
     difference_ = new QLineSeries();
     difference_->setName("ΔI = Iнабл − Iрасч");
     difference_->setPen(QPen(QColor(90, 90, 90), 1.0));
     difference_chart_->addSeries(difference_);
-    difference_->attachAxis(difference_chart_->axes(Qt::Horizontal).first());
-    difference_->attachAxis(difference_chart_->axes(Qt::Vertical).first());
-    difference_view_->setVisible(false);
+    difference_->attachAxis(difference_axis_x_);
+    difference_->attachAxis(difference_axis_y_);
+    // Нулевая линия: без неё разностную кривую не с чем сравнивать.
+    difference_zero_ = new QLineSeries();
+    difference_zero_->setName("нулевая линия");
+    difference_zero_->setPen(QPen(QColor(160, 60, 60), 1.0, Qt::DashLine));
+    difference_chart_->addSeries(difference_zero_);
+    difference_zero_->attachAxis(difference_axis_x_);
+    difference_zero_->attachAxis(difference_axis_y_);
+    // Разностная кривая видна по умолчанию: она показывается вместе с
+    // основным графиком и выключается только по желанию пользователя.
+    difference_view_->setVisible(true);
 }
 
 PlotPanel::~PlotPanel() {
@@ -312,13 +330,35 @@ void PlotPanel::rebuildPhases(const Bridge& bridge) {
 void PlotPanel::rebuildDifference(const Bridge& bridge) {
     const Sample& sample = bridge.sample;
     QList<QPointF> points;
+    double limit = 0.0;
     if (sample.has_refinement) {
-        const std::vector<double>& residual = sample.refinement.residual;
-        for (std::size_t i = 0; i < residual.size() && i < sample.x.size(); ++i) {
-            points.append(QPointF(sample.x[i], residual[i]));
+        // Масштаб и смещение — только для показа: экспортируемые остатки
+        // (sample.refinement.residual) от них не зависят.
+        const std::vector<double> shown =
+            differenceCurveForDisplay(sample.refinement.residual, difference_scale_,
+                                      difference_offset_);
+        for (std::size_t i = 0; i < shown.size() && i < sample.x.size(); ++i) {
+            points.append(QPointF(sample.x[i], shown[i]));
+            if (std::isfinite(shown[i])) {
+                limit = std::max(limit, std::fabs(shown[i]));
+            }
         }
     }
     difference_->replace(points);
+    // Нулевая линия — на всём диапазоне 2θ, как в Jana2006.
+    const double x_from = sample.x.empty() ? 0.0 : sample.x.front();
+    const double x_to = sample.x.empty() ? 100.0 : sample.x.back();
+    difference_zero_->replace(QList<QPointF>() << QPointF(x_from, 0.0)
+                                                << QPointF(x_to, 0.0));
+    if (limit > 0.0) {
+        // Симметричный диапазон вокруг нуля: положительная и отрицательная
+        // части остатка показываются в одном масштабе.
+        const double bound = limit * 1.15;
+        difference_axis_y_->setRange(-bound, bound);
+    } else {
+        difference_axis_y_->setRange(-1.0, 1.0);
+    }
+    difference_axis_x_->setRange(x_from, x_to);
 }
 
 void PlotPanel::refresh(const Bridge& bridge) {
@@ -341,6 +381,25 @@ void PlotPanel::setEditMode(EditMode mode) {
 
 void PlotPanel::setDifferenceVisible(bool visible) {
     difference_view_->setVisible(visible);
+}
+
+void PlotPanel::setDifferenceScale(double scale) {
+    if (!(scale > 0.0)) return;
+    difference_scale_ = scale;
+    if (bridge_ != nullptr) rebuildDifference(*bridge_);
+}
+
+double PlotPanel::differenceScale() const {
+    return difference_scale_;
+}
+
+void PlotPanel::setDifferenceOffset(double offset) {
+    difference_offset_ = offset;
+    if (bridge_ != nullptr) rebuildDifference(*bridge_);
+}
+
+double PlotPanel::differenceOffset() const {
+    return difference_offset_;
 }
 
 void PlotPanel::setResidualVisible(bool visible) {

@@ -333,3 +333,158 @@ TEST(metrics_contract_weights_change_the_fit) {
   // Смена весов меняет сам результат подгонки.
   CHECK(std::fabs(area_heavy - area_uniform) > 0.01 * area_uniform);
 }
+
+// ---------------------------------------------------------------------------
+// Этап 4: единый расчёт остатка и метрик по одному набору точек.
+// ---------------------------------------------------------------------------
+
+namespace {
+
+/// Малый массив с заранее рассчитанным ответом (эталон этапа 4).
+///
+///   Iнабл = [4, 7, 6, 10], Iрасч = [5, 7, 9, 8]
+///   ΔI   = [-1, 0, -3, 2]        (знаки: минус, ноль, минус, плюс)
+///   SSE  = 1 + 0 + 9 + 4 = 14
+///   RMSE = √(14/4) = 1,8708286933869707
+///   Rp   = (1 + 0 + 3 + 2) / (4 + 7 + 6 + 10) = 6/27
+///   Σw·Iнабл² = 16 + 49 + 36 + 100 = 201 (при равных весах)
+///   Rwp  = √(14/201) = 0,26398140617190975
+const std::vector<double> kSmallObserved = {4.0, 7.0, 6.0, 10.0};
+const std::vector<double> kSmallCalculated = {5.0, 7.0, 9.0, 8.0};
+/// Неоднородные σ: w = 1/σ² = [1, 1/4, 1, 1/16].
+const std::vector<double> kSmallSigma = {1.0, 2.0, 1.0, 4.0};
+
+}  // namespace
+
+TEST(metrics_contract_small_array_reference) {
+  // Знаки остатка и значения метрик — из ручного расчёта.
+  const xrd::QualityMetrics m =
+      xrd::computeMetrics(kSmallObserved, kSmallCalculated, {}, &kSmallSigma, 1);
+  const std::vector<double> residual = {kSmallObserved[0] - kSmallCalculated[0],
+                                        kSmallObserved[1] - kSmallCalculated[1],
+                                        kSmallObserved[2] - kSmallCalculated[2],
+                                        kSmallObserved[3] - kSmallCalculated[3]};
+  CHECK(residual[0] < 0.0);
+  CHECK_NEAR(residual[1], 0.0, 1e-12);
+  CHECK(residual[2] < 0.0);
+  CHECK(residual[3] > 0.0);
+  CHECK_NEAR(m.SSE, 14.0, 1e-12);
+  CHECK_NEAR(m.RMSE, std::sqrt(14.0 / 4.0), 1e-12);
+  CHECK_NEAR(m.Rp, 6.0 / 27.0, 1e-12);
+  // Взвешенная сумма: w = [1, 1/4, 1, 1/16] → 1 + 0 + 9 + 4/16 = 10,25.
+  CHECK_NEAR(m.weighted_SSE, 10.25, 1e-12);
+  CHECK_NEAR(m.chi2, 10.25, 1e-12);
+  CHECK_EQ(m.n_observations, 4);
+  CHECK_EQ(m.n_independent_parameters, 1);
+  CHECK_EQ(m.n_degrees_of_freedom, 3);
+}
+
+TEST(metrics_contract_gof_equals_rwp_over_rexp) {
+  // GOF = Rwp / Rexp и GOF² = χ²red — на синтетике с σ.
+  const xrd::QualityMetrics m =
+      xrd::computeMetrics(kSmallObserved, kSmallCalculated, {}, &kSmallSigma, 1);
+  CHECK(m.has_Rexp);
+  CHECK(m.has_GOF);
+  CHECK(m.has_chi2);
+  CHECK(m.has_chi2_red);
+  // Σw·Iнабл² = 16 + 49/4 + 36 + 100/16 = 70,5.
+  CHECK_NEAR(m.sum_weighted_observed_sq, 70.5, 1e-12);
+  CHECK_NEAR(m.Rwp, std::sqrt(10.25 / 70.5), 1e-12);
+  CHECK_NEAR(m.Rexp, std::sqrt(3.0 / 70.5), 1e-12);
+  CHECK_NEAR(m.GOF, m.Rwp / m.Rexp, 1e-12);
+  // GOF² = χ²red — тождество выполняется точно, потому что χ² берётся из
+  // той же взвешенной суммы, что и Rwp.
+  CHECK_NEAR(m.GOF * m.GOF, m.chi2_red, 1e-12);
+  CHECK_NEAR(m.chi2_red, m.chi2 / 3.0, 1e-12);
+  // Проверка независимым счётом: Σ(ΔIᵢ/σᵢ)² = χ².
+  const double chi2_direct = 1.0 * 1.0 + 0.0 + 9.0 * 1.0 + 4.0 / 16.0;
+  CHECK_NEAR(m.chi2, chi2_direct, 1e-12);
+}
+
+TEST(metrics_contract_unit_weights_block_statistics) {
+  // σ есть, но веса уточнения равные: статистические величины не определены
+  // (иначе GOF² ≠ χ²red), а взвешенная сумма остаётся и равна SSE.
+  const std::vector<double> unit_weights(kSmallObserved.size(), 1.0);
+  const xrd::QualityMetrics m = xrd::computeMetrics(
+      kSmallObserved, kSmallCalculated, unit_weights, &kSmallSigma, 1);
+  CHECK_STR_EQ(m.weights_scheme, xrd::kWeightsUnit);
+  CHECK(!m.weights_match_sigma);
+  CHECK_NEAR(m.SSE, 14.0, 1e-12);
+  CHECK_NEAR(m.weighted_SSE, 14.0, 1e-12);
+  CHECK(!m.has_chi2);
+  CHECK(!m.has_chi2_red);
+  CHECK(!m.has_Rexp);
+  CHECK(!m.has_GOF);
+  CHECK(!m.chi2_reason.empty());
+  CHECK(!m.GOF_reason.empty());
+  CHECK(m.chi2_reason.find("1/σ") != std::string::npos);
+  // Значение целевой функции названо отдельно.
+  CHECK(!m.objective_name.empty());
+}
+
+TEST(metrics_contract_poisson_counts_weights_are_consistent) {
+  // Пуассоновская модель счётчиков: Var(Iᵢ) задана, σᵢ = √Var(Iᵢ),
+  // веса = 1/Var(Iᵢ) — значит веса совпадают с 1/σᵢ², и статистика
+  // определена, а GOF² = χ²red.
+  const std::vector<double> variance = {4.0, 9.0, 16.0, 25.0};
+  std::vector<double> sigma;
+  std::vector<double> weights;
+  for (const double value : variance) {
+    sigma.push_back(std::sqrt(value));
+    weights.push_back(1.0 / value);
+  }
+  const xrd::QualityMetrics m =
+      xrd::computeMetrics(kSmallObserved, kSmallCalculated, weights, &sigma, 1);
+  CHECK(m.weights_match_sigma);
+  CHECK(m.has_chi2);
+  CHECK(m.has_chi2_red);
+  CHECK(m.has_Rexp);
+  CHECK(m.has_GOF);
+  CHECK_NEAR(m.GOF * m.GOF, m.chi2_red, 1e-9);
+  CHECK_NEAR(m.GOF, m.Rwp / m.Rexp, 1e-12);
+  // Σw·ΔI² = ΣΔI²/Var = 1/4 + 0 + 9/16 + 4/25.
+  const double expected = 1.0 / 4.0 + 9.0 / 16.0 + 4.0 / 25.0;
+  CHECK_NEAR(m.weighted_SSE, expected, 1e-12);
+  CHECK_NEAR(m.chi2, expected, 1e-12);
+}
+
+TEST(metrics_contract_residual_and_metrics_same_points) {
+  // Остаток и метрики уточнения считаются по одному и тому же набору
+  // точек: SSE, посчитанная по массиву остатка, совпадает с SSE метрик,
+  // а знак остатка совпадает со знаком Iнабл − Iрасч.
+  const xrd::ReferencePhase phase = makeSingleReflectionPhase();
+  const Model model = buildSinglePeakProfile(26.5);
+  const xrd::RefineConfig cfg = pawleyConfig();
+  const std::vector<xrd::SpectrumComponent> spectrum = [] {
+    std::vector<xrd::SpectrumComponent> components;
+    xrd::SpectrumComponent primary;
+    primary.wavelength_A = 1.5406;
+    primary.intensity_ratio = 1.0;
+    primary.role = "primary";
+    components.push_back(primary);
+    return components;
+  }();
+  const xrd::RefineResult result =
+      xrd::refinePattern(model.x, model.y, {phase}, spectrum, cfg, nullptr,
+                         &model.background);
+  CHECK_EQ(result.residual.size(), model.x.size());
+  double sse = 0.0;
+  double sum_abs = 0.0;
+  double sum_observed_abs = 0.0;
+  for (std::size_t i = 0; i < result.residual.size(); ++i) {
+    const double expected = result.observed[i] - result.calculated[i];
+    CHECK_NEAR(result.residual[i], expected, 1e-9);
+    sse += expected * expected;
+    sum_abs += std::fabs(expected);
+    sum_observed_abs += std::fabs(result.observed[i]);
+  }
+  CHECK_NEAR(result.metrics.SSE, sse, 1e-6 * (1.0 + sse));
+  CHECK_NEAR(result.metrics.RMSE, std::sqrt(sse / static_cast<double>(result.residual.size())),
+             1e-9 * (1.0 + result.metrics.RMSE));
+  CHECK_NEAR(result.metrics.Rp, sum_abs / sum_observed_abs, 1e-9);
+  CHECK_EQ(result.metrics.n_observations, static_cast<int>(result.residual.size()));
+  // Шкала R-факторов и набор точек описаны — по ним видно, по чему считалось.
+  CHECK(!result.r_factor_scale.empty());
+  CHECK(!result.point_set_note.empty());
+  CHECK(!result.metrics.objective_name.empty());
+}

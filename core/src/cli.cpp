@@ -128,11 +128,20 @@ void printCommandUsage(const std::string& command) {
         "  --phases ФАЙЛ       JSON со списком фаз (контракт §4)\n"
         "  --method M          le_bail | pawley\n"
         "  --weights W         unit | poisson_from_sigma | poisson_from_counts\n"
+        "  --counts            пуассоновская модель счётчиков (только по\n"
+        "                      явному выбору; применима к исходным целым счётам)\n"
         "  --fwhm X            начальная ширина пиков, ° 2θ\n"
         "  --mixing X          доля гауссовой составляющей псевдо-Войга\n"
         "  --refine-cell       уточнять параметры ячейки\n"
         "  --refine-zero       уточнять сдвиг нуля\n"
-        "  --max-iter N        максимум итераций\n";
+        "  --mask-from X       нижняя граница окна 2θ, ° (без окна)\n"
+        "  --mask-to X         верхняя граница окна 2θ, ° (без окна)\n"
+        "  --background-method M метод фона (polynomial)\n"
+        "  --background-degree N степень полинома фона (8)\n"
+        "  --max-iter N        максимум итераций\n"
+        "\n"
+        "Остаток и все метрики считаются по одному набору точек: точки вне\n"
+        "окна 2θ не входят ни в уточнение, ни в метрики (point_set в отчёте).\n";
   } else if (command == "rank") {
     std::cout <<
         "xrd-core rank --input ФАЙЛ --candidates ФАЙЛ [--active ФАЙЛ] [--out ФАЙЛ]\n\n"
@@ -1004,7 +1013,7 @@ int commandMetrics(const Options& opts) {
 
   std::vector<double> sigma;
   bool hasSigma = false;
-  std::string sigmaReason = "в файле отсутствуют неопределённости интенсивностей (σ)";
+  std::string sigmaReason = "файл не содержит σ";
   std::vector<double> sigmaAngles;
   if (has(opts, "sigma")) {
     const xrd::ProfileRead sigmaRead = xrd::readProfileFile(optString(opts, "sigma", ""));
@@ -1078,6 +1087,21 @@ int commandMetrics(const Options& opts) {
   metrics_input.n_independent_parameters = nParams;
   metrics_input.weights_scheme = weightsScheme;
   if (!hasSigma) metrics_input.sigma_reason = sigmaReason;
+  metrics_input.r_factor_scale =
+      "шкала переданного наблюдаемого профиля: фон из Icalc не вычитается, "
+      "остаток считается как Iнабл − Icalc";
+  metrics_input.point_set_note =
+      "точки переданных профилей: N = " +
+      std::to_string(observedRead.profile.size()) +
+      " (профили должны иметь одинаковую угловую сетку — это проверено); "
+      "остаток и все метрики считаются по этому же набору точек";
+  metrics_input.weights_note =
+      (weightsScheme == xrd::kWeightsUnit)
+          ? "равные веса (wᵢ = 1): Σwᵢ·ΔIᵢ² = SSE — это значение целевой "
+            "функции; статистические величины χ², χ²red, Rexp и GOF требуют "
+            "весов 1/σᵢ²"
+          : "веса 1/σᵢ² (столбец σ): Σwᵢ·ΔIᵢ² = χ² — это значение целевой "
+            "функции; GOF² = χ²red выполняется при этих весах";
   const xrd::QualityMetrics m = xrd::computeMetricsCore(metrics_input);
 
   xrd::Json root = envelope("metrics");
@@ -1097,7 +1121,23 @@ int commandMetrics(const Options& opts) {
   metrics.set("n_degrees_of_freedom", xrd::Json::integer(m.n_degrees_of_freedom));
   metrics.set("weights_scheme", xrd::Json::string(m.weights_scheme));
   metrics.set("weights_scheme_label", xrd::Json::string(m.weights_scheme_label));
+  metrics.set("r_factor_scale", xrd::Json::string(m.r_factor_scale));
+  metrics.set("weights_match_sigma", xrd::Json::boolean(m.weights_match_sigma));
   root.set("metrics", metrics);
+  // Значение целевой функции (Σwᵢ·ΔIᵢ²) — его показывают отдельно от
+  // статистических величин: при равных весах именно он несёт информацию о
+  // согласии модели с данными.
+  xrd::Json objective = xrd::Json::object();
+  objective.set("name", xrd::Json::string(m.objective_name));
+  objective.set("value", xrd::Json::number(m.weighted_SSE));
+  objective.set("weights_scheme", xrd::Json::string(m.weights_scheme));
+  objective.set("note", xrd::Json::string(m.weights_note));
+  root.set("objective", objective);
+  xrd::Json point_set = xrd::Json::object();
+  point_set.set("n_selected", xrd::Json::integer(m.n_observations));
+  point_set.set("n_total", xrd::Json::integer(m.n_observations));
+  point_set.set("note", xrd::Json::string(m.point_set_note));
+  root.set("point_set", point_set);
   xrd::Json reasons = xrd::Json::object();
   if (!m.has_Rexp) reasons.set("Rexp", xrd::Json::string(m.Rexp_reason));
   if (!m.has_GOF) reasons.set("GOF", xrd::Json::string(m.GOF_reason));
@@ -1184,6 +1224,9 @@ xrd::RefineConfig refineConfig(const Options& opts) {
   cfg.refine_cell = has(opts, "refine-cell");
   cfg.refine_zero_shift = has(opts, "refine-zero");
   cfg.output_threshold = optDouble(opts, "output-threshold", cfg.output_threshold);
+  // Пуассоновская модель счётчиков включается только по явному выбору
+  // пользователя (--counts): оговорка о применимости попадает в отчёт.
+  cfg.counts = has(opts, "counts");
   return cfg;
 }
 
@@ -1254,30 +1297,87 @@ int commandRefine(const Options& opts) {
     return 1;
   }
 
-  // Фон: по умолчанию полином, он же вычитается перед уточнением.
+  // Фон: по умолчанию полином. Он включается в модель уточнения (то есть
+  // входит в Icalc) и из наблюдаемого профиля не вычитается — поэтому
+  // остаток и все метрики считаются по одному и тому же набору точек.
   xrd::BackgroundConfig bg_config;
   bg_config.method = optString(opts, "background-method", "polynomial");
   bg_config.degree = optInt(opts, "background-degree", bg_config.degree);
   std::vector<xrd::BackgroundAnchor> anchors;
   if (has(opts, "anchors")) parseAnchors(optString(opts, "anchors", ""), anchors);
   std::vector<double> weights;
-  const std::vector<double> background =
+  std::vector<double> background =
       xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, bg_config,
                             anchors);
 
   // Столбец σ из файла (если он есть) задаёт веса уточнения 1/σᵢ² и модель
   // неопределённостей для статистических метрик.
-  const std::vector<double>* sigma = profile.has_sigma ? &profile.sigma : nullptr;
+  const bool has_sigma_column = profile.has_sigma && profile.sigma.size() == profile.intensity.size();
+
+  // Окно 2θ — тот же набор точек, что и в окне (маска) и в команде rank:
+  // точки вне окна не участвуют ни в подгонке, ни в метриках.
+  const bool has_window = has(opts, "mask-from") || has(opts, "mask-to");
+  const double mask_from = optDouble(opts, "mask-from", -1e30);
+  const double mask_to = optDouble(opts, "mask-to", 1e30);
+  std::vector<double> fit_x = profile.two_theta_deg;
+  std::vector<double> fit_y = profile.intensity;
+  std::vector<double> fit_background = background;
+  std::vector<double> fit_sigma;
+  if (has_sigma_column) fit_sigma = profile.sigma;
+  std::size_t n_total = fit_x.size();
+  if (has_window) {
+    std::vector<double> mx, my, mb, ms;
+    for (std::size_t i = 0; i < fit_x.size(); ++i) {
+      if (fit_x[i] < mask_from || fit_x[i] > mask_to) continue;
+      mx.push_back(fit_x[i]);
+      my.push_back(fit_y[i]);
+      if (i < fit_background.size()) mb.push_back(fit_background[i]);
+      if (has_sigma_column && i < fit_sigma.size()) ms.push_back(fit_sigma[i]);
+    }
+    fit_x = mx;
+    fit_y = my;
+    fit_background.resize(fit_y.size(), 0.0);
+    fit_background = mb;
+    fit_sigma = ms;
+  }
+  if (fit_x.size() < 2) {
+    reportError("после окна 2θ осталось слишком мало точек профиля",
+                "точек: " + std::to_string(fit_x.size()));
+    return 1;
+  }
+  const std::size_t n_selected = fit_x.size();
+
   const xrd::RefineResult result =
-      xrd::refinePattern(profile.two_theta_deg, profile.intensity, phases,
-                         engineSpectrum(profile, opts), cfg, sigma, &background);
+      xrd::refinePattern(fit_x, fit_y, phases, engineSpectrum(profile, opts), cfg,
+                         has_sigma_column ? &fit_sigma : nullptr, &fit_background);
 
   xrd::Json root = envelope("refinement");
   root.set("method", xrd::Json::string(cfg.method));
+  // На каком профиле велось уточнение и входит ли фон в Icalc — это видно
+  // из отчёта прямо, а не подразумевается.
   xrd::Json input_json = xrd::Json::object();
-  input_json.set("kind", xrd::Json::string("corrected"));
-  input_json.set("column", xrd::Json::string("intensity_detection"));
+  input_json.set("kind", xrd::Json::string("raw"));
+  input_json.set("column", xrd::Json::string("intensity"));
+  input_json.set("source", xrd::Json::string(input));
+  input_json.set("background_in_calculated",
+                 xrd::Json::boolean(result.background_in_calculated));
+  input_json.set("background_method", xrd::Json::string(bg_config.method));
+  input_json.set("background_degree", xrd::Json::integer(bg_config.degree));
+  input_json.set("note", xrd::Json::string(
+      "уточнение велось на исходном профиле из файла (без сглаживания и "
+      "нормировки); фон посчитан программой и включён в модель, то есть "
+      "входит в Icalc и из Icalc не вычитается"));
   root.set("input", input_json);
+  // Набор точек, по которому считаются остаток и все метрики.
+  xrd::Json point_set = xrd::Json::object();
+  point_set.set("n_total", xrd::Json::integer(static_cast<long long>(n_total)));
+  point_set.set("n_selected", xrd::Json::integer(static_cast<long long>(n_selected)));
+  point_set.set("mask_from_deg",
+                has_window ? xrd::Json::number(mask_from) : xrd::Json::null());
+  point_set.set("mask_to_deg",
+                has_window ? xrd::Json::number(mask_to) : xrd::Json::null());
+  point_set.set("note", xrd::Json::string(result.point_set_note));
+  root.set("point_set", point_set);
   // Фактическая схема весов уточнения (может отличаться от запрошенной —
   // тогда рядом пишется причина расхождения).
   root.set("weights_scheme", xrd::Json::string(result.weights_scheme));
@@ -1312,7 +1412,39 @@ int commandRefine(const Options& opts) {
   metrics.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
   metrics.set("weights_scheme_label",
               xrd::Json::string(result.metrics.weights_scheme_label));
+  metrics.set("r_factor_scale", xrd::Json::string(result.metrics.r_factor_scale));
+  metrics.set("weights_match_sigma",
+              xrd::Json::boolean(result.metrics.weights_match_sigma));
   root.set("metrics", metrics);
+  // Значение целевой функции уточнения и пояснения к схеме весов: они нужны
+  // рядом с метриками, потому что при равных весах статистические величины
+  // недоступны, а оптимизатор минимизирует другую сумму.
+  xrd::Json objective = xrd::Json::object();
+  objective.set("name", xrd::Json::string(result.metrics.objective_name));
+  objective.set("value", xrd::Json::number(result.metrics.weighted_SSE));
+  objective.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+  objective.set("note", xrd::Json::string(result.weights_scheme_note));
+  root.set("objective", objective);
+  // Оговорки об интерпретации неопределённостей: обработка профиля разрушает
+  // пуассоновскую статистику счётов.
+  xrd::Json uncertainty = xrd::Json::object();
+  uncertainty.set("has_sigma", xrd::Json::boolean(has_sigma_column));
+  uncertainty.set("sigma_reason",
+                  has_sigma_column
+                      ? xrd::Json::null()
+                      : xrd::Json::string("файл не содержит σ"));
+  uncertainty.set("note", xrd::Json::string(
+      has_sigma_column
+          ? "неопределённости взяты из столбца σ файла; веса уточнения 1/σᵢ², "
+            "статистические величины χ², χ²red, Rexp и GOF согласованы между "
+            "собой (GOF² = χ²red)"
+          : "файл не содержит σ: подтверждённой модели неопределённостей нет, "
+            "применены равные веса (wᵢ = 1), а статистические величины χ², "
+            "χ²red, Rexp и GOF недоступны; применимость пуассоновской модели "
+            "счётчиков требует явного выбора пользователя и исходных целых "
+            "счётов (сглаживание, нормировка и вычитание оценённого фона её "
+            "разрушают)"));
+  root.set("uncertainty", uncertainty);
   xrd::Json reasons = xrd::Json::object();
   if (!result.metrics.has_Rexp) reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
   if (!result.metrics.has_GOF) reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
@@ -1430,6 +1562,11 @@ int commandRefine(const Options& opts) {
   quant_json.set("notes", quant_notes);
   root.set("quantification", quant_json);
   root.set("two_theta_deg", numberArray(result.x));
+  // Наблюдаемый профиль, расчёт и остаток — одним и тем же набором точек,
+  // по которому посчитаны метрики: по этим массивам метрики можно пересчитать
+  // и получить те же числа.
+  root.set("observed_intensity", numberArray(result.observed));
+  root.set("background_intensity", numberArray(result.background));
   root.set("calculated_intensity", numberArray(result.calculated));
   root.set("residual", numberArray(result.residual));
 
