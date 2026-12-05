@@ -17,7 +17,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(xrdtoolkit
-    VERSION 2.0.0
+    VERSION 2.1.0
     DESCRIPTION "xrdtoolkit — обработка порошковых рентгеновских дифрактограмм"
     LANGUAGES CXX)
 

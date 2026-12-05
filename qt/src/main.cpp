@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core_bridge.hpp"
+#include "version.hpp"
 #include "xrd/args.hpp"
 #include "mainwindow.hpp"
 
@@ -166,7 +167,7 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("xrdtoolkit"));
     QCoreApplication::setApplicationName(QStringLiteral("xrdtoolkit-qt"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("2.0.0"));
+    QCoreApplication::setApplicationVersion(QString::fromLatin1(XRD_APP_VERSION));
 
     xrdqt::MainWindow window;
     window.show();
