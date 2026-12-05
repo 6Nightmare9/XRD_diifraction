@@ -30,6 +30,12 @@ build/core/xrd-core refine \
 `work/phases.json` побайтово совпадает с эталонным
 `acceptance/srw_n5_final/phases.json`.
 
+Каталог `acceptance/night_delta/work/` закрыт правилом `work/` в `.gitignore` и
+в репозиторий не попадает: все файлы в нём восстанавливаются скриптами
+`acceptance/night_delta/reproduce.py` и `experiments*.py` (см. README каталога).
+В репозитории лежат сводные отчёты в JSON (`acceptance/night_delta/reports/`),
+таблица и графики.
+
 Конфигурация расчёта (зафиксирована до любых изменений):
 
 | Параметр | Значение |
