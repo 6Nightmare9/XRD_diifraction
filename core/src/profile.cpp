@@ -848,7 +848,8 @@ ProfileRead readMdiFile(const std::string& path) {
   profile.sample_id = path;
 
   // 1. Граница заголовка и тела: тело начинается с первой строки, состоящей
-  //    ровно из одного числового значения.
+  //    только из чисел. Число значений в строке роли не играет: в реальном
+  //    файле их восемь, в других записях — одно или одиннадцать.
   std::vector<std::string> header;
   std::vector<std::pair<std::size_t, std::string>> body;
   bool in_body = false;
@@ -882,9 +883,14 @@ ProfileRead readMdiFile(const std::string& path) {
     const std::string trimmed = trim(line);
     if (trimmed.empty()) continue;
     if (!in_body) {
+      // Тело начинается со строки, в которой все поля — числа.
       const std::vector<std::string> tokens = splitWhitespace(trimmed);
-      double probe = 0.0;
-      if (tokens.size() == 1 && parseDoubleStrict(tokens[0], probe)) {
+      bool only_numbers = !tokens.empty();
+      for (std::size_t t = 0; t < tokens.size() && only_numbers; ++t) {
+        double probe = 0.0;
+        if (!parseDoubleStrict(tokens[t], probe)) only_numbers = false;
+      }
+      if (only_numbers) {
         in_body = true;
         body.push_back(std::make_pair(lineno, trimmed));
         continue;
@@ -895,64 +901,91 @@ ProfileRead readMdiFile(const std::string& path) {
     body.push_back(std::make_pair(lineno, trimmed));
   }
 
-  // 2. Тело: по одному значению в строке, маркер хвоста «-1 0 0».
-  std::vector<double> values;
-  std::vector<std::string> tail;
-  std::size_t tail_line = 0;
-  std::size_t negative_count = 0;
+  // 2. Тело: числовой поток. Значения читаются подряд, независимо от
+  //    разбивки по строкам (в реальном файле их восемь в строке), поэтому
+  //    число значений в строке на результат не влияет. Маркер хвоста
+  //    «-1 0 0» отделяется от данных.
+  std::string body_text;
   for (std::size_t i = 0; i < body.size(); ++i) {
-    const std::size_t number = body[i].first;
-    const std::string& text = body[i].second;
-    if (!tail.empty()) {
-      tail.push_back(text);
-      continue;
-    }
-    // Быстрый путь: в строке тела одно число без пробелов — самый частый случай.
-    if (text.find(' ') == std::string::npos && text.find('\t') == std::string::npos) {
-      double value = 0.0;
-      if (parseDoubleStrict(text, value)) {
-        if (value < 0.0) ++negative_count;
-        values.push_back(value);
-        continue;
-      }
-    }
-    const std::vector<std::string> tokens = splitWhitespace(text);
-    if (tokens.size() == 3) {
-      double a = 0.0;
-      double b = 0.0;
-      double c = 0.0;
-      if (parseDoubleStrict(tokens[0], a) && parseDoubleStrict(tokens[1], b) &&
-          parseDoubleStrict(tokens[2], c) && a == -1.0 && b == 0.0 && c == 0.0) {
-        tail.push_back(text);
-        tail_line = number;
-        continue;
-      }
-    }
-    if (tokens.size() != 1) {
-      result.error = "строка " + std::to_string(number) +
-                     ": в теле ожидается одна интенсивность, найдено " +
-                     std::to_string(tokens.size()) + " значений";
-      return result;
-    }
+    body_text += body[i].second;
+    body_text.push_back('\n');
+  }
+  const std::vector<NumberToken> number_tokens = scanNumberTokens(body_text);
+  if (number_tokens.empty()) {
+    result.error =
+        "в теле файла не найдено ни одной интенсивности (возможно, файл повреждён "
+        "или это не .mdi)";
+    return result;
+  }
+  // Номер строки в файле для сообщения: первая строка тела плюс номер строки
+  // внутри тела.
+  const std::size_t body_first_line = body.empty() ? 0 : body.front().first;
+
+  std::vector<double> values;
+  values.reserve(number_tokens.size());
+  std::size_t negative_count = 0;
+  for (std::size_t i = 0; i < number_tokens.size(); ++i) {
     double value = 0.0;
-    if (!parseDoubleStrict(tokens[0], value)) {
-      result.error = "строка " + std::to_string(number) + ": «" + text +
+    if (!parseDoubleStrict(number_tokens[i].text, value)) {
+      result.error = "строка " +
+                     std::to_string(body_first_line + number_tokens[i].line) + ": «" +
+                     number_tokens[i].text +
                      "» — не удалось прочитать интенсивность (ожидается число)";
       return result;
     }
     if (!std::isfinite(value)) {
-      result.error = "строка " + std::to_string(number) + ": интенсивность " + text +
+      result.error = "строка " +
+                     std::to_string(body_first_line + number_tokens[i].line) +
+                     ": интенсивность " + number_tokens[i].text +
                      " не является конечным числом";
       return result;
     }
-    if (value < 0.0) ++negative_count;
     values.push_back(value);
   }
+
+  // Хвост: маркер «-1 0 0» в конце потока (в реальном файле он стоит в той
+  // же строке, что и последние данные).
+  std::size_t data_count = values.size();
+  std::vector<std::string> tail;
+  std::size_t tail_line = 0;
+  bool short_tail_marker = false;
+  if (values.size() >= 3 && std::fabs(values[values.size() - 3] + 1.0) <= 1e-9 &&
+      std::fabs(values[values.size() - 2]) <= 1e-9 &&
+      std::fabs(values[values.size() - 1]) <= 1e-9) {
+    data_count = values.size() - 3;
+    tail_line = body_first_line + number_tokens[number_tokens.size() - 3].line;
+    for (std::size_t i = values.size() - 3; i < values.size(); ++i) {
+      tail.push_back(number_tokens[i].text);
+    }
+  } else if (!values.empty() && std::fabs(values.back() + 1.0) <= 1e-9) {
+    data_count = values.size() - 1;
+    tail_line = body_first_line + number_tokens.back().line;
+    tail.push_back(number_tokens.back().text);
+    short_tail_marker = true;
+  }
+  if (short_tail_marker) {
+    result.warnings.push_back(
+        "маркер хвоста записан без заполнителей («-1» вместо «-1 0 0»)");
+  }
+  // Преждевременный хвост: маркер «-1 0 0» до последней заявленной точки —
+  // файл обрезан или повреждён.
+  for (std::size_t i = 0; i < data_count; ++i) {
+    if (std::fabs(values[i] + 1.0) > 1e-9) continue;
+    result.error = "маркер хвоста «-1 0 0» встречен на значении №" +
+                   std::to_string(i + 1) + " (строка " +
+                   std::to_string(body_first_line + number_tokens[i].line) +
+                   ") — файл обрезан или повреждён";
+    return result;
+  }
+  values.resize(data_count);
   if (values.empty()) {
     result.error =
         "в теле файла не найдено ни одной интенсивности (возможно, файл повреждён "
         "или это не .mdi)";
     return result;
+  }
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    if (values[i] < 0.0) ++negative_count;
   }
 
   // 3. Разбор заголовка.
@@ -1229,8 +1262,16 @@ ProfileRead readMdiFile(const std::string& path) {
   }
   profile.header_lines = header;
   profile.has_tail = !tail.empty();
-  profile.tail_lines = tail;
-  if (!tail.empty()) profile.tail_raw = tail.front();
+  if (!tail.empty()) {
+    // Хвост сохраняется в записи файла: «-1 0 0» (или «-1» без заполнителей).
+    std::string tail_raw;
+    for (std::size_t i = 0; i < tail.size(); ++i) {
+      if (!tail_raw.empty()) tail_raw += ' ';
+      tail_raw += tail[i];
+    }
+    profile.tail_raw = tail_raw;
+    profile.tail_lines.push_back(tail_raw);
+  }
 
   if (have_wavelength && wavelength > 0.0) {
     SpectrumComponent component;

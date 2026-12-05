@@ -13,5 +13,6 @@
 # архива: без дерева исходников и без переменной XRD_SOURCE_DIR.
 
 legacy_mdi/examples/SrW_N5_synthetic.mdi|legacy_mdi/examples/SrW_N5_synthetic.mdi
+data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi|measurements/SrW_N5_real.mdi
 examples/data/demo_mix_70_30.xy|examples/data/demo_mix_70_30.xy
 examples/models/model_mix.json|examples/models/model_mix.json

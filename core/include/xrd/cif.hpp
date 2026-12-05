@@ -12,6 +12,7 @@
 // Расчёт отражений по структуре — в xrd/reference.hpp.
 // ---------------------------------------------------------------------------
 
+#include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
@@ -33,6 +34,8 @@ public:
     std::string name;                                   ///< имя блока (data_…)
     std::vector<std::pair<std::string, std::string>> items;  ///< одиночные теги
     std::vector<Loop> loops;                            ///< петли
+    std::size_t phase_index = 0;   ///< номер блока в файле (с нуля)
+    std::size_t phase_count = 1;   ///< сколько блоков данных в файле
 
     /// Есть ли тег.
     bool has(const std::string& tag) const;
@@ -42,6 +45,17 @@ public:
     /// @param found   необязательный указатель: имя найденного тега
     std::string get(const std::vector<std::string>& names, std::string* found = nullptr) const;
 
+    /// Значение тега: сначала одиночный тег, затем — первая строка петли.
+    ///
+    /// Нужна для файлов FullProf, где параметры ячейки и состав заданы по
+    /// фазам в петле (loop_): для одной фазы это одна строка петли, для
+    /// нескольких — строка каждой фазы. Берётся первая фаза.
+    ///
+    /// @param names   список возможных имён тега
+    /// @param found   необязательный указатель: имя найденного тега
+    std::string getOrLoop(const std::vector<std::string>& names,
+                          std::string* found = nullptr) const;
+
     /// Петля, содержащая хотя бы один из указанных тегов (nullptr, если нет).
     const Loop* loopWith(const std::vector<std::string>& names) const;
 
@@ -50,7 +64,14 @@ public:
 };
 
 /// Разбирает текст CIF в блок данных.
+///
+/// Если в файле несколько блоков (data_), берётся первая фаза — тот блок,
+/// в котором заданы параметры ячейки; если таких нет — первый непустой блок.
+/// Полный список блоков даёт parseCifBlocks.
 CifBlock parseCif(const std::string& text);
+
+/// Разбирает текст CIF в список блоков данных (все блоки data_).
+std::vector<CifBlock> parseCifBlocks(const std::string& text);
 
 /// Читает CIF-файл.
 /// @param path   путь к файлу
