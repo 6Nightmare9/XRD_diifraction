@@ -1,7 +1,7 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "profile",
-  "created_utc": "2026-12-05T21:22:59Z",
+  "created_utc": "2026-12-05T21:23:31Z",
   "program": "xrd-core",
   "program_version": "2.1.0",
   "sample_id": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_fix2/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",

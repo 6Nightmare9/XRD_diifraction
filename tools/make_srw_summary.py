@@ -232,8 +232,9 @@ def main() -> int:
     (OUT / "srw_n5_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    # Окончания строк — LF (правило репозитория .gitattributes).
     with (OUT / "srw_n5_summary.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["прогон", "показатель", "значение", "примечание"])
         for label, data in summary["runs"].items():
             metrics = data["metrics"]
