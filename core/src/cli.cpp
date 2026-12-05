@@ -141,7 +141,11 @@ void printCommandUsage(const std::string& command) {
         "  --candidates ФАЙЛ   JSON со списком кандидатов\n"
         "  --active ФАЙЛ       JSON с уже подтверждёнными фазами\n"
         "  --min-delta-rwp X   минимальное улучшение Rwp, п.п. (1.0)\n"
-        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n";
+        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n"
+        "  --background-mode M  режим фона при пробной подгонке:\n"
+        "                       subtract (по умолчанию) — фон вычитается из сигнала;\n"
+        "                       model — фон остаётся в модели (та же шкала Rwp,\n"
+        "                       что и в окне при выключенном «вычесть фон»)\n";
   } else if (command == "metrics") {
     std::cout <<
         "xrd-core metrics --observed ФАЙЛ --calculated ФАЙЛ [--sigma ФАЙЛ]\n\n"
@@ -1507,11 +1511,32 @@ int commandRank(const Options& opts) {
 
   std::vector<std::vector<xrd::UnmatchedRef>> unmatched_ref;
   std::vector<std::vector<xrd::UnmatchedObs>> unmatched_obs;
+
+  // Режим фона при пробной подгонке.
+  //
+  //   subtract (по умолчанию) — фон вычитается из сигнала, подгонка идёт
+  //     по сигналу без фона;
+  //   model — фон остаётся в модели подгонки, а на вход подаётся исходный
+  //     сигнал: это ровно тот путь, который использует окно, поэтому при
+  //     одинаковых настройках Rwp и решение совпадают.
+  //
+  // Значения по умолчанию не меняются: контрольные числа прежние.
+  const std::string background_mode = optString(opts, "background-mode", "subtract");
+  const std::vector<double>* observed = &corrected;
+  xrd::TrialOptions trial_options;
+  if (background_mode == "model") {
+    observed = &profile.intensity;
+    trial_options.background = &background;
+  } else if (background_mode != "subtract") {
+    reportError("неизвестный режим фона", background_mode);
+    return 2;
+  }
+
   const std::vector<xrd::CandidateEvaluation> evaluations = xrd::rankCandidates(
-      profile.two_theta_deg, corrected, active, candidates,
+      profile.two_theta_deg, *observed, active, candidates,
       engineSpectrum(profile, opts), cfg, nullptr,
       optDouble(opts, "min-delta-rwp", 1.0), optInt(opts, "min-exclusive", 2),
-      &unmatched_ref, &unmatched_obs);
+      &unmatched_ref, &unmatched_obs, trial_options);
 
   xrd::Json root = envelope("candidates");
   xrd::Json array = xrd::Json::array();

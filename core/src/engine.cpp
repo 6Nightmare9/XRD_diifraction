@@ -1825,14 +1825,18 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  double min_delta_rwp_percent_points,
                                                  int min_exclusive_matches,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref,
-                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs) {
+                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs,
+                                                 const TrialOptions& options) {
     // Ранжирование перенесено в core/src/ranking.cpp: правило решения и его
     // формулировки существуют в единственном экземпляре. Здесь — только
     // переадресация, чтобы прежний публичный вызов xrd::rankCandidates
     // продолжал работать.
+    //
+    // Модель фона передаётся дальше: без неё команда rank считала Rwp в
+    // другой шкале, чем окно, и решения о расхождении не совпадали.
     return ranking::rankCandidates(x, y, active, candidates, spectrum, cfg, sigma,
                                    min_delta_rwp_percent_points, min_exclusive_matches,
-                                   unmatched_ref, unmatched_obs);
+                                   unmatched_ref, unmatched_obs, options);
 }
 
 }  // namespace xrd

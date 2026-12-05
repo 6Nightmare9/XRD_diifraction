@@ -78,6 +78,13 @@ public:
     /// Выделяет пик по индексу в списке пиков.
     void selectPeak(int index);
 
+    /// Показать теоретическую дифрактограмму на графике.
+    ///
+    /// Профиль берётся из панели «Теоретическая дифрактограмма» и умножается
+    /// на коэффициент наложения; пустой список точек убирает ряд с графика.
+    void setTheoryProfile(const std::vector<double>& two_theta_deg,
+                          const std::vector<double>& intensity, double scale);
+
 signals:
     void anchorsChanged();
     void peaksChanged();
@@ -110,6 +117,7 @@ private:
     QLineSeries* measured_ = nullptr;
     QLineSeries* background_ = nullptr;
     QLineSeries* calculated_ = nullptr;
+    QLineSeries* theory_ = nullptr;
     QLineSeries* residual_ = nullptr;
     QValueAxis* residual_axis_ = nullptr;
     QScatterSeries* peaks_ = nullptr;

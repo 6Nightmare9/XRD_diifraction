@@ -108,6 +108,16 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     calculated_->attachAxis(axis_x_);
     calculated_->attachAxis(axis_y_);
 
+    // Теоретическая дифрактограмма из панели теории: появляется только
+    // после явного наложения на эксперимент, отдельным цветом.
+    theory_ = new QLineSeries();
+    theory_->setName("теоретическая дифрактограмма");
+    theory_->setPen(QPen(QColor(20, 110, 140), 1.4, Qt::DashLine));
+    chart_->addSeries(theory_);
+    theory_->attachAxis(axis_x_);
+    theory_->attachAxis(axis_y_);
+    theory_->setVisible(false);
+
     residual_ = new QLineSeries();
     residual_->setName("ΔI = Iнабл − Iрасч");
     residual_->setPen(QPen(QColor(130, 80, 170), 1.0, Qt::DotLine));
@@ -163,6 +173,21 @@ PlotPanel::~PlotPanel() {
 }
 
 // --- Перестроение рядов ------------------------------------------------------
+
+void PlotPanel::setTheoryProfile(const std::vector<double>& two_theta_deg,
+                                 const std::vector<double>& intensity,
+                                 double scale) {
+    // Точки задаются одним вызовом replace(): добавление по одной точке
+    // заставляет QChart пересчитывать оси на каждом шаге.
+    const std::size_t count = std::min(two_theta_deg.size(), intensity.size());
+    QList<QPointF> points;
+    points.reserve(static_cast<int>(count));
+    for (std::size_t i = 0; i < count; ++i) {
+        points.append(QPointF(two_theta_deg[i], intensity[i] * scale));
+    }
+    theory_->replace(points);
+    theory_->setVisible(!points.isEmpty());
+}
 
 void PlotPanel::rebuildProfile(const Bridge& bridge) {
     const Sample& sample = bridge.sample;

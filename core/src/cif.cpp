@@ -484,6 +484,16 @@ CifStructure structureFromCif(const CifBlock& block, const std::string& source) 
     structure.system = system;
     structure.geometry = geometry;
 
+    // Для гексагональной и ромбоэдрической установки b = a по определению:
+    // в файлах COD значение b иногда отличается от a, а расчёт (метрический
+    // тензор) использует только a. Без этого в свойствах фазы печатались
+    // несовпадающие a и b, и ячейка выглядела несогласованной.
+    if (geometry == CrystalSystem::Hexagonal ||
+        geometry == CrystalSystem::Rhombohedral) {
+        cell.b = cell.a;
+        structure.cell = cell;
+    }
+
     // атомы
     const std::vector<std::string> labels = block.column({"_atom_site_label"});
     const std::vector<std::string> types = block.column({"_atom_site_type_symbol"});

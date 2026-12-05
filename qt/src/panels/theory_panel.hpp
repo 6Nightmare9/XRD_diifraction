@@ -26,6 +26,9 @@ class QTableWidget;
 
 namespace xrdqt {
 
+/// Штриховая диаграмма отражений (определена в theory_panel.cpp).
+class ReflectionStickView;
+
 /// Панель расчёта теоретической дифрактограммы активного образца.
 class TheoryPanel : public QWidget {
     Q_OBJECT
@@ -86,6 +89,8 @@ private:
     QDoubleSpinBox* doublet_ratio_ = nullptr;
     QLabel* status_ = nullptr;
     QTableWidget* hkl_table_ = nullptr;
+    /// Штриховая диаграмма отражений теоретической дифрактограммы.
+    ReflectionStickView* stick_view_ = nullptr;
     QPushButton* calculate_button_ = nullptr;
     QPushButton* add_button_ = nullptr;
 };

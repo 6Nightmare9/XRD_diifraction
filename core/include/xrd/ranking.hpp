@@ -122,18 +122,6 @@ struct PhaseProperties {
 
 namespace ranking {
 
-/// Параметры пробной подгонки, общие для всех кандидатов.
-struct TrialOptions {
-    /// Фон, входящий в модель (nullptr — нулевой фон).
-    const std::vector<double>* background = nullptr;
-    /// Фон, вычтенный на предобработке (для шкалы R-факторов).
-    const std::vector<double>* background_offset = nullptr;
-    /// Наблюдаемые пики образца (nullptr — пики ищутся по сигналу).
-    const std::vector<Peak>* observed_peaks = nullptr;
-    /// Веса точек (nullptr — веса считаются по схеме уточнения).
-    const std::vector<double>* weights = nullptr;
-};
-
 /// Ранжирование кандидатов по пробной подгонке.
 ///
 /// Логика перенесена из engine.cpp без изменения формул: для каждого

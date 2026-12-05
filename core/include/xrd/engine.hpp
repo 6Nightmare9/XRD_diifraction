@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "xrd/metrics.hpp"
+#include "xrd/peaks.hpp"
 #include "xrd/spectrum.hpp"
 
 namespace xrd {
@@ -240,6 +241,22 @@ RefineResult refinePattern(const std::vector<double>& x,
 /// @param min_exclusive_matches        минимальное число уникальных совпадений
 /// @param unmatched_ref                (необязательно) сильные эталонные линии без наблюдаемого соответствия
 /// @param unmatched_obs                (необязательно) наблюдаемые пики без объяснения
+/// Параметры пробной подгонки, общие для всех кандидатов.
+///
+/// Структура живёт в engine.hpp рядом с остальными общими типами ядра,
+/// чтобы и публичный вызов xrd::rankCandidates, и окно передавали подгонке
+/// одно и то же состояние измерения: один фон, одни веса, один спектр.
+struct TrialOptions {
+    /// Фон, входящий в модель (nullptr — нулевой фон).
+    const std::vector<double>* background = nullptr;
+    /// Фон, вычтенный на предобработке (для шкалы R-факторов).
+    const std::vector<double>* background_offset = nullptr;
+    /// Наблюдаемые пики образца (nullptr — пики ищутся по сигналу).
+    const std::vector<Peak>* observed_peaks = nullptr;
+    /// Веса точек (nullptr — веса считаются по схеме уточнения).
+    const std::vector<double>* weights = nullptr;
+};
+
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  const std::vector<double>& y,
                                                  const std::vector<ReferencePhase>& active,
@@ -250,7 +267,8 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  double min_delta_rwp_percent_points = 1.0,
                                                  int min_exclusive_matches = 2,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref = nullptr,
-                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs = nullptr);
+                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs = nullptr,
+                                                 const TrialOptions& options = TrialOptions());
 
 /// Межплоскостное расстояние d(hkl) в Å.
 double dSpacing(CrystalSystem sys, const Cell& cell, const Hkl& hkl);

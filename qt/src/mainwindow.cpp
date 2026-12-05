@@ -17,10 +17,12 @@
 #include <QListWidget>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QFrame>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTextEdit>
@@ -353,16 +355,28 @@ void MainWindow::buildUi() {
     right_layout->addWidget(actions_box);
     right_layout->addStretch(1);
 
+    // Правая колонка — в прокручиваемой области: при стандартном размере
+    // окна (1280×860) панели «Шумоподавление», «Теоретическая дифрактограмма»
+    // и «Действия» не помещались и были недостижимы.
+    QScrollArea* right_scroll = new QScrollArea(this);
+    right_scroll->setWidgetResizable(true);
+    right_scroll->setFrameShape(QFrame::NoFrame);
+    right_scroll->setWidget(right);
+    right_scroll->setMinimumWidth(320);
+    right_scroll->setMaximumWidth(560);
+
     QSplitter* side = new QSplitter(Qt::Horizontal, this);
     side->addWidget(left);
     side->addWidget(central);
-    side->addWidget(right);
+    side->addWidget(right_scroll);
     side->setStretchFactor(0, 0);
     side->setStretchFactor(1, 1);
     side->setStretchFactor(2, 0);
-    side->setSizes({270, 700, 330});
+    side->setSizes({270, 700, 340});
     left->setMinimumWidth(220);
-    right->setMinimumWidth(300);
+    // Графику нужна минимальная ширина: иначе он схлопывается в узкую
+    // полосу, и профиль в нём нечитаем.
+    central->setMinimumWidth(430);
     setCentralWidget(side);
 
     stale_label_ = new QLabel(tr(""), this);
@@ -453,6 +467,30 @@ void MainWindow::buildUi() {
                 showProperties(tr("Теоретическая дифрактограмма"),
                                tr("Дифрактограмма рассчитана. Добавьте её в "
                                   "кандидаты кнопкой панели."));
+            });
+    // Наложение теории на измерение: сигнал панели был не подключён, и
+    // кнопка «Наложить на эксперимент» ничего не рисовала.
+    connect(theory_panel_, &TheoryPanel::overlayApplied, this,
+            [this](double scale, const xrd::TheoryResult& result) {
+                plot_->setTheoryProfile(result.two_theta_deg, result.profile, scale);
+                showProperties(tr("Теоретическая дифрактограмма"),
+                               tr("Теория наложена на измерение.\n"
+                                  "Коэффициент наложения: %1")
+                                   .arg(scale, 0, 'f', 6));
+            });
+    // Фаза из панели теории в пул кандидатов: сигнал был не подключён,
+    // и кнопка «Добавить в кандидаты» ничего не добавляла.
+    connect(theory_panel_, &TheoryPanel::phaseReady, this,
+            [this](const xrd::ReferencePhase& phase) {
+                xrdqt::PhaseModel model;
+                model.phase = phase;
+                model.label = phase.name;
+                reference_pool_.push_back(model);
+                applyReferencePool();
+                refreshCandidateList();
+                showProperties(tr("Теоретическая дифрактограмма"),
+                               tr("Фаза %1 добавлена в кандидаты.")
+                                   .arg(QString::fromStdString(phase.name)));
             });
     connect(plot_, &PlotPanel::anchorsChanged, this, &MainWindow::onAnchorsChanged);
     connect(plot_, &PlotPanel::peaksChanged, this, &MainWindow::onPeaksChanged);

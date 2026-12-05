@@ -489,7 +489,9 @@ RankingSession rankWithFitInput(const FitInput& input,
 
     std::vector<std::vector<UnmatchedRef>> refs;
     std::vector<std::vector<UnmatchedObs>> obs;
-    const std::vector<CandidateEvaluation> evaluations = rankCandidates(
+    // Явное имя namespace: в xrd есть и переадресация с тем же списком
+    // параметров, и без уточнения вызов стал бы неоднозначным.
+    const std::vector<CandidateEvaluation> evaluations = ranking::rankCandidates(
         input.x, input.y, active, candidates, input.spectrum, input.config, sigma,
         policy.min_delta_rwp_percent_points, policy.min_exclusive_matches, &refs, &obs,
         options);

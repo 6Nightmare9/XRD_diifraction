@@ -1375,6 +1375,32 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
     background_json.set("anchors", anchors);
     root.set("background", background_json);
 
+    // Профиль и разностная кривая: те же массивы, что пишет команда refine
+    // CLI, — по ним проверяется совпадение окна и командной строки.
+    xrd::Json profile_json = xrd::Json::object();
+    xrd::Json two_theta_json = xrd::Json::array();
+    xrd::Json observed_json = xrd::Json::array();
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        two_theta_json.push(xrd::Json::number(sample.x[i]));
+        observed_json.push(xrd::Json::number(
+            i < sample.raw.size() ? sample.raw[i] : 0.0));
+    }
+    profile_json.set("two_theta_deg", two_theta_json);
+    profile_json.set("observed", observed_json);
+    if (sample.has_refinement) {
+        xrd::Json calculated_json = xrd::Json::array();
+        for (const double value : sample.refinement.calculated) {
+            calculated_json.push(xrd::Json::number(value));
+        }
+        xrd::Json residual_json = xrd::Json::array();
+        for (const double value : sample.refinement.residual) {
+            residual_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("calculated", calculated_json);
+        profile_json.set("residual", residual_json);
+    }
+    root.set("profile", profile_json);
+
     xrd::Json peaks_json = xrd::Json::object();
     xrd::Json manual = xrd::Json::array();
     for (const ManualPeak& peak : sample.manual_peaks) {
@@ -2022,6 +2048,25 @@ bool exportReport(const Sample& sample, const std::string& json_path,
                    << evaluation.n_matched << "\n";
         csv_stream << "candidate," << evaluation.phase_id << ",n_exclusive,"
                    << evaluation.n_exclusive << "\n";
+    }
+
+    // Профиль и разностная кривая — своей таблицей в том же файле: сначала
+    // идёт сводка «key,value», затем строки с точками (те же значения, что
+    // в секции profile JSON и в отчёте команды refine).
+    csv_stream << "\n# profile: two_theta_deg,observed,calculated,residual\n";
+    csv_stream << "two_theta_deg,observed,calculated,residual\n";
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        const double observed = i < sample.raw.size() ? sample.raw[i] : 0.0;
+        std::string calculated = "null";
+        std::string residual = "null";
+        if (sample.has_refinement && i < sample.refinement.calculated.size()) {
+            calculated = std::to_string(sample.refinement.calculated[i]);
+        }
+        if (sample.has_refinement && i < sample.refinement.residual.size()) {
+            residual = std::to_string(sample.refinement.residual[i]);
+        }
+        csv_stream << sample.x[i] << "," << observed << "," << calculated << ","
+                   << residual << "\n";
     }
     return true;
 }
