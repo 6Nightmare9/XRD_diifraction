@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "xrd/background.hpp"
+#include "xrd/denoise.hpp"
 #include "xrd/engine.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
@@ -95,6 +96,13 @@ struct PhaseDiagnostics {
 };
 
 /// Профиль образца со всем, что вычислено по нему.
+/// Состояние ручных правок, сохранённое для отмены.
+struct UndoState {
+    std::vector<Anchor> anchors;
+    std::vector<ManualPeak> manual_peaks;
+    std::vector<PeakWidth> peak_widths;
+};
+
 struct Sample {
     bool loaded = false;
     std::string path;
@@ -167,6 +175,24 @@ public:
     /// от уже скорректированного сигнала, поэтому повторное применение фона
     /// даёт тот же результат.
     bool computeBackground(std::string& error);
+    /// Настройки шумоподавления, по которым ищутся пики.
+    ///
+    /// Сглаженный сигнал нужен только для детекции пиков; уточнение всегда
+    /// идёт по исходным наблюдениям.
+    void setDenoiseOptions(const xrd::DenoiseOptions& options);
+    /// Настройки шумоподавления, действующие в образце.
+    const xrd::DenoiseOptions& denoiseOptions() const { return denoise_options_; }
+
+    /// Запомнить текущее состояние ручных правок (опорные точки, пики, ширины).
+    ///
+    /// Вызывается перед каждой ручной правкой — кнопка «Отменить правку»
+    /// возвращает предыдущее состояние.
+    void pushUndoState();
+    /// Отменить последнюю ручную правку.
+    bool undoLastEdit(std::string& error);
+    /// Есть ли что отменять.
+    bool canUndo() const { return !undo_states_.empty(); }
+
     /// Ищет пики над фоном.
     bool detectPeaks(std::string& error);
     /// Пересчитывает фон и пики по текущим настройкам.
@@ -270,6 +296,10 @@ public:
     int adoptRirFromDatabase(std::vector<PhaseModel>& phases) const;
 
     Sample sample;
+    /// Настройки шумоподавления для поиска пиков.
+    xrd::DenoiseOptions denoise_options_;
+    /// История ручных правок: опорные точки, пики и их ширины.
+    std::vector<UndoState> undo_states_;
 
 private:
     /// Конфигурация уточнения — одна и та же для пробной и итоговой подгонки.

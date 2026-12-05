@@ -241,19 +241,55 @@ bool Bridge::computeBackground(std::string& error) {
 
 // --- Пики --------------------------------------------------------------------
 
+void Bridge::pushUndoState() {
+    UndoState state;
+    state.anchors = sample.anchors;
+    state.manual_peaks = sample.manual_peaks;
+    state.peak_widths = sample.peak_widths;
+    undo_states_.push_back(state);
+    // История не растёт бесконечно: достаточно двадцати шагов назад.
+    if (undo_states_.size() > 20) undo_states_.erase(undo_states_.begin());
+}
+
+bool Bridge::undoLastEdit(std::string& error) {
+    if (undo_states_.empty()) {
+        error = "отменять нечего";
+        return false;
+    }
+    const UndoState state = undo_states_.back();
+    undo_states_.pop_back();
+    sample.anchors = state.anchors;
+    sample.manual_peaks = state.manual_peaks;
+    sample.peak_widths = state.peak_widths;
+    return true;
+}
+
+void Bridge::setDenoiseOptions(const xrd::DenoiseOptions& options) {
+    denoise_options_ = options;
+}
+
 bool Bridge::detectPeaks(std::string& error) {
     if (sample.x.empty()) {
         error = "профиль не загружен";
         return false;
     }
-    sample.smoothed = xrd::savgolSmooth(sample.raw, 11, 3);
+    // Сглаживание для детекции пиков берётся из настроек панели
+    // шумоподавления: раньше здесь были жёстко зашиты 11 точек и порядок 3,
+    // и параметры панели в расчёт не попадали.
+    int window_points = denoise_options_.enabled ? denoise_options_.window_points : 3;
+    if (window_points < 3) window_points = 3;
+    if (window_points % 2 == 0) window_points += 1;
+    int poly_order = denoise_options_.poly_order;
+    if (poly_order < 1) poly_order = 1;
+    if (poly_order >= window_points) poly_order = window_points - 1;
+    sample.smoothed = xrd::savgolSmooth(sample.raw, window_points, poly_order);
     xrd::PeakConfig config;
     config.threshold_mode = "fraction";
     config.min_height_fraction = 0.02;
     config.min_prominence_fraction = 0.02;
     config.min_distance_deg = 0.3;
-    config.smoothing_window_points = 11;
-    config.smoothing_polyorder = 3;
+    config.smoothing_window_points = window_points;
+    config.smoothing_polyorder = poly_order;
     const double lambda = sample.radiation.primaryWavelength();
     sample.peaks = xrd::detectPeaks(sample.x, sample.raw, sample.corrected,
                                     sample.smoothed, sample.background, config,

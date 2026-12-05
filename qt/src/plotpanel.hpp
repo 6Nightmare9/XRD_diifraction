@@ -114,6 +114,9 @@ private:
     void updateAntialiasing();
     /// Сколько точек оставлять на экране при прореживании.
     std::size_t targetPointCount() const;
+    /// Допуск попадания мышью, ° 2θ: не меньше 0,25° и не меньше трёх
+    /// пикселей графика (на узком графике 0,25° меньше одного пикселя).
+    double hitToleranceDeg() const;
     /// Индекс ближайшего якоря к точке (или -1).
     int nearestAnchor(const QPointF& value) const;
     /// Индекс ближайшего пика к точке (или -1).
@@ -153,6 +156,10 @@ private:
     /// Перетаскивается ручной пик (true) или найденный (false).
     bool drag_peak_manual_ = false;
     bool pressed_ = false;
+    /// Идёт панорамирование графика перетаскиванием (вне режимов правки).
+    bool panning_ = false;
+    /// Последняя позиция мыши при панорамировании.
+    QPoint pan_last_;
     bool residual_visible_ = false;   ///< показывать ли кривую остатка ΔI
     bool decimation_enabled_ = false; ///< прореживать ли экранную кривую
     bool antialiasing_manual_ = false; ///< сглаживание задано вручную

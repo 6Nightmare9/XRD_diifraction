@@ -304,7 +304,9 @@ void DenoisePanel::onEstimateNoise() {
   const xrd::DenoiseResult result = denoiseSignal();
   const double residual = xrd::estimateNoiseSigma(result.removed);
   noise_label_->setText(
-      QStringLiteral("σ = %1 counts → после фильтра %2 counts")
+      QStringLiteral("σ = %1 counts → после фильтра %2 counts "
+                    "(оценка по удалённой составляющей; она включает и пики, "
+                    "поэтому значение — верхняя оценка шума)")
           .arg(QString::number(sigma, 'f', kLabelDecimals),
                QString::number(residual, 'f', kLabelDecimals)));
 }

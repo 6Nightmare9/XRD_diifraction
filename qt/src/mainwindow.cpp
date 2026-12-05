@@ -393,6 +393,10 @@ void MainWindow::buildUi() {
     actions_layout->addWidget(save_project_button_);
     actions_layout->addWidget(load_project_button);
     actions_layout->addWidget(export_button_);
+    undo_button_ = new QPushButton(tr("Отменить правку"), actions_box);
+    undo_button_->setToolTip(tr("Вернуть состояние до последней ручной правки "
+                                "опорных точек или пиков."));
+    actions_layout->addWidget(undo_button_);
     right_layout->addWidget(actions_box);
     right_layout->addStretch(1);
 
@@ -445,6 +449,18 @@ void MainWindow::buildUi() {
         setStatus(tr("Задача прерывается…"));
     });
     connect(export_button_, &QPushButton::clicked, this, &MainWindow::onExportReport);
+    connect(undo_button_, &QPushButton::clicked, this, [this]() {
+        std::string error;
+        if (!bridge_->undoLastEdit(error)) {
+            showProperties(tr("Отмена правки"),
+                           tr("Отменять нечего: ручных правок не было."));
+            return;
+        }
+        bridge_->markStale("отменена ручная правка");
+        showProperties(tr("Отмена правки"),
+                       tr("Последняя ручная правка отменена."));
+        refreshAll();
+    });
     connect(save_project_button_, &QPushButton::clicked, this,
             &MainWindow::onSaveProject);
     connect(load_project_button, &QPushButton::clicked, this,
@@ -500,14 +516,41 @@ void MainWindow::buildUi() {
     connect(denoise_panel_, &DenoisePanel::applied, this,
             [this](const xrd::DenoiseResult& result) {
                 Q_UNUSED(result)
+                // Настройки фильтра идут в расчёт: сглаженный сигнал
+                // используется для поиска пиков, уточнение — по исходному.
+                bridge_->setDenoiseOptions(denoise_panel_->options());
+                std::string error;
+                if (!bridge_->recompute(error)) {
+                    showProperties(tr("Шумоподавление"),
+                                   tr("Не удалось пересчитать образец: %1")
+                                       .arg(QString::fromStdString(error)));
+                    return;
+                }
                 showProperties(tr("Шумоподавление"),
                                tr("Оценка шума после подавления: %1\n"
-                                  "Окно сглаживания: %2 точек.")
+                                  "Окно сглаживания: %2 точек.\n"
+                                  "По сглаженному сигналу ищутся пики; уточнение "
+                                  "выполняется по исходным наблюдениям.")
                                    .arg(denoise_panel_->noiseSigma(), 0, 'f', 4)
                                    .arg(denoise_panel_->windowPointsUsed()));
                 bridge_->markStale("применено шумоподавление");
                 refreshAll();
             });
+    connect(denoise_panel_, &DenoisePanel::reset, this, [this]() {
+        // Сброс возвращает исходный сигнал и стандартные настройки фильтра.
+        xrd::DenoiseOptions options;
+        options.enabled = false;
+        bridge_->setDenoiseOptions(options);
+        std::string error;
+        if (!bridge_->recompute(error)) {
+            showProperties(tr("Шумоподавление"),
+                           tr("Не удалось пересчитать образец: %1")
+                               .arg(QString::fromStdString(error)));
+            return;
+        }
+        bridge_->markStale("сброшено шумоподавление");
+        refreshAll();
+    });
     connect(theory_panel_, &TheoryPanel::calculated, this,
             [this](const xrd::TheoryResult& result) {
                 Q_UNUSED(result)

@@ -471,11 +471,22 @@ QPointF PlotPanel::mapToValue(const QPoint& position) const {
     return chart_->mapToValue(position, measured_);
 }
 
+double PlotPanel::hitToleranceDeg() const {
+    // Допуск не меньше трёх пикселей: на узком графике фиксированные
+    // 0,25° меньше ширины пикселя, и узел нельзя было выбрать.
+    if (axis_x_ == nullptr || view_ == nullptr) return 0.25;
+    const double span = axis_x_->max() - axis_x_->min();
+    const int width = view_->viewport()->width();
+    if (width <= 0 || span <= 0.0) return 0.25;
+    const double per_pixel = span / static_cast<double>(width);
+    return std::max(0.25, 3.0 * per_pixel);
+}
+
 int PlotPanel::nearestAnchor(const QPointF& value) const {
     if (bridge_ == nullptr) return -1;
     const Sample& sample = bridge_->sample;
     int best = -1;
-    double best_distance = 0.25;   // градусы 2θ
+    double best_distance = hitToleranceDeg();   // градусы 2θ
     for (std::size_t i = 0; i < sample.anchors.size(); ++i) {
         const double distance =
             std::fabs(sample.anchors[i].two_theta_deg - value.x());
@@ -500,7 +511,7 @@ bool PlotPanel::peakAt(const QPointF& value, bool& manual, int& index) const {
     if (bridge_ == nullptr) return false;
     const Sample& sample = bridge_->sample;
     bool found = false;
-    double best_distance = 0.25;
+    double best_distance = hitToleranceDeg();
     // Ручные пики имеют приоритет: в списке они заменяют близкие найденные.
     for (std::size_t i = 0; i < sample.manual_peaks.size(); ++i) {
         const double distance =
@@ -528,7 +539,26 @@ bool PlotPanel::peakAt(const QPointF& value, bool& manual, int& index) const {
 
 bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
     if (watched != view_ && watched != view_->viewport()) return false;
-    if (mode_ == EditMode::None) return false;
+    if (mode_ == EditMode::None) {
+        // Вне режимов правки график панорамируется перетаскиванием.
+        if (event->type() == QEvent::MouseButtonPress) {
+            QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+            if (mouse->button() == Qt::LeftButton) {
+                panning_ = true;
+                pan_last_ = mouse->pos();
+                return true;
+            }
+        } else if (event->type() == QEvent::MouseMove && panning_) {
+            QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+            chart_->scroll(-(mouse->pos().x() - pan_last_.x()), 0);
+            pan_last_ = mouse->pos();
+            return true;
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            panning_ = false;
+            return true;
+        }
+        return false;
+    }
 
     if (event->type() == QEvent::MouseButtonPress) {
         QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
@@ -540,6 +570,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                 if (index >= 0) {
                     drag_anchor_ = index;
                 } else {
+                    bridge_->pushUndoState();
                     Anchor anchor;
                     anchor.two_theta_deg = value.x();
                     anchor.intensity = value.y();
@@ -554,6 +585,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                     drag_peak_ = index;
                     drag_peak_manual_ = manual;
                 } else {
+                    bridge_->pushUndoState();
                     ManualPeak peak;
                     peak.two_theta_deg = value.x();
                     peak.intensity = value.y();
@@ -568,6 +600,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
             if (mode_ == EditMode::Anchors) {
                 const int index = nearestAnchor(value);
                 if (index >= 0) {
+                    bridge_->pushUndoState();
                     bridge_->sample.anchors.erase(
                         bridge_->sample.anchors.begin() + index);
                     emit anchorsChanged();
@@ -576,6 +609,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                 bool manual = false;
                 int index = -1;
                 if (peakAt(value, manual, index)) {
+                    bridge_->pushUndoState();
                     if (manual) {
                         bridge_->sample.manual_peaks.erase(
                             bridge_->sample.manual_peaks.begin() + index);
