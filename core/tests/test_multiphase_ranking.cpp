@@ -19,6 +19,7 @@
 
 #include "test_paths.hpp"
 
+#include "xrd/args.hpp"
 #include "xrd/background.hpp"
 #include "xrd/engine.hpp"
 #include "xrd/json.hpp"
@@ -44,12 +45,18 @@ namespace {
 /// Если ресурса нет, xrdtest::testDataFile печатает ожидаемый путь и имя
 /// теста, а вызывающий тест падает на REQUIRE.
 std::string findDataFile(const std::string& relative) {
-    return xrdtest::testDataFile(relative).string();
+    // UTF-8, а не .string(): на Windows .string() вернул бы путь в
+    // ANSI-кодовой странице, и кириллица в нём превратилась бы в «?».
+    return xrdtest::testDataFile(relative).u8string();
 }
 
 /// Читает текстовый файл целиком.
+///
+/// Путь строится через xrd::existingPath: на Windows узкая строка
+/// трактуется как ANSI, и путь с кириллицей или знаком «°» не открылся бы
+/// (ACP=1252 не представим кириллицу). Существующий путь берётся в UTF-16.
 std::string readFile(const std::string& path) {
-    std::ifstream file(path, std::ios::binary);
+    std::ifstream file(xrd::existingPath(path), std::ios::binary);
     if (!file.good()) return std::string();
     std::ostringstream buffer;
     buffer << file.rdbuf();

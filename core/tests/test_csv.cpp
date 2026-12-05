@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "xrd/args.hpp"
 #include "xrd/csv.hpp"
 
 using xrd::CsvWriter;
@@ -36,16 +37,19 @@ std::string tempPath(const std::string& name) {
 /// Проверяет, что файл существует и открывается на чтение.
 bool fileIsReadable(const std::string& path) {
     std::error_code code;
-    if (!std::filesystem::is_regular_file(path, code)) {
+    // Путь в UTF-16: на Windows узкая строка трактуется как ANSI, и путь
+    // с кириллицей или знаком «°» не нашёлся бы.
+    const std::filesystem::path full = xrd::existingPath(path);
+    if (!std::filesystem::is_regular_file(full, code)) {
         return false;
     }
-    std::ifstream probe(path, std::ios::binary);
+    std::ifstream probe(full, std::ios::binary);
     return probe.good();
 }
 
 /// Читает файл целиком в строку.
 std::string readFile(const std::string& path) {
-    std::ifstream file(path, std::ios::binary);
+    std::ifstream file(xrd::existingPath(path), std::ios::binary);
     std::stringstream buffer;
     buffer << file.rdbuf();
     return buffer.str();
