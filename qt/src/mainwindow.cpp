@@ -1,6 +1,7 @@
 #include "mainwindow.hpp"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -166,8 +167,11 @@ void MainWindow::buildUi() {
     QSplitter* central = new QSplitter(Qt::Vertical, this);
     central->addWidget(plot_->widget());
     central->addWidget(plot_->differenceWidget());
-    central->setStretchFactor(0, 4);
+    central->setStretchFactor(0, 3);
     central->setStretchFactor(1, 1);
+    // Разностной кривой нужна читаемая высота: без минимума подписи осей
+    // сжимаются в нечитаемую полосу.
+    plot_->differenceWidget()->setMinimumHeight(200);
     setCentralWidget(central);
 
     // --- левая панель: образец, фазы, кандидаты ---
@@ -554,8 +558,33 @@ void MainWindow::buildMenus() {
     QMenu* view_menu = menuBar()->addMenu(tr("Вид"));
     QAction* difference = view_menu->addAction(tr("Разностная кривая"));
     difference->setCheckable(true);
+    // Разностная кривая показывается по умолчанию: она и есть главный
+    // инструмент оценки качества подгонки (как в Jana2006).
+    difference->setChecked(true);
     connect(difference, &QAction::toggled, this, [this](bool checked) {
         plot_->setDifferenceVisible(checked);
+    });
+    // Масштаб и смещение разностной кривой — только для показа: на расчёт,
+    // на остаток и на экспорт отчёта они не влияют.
+    QMenu* difference_menu = view_menu->addMenu(tr("Разностная кривая: масштаб"));
+    const double kScales[] = {1.0, 2.0, 5.0, 10.0};
+    for (const double scale : kScales) {
+        QAction* item = difference_menu->addAction(tr("×%1").arg(scale, 0, 'g', 3));
+        item->setCheckable(true);
+        item->setChecked(scale == 1.0);
+        connect(item, &QAction::triggered, this, [this, scale]() {
+            plot_->setDifferenceScale(scale);
+        });
+        QActionGroup* group = new QActionGroup(this);
+        group->addAction(item);
+        group->setExclusive(true);
+    }
+    QAction* offset_up = view_menu->addAction(tr("Разностная кривая: смещение вверх"));
+    offset_up->setCheckable(true);
+    offset_up->setToolTip(tr("Вертикальное смещение разностной кривой для "
+                             "показа; остаток в отчёте не меняется."));
+    connect(offset_up, &QAction::toggled, this, [this](bool checked) {
+        plot_->setDifferenceOffset(checked ? differenceOffsetValue() : 0.0);
     });
     // Остаток ΔI = Iнабл − Iрасч: отдельная кривая на собственной оси.
     action_residual_ = view_menu->addAction(tr("Остаток ΔI = Iнабл − Iрасч"));
@@ -584,6 +613,18 @@ void MainWindow::buildMenus() {
 }
 
 // --- Открытие файлов ---------------------------------------------------------
+
+double MainWindow::differenceOffsetValue() const {
+    // Смещение поднимает кривую над нулевой линией: берётся половина
+    // максимального модуля остатка. На экспорт отчёта это не влияет.
+    if (bridge_ == nullptr) return 0.0;
+    double limit = 0.0;
+    for (const double value : bridge_->sample.refinement.residual) {
+        if (!std::isfinite(value)) continue;
+        limit = std::max(limit, std::fabs(value));
+    }
+    return 0.5 * limit;
+}
 
 bool MainWindow::openProfile(const QString& path) {
     std::string error;

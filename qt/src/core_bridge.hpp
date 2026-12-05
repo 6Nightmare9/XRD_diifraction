@@ -161,6 +161,14 @@ struct Sample {
     std::vector<std::string> stale_reasons;   ///< почему результаты устарели
 };
 
+/// Разностная кривая для показа: вертикальный масштаб и смещение.
+///
+/// Масштаб и смещение применяются ТОЛЬКО к отрисовке: экспортируемые остатки
+/// (sample.refinement.residual) и все метрики, посчитанные по ним, от этих
+/// преобразований не зависят. Проверяется отдельной проверкой.
+std::vector<double> differenceCurveForDisplay(const std::vector<double>& residual,
+                                              double scale, double offset);
+
 /// Обёртка над ядром: состояние образца и операции над ним.
 class Bridge {
 public:

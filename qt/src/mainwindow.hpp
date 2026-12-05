@@ -160,6 +160,9 @@ private:
                    std::function<void(ProgressSink&)> job);
     /// Показывает результаты уточнения (метрики и массовые доли).
     void showRefinementResult();
+    /// Вертикальное смещение разностной кривой для показа: половина
+    /// максимального модуля остатка — иначе кривая слилась бы с нулём.
+    double differenceOffsetValue() const;
 
     Bridge* bridge_ = nullptr;
     PlotPanel* plot_ = nullptr;

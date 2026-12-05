@@ -102,6 +102,35 @@ add_test(NAME xrdtoolkit_qt_acceptance_state
             ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
             ${CMAKE_SOURCE_DIR}/data/reference_db.csv)
 
+# --- Согласованность метрик: окно против команды refine ----------------------
+#
+# Программа повторяет сценарий этапа 4: тот же профиль, тот же фон и та же
+# фаза, что и у команды refine CLI, — и сверяет остаток и метрики в отчёте
+# окна с отчётом командной строки. Мост не зависит от Qt Widgets, поэтому
+# программа собирается и запускается без дисплея.
+add_executable(xrdtoolkit-qt-metrics-contract)
+target_sources(xrdtoolkit-qt-metrics-contract PRIVATE
+    tests/metrics_contract_gui.cpp
+    src/core_bridge.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-metrics-contract PRIVATE xrdcore)
+target_include_directories(xrdtoolkit-qt-metrics-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-metrics-contract PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# Проверка запускается без дисплея: мост не зависит от Qt Widgets.
+add_test(NAME xrdtoolkit_qt_metrics_contract
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_metrics_contract.sh
+            $<TARGET_FILE:xrd-core>
+            $<TARGET_FILE:xrdtoolkit-qt-metrics-contract>
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_SOURCE_DIR}/examples/models/model_mix.json
+            ${CMAKE_CURRENT_BINARY_DIR}/build/metrics-contract)
+
 # --- Измерение отзывчивости графика ------------------------------------------
 #
 # Отдельное окно с графиком: считает частоту кадров при масштабировании и

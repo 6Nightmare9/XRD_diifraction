@@ -620,7 +620,78 @@ void expandToFullGrid(xrd::RefineResult& result, const std::vector<double>& x,
     }
 }
 
+/// Блок профиля отчёта: те же массивы, что пишет команда refine CLI.
+///
+/// В «observed» — профиль, на котором велось уточнение (исходный или с
+/// вычтенным фоном — по режиму «Вычесть фон»), в «raw» — исходное измерение.
+/// Точки вне уточнения (маска) помечаются null: они не входят ни в остаток,
+/// ни в метрики. Остаток = observed − calculated; в шкале R-факторов
+/// наблюдаемый профиль равен observed + background_offset.
+xrd::Json profileJsonBlock(const Sample& sample) {
+    xrd::Json profile_json = xrd::Json::object();
+    xrd::Json two_theta_json = xrd::Json::array();
+    xrd::Json observed_json = xrd::Json::array();
+    xrd::Json raw_json = xrd::Json::array();
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        two_theta_json.push(xrd::Json::number(sample.x[i]));
+        raw_json.push(xrd::Json::number(
+            i < sample.raw.size() ? sample.raw[i] : 0.0));
+    }
+    if (sample.has_refinement) {
+        for (const double value : sample.refinement.observed) {
+            observed_json.push(xrd::Json::number(value));
+        }
+    } else {
+        for (std::size_t i = 0; i < sample.x.size(); ++i) {
+            observed_json.push(xrd::Json::number(
+                i < sample.y.size() ? sample.y[i] : 0.0));
+        }
+    }
+    profile_json.set("two_theta_deg", two_theta_json);
+    profile_json.set("observed", observed_json);
+    profile_json.set("raw", raw_json);
+    if (sample.has_refinement) {
+        xrd::Json calculated_json = xrd::Json::array();
+        for (const double value : sample.refinement.calculated) {
+            calculated_json.push(xrd::Json::number(value));
+        }
+        xrd::Json background_points = xrd::Json::array();
+        for (const double value : sample.refinement.background) {
+            background_points.push(xrd::Json::number(value));
+        }
+        xrd::Json offset_json = xrd::Json::array();
+        for (const double value : sample.refinement.background_offset) {
+            offset_json.push(xrd::Json::number(value));
+        }
+        xrd::Json residual_json = xrd::Json::array();
+        for (const double value : sample.refinement.residual) {
+            residual_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("calculated", calculated_json);
+        profile_json.set("background", background_points);
+        profile_json.set("background_offset", offset_json);
+        profile_json.set("residual", residual_json);
+    }
+    profile_json.set("note", xrd::Json::string(
+        "остаток = observed − calculated; в шкале R-факторов наблюдаемый "
+        "профиль равен observed + background_offset (тот же набор точек, по "
+        "которому посчитаны все метрики)"));
+    return profile_json;
+}
+
 }  // namespace
+
+std::vector<double> differenceCurveForDisplay(const std::vector<double>& residual,
+                                              double scale, double offset) {
+    std::vector<double> out;
+    out.reserve(residual.size());
+    for (const double value : residual) {
+        // Точки вне уточнения (маска) помечены NaN — они и на графике
+        // остаются разрывами, а не нулями.
+        out.push_back(std::isfinite(value) ? value * scale + offset : value);
+    }
+    return out;
+}
 
 bool Bridge::refine(const std::vector<xrd::SpectrumComponent>& spectrum,
                     std::string& error) {
@@ -1377,29 +1448,7 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
 
     // Профиль и разностная кривая: те же массивы, что пишет команда refine
     // CLI, — по ним проверяется совпадение окна и командной строки.
-    xrd::Json profile_json = xrd::Json::object();
-    xrd::Json two_theta_json = xrd::Json::array();
-    xrd::Json observed_json = xrd::Json::array();
-    for (std::size_t i = 0; i < sample.x.size(); ++i) {
-        two_theta_json.push(xrd::Json::number(sample.x[i]));
-        observed_json.push(xrd::Json::number(
-            i < sample.raw.size() ? sample.raw[i] : 0.0));
-    }
-    profile_json.set("two_theta_deg", two_theta_json);
-    profile_json.set("observed", observed_json);
-    if (sample.has_refinement) {
-        xrd::Json calculated_json = xrd::Json::array();
-        for (const double value : sample.refinement.calculated) {
-            calculated_json.push(xrd::Json::number(value));
-        }
-        xrd::Json residual_json = xrd::Json::array();
-        for (const double value : sample.refinement.residual) {
-            residual_json.push(xrd::Json::number(value));
-        }
-        profile_json.set("calculated", calculated_json);
-        profile_json.set("residual", residual_json);
-    }
-    root.set("profile", profile_json);
+    root.set("profile", profileJsonBlock(sample));
 
     xrd::Json peaks_json = xrd::Json::object();
     xrd::Json manual = xrd::Json::array();
@@ -1611,14 +1660,27 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
 
 std::string metricsText(const xrd::Metrics& metrics, const xrd::OptimizerInfo& opt) {
     std::ostringstream out;
+    // По умолчанию показываются Rp и RMSE: они определены всегда, потому что
+    // считаются по тому же набору точек, что и остаток.
     out << "Rp = " << metrics.Rp << "\n"
+        << "RMSE = " << metrics.RMSE << "\n"
         << "Rwp = " << metrics.Rwp << "\n"
-        << "SSE = " << metrics.SSE << "\n"
-        << "RMSE = " << metrics.RMSE << "\n";
+        << "SSE = " << metrics.SSE << "\n";
+    // Схема весов и значение целевой функции называются рядом с метриками:
+    // при равных весах статистические величины недоступны, и именно значение
+    // целевой функции показывает, насколько модель согласована с данными.
+    out << "Схема весов: " << metrics.weights_scheme_label << "\n";
+    out << "Значение целевой функции (" << metrics.objective_name << ") = "
+        << metrics.weighted_SSE << "\n";
+    if (!metrics.r_factor_scale.empty()) {
+        out << "Шкала R-факторов: " << metrics.r_factor_scale << "\n";
+    }
     if (metrics.has_chi2) {
         out << "χ² = " << metrics.chi2 << "\n";
     } else if (!metrics.chi2_reason.empty()) {
-        out << "χ²: недоступно — " << metrics.chi2_reason << "\n";
+        // Причина уже содержит слово «Недоступно» — так она выглядит и в
+        // отчёте, и в окне.
+        out << "χ² — " << metrics.chi2_reason << "\n";
     }
     // χ²red — самостоятельная величина (нужны положительные степени свободы),
     // поэтому при N ≤ P она недоступна, даже когда χ² посчитана.
@@ -1629,21 +1691,24 @@ std::string metricsText(const xrd::Metrics& metrics, const xrd::OptimizerInfo& o
     } else if (metrics.has_chi2 || chi2_red_why != metrics.chi2_reason) {
         // Своя причина недоступности χ²red — показываем её; если χ²red
         // недоступна вместе с χ², причина уже показана строкой выше.
-        out << "χ²red: недоступно — "
-            << (chi2_red_why.empty() ? std::string("причина не указана")
+        out << "χ²red — "
+            << (chi2_red_why.empty() ? std::string("Недоступно: причина не указана")
                                       : chi2_red_why)
             << "\n";
     }
     if (metrics.has_GOF) {
         out << "GOF = " << metrics.GOF << "\n";
     } else if (!metrics.GOF_reason.empty()) {
-        out << "GOF: недоступно — " << metrics.GOF_reason << "\n";
+        out << "GOF — " << metrics.GOF_reason << "\n";
     }
     if (metrics.has_Rexp) {
         out << "Rexp = " << metrics.Rexp << "\n";
     } else if (!metrics.Rexp_reason.empty()) {
-        out << "Rexp: недоступно — " << metrics.Rexp_reason << "\n";
+        out << "Rexp — " << metrics.Rexp_reason << "\n";
     }
+    out << "Точек в расчёте: " << metrics.n_observations
+        << ", независимых параметров: " << metrics.n_independent_parameters
+        << ", степеней свободы: " << metrics.n_degrees_of_freedom << "\n";
     out << "\nОптимизатор: " << opt.status << " (" << opt.stop_reason << "), "
         << "итераций " << opt.n_iterations << ", вычислений " << opt.n_function_evals;
     if (!opt.message.empty()) out << "\n" << opt.message;
@@ -1708,29 +1773,7 @@ bool exportReport(const Sample& sample, const std::string& json_path,
 
     // Профиль и разностная кривая: те же массивы, что пишет команда refine
     // CLI, — по ним проверяется совпадение окна и командной строки.
-    xrd::Json profile_json = xrd::Json::object();
-    xrd::Json two_theta_json = xrd::Json::array();
-    xrd::Json observed_json = xrd::Json::array();
-    for (std::size_t i = 0; i < sample.x.size(); ++i) {
-        two_theta_json.push(xrd::Json::number(sample.x[i]));
-        observed_json.push(xrd::Json::number(
-            i < sample.raw.size() ? sample.raw[i] : 0.0));
-    }
-    profile_json.set("two_theta_deg", two_theta_json);
-    profile_json.set("observed", observed_json);
-    if (sample.has_refinement) {
-        xrd::Json calculated_json = xrd::Json::array();
-        for (const double value : sample.refinement.calculated) {
-            calculated_json.push(xrd::Json::number(value));
-        }
-        xrd::Json residual_json = xrd::Json::array();
-        for (const double value : sample.refinement.residual) {
-            residual_json.push(xrd::Json::number(value));
-        }
-        profile_json.set("calculated", calculated_json);
-        profile_json.set("residual", residual_json);
-    }
-    root.set("profile", profile_json);
+    root.set("profile", profileJsonBlock(sample));
 
     xrd::Json analysis_json = xrd::Json::object();
     analysis_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
@@ -1799,6 +1842,7 @@ bool exportReport(const Sample& sample, const std::string& json_path,
         metrics.set("Rwp", xrd::Json::number(result.metrics.Rwp));
         metrics.set("SSE", xrd::Json::number(result.metrics.SSE));
         metrics.set("RMSE", xrd::Json::number(result.metrics.RMSE));
+        metrics.set("weighted_SSE", xrd::Json::number(result.metrics.weighted_SSE));
         metrics.set("Rexp", result.metrics.has_Rexp
                                 ? xrd::Json::number(result.metrics.Rexp)
                                 : xrd::Json::null());
@@ -1811,24 +1855,94 @@ bool exportReport(const Sample& sample, const std::string& json_path,
         metrics.set("chi2_red", chi2RedAvailable(result.metrics)
                                     ? xrd::Json::number(result.metrics.chi2_red)
                                     : xrd::Json::null());
+        metrics.set("n_observations", xrd::Json::integer(result.metrics.n_observations));
+        metrics.set("n_independent_parameters",
+                    xrd::Json::integer(result.metrics.n_independent_parameters));
+        metrics.set("n_degrees_of_freedom",
+                    xrd::Json::integer(result.metrics.n_degrees_of_freedom));
+        metrics.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+        metrics.set("weights_scheme_label",
+                    xrd::Json::string(result.metrics.weights_scheme_label));
+        metrics.set("r_factor_scale", xrd::Json::string(result.metrics.r_factor_scale));
+        metrics.set("weights_match_sigma",
+                    xrd::Json::boolean(result.metrics.weights_match_sigma));
         refinement.set("metrics", metrics);
+        // Причины недоступности — с теми же ключами, что и в отчёте команды
+        // refine CLI, и по тем же правилам: значение есть в отчёте, если
+        // причина не заполнена.
         xrd::Json reasons = xrd::Json::object();
-        if (!result.metrics.Rexp_reason.empty()) {
+        if (!result.metrics.has_Rexp && !result.metrics.Rexp_reason.empty()) {
             reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
         }
-        if (!result.metrics.GOF_reason.empty()) {
+        if (!result.metrics.has_GOF && !result.metrics.GOF_reason.empty()) {
             reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
         }
-        if (!result.metrics.chi2_reason.empty()) {
+        if (!result.metrics.has_chi2 && !result.metrics.chi2_reason.empty()) {
             reasons.set("chi2", xrd::Json::string(result.metrics.chi2_reason));
         }
         if (!chi2RedAvailable(result.metrics)) {
             const std::string chi2_red_why = chi2RedReason(result.metrics);
-            if (!chi2_red_why.empty() && chi2_red_why != result.metrics.chi2_reason) {
+            if (!chi2_red_why.empty()) {
                 reasons.set("chi2_red", xrd::Json::string(chi2_red_why));
             }
         }
+        if (!result.metrics.Rp_reason.empty()) {
+            reasons.set("Rp", xrd::Json::string(result.metrics.Rp_reason));
+        }
+        if (!result.metrics.Rwp_reason.empty()) {
+            reasons.set("Rwp", xrd::Json::string(result.metrics.Rwp_reason));
+        }
         refinement.set("metrics_reasons", reasons);
+        // Значение целевой функции уточнения: при равных весах именно оно
+        // показывает согласие модели с данными, потому что статистические
+        // величины недоступны.
+        xrd::Json objective = xrd::Json::object();
+        objective.set("name", xrd::Json::string(result.metrics.objective_name));
+        objective.set("value", xrd::Json::number(result.metrics.weighted_SSE));
+        objective.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+        objective.set("note", xrd::Json::string(result.weights_scheme_note));
+        refinement.set("objective", objective);
+        // Набор точек, по которому считались остаток и все метрики.
+        xrd::Json point_set = xrd::Json::object();
+        point_set.set("n_total", xrd::Json::integer(static_cast<long long>(sample.x.size())));
+        point_set.set("n_selected", xrd::Json::integer(result.metrics.n_observations));
+        point_set.set("masked_points", xrd::Json::integer(masked));
+        point_set.set("note", xrd::Json::string(result.point_set_note));
+        refinement.set("point_set", point_set);
+        // На каком профиле велось уточнение и входит ли фон в Icalc.
+        xrd::Json input_json = xrd::Json::object();
+        input_json.set("kind", xrd::Json::string(
+            sample.subtract_background ? "background_subtracted" : "raw"));
+        input_json.set("column", xrd::Json::string(
+            sample.subtract_background ? "intensity_corrected" : "intensity"));
+        input_json.set("background_in_calculated",
+                       xrd::Json::boolean(result.background_in_calculated));
+        input_json.set("background_method", xrd::Json::string(
+            sample.background_manual ? "manual" : sample.background_method));
+        input_json.set("background_degree", xrd::Json::integer(sample.background_degree));
+        input_json.set("note", xrd::Json::string(result.background_note));
+        refinement.set("input", input_json);
+        // Оговорки об интерпретации неопределённостей.
+        xrd::Json uncertainty = xrd::Json::object();
+        uncertainty.set("has_sigma", xrd::Json::boolean(sample.has_sigma));
+        uncertainty.set("sigma_reason",
+                        sample.has_sigma
+                            ? xrd::Json::null()
+                            : xrd::Json::string(sample.sigma_reason.empty()
+                                                    ? "файл не содержит σ"
+                                                    : sample.sigma_reason));
+        uncertainty.set("note", xrd::Json::string(
+            sample.has_sigma
+                ? "неопределённости взяты из столбца σ; веса уточнения 1/σᵢ², "
+                  "статистические величины χ², χ²red, Rexp и GOF согласованы "
+                  "между собой (GOF² = χ²red)"
+                : "файл не содержит σ: подтверждённой модели неопределённостей "
+                  "нет, применены равные веса (wᵢ = 1), а статистические "
+                  "величины χ², χ²red, Rexp и GOF недоступны; пуассоновская "
+                  "модель счётчиков требует явного выбора пользователя и "
+                  "исходных целых счётов (сглаживание, нормировка и вычитание "
+                  "оценённого фона её разрушают)"));
+        refinement.set("uncertainty", uncertainty);
         xrd::Json optimizer = xrd::Json::object();
         optimizer.set("status", xrd::Json::string(result.optimizer.status));
         optimizer.set("stop_reason", xrd::Json::string(result.optimizer.stop_reason));

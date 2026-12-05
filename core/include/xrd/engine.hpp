@@ -188,6 +188,19 @@ struct RefineResult {
     std::string weights_scheme;
     std::string weights_scheme_label;
     std::string weights_scheme_note;
+    // --- согласованность остатка и метрик (этап 4) ---
+    /// Описание шкалы, в которой посчитаны Rp и Rwp.
+    std::string r_factor_scale;
+    /// Описание набора точек, по которому посчитаны остаток и метрики.
+    std::string point_set_note;
+    /// Входит ли фон в Iрасч (модель «фон в модели» — фон прибавляется к
+    /// модели; режим «фон вычтен» — фон вынесен из обеих сторон остатка).
+    bool background_in_calculated = false;
+    /// Пояснение к тому, как фон участвует в расчёте (для отчёта).
+    std::string background_note;
+    /// Фон, вычтенный на этапе предобработки: по нему наблюдаемый профиль и
+    /// модель возвращаются к шкале R-факторов (Iнабл = Iсигнал + Δфона).
+    std::vector<double> background_offset;
 };
 
 /// Оценка кандидата при пробной подгонке.

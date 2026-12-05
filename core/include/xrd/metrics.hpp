@@ -5,23 +5,53 @@
 // же функцией computeMetricsCore(), поэтому расхождений между отчётами быть
 // не может.
 //
-// Определения (N — число точек профиля, P — число независимых параметров
+// ЕДИНЫЙ НАБОР ТОЧЕК
+//
+// Остаток и все метрики считаются по одному и тому же набору точек S:
+// это точки профиля, переданные в уточнение (после маски и окна 2θ).
+// Для каждой точки S:
+//
+//   ΔIᵢ = Iнабл,i − Iрасч,i,   Iнабл,i = Iсигнал,i + Δфона,i,
+//                                  Iрасч,i = Iмодель,i + Δфона,i,
+//
+// где Δфона,i — фон, вычтенный на этапе предобработки (в режиме «фон в
+// модели» он равен нулю). Фон входит в Iрасч аддитивно (к Iмодель,i), а в
+// режиме «фон вычтен» прибавляется к обеим сторонам и потому в остаток не
+// попадает. Остаток, SSE, RMSE и Rp считаются по этим же точкам S.
+//
+// ШКАЛА R-ФАКТОРОВ
+//
+// Rp и Rwp считаются в «шкале R-факторов»: Iнабл,i = Iсигнал,i + Δфона,i.
+// Это исходная шкала измерения (в режиме «фон вычтен» фон возвращён), и она
+// не зависит от того, вычитался фон перед уточнением или нет. Остаток при
+// этом не меняется: вычитание фона из обеих сторон сокращается.
+//
+// ОПРЕДЕЛЕНИЯ (N — число точек набора S, P — число независимых параметров
 // модели, wᵢ — вес точки, σᵢ — стандартная неопределённость интенсивности,
 // ΔIᵢ = Iнабл,i − Iрасч,i):
 //
 //   SSE          = Σ ΔIᵢ²                     — без весов;
 //   RMSE         = √(SSE / N);
 //   weighted_SSE = Σ wᵢ ΔIᵢ²                 — с весами фактического уточнения;
+//                  это и есть значение целевой функции оптимизатора;
 //   Rp           = Σ|ΔIᵢ| / Σ|Iнабл,i|;
 //   Rwp          = √(weighted_SSE / Σ wᵢ Iнабл,i²);
-//   χ²           = Σ (ΔIᵢ / σᵢ)²             — при wᵢ = 1/σᵢ² совпадает с weighted_SSE;
+//   χ²           = Σ wᵢ ΔIᵢ² = weighted_SSE   — при wᵢ = 1/σᵢ²;
 //   χ²red        = χ² / (N − P);
 //   Rexp         = √((N − P) / Σ wᵢ Iнабл,i²);
 //   GOF          = Rwp / Rexp.
 //
-// χ², χ²red, Rexp и GOF требуют подтверждённой модели неопределённостей
-// (столбец σ или пуассоновская модель счётчиков). Без неё эти величины
-// недоступны: в отчёте — null и конкретная причина.
+// При wᵢ = 1/σᵢ² выполняется тождество GOF² = χ²red (и GOF = Rwp/Rexp):
+//   GOF² = Rwp²/Rexp² = (weighted_SSE / ΣwI²)·(ΣwI²/(N−P)) = weighted_SSE/(N−P) = χ²red.
+//
+// СТАТИСТИЧЕСКИЙ БЛОК
+//
+// χ², χ²red, Rexp и GOF определены только при подтверждённой модели
+// неопределённостей (столбец σ или пуассоновская модель счётчиков) И при
+// том, что веса уточнения совпадают с 1/σᵢ². Иначе эти величины
+// недоступны: в отчёте — null и конкретная причина. При равных весах
+// (wᵢ = 1) отдельно называется значение целевой функции weighted_SSE,
+// а статистические величины недоступны.
 //
 // Реализация метрик — в заголовке (inline), потому что её используют и
 // библиотека xrdcore (команда metrics), и библиотека xrdcore_engine
@@ -52,7 +82,7 @@ inline std::string weightsSchemeLabel(const std::string& scheme) {
         return "веса 1/Var(Iᵢ) (пуассоновская модель счётчиков)";
     }
     if (scheme == kWeightsUnit) {
-        return "единичные веса (wᵢ = 1)";
+        return "равные веса (wᵢ = 1)";
     }
     return "схема весов «" + scheme + "»";
 }
@@ -82,6 +112,18 @@ struct QualityMetrics {
   /// Фактическая схема весов (машинное имя) и её подпись для отчёта.
   std::string weights_scheme = kWeightsUnit;
   std::string weights_scheme_label;
+  /// Совпадают ли веса уточнения с 1/σᵢ²: условие того, что статистические
+  /// величины (χ², χ²red, Rexp, GOF) определены и согласованы между собой.
+  bool weights_match_sigma = false;
+  /// Название значения целевой функции уточнения (weighted_SSE).
+  std::string objective_name;
+  /// Описание шкалы, в которой посчитаны Rp и Rwp.
+  std::string r_factor_scale;
+  /// Описание набора точек, по которому посчитаны остаток и метрики.
+  std::string point_set_note;
+  /// Примечание к схеме весов: равные веса, применимость пуассоновской
+  /// модели счётов, влияние обработки на интерпретацию неопределённостей.
+  std::string weights_note;
   /// Причины, по которым величины недоступны или искажены.
   std::string sigma_reason;             ///< нет подтверждённой модели неопределённостей
   std::string size_reason;              ///< разошлись длины входных массивов
@@ -100,6 +142,13 @@ struct MetricsInput {
   int n_independent_parameters = 0;                 ///< P
   std::string weights_scheme;   ///< машинное имя схемы весов (пусто — определить автоматически)
   std::string sigma_reason;     ///< причина отсутствия модели неопределённостей
+  /// Описание шкалы R-факторов (для отчёта).
+  std::string r_factor_scale;
+  /// Описание набора точек, по которому посчитаны метрики (для отчёта).
+  std::string point_set_note;
+  /// Примечание к схеме весов (для отчёта): равные веса, применимость
+  /// пуассоновской модели счётов, влияние обработки профиля.
+  std::string weights_note;
 };
 
 namespace detail {
@@ -111,6 +160,31 @@ inline bool sigmaUsable(const std::vector<double>& sigma, std::size_t n) {
     if (!std::isfinite(value) || !(value > 0.0)) return false;
   }
   return true;
+}
+
+/// Совпадают ли веса уточнения с 1/σᵢ².
+///
+/// Статистические величины (χ², χ²red, Rexp, GOF) определены только когда
+/// веса уточнения — это веса модели неопределённостей. Сравнение по
+/// относительному допуску: пуассоновская модель даёт σᵢ = √Var(Iᵢ), и
+/// 1/σᵢ² совпадает с 1/Var(Iᵢ) лишь с точностью округления.
+inline bool weightsMatchSigma(const std::vector<double>& weights,
+                              const std::vector<double>& sigma, std::size_t n) {
+  if (!sigmaUsable(sigma, n) || weights.size() < n) return false;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double target = 1.0 / (sigma[i] * sigma[i]);
+    const double scale = std::max(1.0, std::fabs(target));
+    if (std::fabs(weights[i] - target) > 1e-9 * scale) return false;
+  }
+  return true;
+}
+
+/// Текст причины недоступности статистических величин: подтверждённой
+/// модели неопределённостей нет.
+inline std::string statisticsUnavailableReason(const std::string& base) {
+  return "Недоступно: " + base +
+         " — нужны стандартные неопределённости интенсивностей (σ) или "
+         "пуассоновская модель счётчиков";
 }
 
 /// Число с шестью знаками после запятой (для сообщений об ошибках).
@@ -166,15 +240,31 @@ inline QualityMetrics computeMetricsCore(const MetricsInput& input) {
   }
   metrics.weights_scheme = scheme;
   metrics.weights_scheme_label = weightsSchemeLabel(scheme);
+  metrics.r_factor_scale = input.r_factor_scale;
+  metrics.point_set_note = input.point_set_note;
+  metrics.weights_note = input.weights_note;
+  metrics.objective_name = "Σwᵢ·ΔIᵢ² (значение целевой функции уточнения)";
+  if (metrics.weights_note.empty()) {
+    if (scheme == kWeightsUnit) {
+      metrics.weights_note =
+          "равные веса (wᵢ = 1): в качестве целевой функции оптимизатора "
+          "минимизируется ΣΔIᵢ² (= weighted_SSE); пуассоновская модель счётов "
+          "не применяется";
+    } else {
+      metrics.weights_note =
+          "веса 1/σᵢ²: в качестве целевой функции оптимизатора "
+          "минимизируется Σwᵢ·ΔIᵢ² (= weighted_SSE = χ²)";
+    }
+  }
 
   if (n == 0) {
     metrics.sigma_reason = input.sigma_reason.empty()
                                ? std::string("нет данных: профиль пуст")
                                : input.sigma_reason;
-    metrics.chi2_reason = metrics.sigma_reason;
-    metrics.chi2_red_reason = metrics.sigma_reason;
-    metrics.Rexp_reason = metrics.sigma_reason;
-    metrics.GOF_reason = metrics.sigma_reason;
+    metrics.chi2_reason = detail::statisticsUnavailableReason(metrics.sigma_reason);
+    metrics.chi2_red_reason = metrics.chi2_reason;
+    metrics.Rexp_reason = metrics.chi2_reason;
+    metrics.GOF_reason = metrics.chi2_reason;
     return metrics;
   }
 
@@ -211,25 +301,44 @@ inline QualityMetrics computeMetricsCore(const MetricsInput& input) {
   }
 
   // --- статистика (нужна подтверждённая модель неопределённостей) --------
+  //
+  // Статистические величины (χ², χ²red, Rexp, GOF) определены только когда
+  // одновременно выполнены два условия:
+  //   1) подтверждена модель неопределённостей (σ или пуассоновские счёты);
+  //   2) веса уточнения совпадают с 1/σᵢ².
+  // Второе условие не формальность: при других весах χ²red и GOF считаются
+  // по разным суммам, и тождество GOF² = χ²red перестаёт выполняться.
   const int degrees = metrics.n_observations - metrics.n_independent_parameters;
   metrics.n_degrees_of_freedom = degrees;
+  metrics.weights_match_sigma = detail::weightsMatchSigma(weights, sigma, n);
   if (!have_sigma) {
     metrics.sigma_reason =
         input.sigma_reason.empty()
-            ? std::string("в данных нет столбца σ и подтверждённой модели неопределённостей")
+            ? std::string("в файле нет столбца σ и подтверждённой модели неопределённостей")
             : input.sigma_reason;
-    metrics.chi2_reason = "недоступно: " + metrics.sigma_reason +
-                          " — нужны стандартные неопределённости интенсивностей (σ)";
+    metrics.chi2_reason = detail::statisticsUnavailableReason(metrics.sigma_reason);
     metrics.chi2_red_reason = metrics.chi2_reason;
-    metrics.Rexp_reason = "недоступно: " + metrics.sigma_reason;
-    metrics.GOF_reason = metrics.Rexp_reason;
+    metrics.Rexp_reason = metrics.chi2_reason;
+    metrics.GOF_reason = metrics.chi2_reason;
     return metrics;
   }
-  double chi2 = 0.0;
-  for (std::size_t i = 0; i < n; ++i) {
-    const double z = (observed[i] - calculated[i]) / sigma[i];
-    chi2 += z * z;
+  if (!metrics.weights_match_sigma) {
+    metrics.sigma_reason = "веса уточнения (схема «" + scheme +
+                           "») не совпадают с 1/σᵢ²";
+    metrics.chi2_reason =
+        "Недоступно: " + metrics.sigma_reason +
+        " — статистические величины χ², χ²red, Rexp и GOF определены только "
+        "для весов 1/σᵢ²; в качестве целевой функции приведено значение "
+        "weighted_SSE";
+    metrics.chi2_red_reason = metrics.chi2_reason;
+    metrics.Rexp_reason = metrics.chi2_reason;
+    metrics.GOF_reason = metrics.chi2_reason;
+    return metrics;
   }
+  // При wᵢ = 1/σᵢ² сумма Σwᵢ·ΔIᵢ² совпадает с Σ(ΔIᵢ/σᵢ)²; берётся именно
+  // взвешенная сумма — она же является значением целевой функции, поэтому
+  // тождество GOF² = χ²red выполняется точно, а не с точностью округления.
+  const double chi2 = weighted_sse;
   metrics.has_chi2 = true;
   metrics.chi2 = chi2;
   if (degrees > 0) {
