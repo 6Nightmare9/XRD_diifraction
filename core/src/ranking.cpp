@@ -256,30 +256,6 @@ bool isStrongLine(double rel_intensity, double max_rel, double threshold) {
     return max_rel > 0.0 && rel_intensity / max_rel >= threshold;
 }
 
-/// Ограничения симметрии, приложенные к ячейке фазы.
-///
-/// Тот же смысл, что и в движке уточнения: уточняются только независимые
-/// параметры системы, остальные связаны симметрией.
-std::vector<std::string> symmetryConstraints(CrystalSystem system) {
-    switch (system) {
-        case CrystalSystem::Triclinic:
-            return {"нет: a, b, c, α, β, γ независимы"};
-        case CrystalSystem::Monoclinic:
-            return {"α = γ = 90°"};
-        case CrystalSystem::Orthorhombic:
-            return {"α = β = γ = 90°"};
-        case CrystalSystem::Tetragonal:
-            return {"a = b", "α = β = γ = 90°"};
-        case CrystalSystem::Hexagonal:
-            return {"b = a", "γ = 120°", "α = β = 90°"};
-        case CrystalSystem::Rhombohedral:
-            return {"α = β = γ"};
-        case CrystalSystem::Cubic:
-            return {"a = b = c", "α = β = γ = 90°"};
-    }
-    return {};
-}
-
 /// Источник начальных значений параметров фазы.
 std::string initialValuesSource(const ReferencePhase& phase) {
     if (phase.source.rfind("cif:", 0) == 0) {
@@ -786,13 +762,19 @@ std::vector<PhaseProperties> phaseProperties(const FitInput& input,
 
         // --- уточняемые параметры решётки, ограничения симметрии, начальные
         //     значения и устойчивость параметров ---
-        props.symmetry_constraints = symmetryConstraints(phase.system);
+        // Ограничения симметрии берутся из ядра (xrd::cellSymmetryConstraints):
+        // список ограничений единственный — и в отчёте, и в окне.
+        props.symmetry_constraints = cellSymmetryConstraints(phase.system);
         props.initial_values_source = initialValuesSource(phase);
         props.cell_parameters = cellParameterNames(phase.system);
         bool cell_refined = false;
         for (const PhaseFit& fit : refinement.phases) {
             if (fit.phase_id != phase.phase_id) continue;
             cell_refined = (fit.cell_status == "refined");
+            // Подробности по параметрам решётки (начало → конец, статус).
+            props.cell_parameter_details = fit.cell_parameters;
+            props.n_reflections = fit.n_reflections;
+            props.n_refined_parameters = fit.n_refined_parameters;
             break;
         }
         props.cell_refined = cell_refined;
@@ -819,6 +801,14 @@ std::vector<PhaseProperties> phaseProperties(const FitInput& input,
                     "в измеренном диапазоне " + std::to_string(n_strong_observed) +
                     " сильных линий фазы (нужно не менее 2) — параметры ячейки "
                     "определяются неоднозначно";
+                // Тот же вывод переносится в подробности по параметрам:
+                // уточнявшийся параметр без достаточного числа линий не
+                // считается определённым устойчиво.
+                for (CellParameterResult& item : props.cell_parameter_details) {
+                    if (item.status != "refined") continue;
+                    item.status = "unstable";
+                    item.reason = props.unstable_reason;
+                }
             }
             // Параметр, упёршийся в границу оптимизатора, тоже неустойчив.
             for (const std::string& parameter : props.refined_cell_parameters) {

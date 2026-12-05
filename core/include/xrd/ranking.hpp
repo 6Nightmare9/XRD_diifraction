@@ -158,6 +158,14 @@ struct PhaseProperties {
     std::vector<std::string> unstable_parameters;
     /// Причина, по которой параметры неустойчивы.
     std::string unstable_reason;
+    /// Подробности по каждому параметру решётки (все шесть): начальное и
+    /// конечное значения, фактический статус (refined / fixed / unstable)
+    /// и причина.
+    std::vector<CellParameterResult> cell_parameter_details;
+    /// Число отражений фазы в модели (не число уточняемых параметров).
+    int n_reflections = 0;
+    /// Число параметров решётки фазы, которые уточнялись в прогоне.
+    int n_refined_parameters = 0;
 };
 
 namespace ranking {

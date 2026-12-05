@@ -1271,6 +1271,26 @@ std::vector<xrd::SpectrumComponent> engineSpectrum(const xrd::Profile& profile,
 
 #ifdef XRD_WITH_ENGINE
 
+/// Подробности по параметрам решётки фазы: начальное и конечное значения,
+/// фактический статус (refined / fixed / unstable) и причина.
+xrd::Json cellParameterDetailsJson(const std::vector<xrd::CellParameterResult>& items) {
+    xrd::Json array = xrd::Json::array();
+    for (const xrd::CellParameterResult& item : items) {
+        xrd::Json entry = xrd::Json::object();
+        entry.set("name", xrd::Json::string(item.name));
+        entry.set("initial", xrd::Json::number(item.initial));
+        entry.set("final", xrd::Json::number(item.final_value));
+        entry.set("status", xrd::Json::string(item.status));
+        entry.set("reason", item.reason.empty() ? xrd::Json::null()
+                                                : xrd::Json::string(item.reason));
+        entry.set("independent", xrd::Json::boolean(item.independent));
+        entry.set("lower", xrd::Json::number(item.lower));
+        entry.set("upper", xrd::Json::number(item.upper));
+        array.push(entry);
+    }
+    return array;
+}
+
 /// Команда refine: полнопрофильное уточнение по набору эталонных фаз.
 int commandRefine(const Options& opts) {
   const std::string input =
@@ -1518,7 +1538,13 @@ int commandRefine(const Options& opts) {
     item.set("beta", xrd::Json::number(fit.cell.beta));
     item.set("gamma", xrd::Json::number(fit.cell.gamma));
     item.set("status", xrd::Json::string(fit.cell_status));
+    // Число отражений фазы и число уточнённых параметров решётки — разные
+    // величины, поэтому они показаны отдельными полями.
+    item.set("n_reflections", xrd::Json::integer(fit.n_reflections));
+    item.set("n_refined_parameters", xrd::Json::integer(fit.n_refined_parameters));
+    // Прежнее поле сохранено для совместимости: это число отражений фазы.
     item.set("n_refined", xrd::Json::integer(fit.n_refined_lines));
+    item.set("cell_parameter_details", cellParameterDetailsJson(fit.cell_parameters));
     root.set("cells", cells);
     cells.push(item);
   }
@@ -1651,6 +1677,13 @@ int commandRefine(const Options& opts) {
       }
       entry.set("symmetry_constraints", constraints);
       entry.set("initial_values_source", xrd::Json::string(props.initial_values_source));
+      // Подробности по параметрам решётки: начало → конец, статус, причина.
+      entry.set("cell_parameter_details",
+                cellParameterDetailsJson(props.cell_parameter_details));
+      // Число отражений фазы и число уточнённых параметров решётки — разные
+      // величины, поэтому они показаны отдельными полями.
+      entry.set("n_reflections", xrd::Json::integer(props.n_reflections));
+      entry.set("n_refined_parameters", xrd::Json::integer(props.n_refined_parameters));
       xrd::Json unstable = xrd::Json::array();
       for (const std::string& name : props.unstable_parameters) {
         unstable.push(xrd::Json::string(name));

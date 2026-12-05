@@ -96,6 +96,7 @@ private slots:
     void onSubtractBackgroundChanged(bool checked);
     void onWeightsChanged();
     void onMaskChanged();
+    void onRefineCellChanged(bool checked);
     void onToggleAnchors(bool checked);
     void onTogglePeaks(bool checked);
     void onResetAnchors();
@@ -197,6 +198,7 @@ private:
     QDoubleSpinBox* fwhm_ = nullptr;
     QListWidget* peak_list_ = nullptr;
     QComboBox* weights_scheme_ = nullptr;
+    QCheckBox* refine_cell_ = nullptr;
     QCheckBox* mask_enabled_ = nullptr;
     QDoubleSpinBox* mask_from_ = nullptr;
     QDoubleSpinBox* mask_to_ = nullptr;
