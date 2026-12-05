@@ -118,6 +118,12 @@ private:
     int nearestAnchor(const QPointF& value) const;
     /// Индекс ближайшего пика к точке (или -1).
     int nearestPeak(const QPointF& value) const;
+    /// Ближайший пик с указанием массива: ручной (manual = true) или найденный.
+    ///
+    /// Ручные пики и найденные лежат в разных массивах, а курсор мыши
+    /// должен знать, в каком из них лежит выбранный пик: раньше индекс
+    /// ручного пика применялся к списку найденных.
+    bool peakAt(const QPointF& value, bool& manual, int& index) const;
 
     QChartView* view_ = nullptr;
     QChart* chart_ = nullptr;
@@ -144,6 +150,8 @@ private:
     EditMode mode_ = EditMode::None;
     int drag_anchor_ = -1;
     int drag_peak_ = -1;
+    /// Перетаскивается ручной пик (true) или найденный (false).
+    bool drag_peak_manual_ = false;
     bool pressed_ = false;
     bool residual_visible_ = false;   ///< показывать ли кривую остатка ΔI
     bool decimation_enabled_ = false; ///< прореживать ли экранную кривую

@@ -488,19 +488,42 @@ int PlotPanel::nearestAnchor(const QPointF& value) const {
 }
 
 int PlotPanel::nearestPeak(const QPointF& value) const {
-    if (bridge_ == nullptr) return -1;
+    bool manual = false;
+    int index = -1;
+    if (!peakAt(value, manual, index)) return -1;
+    return index;
+}
+
+bool PlotPanel::peakAt(const QPointF& value, bool& manual, int& index) const {
+    manual = false;
+    index = -1;
+    if (bridge_ == nullptr) return false;
     const Sample& sample = bridge_->sample;
-    int best = -1;
+    bool found = false;
     double best_distance = 0.25;
+    // Ручные пики имеют приоритет: в списке они заменяют близкие найденные.
+    for (std::size_t i = 0; i < sample.manual_peaks.size(); ++i) {
+        const double distance =
+            std::fabs(sample.manual_peaks[i].two_theta_deg - value.x());
+        if (distance < best_distance) {
+            best_distance = distance;
+            index = static_cast<int>(i);
+            manual = true;
+            found = true;
+        }
+    }
+    if (found) return true;
     for (std::size_t i = 0; i < sample.peaks.size(); ++i) {
         const double distance =
             std::fabs(sample.peaks[i].two_theta_deg - value.x());
         if (distance < best_distance) {
             best_distance = distance;
-            best = static_cast<int>(i);
+            index = static_cast<int>(i);
+            manual = false;
+            found = true;
         }
     }
-    return best;
+    return found;
 }
 
 bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
@@ -525,9 +548,11 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                     emit anchorsChanged();
                 }
             } else if (mode_ == EditMode::Peaks) {
-                const int index = nearestPeak(value);
-                if (index >= 0) {
+                bool manual = false;
+                int index = -1;
+                if (peakAt(value, manual, index)) {
                     drag_peak_ = index;
+                    drag_peak_manual_ = manual;
                 } else {
                     ManualPeak peak;
                     peak.two_theta_deg = value.x();
@@ -535,6 +560,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                     peak.fwhm_deg = 0.15;
                     bridge_->sample.manual_peaks.push_back(peak);
                     drag_peak_ = static_cast<int>(bridge_->sample.manual_peaks.size()) - 1;
+                    drag_peak_manual_ = true;
                     emit peaksChanged();
                 }
             }
@@ -547,9 +573,15 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                     emit anchorsChanged();
                 }
             } else if (mode_ == EditMode::Peaks) {
-                const int index = nearestPeak(value);
-                if (index >= 0) {
-                    bridge_->sample.peaks.erase(bridge_->sample.peaks.begin() + index);
+                bool manual = false;
+                int index = -1;
+                if (peakAt(value, manual, index)) {
+                    if (manual) {
+                        bridge_->sample.manual_peaks.erase(
+                            bridge_->sample.manual_peaks.begin() + index);
+                    } else {
+                        bridge_->sample.peaks.erase(bridge_->sample.peaks.begin() + index);
+                    }
                     emit peaksChanged();
                 }
             }
@@ -564,8 +596,13 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
             bridge_->sample.anchors[drag_anchor_].two_theta_deg = value.x();
             bridge_->sample.anchors[drag_anchor_].intensity = value.y();
             emit anchorsChanged();
-        } else if (drag_peak_ >= 0 && drag_peak_ <
-                                         static_cast<int>(bridge_->sample.peaks.size())) {
+        } else if (drag_peak_manual_ && drag_peak_ >= 0 &&
+                   drag_peak_ < static_cast<int>(bridge_->sample.manual_peaks.size())) {
+            bridge_->sample.manual_peaks[drag_peak_].two_theta_deg = value.x();
+            bridge_->sample.manual_peaks[drag_peak_].intensity = value.y();
+            emit peaksChanged();
+        } else if (!drag_peak_manual_ && drag_peak_ >= 0 &&
+                   drag_peak_ < static_cast<int>(bridge_->sample.peaks.size())) {
             bridge_->sample.peaks[drag_peak_].two_theta_deg = value.x();
             bridge_->sample.peaks[drag_peak_].intensity = value.y();
             emit peaksChanged();
@@ -576,6 +613,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
         pressed_ = false;
         drag_anchor_ = -1;
         drag_peak_ = -1;
+        drag_peak_manual_ = false;
         return true;
     }
     return false;

@@ -181,6 +181,9 @@ void MainWindow::buildUi() {
 
     sample_label_ = new QLabel(tr("Образец не загружен"), left);
     sample_label_->setWordWrap(true);
+    // Метки с переносом не должны требовать ширины по всему тексту: иначе
+    // правая колонка растягивалась, и подписи кнопок уходили за её край.
+    sample_label_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     left_layout->addWidget(sample_label_);
 
     // Очередь импортированных профилей: наполняется модулем импорта.
@@ -247,12 +250,14 @@ void MainWindow::buildUi() {
     radiation_layout->addRow(tr("I(Kα2)/I(Kα1)"), ratio_);
     radiation_hint_ = new QLabel(tr("Излучение не выбрано"), radiation_box);
     radiation_hint_->setWordWrap(true);
+    radiation_hint_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     radiation_layout->addRow(radiation_hint_);
     QLabel* mono_hint = new QLabel(
         tr("«Monochromator: ON» в заголовке .mdi — отдельная метка, "
            "а не «одна линия»: дублет на детекторе остаётся."),
         radiation_box);
     mono_hint->setWordWrap(true);
+    mono_hint->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     radiation_layout->addRow(mono_hint);
     right_layout->addWidget(radiation_box);
 
@@ -366,8 +371,10 @@ void MainWindow::buildUi() {
     right_scroll->setWidgetResizable(true);
     right_scroll->setFrameShape(QFrame::NoFrame);
     right_scroll->setWidget(right);
-    right_scroll->setMinimumWidth(320);
+    right_scroll->setMinimumWidth(340);
     right_scroll->setMaximumWidth(560);
+    // Горизонтальная прокрутка не нужна: содержимое переносится по словам.
+    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
     QSplitter* side = new QSplitter(Qt::Horizontal, this);
     side->addWidget(left);
