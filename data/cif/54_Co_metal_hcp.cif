@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------
+# Фаза: Кобальт Co (P6₃/mmc)
+# Формула: Co
+# Группа: Металлы (остатки)
+# Источник структуры: COD 9010967
+# Примечание: a = 2.5074, c = 4.0699 Å
+# Лицензия: структуры COD — CC0 (public domain); структуры из SI статей —
+#   по лицензии издателя, приведены для научного использования.
+# Файл пригоден для Ритвельд-фиттинга; параметры ячейки уточняются по образцу.
+# ---------------------------------------------------------------
+#------------------------------------------------------------------------------
+#$Date: 2024-05-09 11:47:05 +0300 (Thu, 09 May 2024) $
+#$Revision: 291792 $
+#$URL: file:///home/coder/svn-repositories/_RELOADED_COD/cod-reloaded/cif/9/01/09/9010967.cif $
+#------------------------------------------------------------------------------
+#
+# This file is available in the Crystallography Open Database (COD),
+# http://www.crystallography.net/. The original data for this entry
+# were provided the American Mineralogist Crystal Structure Database,
+# http://rruff.geo.arizona.edu/AMS/amcsd.php
+#
+# The file may be used within the scientific community so long as
+# proper attribution is given to the journal article from which the
+# data were obtained.
+#
+data_9010967
+loop_
+_publ_author_name
+'Taylor, A.'
+'Floyd, R. W.'
+_publ_section_title
+;
+ Precision measurements of lattice parameters of non-cubic crystals
+ Sample: at T < 450 C
+;
+_journal_name_full               'Acta Crystallographica'
+_journal_page_first              285
+_journal_page_last               289
+_journal_paper_doi               10.1107/S0365110X50000732
+_journal_volume                  3
+_journal_year                    1950
+_chemical_compound_source        Synthetic
+_chemical_formula_sum            Co
+_chemical_name_common            Cobalt
+_chemical_name_mineral           Cobalt
+_space_group_IT_number           194
+_symmetry_space_group_name_Hall  '-P 6c 2c'
+_symmetry_space_group_name_H-M   'P 63/m m c'
+_cell_angle_alpha                90
+_cell_angle_beta                 90
+_cell_angle_gamma                120
+_cell_length_a                   2.5074
+_cell_length_b                   2.5074
+_cell_length_c                   4.0699
+_cell_formula_units_Z            2
+_cell_volume                     22.160
+_database_code_amcsd             0009140
+_exptl_crystal_density_diffrn    8.832
+_cod_database_code               9010967
+loop_
+_space_group_symop_operation_xyz
+x,y,z
+-x,-x+y,1/2+z
+x,x-y,1/2-z
+-x+y,-x,1/2-z
+x-y,x,1/2+z
+-y,-x,z
+y,x,-z
+y,-x+y,-z
+-y,x-y,z
+x-y,-y,1/2+z
+-x+y,y,1/2-z
+x,y,1/2-z
+-x,-y,1/2+z
+x,x-y,z
+-x,-x+y,-z
+x-y,x,-z
+-x+y,-x,z
+y,x,1/2+z
+-y,-x,1/2-z
+-y,x-y,1/2-z
+y,-x+y,1/2+z
+-x+y,y,z
+x-y,-y,-z
+-x,-y,-z
+loop_
+_atom_site_label
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Co 0.33333 0.66667 0.25000
+loop_
+_cod_related_entry_id
+_cod_related_entry_database
+_cod_related_entry_code
+1 ChemSpider 94547
+2 AMCSD 0009140
