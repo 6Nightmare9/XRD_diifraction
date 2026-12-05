@@ -1,0 +1,26 @@
+key,value
+sample,/workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi
+radiation,из заголовка: λ = 1.54184 Å (заголовок файла)
+background_method,polynomial
+background_subtracted,0
+weights_scheme,unit
+refinement_stale,0
+refinement,Rp,0.402816
+refinement,Rwp,0.687724
+refinement,RMSE,69.5975
+refinement,chi2,null
+refinement,chi2_red,null
+refinement,GOF,null
+quantification,method,rir
+quantification,basis,Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)
+quantification,rir_basis,I/Ic, корунд = 100
+quantification,denominator,0.0187606
+phase,COD-1000017,w_percent,100
+phase,COD-1000017,rir,99.9661
+phase,COD-1000017,rir_source,structure
+candidate,COD-1000017,ambiguous (ΔRwp 31.2276 п.п.)
+candidate,COD-1000017,rwp_before,1
+candidate,COD-1000017,rwp_after,0.687724
+candidate,COD-1000017,n_newly_explained,1
+candidate,COD-1000017,n_matched,1
+candidate,COD-1000017,n_exclusive,1
