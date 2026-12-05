@@ -1,0 +1,14 @@
+phase_id,h,k,l,two_theta_calc_deg,d_A,intensity_integrated,fwhm_deg,overlap_group,intensity_status,group_intensity_total,group_relative_intensity,multiplicity,below_output_threshold
+SYN-NACL,1,1,1,27.3667,3.25621,1390.65,0.151822,g1,individual,1390.65,1,8,false
+SYN-QZ,1,1,1,28.5607,3.12274,266.397,0.150917,g2,individual,266.397,0.191562,8,true
+SYN-NACL,2,0,0,31.7039,2.81996,764.976,0.15353,g3,individual,764.976,0.550084,6,false
+SYN-NACL,2,2,0,45.4488,1.99401,446.742,0.160895,g4,individual,446.742,0.321246,12,false
+SYN-QZ,2,2,0,47.5079,1.91228,133.73,0.162366,g5,individual,133.73,0.0961637,12,true
+SYN-NACL,3,1,1,53.8698,1.7005,217.893,0.16706,g6,individual,217.893,0.156684,24,true
+SYN-QZ,3,1,1,56.3723,1.6308,62.9797,0.170189,g7,partition_estimated,173.88,0.125035,24,true
+SYN-NACL,2,2,2,56.474,1.6281,110.9,0.169257,g7,partition_estimated,173.88,0.125035,8,true
+SYN-NACL,4,0,0,66.2289,1.40998,81.9068,0.178874,g8,individual,81.9068,0.0588981,6,true
+SYN-QZ,4,0,0,69.4535,1.35219,28.2652,0.185315,g9,individual,28.2652,0.0203252,6,true
+SYN-NACL,3,3,1,73.0726,1.29389,52.0373,0.187122,g10,individual,52.0373,0.0374193,24,true
+SYN-NACL,4,2,0,75.2945,1.26112,44.7593,0.190108,g11,individual,44.7593,0.0321858,24,true
+SYN-QZ,3,3,1,76.7458,1.24085,16.5822,0.196011,g12,individual,16.5822,0.0119241,24,true

@@ -1,0 +1,17 @@
+# Обязательные ресурсы тестов xrdcore_tests.
+#
+# Формат строки: <путь в репозитории>|<путь внутри каталога testdata>
+# Строки, начинающиеся с «#», и пустые строки игнорируются.
+#
+# Этот файл — единственный список обязательных ресурсов: его читают
+#   * core/CMakeLists.txt — копирует файлы рядом с исполняемым файлом тестов;
+#   * tools/package_windows.py и tools/build_release.py — кладут каталог
+#     testdata в поставку и проверяют, что все файлы на месте;
+#   * сами тесты — ищут ресурсы через xrdtest::testDataFile().
+#
+# Комплектный каталог testdata позволяет запускать тесты из распакованного
+# архива: без дерева исходников и без переменной XRD_SOURCE_DIR.
+
+legacy_mdi/examples/SrW_N5_synthetic.mdi|legacy_mdi/examples/SrW_N5_synthetic.mdi
+examples/data/demo_mix_70_30.xy|examples/data/demo_mix_70_30.xy
+examples/models/model_mix.json|examples/models/model_mix.json

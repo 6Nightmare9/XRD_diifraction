@@ -1,0 +1,568 @@
+{
+  "program": "xrd-refine",
+  "program_version": "1.0.0",
+  "schema_version": "xrdtoolkit/1.0",
+  "timestamp_utc": "2026-12-02T21:22:36+00:00",
+  "source_files": [
+    "baseline/runs/demo_mixed_amorphous/pre/demo-mixed-amorphous-752ce597/profile.csv"
+  ],
+  "config": {
+    "wavelength_A": 1.5406,
+    "wavelength_source": "Cu Kα1 = 1.5406 Å (демонстрационные данные)",
+    "preprocess": {
+      "two_theta_min_deg": 10.0,
+      "two_theta_max_deg": 80.0,
+      "background": {
+        "method": "polynomial",
+        "snip": {
+          "iterations": 25,
+          "window_deg": 1.0
+        },
+        "fft_savgol": {
+          "cutoff": 0.05,
+          "iterations": 8,
+          "savgol_window_points": 21,
+          "savgol_polyorder": 3
+        },
+        "polynomial": {
+          "degree": 8,
+          "iterations": 12,
+          "exclude_sigma": 1.5
+        },
+        "manual": {
+          "anchors": [],
+          "interpolation": "linear"
+        }
+      },
+      "smoothing": {
+        "enabled": true,
+        "method": "savgol",
+        "window_points": 11,
+        "polyorder": 3
+      },
+      "peaks": {
+        "threshold_mode": "fraction",
+        "min_height": 0.0,
+        "min_height_fraction": 0.02,
+        "min_prominence": 0.02,
+        "min_prominence_fraction": null,
+        "min_distance_deg": 0.3,
+        "fwhm_method": "half_height_local_base"
+      },
+      "snr": {
+        "method": "mad"
+      },
+      "min_points": 50
+    },
+    "refine": {
+      "method": "le_bail",
+      "input": "smoothed",
+      "plot_smoothing_points": 21,
+      "background": {
+        "mode": "auto",
+        "method": "polynomial",
+        "degree": 6,
+        "residual_degree": 1
+      },
+      "zero_shift": {
+        "value": 0.0,
+        "refine": true,
+        "min": -0.1,
+        "max": 0.1
+      },
+      "profile": {
+        "model": "pseudo_voigt",
+        "mixing": 0.5,
+        "mixing_refine": false
+      },
+      "width": {
+        "model": "williamson_hall",
+        "fwhm_deg": 0.15,
+        "refine": true,
+        "min": 0.02,
+        "max": 0.8,
+        "size_nm": 60.0,
+        "size_refine": true,
+        "strain": 0.0003,
+        "strain_refine": true,
+        "size_min": 5.0,
+        "size_max": 1000.0,
+        "strain_min": 0.0,
+        "strain_max": 0.005,
+        "instrument": {
+          "model": "constant",
+          "fwhm_deg": 0.03
+        }
+      },
+      "overlap_tolerance_deg": 0.15,
+      "le_bail_inner_iterations": 8,
+      "max_iterations": 200,
+      "tolerance": 1e-08,
+      "output_threshold": 0.2,
+      "counts": false
+    },
+    "analyze": {
+      "database": "data/reference_db.csv",
+      "position_tolerance_deg": 0.06,
+      "intensity_tolerance": 0.3,
+      "min_score": 60.0,
+      "min_matches": 3,
+      "max_phases": 3,
+      "min_unique_peaks": 2,
+      "min_gain": 3.0,
+      "strong_line_fraction": 0.2,
+      "quant": {
+        "mode": "rir",
+        "scale_fit": "least_squares",
+        "measure": "auto"
+      },
+      "scherrer": {
+        "K": 0.9,
+        "instrument": {
+          "model": "constant",
+          "fwhm_deg": 0.03
+        }
+      },
+      "williamson_hall": {
+        "enabled": true,
+        "K": 0.9,
+        "min_lines": 3,
+        "min_r2": 0.9,
+        "instrument": {
+          "model": "constant",
+          "fwhm_deg": 0.03
+        }
+      },
+      "doc": {
+        "enabled": false,
+        "range_deg": null,
+        "halo_fwhm_deg": 12.0
+      },
+      "observed_significant_fraction": 0.02
+    },
+    "_comment": "Пример конфигурации xrdtoolkit. Значения здесь переопределяют умолчания; отдельные параметры можно переопределить в командной строке через --set KEY=VALUE (приоритет: CLI > конфиг > умолчания)."
+  },
+  "wavelength_A": 1.5406,
+  "wavelength_source": "Cu Kα1 = 1.5406 Å (демонстрационные данные)",
+  "status": "ok",
+  "warnings": [
+    "фон вычтен на этапе xrd-preprocess; в модели уточняется остаточный полином степени 1"
+  ],
+  "sample_id": "demo-mixed-amorphous-752ce597",
+  "method": "le_bail",
+  "profile_model": "pseudo_voigt",
+  "background_mode": "residual",
+  "converged": true,
+  "input": {
+    "kind": "smoothed",
+    "column": "intensity_detection (фон вычтен и сигнал сглажен)",
+    "noise_gain": 0.17458689991428072,
+    "sigma_available": true,
+    "sigma_rescaled": true,
+    "weights_scheme": "poisson_from_sigma",
+    "note": "уточнение выполнено по сглаженному профилю: неопределённости интенсивностей пересчитаны в 0.175 от исходных (шум сглаженного сигнала меньше шума исходного)"
+  },
+  "refinement_status": "converged",
+  "message": "`ftol` termination condition is satisfied.",
+  "n_iterations": 5,
+  "n_function_evaluations": 5,
+  "objective_chi2": 57638.60835388397,
+  "iterations_recorded": 5,
+  "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+  "phases": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "crystal_system": "cubic",
+      "cell": {
+        "a": 5.639970263249888,
+        "b": 5.639970263249888,
+        "c": 5.639970263249888,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "cell_refined": {
+        "a": 5.639970263249888
+      },
+      "volume_A3": 179.40330627258268,
+      "profile": {
+        "mixing": 0.5,
+        "size_nm": 70.26313544015115,
+        "strain": 0.0003196622905942311
+      },
+      "centering": "F",
+      "extinction": null,
+      "n_hkl": 11,
+      "source": "reference_db:SYNTHETIC-TEACHING"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "zero_shift_deg",
+      "kind": "zero_shift",
+      "value": -0.0003640437317354743,
+      "initial": 0.0,
+      "refined": true,
+      "bounds": [
+        -0.1,
+        0.1
+      ]
+    },
+    {
+      "name": "SYN-NACL.cell.a",
+      "kind": "cell",
+      "value": 5.639970263249888,
+      "initial": 5.64,
+      "refined": true,
+      "bounds": [
+        5.4708,
+        5.8092
+      ]
+    },
+    {
+      "name": "SYN-NACL.mixing",
+      "kind": "mixing",
+      "value": 0.5,
+      "initial": 0.5,
+      "refined": false,
+      "bounds": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "SYN-NACL.size_nm",
+      "kind": "size",
+      "value": 70.26313544015115,
+      "initial": 60.0,
+      "refined": true,
+      "bounds": [
+        5.0,
+        1000.0
+      ]
+    },
+    {
+      "name": "SYN-NACL.strain",
+      "kind": "strain",
+      "value": 0.0003196622905942311,
+      "initial": 0.0003,
+      "refined": true,
+      "bounds": [
+        0.0,
+        0.005
+      ]
+    },
+    {
+      "name": "background.c0",
+      "kind": "background",
+      "value": 1.2712874849135058,
+      "initial": 0.0,
+      "refined": true,
+      "bounds": [
+        -7596.96,
+        7596.96
+      ]
+    },
+    {
+      "name": "background.c1",
+      "kind": "background",
+      "value": -0.7049769120032671,
+      "initial": 0.0,
+      "refined": true,
+      "bounds": [
+        -7596.96,
+        7596.96
+      ]
+    }
+  ],
+  "parameters_at_bounds": [],
+  "r_factors": {
+    "Rp": 0.016375658931660823,
+    "Rwp": 0.021001192450695122,
+    "Rexp": 0.007316124222828552,
+    "GOF": 2.8705352466767797,
+    "chi2": 57638.608353883974,
+    "chi2_red": 8.23997260241372,
+    "chi2_reason": null,
+    "sum_of_squares": 1006717.689176422,
+    "unavailable_reason": null,
+    "n_observations": 7001,
+    "n_independent_parameters": 6,
+    "weights_scheme": "poisson_from_sigma",
+    "scale": "исходный сигнал (фон возвращён)"
+  },
+  "n_observations": 7001,
+  "n_independent_parameters": 6,
+  "weights_scheme": "poisson_from_sigma",
+  "zero_shift_deg": -0.0003640437317354743,
+  "overlap_groups": [
+    {
+      "id": "g1",
+      "two_theta_first_deg": 27.366984683115806,
+      "n_members": 1,
+      "intensity_total": 1187.405879796479,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_calc_deg": 27.366984683115806
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "two_theta_first_deg": 31.704118691356445,
+      "n_members": 1,
+      "intensity_total": 656.7820538431314,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "two_theta_calc_deg": 31.704118691356445
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "two_theta_first_deg": 45.448947438577335,
+      "n_members": 1,
+      "intensity_total": 385.82180857793065,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_calc_deg": 45.448947438577335
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "two_theta_first_deg": 53.86976744941934,
+      "n_members": 1,
+      "intensity_total": 189.60417558072663,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_calc_deg": 53.86976744941934
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "two_theta_first_deg": 56.47400364151846,
+      "n_members": 1,
+      "intensity_total": 99.03695663222912,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "two_theta_calc_deg": 56.47400364151846
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "two_theta_first_deg": 66.22877138326669,
+      "n_members": 1,
+      "intensity_total": 69.40473364247204,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "two_theta_calc_deg": 66.22877138326669
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "two_theta_first_deg": 73.07237089265972,
+      "n_members": 1,
+      "intensity_total": 47.58278922861595,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "two_theta_calc_deg": 73.07237089265972
+        }
+      ]
+    },
+    {
+      "id": "g8",
+      "two_theta_first_deg": 75.29418458250981,
+      "n_members": 1,
+      "intensity_total": 36.32070112210814,
+      "members": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            0
+          ],
+          "two_theta_calc_deg": 75.29418458250981
+        }
+      ]
+    }
+  ],
+  "reflections": [
+    {
+      "phase_id": "SYN-NACL",
+      "h": 1,
+      "k": 1,
+      "l": 1,
+      "two_theta_calc_deg": 27.366984683115806,
+      "d_A": 3.256238349708807,
+      "intensity_integrated": 1187.405879796479,
+      "fwhm_deg": 0.1214890167680511,
+      "overlap_group": "g1",
+      "intensity_status": "individual",
+      "group_intensity_total": 1187.405879796479,
+      "group_relative_intensity": 1.0,
+      "multiplicity": 8,
+      "below_output_threshold": false
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 2,
+      "k": 0,
+      "l": 0,
+      "two_theta_calc_deg": 31.704118691356445,
+      "d_A": 2.819985131624944,
+      "intensity_integrated": 656.7820538431314,
+      "fwhm_deg": 0.12307374353998546,
+      "overlap_group": "g2",
+      "intensity_status": "individual",
+      "group_intensity_total": 656.7820538431314,
+      "group_relative_intensity": 0.553123464367301,
+      "multiplicity": 6,
+      "below_output_threshold": false
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 2,
+      "k": 2,
+      "l": 0,
+      "two_theta_calc_deg": 45.448947438577335,
+      "d_A": 1.9940306094172369,
+      "intensity_integrated": 385.82180857793065,
+      "fwhm_deg": 0.12987441468505184,
+      "overlap_group": "g3",
+      "intensity_status": "individual",
+      "group_intensity_total": 385.82180857793065,
+      "group_relative_intensity": 0.32492832917760217,
+      "multiplicity": 12,
+      "below_output_threshold": false
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 3,
+      "k": 1,
+      "l": 1,
+      "two_theta_calc_deg": 53.86976744941934,
+      "d_A": 1.7005150174510775,
+      "intensity_integrated": 189.60417558072663,
+      "fwhm_deg": 0.1355340711570728,
+      "overlap_group": "g4",
+      "intensity_status": "individual",
+      "group_intensity_total": 189.60417558072663,
+      "group_relative_intensity": 0.15967933021623973,
+      "multiplicity": 24,
+      "below_output_threshold": true
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 2,
+      "k": 2,
+      "l": 2,
+      "two_theta_calc_deg": 56.47400364151846,
+      "d_A": 1.6281191748544035,
+      "intensity_integrated": 99.03695663222912,
+      "fwhm_deg": 0.13754390774487146,
+      "overlap_group": "g5",
+      "intensity_status": "individual",
+      "group_intensity_total": 99.03695663222912,
+      "group_relative_intensity": 0.08340615312533574,
+      "multiplicity": 8,
+      "below_output_threshold": true
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 4,
+      "k": 0,
+      "l": 0,
+      "two_theta_calc_deg": 66.22877138326669,
+      "d_A": 1.409992565812472,
+      "intensity_integrated": 69.40473364247204,
+      "fwhm_deg": 0.1463064121543029,
+      "overlap_group": "g6",
+      "intensity_status": "individual",
+      "group_intensity_total": 69.40473364247204,
+      "group_relative_intensity": 0.058450724241291434,
+      "multiplicity": 6,
+      "below_output_threshold": true
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 3,
+      "k": 3,
+      "l": 1,
+      "two_theta_calc_deg": 73.07237089265972,
+      "d_A": 1.2938979169516185,
+      "intensity_integrated": 47.58278922861595,
+      "fwhm_deg": 0.1537800433949135,
+      "overlap_group": "g7",
+      "intensity_status": "individual",
+      "group_intensity_total": 47.58278922861595,
+      "group_relative_intensity": 0.0400728933873661,
+      "multiplicity": 24,
+      "below_output_threshold": true
+    },
+    {
+      "phase_id": "SYN-NACL",
+      "h": 4,
+      "k": 2,
+      "l": 0,
+      "two_theta_calc_deg": 75.29418458250981,
+      "d_A": 1.2611356899704131,
+      "intensity_integrated": 36.32070112210814,
+      "fwhm_deg": 0.15647637187849608,
+      "overlap_group": "g8",
+      "intensity_status": "individual",
+      "group_intensity_total": 36.32070112210814,
+      "group_relative_intensity": 0.03058827797646875,
+      "multiplicity": 24,
+      "below_output_threshold": true
+    }
+  ],
+  "model_background": "фон рассчитан внутри уточнения и включён в расчётный профиль"
+}

@@ -1,0 +1,2 @@
+sample_id,source,program,status,message,output_dir,timestamp_utc
+demo-mixed-amorphous-752ce597,baseline/runs/demo_mixed_amorphous/pre/demo-mixed-amorphous-752ce597,xrd-refine,ok,,baseline/runs/demo_mixed_amorphous/refine/demo-mixed-amorphous-752ce597,2026-12-02T21:22:34+00:00

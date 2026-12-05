@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xrdtoolkit — обработка порошковых дифрактограмм</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">XRD</span>
+    <div>
+      <h1>xrdtoolkit</h1>
+      <p class="sub">Пакетная обработка порошковых дифрактограмм: перетащите файлы, обработайте, откройте результат</p>
+    </div>
+  </div>
+  <div class="topinfo">
+    <span id="dbStatus" class="pill">база эталонов: проверка…</span>
+    <span id="workDir" class="pill pill-quiet"></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="paramsPanel">
+    <h2>1. Режим обработки</h2>
+    <div class="modes" id="modes">
+      <label class="mode">
+        <input type="radio" name="mode" value="peaks" id="modePeaks">
+        <span class="mode-body">
+          <b>Найти пики</b>
+          <small>Обрезка по 2θ, вычитание фона, поиск пиков и d по Брэггу</small>
+        </span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="identify" id="modeIdentify" checked>
+        <span class="mode-body">
+          <b>Найти фазы по базе</b>
+          <small>Поиск фаз по базе эталонов, затем уточнение по найденным кандидатам</small>
+        </span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="refine" id="modeRefine">
+        <span class="mode-body">
+          <b>Уточнить заданные фазы</b>
+          <small>Полнопрофильное разложение по вашей модели фаз (JSON)</small>
+        </span>
+      </label>
+    </div>
+
+    <h2>2. Основные параметры</h2>
+    <div class="grid">
+      <label class="field">
+        <span>Диапазон 2θ, от (°)</span>
+        <input type="number" id="twoThetaMin" step="0.1" value="10">
+      </label>
+      <label class="field">
+        <span>Диапазон 2θ, до (°)</span>
+        <input type="number" id="twoThetaMax" step="0.1" value="80">
+      </label>
+      <label class="field">
+        <span>Длина волны, Å</span>
+        <div class="inline">
+          <input type="number" id="wavelength" step="0.0001" value="1.5406">
+          <span class="unit">Å</span>
+        </div>
+      </label>
+      <label class="field">
+        <span>Источник длины волны</span>
+        <input type="text" id="wavelengthSource" value="по умолчанию: Cu Kα1 = 1.5406 Å">
+      </label>
+      <label class="field">
+        <span>Метод фона</span>
+        <select id="backgroundMethod">
+          <option value="polynomial">polynomial — полином Лежандра с исключением пиков</option>
+          <option value="snip">snip — итеративное исключение пиков</option>
+          <option value="fft_savgol">fft_savgol — Фурье-фильтр + Savitzky–Golay</option>
+          <option value="manual">manual — по опорным точкам</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Порог пиков</span>
+        <div class="inline">
+          <select id="peakThresholdMode">
+            <option value="fraction">доля максимума</option>
+            <option value="absolute">абсолютный (counts)</option>
+          </select>
+          <input type="number" id="peakThresholdValue" step="0.001" value="0.02">
+        </div>
+      </label>
+    </div>
+
+    <details class="advanced" id="advanced">
+      <summary>Расширенные настройки</summary>
+      <div class="grid">
+        <label class="field">
+          <span>Метод уточнения</span>
+          <select id="refineMethod">
+            <option value="le_bail">le_bail — итеративное перераспределение</option>
+            <option value="pawley">pawley — площади отражений как параметры МНК</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Модель ширины</span>
+          <select id="widthModel">
+            <option value="constant_fwhm">constant_fwhm — постоянная FWHM</option>
+            <option value="williamson_hall">williamson_hall — размер + микроискажение</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Предел итераций</span>
+          <input type="number" id="maxIterations" step="10" value="200">
+        </label>
+        <label class="field">
+          <span>Порог score для фаз</span>
+          <input type="number" id="minScore" step="1" value="60">
+        </label>
+        <label class="field">
+          <span>Вход уточнения</span>
+          <select id="refineInput">
+            <option value="smoothed">сглаженный профиль (фон вычтен и сигнал сглажен)</option>
+            <option value="corrected">профиль без сглаживания (только фон вычтен)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Сглаживание разностной кривой, точек</span>
+          <input type="number" id="plotSmoothing" step="1" value="21">
+        </label>
+        <label class="field wide">
+          <span>База эталонов (CSV)</span>
+          <input type="text" id="databasePath" value="">
+        </label>
+        <label class="field wide">
+          <span>Модель фаз для режима «Уточнить заданные фазы» (JSON)</span>
+          <input type="text" id="phaseModelPath" placeholder="путь к model.json с фазами">
+        </label>
+      </div>
+      <label class="field wide">
+        <span>Прочие параметры (JSON, необязательно)</span>
+        <textarea id="advancedJson" rows="4" spellcheck="false"
+                  placeholder='{"refine": {"width": {"fwhm_deg": 0.15}}}'></textarea>
+      </label>
+      <p class="hint" id="advancedHint"></p>
+    </details>
+
+    <h2>3. Конфигурация пакета</h2>
+    <div class="row">
+      <input type="text" id="configName" placeholder="имя конфигурации" value="моя обработка">
+      <button class="btn" id="saveConfig">Сохранить конфигурацию</button>
+      <select id="configList" size="1"></select>
+      <button class="btn" id="loadConfig">Загрузить конфигурацию</button>
+      <span class="hint" id="configHint"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="queuePanel">
+    <h2>4. Очередь файлов</h2>
+    <div class="dropzone" id="dropzone">
+      <p class="dz-main">Перетащите сюда файлы дифрактограмм</p>
+      <p class="dz-sub" id="dropHint">Поддерживаются: .xy, .dat, .txt, .csv, .xrdml — все файлы одного перетаскивания попадут в очередь отдельными строками</p>
+      <div class="row center">
+        <button class="btn primary" id="pickFiles">Выбрать файлы…</button>
+        <button class="btn" id="loadDemo" title="Добавить демонстрационные данные из поставки">Добавить демо-данные</button>
+        <button class="btn ghost" id="clearQueue">Очистить очередь</button>
+        <input type="file" id="fileInput" multiple hidden
+               accept=".xy,.dat,.txt,.csv,.xrdml,.xml">
+      </div>
+      <div class="row center folder-row">
+        <label class="folder-field">
+          <span>Папка с исходными файлами (необязательно)</span>
+          <input type="text" id="sourceFolder" placeholder="C:\Данные\дифрактограммы">
+        </label>
+        <span class="hint">Браузер не передаёт полный путь файла. Если указать папку,
+          сервер возьмёт одноимённые файлы прямо с диска — в строке появится
+          различимый фрагмент пути, а идентификатор образца совпадёт с CLI.</span>
+      </div>
+    </div>
+
+    <table class="queue" id="queueTable">
+      <thead>
+        <tr>
+          <th class="col-idx">#</th>
+          <th>Файл</th>
+          <th class="col-size">Размер</th>
+          <th class="col-status">Состояние</th>
+          <th class="col-act"></th>
+        </tr>
+      </thead>
+      <tbody id="queueBody"></tbody>
+    </table>
+    <p class="empty" id="queueEmpty">Очередь пуста — перетащите файлы или нажмите «Выбрать файлы…».</p>
+
+    <div class="runbar">
+      <button class="btn primary big" id="processBtn">Обработать 0 файлов</button>
+      <button class="btn" id="retryBtn" disabled>Повторить файлы с ошибкой</button>
+      <span class="progress" id="progress">Готово 0 из 0</span>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <h2>5. Результат <span class="hint" id="resultSample"></span></h2>
+    <div class="result-actions">
+      <button class="btn" id="openFolder">Открыть папку с результатами</button>
+      <button class="btn ghost" id="closeResult">Закрыть</button>
+      <span class="hint" id="resultNote"></span>
+    </div>
+
+    <h3>Показатели качества</h3>
+    <div class="metrics" id="metrics"></div>
+
+    <h3>Сходимость уточнения</h3>
+    <div class="convergence" id="convergence"></div>
+
+    <h3>Состав фаз</h3>
+    <div class="tablewrap"><table class="phases" id="phasesTable"></table></div>
+
+    <h3>Графики</h3>
+    <div class="plots" id="plots"></div>
+  </section>
+
+  <section class="panel" id="logPanel">
+    <h2>Журнал</h2>
+    <pre id="log" class="log"></pre>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <button class="btn" id="modalClose">Закрыть</button>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

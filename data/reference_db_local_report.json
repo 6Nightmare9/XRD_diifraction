@@ -1,0 +1,25 @@
+{
+  "source_sample": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/data/reference_db_cod_sample.csv",
+  "source_cif_dir": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/tests/data",
+  "out": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/data/reference_db_local.csv",
+  "phases": 11,
+  "reflections": 247,
+  "rows_from_sample": 182,
+  "rows_from_teaching": 65,
+  "rows_added": 65,
+  "phases_added": [],
+  "builder_report": {
+    "phases": [
+      "COD-1000017",
+      "COD-1000041",
+      "COD-1010928",
+      "COD-1010942",
+      "COD-1010981",
+      "COD-1011172"
+    ],
+    "reflections": 182,
+    "downloaded": [],
+    "rir_comparison": [],
+    "skipped": []
+  }
+}

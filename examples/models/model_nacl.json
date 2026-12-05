@@ -1,0 +1,19 @@
+{
+  "description": "Модель одной фазы SYN-NACL (учебный эталон) для xrd-refine",
+  "phases": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "crystal_system": "cubic",
+      "cell": {"a": 5.640},
+      "cell_refine": {"a": {"refine": true, "min": 5.50, "max": 5.78}},
+      "hkl": [
+        [1, 1, 1], [2, 0, 0], [2, 2, 0], [3, 1, 1], [2, 2, 2],
+        [4, 0, 0], [3, 3, 1], [4, 2, 0], [4, 2, 2], [5, 1, 1], [4, 4, 0]
+      ],
+      "reference_intensities": [100, 55, 32, 16, 8, 6, 4, 3, 2, 1.5, 1.2],
+      "centering": "F",
+      "source": "examples/models/model_nacl.json"
+    }
+  ]
+}

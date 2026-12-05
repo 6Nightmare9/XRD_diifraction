@@ -1,0 +1,224 @@
+#pragma once
+
+// ---------------------------------------------------------------------------
+// Ранжирование кандидатов и последовательное уточнение многофазного набора.
+//
+// Роль модуля: решить, какие фазы добавлять в уточнение, и после каждого
+// добавления заново оценить оставшиеся кандидаты. Логика решения (пороги
+// улучшения Rwp, число уникальных совпадений, формулировки причин и порядок
+// в списке) живёт здесь в единственном экземпляре: и окно, и командная
+// строка обращаются к этим функциям, поэтому формула не может разойтись
+// между путями.
+//
+// Состояние измерения — одна структура FitInput. Пробная подгонка кандидата
+// и итоговое уточнение берут из неё одни и те же интенсивности, маску, фон,
+// ручные пики, спектр и веса, поэтому Rwp пробной подгонки и Rwp итогового
+// уточнения считаются в одной шкале.
+//
+// Для фоновых задач окна состояние несёт идентификатор образца и ревизию
+// настроек: результат, пришедший после правки настроек, не должен затирать
+// актуальный (см. Bridge::isCurrent).
+// ---------------------------------------------------------------------------
+
+#include <string>
+#include <vector>
+
+#include "xrd/analysis_types.hpp"
+#include "xrd/engine.hpp"
+#include "xrd/peaks.hpp"
+#include "xrd/spectrum.hpp"
+
+namespace xrd {
+
+/// Пороги решения при ранжировании.
+struct RankingPolicy {
+    /// Минимальное улучшение Rwp для рекомендации, процентные пункты.
+    double min_delta_rwp_percent_points = 1.0;
+    /// Минимальное число уникальных (не объяснённых активными фазами) совпадений.
+    int min_exclusive_matches = 2;
+};
+
+/// Что даёт добавление кандидата в уточнение.
+struct PhaseSuggestion {
+    std::string phase_id;
+    std::string name;
+    /// Решение: recommended | ambiguous | rejected | active | excluded.
+    std::string decision;
+    /// Причина решения — показывается и для рекомендованных, и для отклонённых.
+    std::string decision_reason;
+    /// Причина исключения (если кандидат исключён из сопоставления).
+    std::string exclusion_reason;
+    /// Rwp активного набора до добавления кандидата.
+    double rwp_before = 0.0;
+    /// Rwp совместной подгонки «активные фазы + кандидат».
+    double rwp_after = 0.0;
+    /// Изменение Rwp (доли единицы).
+    double delta_rwp = 0.0;
+    /// Изменение Rwp в процентных пунктах.
+    double delta_rwp_percent_points = 0.0;
+    /// Rwp базовой модели «только фон».
+    double rwp_base = 0.0;
+    /// Совпадений линий фазы с пиками образца.
+    int n_matched = 0;
+    /// Совпадений, не объяснённых активными фазами.
+    int n_exclusive = 0;
+    /// Пиков, впервые объяснённых этой фазой.
+    int n_newly_explained = 0;
+    /// Сильные эталонные линии без наблюдаемого соответствия.
+    std::vector<UnmatchedRef> unmatched_ref;
+    /// Наблюдаемые пики, не объяснённые ни активными фазами, ни кандидатом.
+    std::vector<UnmatchedObs> unmatched_obs;
+};
+
+/// Результат переоценки кандидатов под текущим активным набором.
+struct RankingSession {
+    /// Была ли посчитана подгонка активного набора.
+    bool has_active_fit = false;
+    /// Rwp активного набора (до добавления кандидата).
+    double rwp_active = 0.0;
+    /// Rwp базовой модели «только фон».
+    double rwp_base = 0.0;
+    /// Предложения по кандидатам (порядок как в отчёте о ранжировании).
+    std::vector<PhaseSuggestion> suggestions;
+};
+
+/// Массовая доля фазы (результат количественного анализа).
+struct PhaseMassFraction {
+    std::string phase_id;
+    double w_percent = 0.0;
+    bool has_w = false;
+    std::string status;
+    std::string reason;
+};
+
+/// Свойства фазы активного набора.
+struct PhaseProperties {
+    std::string phase_id;
+    std::string name;
+    /// Ячейка фазы (уточнённая, если уточнение уже выполнялось).
+    Cell cell;
+    /// Объём ячейки, Å³ (0 — неизвестен).
+    double cell_volume_A3 = 0.0;
+    /// Численная определимость: доля подтверждённых сильных линий (0…1).
+    /// Отрицательное значение — определимость неизвестна.
+    double quantifiable = -1.0;
+    /// Подтверждённых линий фазы.
+    int n_matched = 0;
+    /// Сильных линий эталона (по которым считается определимость).
+    int n_strong_lines = 0;
+    /// Вклад фазы в профиль: доля площади её пиков, %.
+    double contribution_percent = 0.0;
+    /// Известен ли вклад.
+    bool has_contribution = false;
+    /// Массовая доля фазы, %.
+    double mass_percent = 0.0;
+    /// Определена ли массовая доля.
+    bool has_mass = false;
+    /// Статус количественного анализа (пусто — анализ не выполнялся).
+    std::string mass_status;
+    /// Причина, по которой доля недоступна.
+    std::string mass_reason;
+};
+
+namespace ranking {
+
+/// Параметры пробной подгонки, общие для всех кандидатов.
+struct TrialOptions {
+    /// Фон, входящий в модель (nullptr — нулевой фон).
+    const std::vector<double>* background = nullptr;
+    /// Фон, вычтенный на предобработке (для шкалы R-факторов).
+    const std::vector<double>* background_offset = nullptr;
+    /// Наблюдаемые пики образца (nullptr — пики ищутся по сигналу).
+    const std::vector<Peak>* observed_peaks = nullptr;
+    /// Веса точек (nullptr — веса считаются по схеме уточнения).
+    const std::vector<double>* weights = nullptr;
+};
+
+/// Ранжирование кандидатов по пробной подгонке.
+///
+/// Логика перенесена из engine.cpp без изменения формул: для каждого
+/// кандидата выполняется совместная подгонка «активные фазы + кандидат» при
+/// одинаковых маске, диапазоне 2θ, модели фона, спектре и схеме весов;
+/// результаты сортируются по решению, затем по улучшению Rwp.
+///
+/// @param min_delta_rwp_percent_points минимальное улучшение Rwp (п.п.)
+/// @param min_exclusive_matches        минимальное число уникальных совпадений
+/// @param unmatched_ref                (необязательно) сильные эталонные линии без наблюдаемого соответствия
+/// @param unmatched_obs                (необязательно) наблюдаемые пики без объяснения
+/// @param options                      (необязательно) фон, пики и веса состояния
+std::vector<CandidateEvaluation> rankCandidates(
+    const std::vector<double>& x,
+    const std::vector<double>& y,
+    const std::vector<ReferencePhase>& active,
+    const std::vector<ReferencePhase>& candidates,
+    const std::vector<SpectrumComponent>& spectrum,
+    const RefineConfig& cfg,
+    const std::vector<double>* sigma = nullptr,
+    double min_delta_rwp_percent_points = 1.0,
+    int min_exclusive_matches = 2,
+    std::vector<std::vector<UnmatchedRef>>* unmatched_ref = nullptr,
+    std::vector<std::vector<UnmatchedObs>>* unmatched_obs = nullptr,
+    const TrialOptions& options = TrialOptions());
+
+/// Rwp базовой модели «только фон».
+///
+/// Реализация осталась в engine.cpp рядом с расчётом остаточного фона:
+/// она опирается на базис Лежандра и решатель линейных систем движка.
+double backgroundOnlyRwp(const std::vector<double>& x,
+                         const std::vector<double>& y,
+                         const std::vector<double>& weights,
+                         const std::vector<double>& background_offset,
+                         const RefineConfig& cfg);
+
+/// Подгонка из состояния измерения.
+///
+/// Использует тот же срез данных, маску, фон, спектр и схему весов, что и
+/// пробная оценка кандидатов, поэтому Rwp обоих расчётов в одной шкале.
+RefineResult fit(const FitInput& input, const std::vector<ReferencePhase>& phases);
+
+/// Переоценка кандидатов под текущим активным набором.
+///
+/// @param input       состояние измерения (одно для всех кандидатов)
+/// @param active      активные фазы (уже добавленные в уточнение)
+/// @param candidates  кандидаты, которые оцениваются заново
+/// @param policy      пороги решения
+/// @param active_fit  (необязательно) уже посчитанная подгонка активного
+///                    набора — чтобы не считать её второй раз
+RankingSession rankWithFitInput(const FitInput& input,
+                                const std::vector<ReferencePhase>& active,
+                                const std::vector<ReferencePhase>& candidates,
+                                const RankingPolicy& policy = RankingPolicy(),
+                                const RefineResult* active_fit = nullptr);
+
+/// Последовательное уточнение: совместная подгонка активного набора и
+/// повторная оценка оставшихся кандидатов под него.
+///
+/// Именно это происходит после того, как пользователь добавил фазу:
+/// активный набор уточняется совместно, а оставшиеся кандидаты оцениваются
+/// заново — с новым Rwp до, новым улучшением и новыми совпадениями.
+struct SequentialResult {
+    /// Удалось ли посчитать совместную подгонку активного набора.
+    bool has_fit = false;
+    /// Совместная подгонка активного набора.
+    RefineResult fit;
+    /// Переоценённые кандидаты.
+    RankingSession session;
+    /// Свойства активных фаз (ячейка, объём, определимость, вклад, доля).
+    std::vector<PhaseProperties> properties;
+};
+
+SequentialResult refineActiveSet(const FitInput& input,
+                                  const std::vector<ReferencePhase>& active,
+                                  const std::vector<ReferencePhase>& candidates,
+                                  const std::vector<PhaseMassFraction>& masses = {},
+                                  const RankingPolicy& policy = RankingPolicy());
+
+/// Свойства активных фаз: ячейка, объём, численная определимость, вклад
+/// в профиль и массовая доля.
+std::vector<PhaseProperties> phaseProperties(const FitInput& input,
+                                              const std::vector<ReferencePhase>& active,
+                                              const RefineResult& refinement,
+                                              const std::vector<PhaseMassFraction>& masses = {});
+
+}  // namespace ranking
+}  // namespace xrd

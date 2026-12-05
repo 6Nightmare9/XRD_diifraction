@@ -1,0 +1,287 @@
+{
+  "profile": "examples/data/demo_mix_70_30.xy",
+  "model": "examples/models/model_mix.json",
+  "phases": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "source": "examples/models/model_mix.json",
+      "system": "cubic",
+      "cell": {
+        "a": 5.64,
+        "b": 5.64,
+        "c": 5.64,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "hkl": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          0
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          0
+        ]
+      ],
+      "reference_intensities": [
+        100,
+        55,
+        32,
+        16,
+        8,
+        6,
+        4,
+        3,
+        2,
+        1.5,
+        1.2
+      ],
+      "rir": {
+        "value": 100.0,
+        "source": "structure"
+      }
+    },
+    {
+      "phase_id": "SYN-QZ",
+      "name": "синтетический цинковый блеск (F-43m)",
+      "source": "examples/models/model_mix.json",
+      "system": "cubic",
+      "cell": {
+        "a": 5.409,
+        "b": 5.409,
+        "c": 5.409,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "hkl": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          0
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "reference_intensities": [
+        100,
+        48,
+        22,
+        10,
+        6,
+        3,
+        2,
+        1.5,
+        1.0
+      ],
+      "rir": {
+        "value": 46.0,
+        "source": "structure"
+      }
+    }
+  ],
+  "truth_percent": {
+    "SYN-NACL": 70.0,
+    "SYN-QZ": 30.0
+  },
+  "refine": {
+    "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/examples/data/demo_mix_70_30.xy --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_refine.json",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "metrics": {
+    "Rp": 0.03394232343512036,
+    "Rwp": 0.03617015893276616,
+    "SSE": 4111800.7467149603,
+    "RMSE": 24.23460757591625,
+    "weighted_SSE": 4111800.7467149603,
+    "Rexp": null,
+    "GOF": null,
+    "chi2": null,
+    "chi2_red": null,
+    "n_observations": 7001,
+    "n_independent_parameters": 2,
+    "n_degrees_of_freedom": 6999,
+    "weights_scheme": "unit",
+    "weights_scheme_label": "единичные веса (wᵢ = 1)"
+  },
+  "optimizer": {
+    "status": "converged",
+    "n_iterations": 3,
+    "n_function_evals": 10,
+    "stop_reason": "ftol",
+    "message": "выполнено условие сходимости по изменению целевой функции (ftol)",
+    "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+    "label_matches_message": true,
+    "stop_criterion": "|ΔF| = 0.000165148 < ftol·F = 0.020559",
+    "stop_value": 0.0001651484053581953,
+    "stop_threshold": 0.0205590037335748,
+    "tolerances": {
+      "xtol": 1e-08,
+      "ftol": 1e-08,
+      "gtol": 1e-08
+    },
+    "parameters_at_bounds": []
+  },
+  "rows": [
+    {
+      "phase_id": "SYN-NACL",
+      "w_percent": 70.27977018771907,
+      "truth": 70.0,
+      "error_pp": 0.2798,
+      "quant_status": "ok",
+      "reason": null,
+      "rir": 100,
+      "scale": 13.90979200828311
+    },
+    {
+      "phase_id": "SYN-QZ",
+      "w_percent": 29.72022981228093,
+      "truth": 30.0,
+      "error_pp": -0.2798,
+      "quant_status": "ok",
+      "reason": null,
+      "rir": 46,
+      "scale": 2.7058286965164746
+    }
+  ],
+  "quantification": {
+    "mode": "rir",
+    "measure": "area",
+    "scale_fit": "least_squares",
+    "denominator": 0.19792028305058057,
+    "denominator_definition": "сумма включённых кристаллических фаз (с известным коэффициентом рассеяния)",
+    "basis": "Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)",
+    "complete": true,
+    "rir_sources": [
+      "structure"
+    ],
+    "notes": []
+  },
+  "w_ok": true,
+  "rank": {
+    "command": "build/core/xrd-core rank --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/examples/data/demo_mix_70_30.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_candidates.json --active /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_rank.json",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "candidates": [
+    {
+      "phase_id": "SYN-QZ",
+      "decision": "recommended",
+      "decision_reason": "улучшение 12,27 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.19041913972471386,
+        "rwp_after": 0.06776559240771829,
+        "delta_rwp": 0.12265354731699557,
+        "delta_rwp_percent_points": 12.265354731699556,
+        "n_newly_explained": 3,
+        "n_matched": 3,
+        "n_exclusive": 3
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 56.37041019466132,
+          "intensity": 22
+        }
+      ],
+      "unmatched_obs": []
+    }
+  ],
+  "plot": "acceptance/mixture_70_30.png"
+}

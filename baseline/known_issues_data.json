@@ -1,0 +1,480 @@
+{
+  "created_utc": "2026-12-02T21:35:30Z",
+  "a_stop_reason": {
+    "title": "(a) подпись причины остановки уточнения",
+    "scipy_termination_messages": {
+      "-2": "Stopped because `callback` function raised `StopIteration` or returned `True`",
+      "-1": "Improper input parameters status returned from `leastsq`",
+      "0": "The maximum number of function evaluations is exceeded.",
+      "1": "`gtol` termination condition is satisfied.",
+      "2": "`ftol` termination condition is satisfied.",
+      "3": "`xtol` termination condition is satisfied.",
+      "4": "Both `ftol` and `xtol` termination conditions are satisfied."
+    },
+    "status_mapping": [
+      {
+        "status": -2,
+        "scipy_message": "Stopped because `callback` function raised `StopIteration` or returned `True`",
+        "xrdtoolkit_stop_reason": "причина остановки не определена: Stopped because `callback` function raised `StopIteration` or returned `True`"
+      },
+      {
+        "status": -1,
+        "scipy_message": "Improper input parameters status returned from `leastsq`",
+        "xrdtoolkit_stop_reason": "причина остановки не определена: Improper input parameters status returned from `leastsq`"
+      },
+      {
+        "status": 0,
+        "scipy_message": "The maximum number of function evaluations is exceeded.",
+        "xrdtoolkit_stop_reason": "достигнуто предельное число вычислений целевой функции (max_nfev): The maximum number of function evaluations is exceeded."
+      },
+      {
+        "status": 1,
+        "scipy_message": "`gtol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по изменению целевой функции (ftol): `gtol` termination condition is satisfied."
+      },
+      {
+        "status": 2,
+        "scipy_message": "`ftol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied."
+      },
+      {
+        "status": 3,
+        "scipy_message": "`xtol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по градиенту (gtol): `xtol` termination condition is satisfied."
+      },
+      {
+        "status": 4,
+        "scipy_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "xrdtoolkit_stop_reason": "оптимизация остановлена по требованию обратного вызова: Both `ftol` and `xtol` termination conditions are satisfied."
+      }
+    ],
+    "runs": [
+      {
+        "example": "demo_mix_70_30",
+        "file": "baseline/runs/demo_mix_70_30/refine/demo-mix-70-30-04740e6f/refinement.json",
+        "status": "ok",
+        "converged": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "stop_reason_matches_message": true
+      },
+      {
+        "example": "demo_single_nacl",
+        "file": "baseline/runs/demo_single_nacl/refine/demo-single-nacl-01d2f31d/refinement.json",
+        "status": "ok",
+        "converged": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "stop_reason_matches_message": true
+      },
+      {
+        "example": "demo_mixed_amorphous",
+        "file": "baseline/runs/demo_mixed_amorphous/refine/demo-mixed-amorphous-752ce597/refinement.json",
+        "status": "ok",
+        "converged": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "stop_reason_matches_message": true
+      }
+    ],
+    "mismatches": [
+      {
+        "example": "demo_mix_70_30",
+        "xrdtoolkit_criterion": "xtol",
+        "scipy_criterion": "ftol",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "message": "`ftol` termination condition is satisfied."
+      },
+      {
+        "example": "demo_single_nacl",
+        "xrdtoolkit_criterion": "xtol",
+        "scipy_criterion": "ftol",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "message": "`ftol` termination condition is satisfied."
+      },
+      {
+        "example": "demo_mixed_amorphous",
+        "xrdtoolkit_criterion": "xtol",
+        "scipy_criterion": "ftol",
+        "stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "message": "`ftol` termination condition is satisfied."
+      }
+    ],
+    "status_table_mismatches": [
+      {
+        "status": 1,
+        "scipy_message": "`gtol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по изменению целевой функции (ftol): `gtol` termination condition is satisfied.",
+        "xrdtoolkit_criterion": "ftol",
+        "scipy_criterion": "gtol"
+      },
+      {
+        "status": 2,
+        "scipy_message": "`ftol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по изменению параметров (xtol): `ftol` termination condition is satisfied.",
+        "xrdtoolkit_criterion": "xtol",
+        "scipy_criterion": "ftol"
+      },
+      {
+        "status": 3,
+        "scipy_message": "`xtol` termination condition is satisfied.",
+        "xrdtoolkit_stop_reason": "выполнено условие сходимости по градиенту (gtol): `xtol` termination condition is satisfied.",
+        "xrdtoolkit_criterion": "gtol",
+        "scipy_criterion": "xtol"
+      },
+      {
+        "status": 4,
+        "scipy_message": "Both `ftol` and `xtol` termination conditions are satisfied.",
+        "xrdtoolkit_stop_reason": "оптимизация остановлена по требованию обратного вызова: Both `ftol` and `xtol` termination conditions are satisfied.",
+        "xrdtoolkit_criterion": "не указан",
+        "scipy_criterion": "ftol"
+      }
+    ],
+    "confirmed": true
+  },
+  "b_rir_convention": {
+    "title": "(b) соглашения по колонке rir (POW COD)",
+    "cases": [
+      {
+        "fixture": "baseline/probes/powcod/relative_only.sq",
+        "table": null,
+        "returncode": 4,
+        "stdout": "файлов разобрано: 1\nс найденным коэффициентом рассеяния: 0\nтолько относительные интенсивности (I/Ic): 1\nбез данных об интенсивностях: 0\nтаблица: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/probes/powcod/rir_relative_only.csv",
+        "log": "baseline/logs/powcod_relative_only.log",
+        "result_rows": [
+          {
+            "cod_id": "1000017",
+            "rir": "",
+            "rir_source": "relative",
+            "formula": "",
+            "strongest_hkl": "1 1 1",
+            "n_reflections": "5",
+            "note": "в базе только относительные интенсивности (I/Ic); коэффициент рассеяния из них не определяется — нужен абсолютный масштаб (|F|², Z, V)"
+          }
+        ],
+        "rir": "",
+        "rir_source": "relative",
+        "note": "в базе только относительные интенсивности (I/Ic); коэффициент рассеяния из них не определяется — нужен абсолютный масштаб (|F|², Z, V)"
+      },
+      {
+        "fixture": "baseline/probes/powcod/column_ic.sq",
+        "table": null,
+        "returncode": 0,
+        "stdout": "файлов разобрано: 1\nс найденным коэффициентом рассеяния: 1\nтолько относительные интенсивности (I/Ic): 0\nбез данных об интенсивностях: 0\nтаблица: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/probes/powcod/rir_column_ic.csv",
+        "log": "baseline/logs/powcod_column_ic.log",
+        "result_rows": [
+          {
+            "cod_id": "1000017",
+            "rir": "100",
+            "rir_source": "powcod",
+            "formula": "",
+            "strongest_hkl": "1 1 1",
+            "n_reflections": "5",
+            "note": ""
+          }
+        ],
+        "rir": "100",
+        "rir_source": "powcod",
+        "note": ""
+      },
+      {
+        "fixture": "baseline/probes/powcod/column_ic_other.sq",
+        "table": null,
+        "returncode": 0,
+        "stdout": "файлов разобрано: 1\nс найденным коэффициентом рассеяния: 1\nтолько относительные интенсивности (I/Ic): 0\nбез данных об интенсивностях: 0\nтаблица: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/probes/powcod/rir_column_ic_other.csv",
+        "log": "baseline/logs/powcod_column_ic_other.log",
+        "result_rows": [
+          {
+            "cod_id": "1000041",
+            "rir": "100",
+            "rir_source": "powcod",
+            "formula": "",
+            "strongest_hkl": "1 1 1",
+            "n_reflections": "5",
+            "note": ""
+          }
+        ],
+        "rir": "100",
+        "rir_source": "powcod",
+        "note": ""
+      },
+      {
+        "fixture": "baseline/probes/powcod/with_rir.sq",
+        "table": null,
+        "returncode": 0,
+        "stdout": "файлов разобрано: 1\nс найденным коэффициентом рассеяния: 1\nтолько относительные интенсивности (I/Ic): 0\nбез данных об интенсивностях: 0\nтаблица: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/probes/powcod/rir_with_rir.csv",
+        "log": "baseline/logs/powcod_with_rir.log",
+        "result_rows": [
+          {
+            "cod_id": "1000017",
+            "rir": "99.9",
+            "rir_source": "powcod",
+            "formula": "",
+            "strongest_hkl": "1 1 1",
+            "n_reflections": "5",
+            "note": ""
+          }
+        ],
+        "rir": "99.9",
+        "rir_source": "powcod",
+        "note": ""
+      }
+    ],
+    "shipped_sample_db": {
+      "file": "data/reference_db_cod_sample.csv",
+      "rows": 182,
+      "per_phase": {
+        "COD-1000017": {
+          "rir": "99.9661",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 28
+        },
+        "COD-1000041": {
+          "rir": "325.588",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 10
+        },
+        "COD-1010928": {
+          "rir": "148.33",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 34
+        },
+        "COD-1010942": {
+          "rir": "264.297",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 21
+        },
+        "COD-1010981": {
+          "rir": "350.559",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 60
+        },
+        "COD-1011172": {
+          "rir": "188.117",
+          "rir_source": "structure",
+          "max_relative_intensity": 100.0,
+          "n": 29
+        }
+      },
+      "phases_where_rir_equals_max_relative_intensity": []
+    },
+    "downstream_chain": {
+      "with_external_ic_table": {
+        "rir": "100",
+        "rir_source": "powcod",
+        "note": "COD 1000041; формула Cl Na; интенсивности из структуры (|F|²·LP), без поправок на поглощение и текстуру; коэффициент рассеяния из внешней таблицы POW COD; расхождение с расчётом по структуре: ×0.31"
+      },
+      "structure_only": {
+        "rir": "325.588",
+        "rir_source": "structure",
+        "note": "COD 1000041; формула Cl Na; интенсивности из структуры (|F|²·LP), без поправок на поглощение и текстуру; коэффициент рассеяния рассчитан по структуре (I/Ic, корунд = 100)"
+      },
+      "log": "baseline/logs/cod_build_with_ic.log"
+    },
+    "confirmed": true
+  },
+  "c_without_sigma": {
+    "title": "(c) данные без столбца σ",
+    "profile_header": [
+      "two_theta_deg",
+      "intensity_raw",
+      "background",
+      "intensity_corrected",
+      "intensity_detection"
+    ],
+    "detail": {
+      "input": {
+        "kind": "smoothed",
+        "column": "intensity_detection (фон вычтен и сигнал сглажен)",
+        "noise_gain": 0.18023849667559144,
+        "sigma_available": false,
+        "sigma_rescaled": false,
+        "weights_scheme": "unit",
+        "note": "уточнение выполнено по сглаженному профилю; столбца σ в данных нет, неопределённости пересчитывать не по чему — статистические величины (χ², χ²red, Rexp, GOF) недоступны, если данные не помечены как счётчики (refine.counts)"
+      },
+      "r_factors": {
+        "Rp": 0.015640516300352285,
+        "Rwp": 0.016640266984932827,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "chi2_reason": "Для χ² нужны стандартные неопределённости интенсивностей: в данных нет столбца σ и они не помечены как счётчики (включите refine.counts или добавьте столбец intensity_sigma)",
+        "sum_of_squares": 868866.078475304,
+        "unavailable_reason": "статистические веса отсутствуют (нет столбца σ и данные не помечены как счётчики) — Rexp и GOF статистически не интерпретируемы",
+        "n_observations": 7001,
+        "n_independent_parameters": 9,
+        "weights_scheme": "unit",
+        "scale": "исходный сигнал (фон возвращён)"
+      },
+      "statistical_values_are_null": true,
+      "reasons_present": true
+    },
+    "confirmed": false
+  },
+  "d_cross_checks": {
+    "title": "(d) сверка отчётных файлов",
+    "examples": [
+      {
+        "example": "demo_mix_70_30",
+        "fit_rows": 7001,
+        "n_observations_reported": 7001,
+        "fit_rows_match_n_observations": true,
+        "residual_arithmetic_ok": true,
+        "max_residual_error": 0.004969999999882013,
+        "max_residual_relative_error": 9.337800537088524e-06,
+        "Rp_reported": 0.015656539748238812,
+        "Rp_from_fit_csv_observed_scale": 0.15374888786153793,
+        "Rp_from_fit_csv_raw_scale": 0.01565653373763006,
+        "Rp_relative_difference_observed": 8.82010650717589,
+        "Rp_relative_difference_raw": 3.839040328803836e-07,
+        "Rwp_reported": 0.020284750907760597,
+        "Rwp_reconstructed_from_fit_and_profile": 0.02028475022110355,
+        "Rwp_relative_difference": 3.3850898653700956e-08,
+        "noise_gain": 0.18023849667559144,
+        "iterations_csv_rows": 7,
+        "n_iterations_reported": 7,
+        "iterations_ok": true,
+        "reflections_csv_rows": 13,
+        "reflections_in_json": 13,
+        "reflections_ok": true,
+        "phase_sets_equal": true,
+        "score_differences": [],
+        "cell_comparison": [
+          {
+            "phase_id": "SYN-NACL",
+            "a_reference_candidates": 5.64,
+            "a_refined_refinement_json": 5.639917182307873,
+            "a_refined_analysis_json": 5.639917182307873,
+            "a_phases_csv": 5.63992
+          },
+          {
+            "phase_id": "SYN-QZ",
+            "a_reference_candidates": 5.409,
+            "a_refined_refinement_json": 5.4087490210849865,
+            "a_refined_analysis_json": 5.4087490210849865,
+            "a_phases_csv": 5.40875
+          }
+        ],
+        "quantification": [
+          {
+            "phase_id": "SYN-NACL",
+            "w_percent": 70.41885793740815,
+            "status": "ok",
+            "method": "rir",
+            "rir": 100.0
+          },
+          {
+            "phase_id": "SYN-QZ",
+            "w_percent": 29.581142062591844,
+            "status": "ok",
+            "method": "rir",
+            "rir": 46.0
+          }
+        ],
+        "quantification_sums_to_100": true,
+        "matched_lines_rows": 11,
+        "matched_lines_present": true
+      },
+      {
+        "example": "demo_single_nacl",
+        "fit_rows": 7001,
+        "n_observations_reported": 7001,
+        "fit_rows_match_n_observations": true,
+        "residual_arithmetic_ok": true,
+        "max_residual_error": 0.04699999999927229,
+        "max_residual_relative_error": 8.999749806934391e-06,
+        "Rp_reported": 0.015956939338687224,
+        "Rp_from_fit_csv_observed_scale": 0.1303801534455902,
+        "Rp_from_fit_csv_raw_scale": 0.015956907193628356,
+        "Rp_relative_difference_observed": 7.170749457540808,
+        "Rp_relative_difference_raw": 2.0144877526897876e-06,
+        "Rwp_reported": 0.020608489647431758,
+        "Rwp_reconstructed_from_fit_and_profile": 0.020608489865528216,
+        "Rwp_relative_difference": 1.0582845288112331e-08,
+        "noise_gain": 0.1824630226007557,
+        "iterations_csv_rows": 4,
+        "n_iterations_reported": 4,
+        "iterations_ok": true,
+        "reflections_csv_rows": 8,
+        "reflections_in_json": 8,
+        "reflections_ok": true,
+        "phase_sets_equal": true,
+        "score_differences": [],
+        "cell_comparison": [
+          {
+            "phase_id": "SYN-NACL",
+            "a_reference_candidates": 5.64,
+            "a_refined_refinement_json": 5.6400021160332185,
+            "a_refined_analysis_json": 5.6400021160332185,
+            "a_phases_csv": 5.64
+          }
+        ],
+        "quantification": [
+          {
+            "phase_id": "SYN-NACL",
+            "w_percent": 100.0,
+            "status": "ok",
+            "method": "rir",
+            "rir": 100.0
+          }
+        ],
+        "quantification_sums_to_100": true,
+        "matched_lines_rows": 8,
+        "matched_lines_present": true
+      },
+      {
+        "example": "demo_mixed_amorphous",
+        "fit_rows": 7001,
+        "n_observations_reported": 7001,
+        "fit_rows_match_n_observations": true,
+        "residual_arithmetic_ok": true,
+        "max_residual_error": 0.00493999999993644,
+        "max_residual_relative_error": 8.815683453157358e-06,
+        "Rp_reported": 0.016375658931660823,
+        "Rp_from_fit_csv_observed_scale": 0.20641766581742105,
+        "Rp_from_fit_csv_raw_scale": 0.01637565351387368,
+        "Rp_relative_difference_observed": 11.60515174863172,
+        "Rp_relative_difference_raw": 3.308439168851152e-07,
+        "Rwp_reported": 0.021001192450695122,
+        "Rwp_reconstructed_from_fit_and_profile": 0.021001192180430457,
+        "Rwp_relative_difference": 1.2869015197542068e-08,
+        "noise_gain": 0.17458689991428072,
+        "iterations_csv_rows": 5,
+        "n_iterations_reported": 5,
+        "iterations_ok": true,
+        "reflections_csv_rows": 8,
+        "reflections_in_json": 8,
+        "reflections_ok": true,
+        "phase_sets_equal": true,
+        "score_differences": [],
+        "cell_comparison": [
+          {
+            "phase_id": "SYN-NACL",
+            "a_reference_candidates": 5.64,
+            "a_refined_refinement_json": 5.639970263249888,
+            "a_refined_analysis_json": 5.639970263249888,
+            "a_phases_csv": 5.63997
+          }
+        ],
+        "quantification": [
+          {
+            "phase_id": "SYN-NACL",
+            "w_percent": 100.0,
+            "status": "ok",
+            "method": "rir",
+            "rir": 100.0
+          }
+        ],
+        "quantification_sums_to_100": true,
+        "matched_lines_rows": 8,
+        "matched_lines_present": true
+      }
+    ]
+  }
+}

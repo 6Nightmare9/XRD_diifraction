@@ -1,0 +1,2 @@
+sample_id,source,program,status,message,output_dir,timestamp_utc
+demo-mix-70-30-04740e6f,baseline/runs/demo_mix_70_30/pre/demo-mix-70-30-04740e6f,xrd-analyze,ok,,baseline/runs/demo_mix_70_30/an_identify/demo-mix-70-30-04740e6f,2026-12-02T21:22:05+00:00

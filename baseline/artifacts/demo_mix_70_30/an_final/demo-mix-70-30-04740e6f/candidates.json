@@ -1,0 +1,409 @@
+{
+  "schema_version": "xrdtoolkit.candidates/1",
+  "program": "xrd-analyze",
+  "program_version": "1.0.0",
+  "sample_id": "demo-mix-70-30-04740e6f",
+  "status": "ok",
+  "created_utc": "2026-12-02T21:22:12+00:00",
+  "wavelength_A": 1.5406,
+  "wavelength_source": "Cu Kα1 = 1.5406 Å (демонстрационные данные)",
+  "database": "data/reference_db.csv",
+  "candidates": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "crystal_system": "cubic",
+      "cell": {
+        "a": 5.64,
+        "b": 5.64,
+        "c": 5.64,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "hkl": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          0
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          0
+        ]
+      ],
+      "reference_intensities": [
+        100.0,
+        55.0,
+        32.0,
+        16.0,
+        8.0,
+        6.0,
+        4.0,
+        3.0,
+        2.0,
+        1.5,
+        1.2
+      ],
+      "centering": "F",
+      "extinction": null,
+      "source": "reference_db:SYNTHETIC-TEACHING",
+      "cell_refine": {
+        "a": {
+          "refine": true,
+          "min": 5.4708,
+          "max": 5.8092
+        },
+        "b": {
+          "refine": true,
+          "min": 5.4708,
+          "max": 5.8092
+        },
+        "c": {
+          "refine": true,
+          "min": 5.4708,
+          "max": 5.8092
+        },
+        "alpha": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        },
+        "beta": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        },
+        "gamma": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        }
+      },
+      "score": 84.233,
+      "score_detail": {
+        "phase_id": "SYN-NACL",
+        "name": "синтетический NaCl (Fm-3m)",
+        "score": 84.233,
+        "coverage_ref": 1.0,
+        "coverage_obs": 0.7273,
+        "intensity_agreement": 0.9896,
+        "unmatched_penalty": 0.0,
+        "n_matched": 8,
+        "exclusive_lines": 8,
+        "scale": 71.07281697851697
+      },
+      "matched_lines": [
+        {
+          "obs_two_theta_deg": 53.87,
+          "ref_two_theta_deg": 53.8698239420643,
+          "delta_deg": 0.00017605793569686057,
+          "hkl": [
+            3,
+            1,
+            1
+          ]
+        },
+        {
+          "obs_two_theta_deg": 45.45,
+          "ref_two_theta_deg": 45.449061401568535,
+          "delta_deg": 0.0009385984314675966,
+          "hkl": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "obs_two_theta_deg": 66.23,
+          "ref_two_theta_deg": 66.22874134790133,
+          "delta_deg": 0.0012586520986701544,
+          "hkl": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "obs_two_theta_deg": 73.07,
+          "ref_two_theta_deg": 73.07227014821919,
+          "delta_deg": -0.002270148219196244,
+          "hkl": [
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "obs_two_theta_deg": 27.37,
+          "ref_two_theta_deg": 27.367197497982414,
+          "delta_deg": 0.0028025020175874715,
+          "hkl": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "obs_two_theta_deg": 31.7,
+          "ref_two_theta_deg": 31.70431117400193,
+          "delta_deg": -0.0043111740019305955,
+          "hkl": [
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "obs_two_theta_deg": 75.3,
+          "ref_two_theta_deg": 75.29410633363507,
+          "delta_deg": 0.0058936663649262755,
+          "hkl": [
+            4,
+            2,
+            0
+          ]
+        },
+        {
+          "obs_two_theta_deg": 56.46,
+          "ref_two_theta_deg": 56.47403411669672,
+          "delta_deg": -0.014034116696720389,
+          "hkl": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "rir": 100.0,
+      "intensity_type": "area_relative",
+      "reference_source": "SYNTHETIC-TEACHING"
+    },
+    {
+      "phase_id": "SYN-QZ",
+      "name": "синтетический цинковый блеск (F-43m)",
+      "crystal_system": "cubic",
+      "cell": {
+        "a": 5.409,
+        "b": 5.409,
+        "c": 5.409,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "hkl": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          0
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "reference_intensities": [
+        100.0,
+        48.0,
+        22.0,
+        10.0,
+        6.0,
+        3.0,
+        2.0,
+        1.5,
+        1.0
+      ],
+      "centering": "F",
+      "extinction": "diamond",
+      "source": "reference_db:SYNTHETIC-TEACHING",
+      "cell_refine": {
+        "a": {
+          "refine": true,
+          "min": 5.2467299999999994,
+          "max": 5.57127
+        },
+        "b": {
+          "refine": true,
+          "min": 5.2467299999999994,
+          "max": 5.57127
+        },
+        "c": {
+          "refine": true,
+          "min": 5.2467299999999994,
+          "max": 5.57127
+        },
+        "alpha": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        },
+        "beta": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        },
+        "gamma": {
+          "refine": true,
+          "min": 87.3,
+          "max": 92.7
+        }
+      },
+      "score": 71.695,
+      "score_detail": {
+        "phase_id": "SYN-QZ",
+        "name": "синтетический цинковый блеск (F-43m)",
+        "score": 71.695,
+        "coverage_ref": 1.0,
+        "coverage_obs": 0.2727,
+        "intensity_agreement": 0.8747,
+        "unmatched_penalty": 0.0,
+        "n_matched": 3,
+        "exclusive_lines": 2,
+        "scale": 14.63522614951517
+      },
+      "matched_lines": [
+        {
+          "obs_two_theta_deg": 28.56,
+          "ref_two_theta_deg": 28.560231422409206,
+          "delta_deg": -0.00023142240920748236,
+          "hkl": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "obs_two_theta_deg": 47.51,
+          "ref_two_theta_deg": 47.50650162733072,
+          "delta_deg": 0.0034983726692772166,
+          "hkl": [
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "obs_two_theta_deg": 56.46,
+          "ref_two_theta_deg": 56.37040502963112,
+          "delta_deg": 0.08959497036887853,
+          "hkl": [
+            3,
+            1,
+            1
+          ]
+        }
+      ],
+      "rir": 46.0,
+      "intensity_type": "area_relative",
+      "reference_source": "SYNTHETIC-TEACHING"
+    }
+  ],
+  "alternatives": [
+    {
+      "phase_id": "SYN-CUB-BIG",
+      "name": "синтетический кубический P-эталон (посторонняя фаза)",
+      "score": 0.0,
+      "n_matched": 0
+    },
+    {
+      "phase_id": "SYN-HEX",
+      "name": "синтетический гексагональный эталон (посторонняя фаза)",
+      "score": 0.0,
+      "n_matched": 0
+    },
+    {
+      "phase_id": "SYN-CACO3",
+      "name": "синтетический кальцитоподобный эталон (без RIR)",
+      "score": 0.0,
+      "n_matched": 0
+    }
+  ],
+  "unexplained_peaks": [
+    {
+      "two_theta_deg": 27.05,
+      "intensity": 160.311
+    }
+  ]
+}

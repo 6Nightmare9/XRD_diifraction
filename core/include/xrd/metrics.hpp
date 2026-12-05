@@ -1,0 +1,351 @@
+// Метрики качества полнопрофильного уточнения.
+//
+// Единственное место, где определены формулы метрик: и команда metrics, и
+// движок полнопрофильного уточнения (xrd/engine.hpp) считают их одной и той
+// же функцией computeMetricsCore(), поэтому расхождений между отчётами быть
+// не может.
+//
+// Определения (N — число точек профиля, P — число независимых параметров
+// модели, wᵢ — вес точки, σᵢ — стандартная неопределённость интенсивности,
+// ΔIᵢ = Iнабл,i − Iрасч,i):
+//
+//   SSE          = Σ ΔIᵢ²                     — без весов;
+//   RMSE         = √(SSE / N);
+//   weighted_SSE = Σ wᵢ ΔIᵢ²                 — с весами фактического уточнения;
+//   Rp           = Σ|ΔIᵢ| / Σ|Iнабл,i|;
+//   Rwp          = √(weighted_SSE / Σ wᵢ Iнабл,i²);
+//   χ²           = Σ (ΔIᵢ / σᵢ)²             — при wᵢ = 1/σᵢ² совпадает с weighted_SSE;
+//   χ²red        = χ² / (N − P);
+//   Rexp         = √((N − P) / Σ wᵢ Iнабл,i²);
+//   GOF          = Rwp / Rexp.
+//
+// χ², χ²red, Rexp и GOF требуют подтверждённой модели неопределённостей
+// (столбец σ или пуассоновская модель счётчиков). Без неё эти величины
+// недоступны: в отчёте — null и конкретная причина.
+//
+// Реализация метрик — в заголовке (inline), потому что её используют и
+// библиотека xrdcore (команда metrics), и библиотека xrdcore_engine
+// (движок уточнения), а между ними не должно быть циклической зависимости.
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdio>
+#include <limits>
+#include <string>
+#include <vector>
+
+namespace xrd {
+
+/// Машинные имена схем весов точек профиля.
+inline constexpr const char* kWeightsUnit = "unit";
+inline constexpr const char* kWeightsFromSigma = "poisson_from_sigma";
+inline constexpr const char* kWeightsFromCounts = "poisson_from_counts";
+
+/// Подпись схемы весов для отчёта (человекочитаемая).
+inline std::string weightsSchemeLabel(const std::string& scheme) {
+    if (scheme == kWeightsFromSigma) {
+        return "веса 1/σᵢ² (столбец неопределённостей интенсивности)";
+    }
+    if (scheme == kWeightsFromCounts) {
+        return "веса 1/Var(Iᵢ) (пуассоновская модель счётчиков)";
+    }
+    if (scheme == kWeightsUnit) {
+        return "единичные веса (wᵢ = 1)";
+    }
+    return "схема весов «" + scheme + "»";
+}
+
+/// Метрики уточнения. Недоступные величины — признак has_* = false и причина.
+struct QualityMetrics {
+  double Rp = 0.0;              ///< Σ|yнабл − yрасч| / Σ|yнабл|
+  double Rwp = 0.0;             ///< √(Σw·Δy² / Σw·yнабл²)
+  double SSE = 0.0;             ///< ΣΔy² — без весов
+  double RMSE = 0.0;            ///< √(SSE / N)
+  double weighted_SSE = 0.0;    ///< Σw·Δy² — с весами фактического уточнения
+  bool has_Rexp = false;
+  double Rexp = 0.0;
+  std::string Rexp_reason;
+  bool has_GOF = false;
+  double GOF = 0.0;
+  std::string GOF_reason;
+  bool has_chi2 = false;
+  double chi2 = 0.0;
+  bool has_chi2_red = false;    ///< χ²red требует положительного числа степеней свободы
+  double chi2_red = 0.0;
+  std::string chi2_reason;
+  std::string chi2_red_reason;
+  int n_observations = 0;
+  int n_independent_parameters = 0;
+  int n_degrees_of_freedom = 0;     ///< N − P
+  /// Фактическая схема весов (машинное имя) и её подпись для отчёта.
+  std::string weights_scheme = kWeightsUnit;
+  std::string weights_scheme_label;
+  /// Причины, по которым величины недоступны или искажены.
+  std::string sigma_reason;             ///< нет подтверждённой модели неопределённостей
+  std::string size_reason;              ///< разошлись длины входных массивов
+  std::string weights_reason;           ///< разошлись длины весов и точек
+  std::string Rp_reason;                ///< вырожденный знаменатель Rp
+  std::string Rwp_reason;               ///< вырожденный знаменатель Rwp
+  double sum_weighted_observed_sq = 0.0;///< Σw·yнабл² — знаменатель Rwp и Rexp
+};
+
+/// Входные данные расчёта метрик.
+struct MetricsInput {
+  const std::vector<double>* observed = nullptr;    ///< Iнабл
+  const std::vector<double>* calculated = nullptr;  ///< Iрасч
+  const std::vector<double>* weights = nullptr;     ///< явные веса; nullptr — вывести из σ
+  const std::vector<double>* sigma = nullptr;       ///< σ; nullptr — модели неопределённостей нет
+  int n_independent_parameters = 0;                 ///< P
+  std::string weights_scheme;   ///< машинное имя схемы весов (пусто — определить автоматически)
+  std::string sigma_reason;     ///< причина отсутствия модели неопределённостей
+};
+
+namespace detail {
+
+/// Пригоден ли список σ: все значения конечны и строго положительны.
+inline bool sigmaUsable(const std::vector<double>& sigma, std::size_t n) {
+  if (n == 0 || sigma.size() != n) return false;
+  for (double value : sigma) {
+    if (!std::isfinite(value) || !(value > 0.0)) return false;
+  }
+  return true;
+}
+
+/// Число с шестью знаками после запятой (для сообщений об ошибках).
+inline std::string formatNumber(double value) {
+  char buffer[64];
+  std::snprintf(buffer, sizeof(buffer), "%.6f", value);
+  return std::string(buffer);
+}
+
+}  // namespace detail
+
+/// Единый расчёт метрик: команда metrics и уточнение используют эту
+/// функцию, поэтому определения метрик не могут разойтись.
+inline QualityMetrics computeMetricsCore(const MetricsInput& input) {
+  QualityMetrics metrics;
+  static const std::vector<double> kEmpty;
+  const std::vector<double>& observed = (input.observed != nullptr) ? *input.observed : kEmpty;
+  const std::vector<double>& calculated =
+      (input.calculated != nullptr) ? *input.calculated : kEmpty;
+  const std::vector<double>& explicit_weights =
+      (input.weights != nullptr) ? *input.weights : kEmpty;
+  const std::vector<double>& sigma = (input.sigma != nullptr) ? *input.sigma : kEmpty;
+
+  metrics.n_independent_parameters = input.n_independent_parameters;
+  const std::size_t n = std::min(observed.size(), calculated.size());
+  metrics.n_observations = static_cast<int>(n);
+  if (observed.size() != calculated.size()) {
+    metrics.size_reason = "число точек наблюдаемого и расчётного профилей различается: " +
+                          std::to_string(observed.size()) + " и " +
+                          std::to_string(calculated.size()) + "; метрики посчитаны по " +
+                          std::to_string(n) + " точкам";
+  }
+
+  // --- веса точек --------------------------------------------------------
+  const bool have_sigma = detail::sigmaUsable(sigma, n);
+  std::vector<double> weights(n, 1.0);
+  std::string scheme = input.weights_scheme;
+  if (!explicit_weights.empty()) {
+    for (std::size_t i = 0; i < n; ++i) {
+      weights[i] = (i < explicit_weights.size()) ? explicit_weights[i] : 1.0;
+    }
+    if (explicit_weights.size() != n) {
+      metrics.weights_reason = "число весов (" + std::to_string(explicit_weights.size()) +
+                               ") не совпадает с числом точек (" + std::to_string(n) +
+                               "); недостающие точки получили вес 1";
+    }
+    if (scheme.empty()) scheme = kWeightsUnit;
+  } else if (have_sigma) {
+    for (std::size_t i = 0; i < n; ++i) weights[i] = 1.0 / (sigma[i] * sigma[i]);
+    if (scheme.empty()) scheme = kWeightsFromSigma;
+  } else {
+    if (scheme.empty()) scheme = kWeightsUnit;
+  }
+  metrics.weights_scheme = scheme;
+  metrics.weights_scheme_label = weightsSchemeLabel(scheme);
+
+  if (n == 0) {
+    metrics.sigma_reason = input.sigma_reason.empty()
+                               ? std::string("нет данных: профиль пуст")
+                               : input.sigma_reason;
+    metrics.chi2_reason = metrics.sigma_reason;
+    metrics.chi2_red_reason = metrics.sigma_reason;
+    metrics.Rexp_reason = metrics.sigma_reason;
+    metrics.GOF_reason = metrics.sigma_reason;
+    return metrics;
+  }
+
+  // --- суммы -------------------------------------------------------------
+  double sum_abs = 0.0;
+  double sum_observed_abs = 0.0;
+  double sse = 0.0;
+  double weighted_sse = 0.0;
+  double sum_weighted_observed_sq = 0.0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double difference = observed[i] - calculated[i];
+    sum_abs += std::fabs(difference);
+    sum_observed_abs += std::fabs(observed[i]);
+    sse += difference * difference;
+    weighted_sse += weights[i] * difference * difference;
+    sum_weighted_observed_sq += weights[i] * observed[i] * observed[i];
+  }
+  metrics.SSE = sse;
+  metrics.RMSE = std::sqrt(sse / static_cast<double>(n));
+  metrics.weighted_SSE = weighted_sse;
+  metrics.sum_weighted_observed_sq = sum_weighted_observed_sq;
+
+  if (sum_observed_abs > 0.0) {
+    metrics.Rp = sum_abs / sum_observed_abs;
+  } else {
+    metrics.Rp = std::numeric_limits<double>::quiet_NaN();
+    metrics.Rp_reason = "знаменатель Rp (Σ|yнабл|) равен нулю — Rp не определён";
+  }
+  if (sum_weighted_observed_sq > 0.0) {
+    metrics.Rwp = std::sqrt(weighted_sse / sum_weighted_observed_sq);
+  } else {
+    metrics.Rwp = std::numeric_limits<double>::quiet_NaN();
+    metrics.Rwp_reason = "знаменатель Rwp (Σw·yнабл²) равен нулю — Rwp не определён";
+  }
+
+  // --- статистика (нужна подтверждённая модель неопределённостей) --------
+  const int degrees = metrics.n_observations - metrics.n_independent_parameters;
+  metrics.n_degrees_of_freedom = degrees;
+  if (!have_sigma) {
+    metrics.sigma_reason =
+        input.sigma_reason.empty()
+            ? std::string("в данных нет столбца σ и подтверждённой модели неопределённостей")
+            : input.sigma_reason;
+    metrics.chi2_reason = "недоступно: " + metrics.sigma_reason +
+                          " — нужны стандартные неопределённости интенсивностей (σ)";
+    metrics.chi2_red_reason = metrics.chi2_reason;
+    metrics.Rexp_reason = "недоступно: " + metrics.sigma_reason;
+    metrics.GOF_reason = metrics.Rexp_reason;
+    return metrics;
+  }
+  double chi2 = 0.0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double z = (observed[i] - calculated[i]) / sigma[i];
+    chi2 += z * z;
+  }
+  metrics.has_chi2 = true;
+  metrics.chi2 = chi2;
+  if (degrees > 0) {
+    metrics.has_chi2_red = true;
+    metrics.chi2_red = chi2 / static_cast<double>(degrees);
+    if (sum_weighted_observed_sq > 0.0) {
+      metrics.has_Rexp = true;
+      metrics.Rexp = std::sqrt(static_cast<double>(degrees) / sum_weighted_observed_sq);
+      if (metrics.Rexp > 0.0 && std::isfinite(metrics.Rwp)) {
+        metrics.has_GOF = true;
+        metrics.GOF = metrics.Rwp / metrics.Rexp;
+      } else {
+        metrics.GOF_reason = "недоступно: Rwp или Rexp не определены";
+      }
+    } else {
+      metrics.Rexp_reason = "недоступно: знаменатель Rexp (Σw·yнабл²) равен нулю";
+      metrics.GOF_reason = metrics.Rexp_reason;
+    }
+  } else {
+    const std::string dof_reason =
+        "недоступно: число степеней свободы (N − P) не положительно: N=" +
+        std::to_string(metrics.n_observations) + ", P=" +
+        std::to_string(metrics.n_independent_parameters);
+    metrics.chi2_red_reason = dof_reason;
+    metrics.Rexp_reason = dof_reason;
+    metrics.GOF_reason = dof_reason;
+  }
+  return metrics;
+}
+
+/// Результат сверки угловых сеток профилей.
+struct AngleGridCheck {
+  bool ok = true;
+  std::string error;            ///< понятное сообщение о расхождении
+  int index = -1;               ///< индекс первой расходящейся точки
+  double observed_deg = 0.0;    ///< угол наблюдаемого профиля в этой точке
+  double calculated_deg = 0.0;  ///< угол расчётного профиля в этой точке
+  double sigma_deg = 0.0;       ///< угол файла σ в этой точке
+  double difference_deg = 0.0;  ///< величина расхождения, °
+  double tolerance_deg = 0.0;   ///< допуск, °
+  std::string source;           ///< что расходится: calculated | sigma
+};
+
+/// Сверяет угловые координаты наблюдаемого профиля, расчётного профиля и
+/// (если задан) файла неопределённостей. Совпадения числа строк
+/// недостаточно: расхождение углов — ошибка с указанием индекса и углов
+/// первой расходящейся точки.
+inline AngleGridCheck checkAngleGrids(const std::vector<double>& observed_x,
+                                      const std::vector<double>& calculated_x,
+                                      const std::vector<double>& sigma_x,
+                                      double tolerance_deg = 1e-6) {
+  AngleGridCheck check;
+  check.tolerance_deg = tolerance_deg;
+  if (observed_x.size() != calculated_x.size()) {
+    check.ok = false;
+    check.error = "число точек наблюдаемого и расчётного профилей различается: " +
+                  std::to_string(observed_x.size()) + " и " +
+                  std::to_string(calculated_x.size());
+    return check;
+  }
+  const std::size_t n = observed_x.size();
+  for (std::size_t i = 0; i < n; ++i) {
+    const double difference = std::fabs(observed_x[i] - calculated_x[i]);
+    if (difference > tolerance_deg) {
+      check.ok = false;
+      check.index = static_cast<int>(i);
+      check.observed_deg = observed_x[i];
+      check.calculated_deg = calculated_x[i];
+      check.difference_deg = difference;
+      check.source = "calculated";
+      check.error = "расхождение угловых сеток: точка " + std::to_string(i) +
+                    " — наблюдаемый угол " + detail::formatNumber(observed_x[i]) +
+                    "°, расчётный угол " + detail::formatNumber(calculated_x[i]) +
+                    "° (расхождение " + detail::formatNumber(difference) +
+                    "°, допуск " + detail::formatNumber(tolerance_deg) + "°)";
+      return check;
+    }
+  }
+  if (!sigma_x.empty()) {
+    if (sigma_x.size() != n) {
+      check.ok = false;
+      check.error = "число неопределённостей (" + std::to_string(sigma_x.size()) +
+                    ") не совпадает с числом точек профиля (" + std::to_string(n) + ")";
+      return check;
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+      const double difference = std::fabs(observed_x[i] - sigma_x[i]);
+      if (difference > tolerance_deg) {
+        check.ok = false;
+        check.index = static_cast<int>(i);
+        check.observed_deg = observed_x[i];
+        check.sigma_deg = sigma_x[i];
+        check.difference_deg = difference;
+        check.source = "sigma";
+        check.error = "расхождение угловых сеток: точка " + std::to_string(i) +
+                      " — наблюдаемый угол " + detail::formatNumber(observed_x[i]) +
+                      "°, угол файла неопределённостей " +
+                      detail::formatNumber(sigma_x[i]) + "° (расхождение " +
+                      detail::formatNumber(difference) + "°, допуск " +
+                      detail::formatNumber(tolerance_deg) + "°)";
+        return check;
+      }
+    }
+  }
+  return check;
+}
+
+/// Считает метрики по наблюдаемому и расчётному профилю.
+/// weights — веса точек (пусто → единичные; если задан σ и веса не заданы,
+/// берутся веса 1/σ²).
+/// sigma — неопределённости; если их нет, статистические величины недоступны
+/// и получают конкретную причину.
+QualityMetrics computeMetrics(const std::vector<double>& observed,
+                               const std::vector<double>& calculated,
+                               const std::vector<double>& weights,
+                               const std::vector<double>* sigma,
+                               int n_independent_parameters);
+
+}  // namespace xrd

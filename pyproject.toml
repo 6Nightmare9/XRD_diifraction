@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xrdtoolkit"
+version = "2.0.0"
+description = "Пакетная обработка порошковых рентгеновских дифрактограмм: подготовка профиля, полнопрофильное разложение, анализ фаз"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.9",
+    "matplotlib>=3.5",
+]
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+xrd-preprocess = "xrdtoolkit.cli_preprocess:main"
+xrd-refine = "xrdtoolkit.cli_refine:main"
+xrd-analyze = "xrdtoolkit.cli_analyze:main"
+xrd-gui = "xrdtoolkit.gui.server:main"
+
+[tool.setuptools.packages.find]
+include = ["xrdtoolkit*"]
+
+[tool.setuptools.package-data]
+xrdtoolkit = ["gui/static/*", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]

@@ -1,0 +1,121 @@
+# Нативное окно xrdtoolkit на Qt5 — оболочка над вычислительным
+# ядром C++ (core/). Физика в окне не дублируется: все расчёты выполняет
+# ядро, окно показывает результаты и передаёт параметры.
+#
+# Окно линкуется с той же прикладной библиотекой xrdcore, что и командная
+# строка: численное ядро не зависит ни от Qt, ни от Python.
+
+cmake_minimum_required(VERSION 3.16)
+
+project(xrdtoolkit_qt
+    VERSION 2.0.0
+    DESCRIPTION "Нативное окно xrdtoolkit на Qt5"
+    LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Тип сборки" FORCE)
+endif()
+
+find_package(Qt5 5.9 REQUIRED COMPONENTS Core Widgets Charts)
+
+add_executable(xrdtoolkit-qt)
+target_sources(xrdtoolkit-qt PRIVATE
+    src/main.cpp
+    src/core_bridge.cpp
+    src/plotpanel.cpp
+    src/mainwindow.cpp
+    src/dragdrop.cpp
+    src/worker.cpp
+    src/panels/denoise_panel.cpp
+    src/panels/phases_panel.cpp
+    src/panels/theory_panel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+# На Windows аргументы командной строки читаются через GetCommandLineW и
+# CommandLineToArgvW (shell32) — иначе пути с кириллицей не открываются.
+if(WIN32)
+    target_link_libraries(xrdtoolkit-qt PRIVATE shell32)
+endif()
+target_include_directories(xrdtoolkit-qt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+install(TARGETS xrdtoolkit-qt RUNTIME DESTINATION bin)
+
+# --- Самопроверка модулей окна (без дисплея) ---------------------------------
+#
+# Проверяет модули импорта файлов и фоновых задач: поддерживаемые форматы,
+# дубликаты, ошибки чтения, прогресс, отмену и счётчик поколений.
+add_executable(xrdtoolkit-qt-selftest)
+target_sources(xrdtoolkit-qt-selftest PRIVATE
+    tools/selftest_modules.cpp
+    src/core_bridge.cpp
+    src/dragdrop.cpp
+    src/worker.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-selftest PRIVATE xrdcore Qt5::Core)
+target_include_directories(xrdtoolkit-qt-selftest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(xrdtoolkit-qt-selftest
+    PRIVATE XRD_QT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-selftest PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# --- Приёмочная проверка состояния образца и кандидатов ---------------------
+#
+# Программа повторяет сценарий этапа 4 на демонстрационных данных: профиль →
+# фон и пики → первая активная фаза → пробная оценка кандидатов → добавление
+# второй фазы → количественный анализ → ручная правка диагностического пика →
+# согласованность пробной и итоговой подгонок. Мост не зависит от Qt, поэтому
+# программа собирается и запускается без дисплея.
+add_executable(xrdtoolkit-qt-acceptance-state)
+target_sources(xrdtoolkit-qt-acceptance-state PRIVATE
+    tests/acceptance_state_candidates.cpp
+    src/core_bridge.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-acceptance-state PRIVATE xrdcore)
+target_include_directories(xrdtoolkit-qt-acceptance-state PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-acceptance-state PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# Данные для проверки — из корня репозитория, поэтому пути абсолютные.
+# Программа пишет отчёт и проект в подкаталог build относительно текущего
+# каталога: каталог создаётся при настройке, чтобы проверка не зависела от
+# места сборки.
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/build)
+add_test(NAME xrdtoolkit_qt_acceptance_state
+    COMMAND xrdtoolkit-qt-acceptance-state
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_SOURCE_DIR}/data/reference_db.csv)
+
+# --- Измерение отзывчивости графика ------------------------------------------
+#
+# Отдельное окно с графиком: считает частоту кадров при масштабировании и
+# перетаскивании маркеров. Требует дисплея (в песочнице — xvfb-run).
+add_executable(xrdtoolkit-qt-fps)
+target_sources(xrdtoolkit-qt-fps PRIVATE
+    tools/measure_fps.cpp
+    src/core_bridge.cpp
+    src/plotpanel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-fps PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-fps PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-fps PRIVATE -Wall -Wextra -Wpedantic)
+endif()

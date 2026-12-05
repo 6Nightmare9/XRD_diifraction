@@ -1,0 +1,262 @@
+{
+  "program": "xrd-preprocess",
+  "program_version": "1.0.0",
+  "schema_version": "xrdtoolkit/1.0",
+  "timestamp_utc": "2026-12-02T21:22:16+00:00",
+  "source_files": [
+    "examples/data/demo_single_nacl.xy"
+  ],
+  "config": {
+    "preprocess": {
+      "two_theta_min_deg": 10.0,
+      "two_theta_max_deg": 80.0,
+      "background": {
+        "method": "polynomial",
+        "snip": {
+          "iterations": 25,
+          "window_deg": 1.0
+        },
+        "fft_savgol": {
+          "cutoff": 0.05,
+          "iterations": 8,
+          "savgol_window_points": 21,
+          "savgol_polyorder": 3
+        },
+        "polynomial": {
+          "degree": 8,
+          "iterations": 12,
+          "exclude_sigma": 1.5
+        },
+        "manual": {
+          "anchors": [],
+          "interpolation": "linear"
+        }
+      },
+      "smoothing": {
+        "enabled": true,
+        "method": "savgol",
+        "window_points": 11,
+        "polyorder": 3
+      },
+      "peaks": {
+        "threshold_mode": "fraction",
+        "min_height": 0.0,
+        "min_height_fraction": 0.02,
+        "min_prominence": 0.02,
+        "min_prominence_fraction": null,
+        "min_distance_deg": 0.3,
+        "fwhm_method": "half_height_local_base"
+      },
+      "snr": {
+        "method": "mad"
+      },
+      "min_points": 50
+    },
+    "wavelength_A": 1.5406
+  },
+  "wavelength_A": 1.5406,
+  "wavelength_source": "Cu Kα1 = 1.5406 Å (демонстрационные данные)",
+  "status": "ok",
+  "warnings": [],
+  "sample_id": "demo-single-nacl-01d2f31d",
+  "background_method": "polynomial",
+  "background_info": {
+    "title": "Полином Лежандра с итеративным исключением пиков",
+    "description": "Фон — полином степени degree по ортогональным базисным полиномам Лежандра на [-1, 1]; точки выше текущей аппроксимации (пики) исключаются, и аппроксимация повторяется iterations раз.",
+    "applicability": "Фон должен быть гладким и медленно меняющимся; при резком изменении фона нужен большой degree (переопределение).",
+    "params": "degree, iterations, exclude_sigma (порог отбрасывания пиков, в σ)"
+  },
+  "background_quality": {
+    "residual_integral_positive": 4964.892765316646,
+    "residual_integral_negative": 486.99008713012927,
+    "negative_fraction": 0.40979860019997144,
+    "background_area": 35281.93744366239
+  },
+  "grid": {
+    "n_points": 7001,
+    "two_theta_min_deg": 10.0,
+    "two_theta_max_deg": 80.0,
+    "step_min_deg": 0.009999999999990905,
+    "step_max_deg": 0.010000000000005116,
+    "step_mean_deg": 0.01,
+    "uniform": true
+  },
+  "signal_raw": {
+    "n_points": 7001,
+    "max": 11772.0,
+    "min": 263.0,
+    "mean": 567.9607198971576,
+    "median": 510.0,
+    "integral": 39759.685,
+    "noise_sigma_mad": 145.29479999999998
+  },
+  "signal_corrected": {
+    "n_points": 7001,
+    "max": 11293.913448241261,
+    "min": -88.71455427578826,
+    "mean": 63.960900988237626,
+    "median": 5.429639943302391,
+    "integral": 4477.747556337608,
+    "noise_sigma_mad": 25.138920031564258
+  },
+  "signal_detection": {
+    "n_points": 7001,
+    "max": 11059.731630057884,
+    "min": -38.39291738640529,
+    "mean": 63.959757296283975,
+    "median": 3.826517710304051,
+    "integral": 4477.673325624681,
+    "noise_sigma_mad": 11.953943637785914
+  },
+  "n_peaks": 9,
+  "peaks": [
+    {
+      "index": 0,
+      "two_theta_deg": 27.37,
+      "intensity": 11059.731630057884,
+      "prominence": 11095.322104005172,
+      "fwhm_deg": 0.144400078236675,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 27.295684578648487,
+      "right_base_two_theta_deg": 27.440084656885162,
+      "d_A": 3.255928945127167,
+      "snr_before": 449.2600889004261,
+      "snr_after": 80.49506372606068,
+      "intensity_raw": 11772.0,
+      "background": 478.08655175873815,
+      "intensity_corrected": 11293.913448241261
+    },
+    {
+      "index": 1,
+      "two_theta_deg": 27.67,
+      "intensity": 238.68984231139453,
+      "prominence": 1.5488853355597598,
+      "fwhm_deg": 0.6510478426608657,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 27.045469649121994,
+      "right_base_two_theta_deg": 27.69651749178286,
+      "d_A": 3.2213055944654925,
+      "snr_before": 9.039461105731512,
+      "snr_after": 1.737235107532037,
+      "intensity_raw": 707.0,
+      "background": 479.7577101345801,
+      "intensity_corrected": 227.24228986541988
+    },
+    {
+      "index": 2,
+      "two_theta_deg": 31.71,
+      "intensity": 6003.620955305275,
+      "prominence": 6035.04057277108,
+      "fwhm_deg": 0.14473282476992466,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 31.631922203643047,
+      "right_base_two_theta_deg": 31.77665502841297,
+      "d_A": 2.8195070637348314,
+      "snr_before": 239.24495863361628,
+      "snr_after": 43.69562187847429,
+      "intensity_raw": 6526.0,
+      "background": 511.64011695462125,
+      "intensity_corrected": 6014.359883045378
+    },
+    {
+      "index": 3,
+      "two_theta_deg": 45.45,
+      "intensity": 3288.115247623333,
+      "prominence": 3322.986469919226,
+      "fwhm_deg": 0.15615612539249923,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 45.3707707060633,
+      "right_base_two_theta_deg": 45.526926831455796,
+      "d_A": 1.9940020028645935,
+      "snr_before": 129.80118598856805,
+      "snr_after": 23.93159755131298,
+      "intensity_raw": 3925.0,
+      "background": 661.9383654311885,
+      "intensity_corrected": 3263.0616345688113
+    },
+    {
+      "index": 4,
+      "two_theta_deg": 53.87,
+      "intensity": 1625.4453674007923,
+      "prominence": 1652.4789730238663,
+      "fwhm_deg": 0.15788966811027194,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 53.792540334050464,
+      "right_base_two_theta_deg": 53.950430002160736,
+      "d_A": 1.7005188579175259,
+      "snr_before": 66.0301987037814,
+      "snr_after": 11.830334840726339,
+      "intensity_raw": 2302.0,
+      "background": 642.0721151173415,
+      "intensity_corrected": 1659.9278848826584
+    },
+    {
+      "index": 5,
+      "two_theta_deg": 56.48,
+      "intensity": 776.5705453922106,
+      "prominence": 803.6879721215937,
+      "fwhm_deg": 0.16742236387916165,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 56.38987075070455,
+      "right_base_two_theta_deg": 56.557293114583715,
+      "d_A": 1.6279701785411669,
+      "snr_before": 29.755564634634,
+      "snr_after": 5.652044518805429,
+      "intensity_raw": 1360.0,
+      "background": 611.9772401558944,
+      "intensity_corrected": 748.0227598441056
+    },
+    {
+      "index": 6,
+      "two_theta_deg": 66.23,
+      "intensity": 572.9614742416961,
+      "prominence": 602.7889802164417,
+      "fwhm_deg": 0.1658706288572489,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 66.1471193759703,
+      "right_base_two_theta_deg": 66.31299000482755,
+      "d_A": 1.4099762562273779,
+      "snr_before": 21.75866925005718,
+      "snr_after": 4.170134676353048,
+      "intensity_raw": 1007.0,
+      "background": 460.0105537295563,
+      "intensity_corrected": 546.9894462704438
+    },
+    {
+      "index": 7,
+      "two_theta_deg": 73.08,
+      "intensity": 366.9835972259707,
+      "prominence": 389.309325878606,
+      "fwhm_deg": 0.18188739286158295,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 72.98296717025224,
+      "right_base_two_theta_deg": 73.16485456311382,
+      "d_A": 1.2937872152817025,
+      "snr_before": 15.406692334562889,
+      "snr_after": 2.670984164284725,
+      "intensity_raw": 754.0,
+      "background": 366.6923934505095,
+      "intensity_corrected": 387.3076065494905
+    },
+    {
+      "index": 8,
+      "two_theta_deg": 75.3,
+      "intensity": 263.57637969820195,
+      "prominence": 281.6422610510796,
+      "fwhm_deg": 0.19851692439480928,
+      "width_method": "half_height_local_base",
+      "left_base_two_theta_deg": 75.1946590865544,
+      "right_base_two_theta_deg": 75.3931760109492,
+      "d_A": 1.261057923908699,
+      "snr_before": 12.229689309456267,
+      "snr_after": 1.9183645851612847,
+      "intensity_raw": 649.0,
+      "background": 341.5588184387026,
+      "intensity_corrected": 307.4411815612974
+    }
+  ],
+  "two_theta_range_deg": [
+    10.0,
+    80.0
+  ]
+}

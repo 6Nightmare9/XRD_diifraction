@@ -1,0 +1,134 @@
+#pragma once
+
+// Панель графика: измеренный профиль, фон, пики, расчётный профиль и линии
+// фаз. Работает на QChart; правка фона и пиков — мышью прямо по графику.
+
+#include <QObject>
+#include <QPointF>
+#include <QVector>
+
+#include <cstddef>
+
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QScatterSeries>
+#include <QtCharts/QValueAxis>
+
+// Классы QtCharts живут в своём пространстве имён; макрос открывает его
+// (так же, как в примерах Qt).
+QT_CHARTS_USE_NAMESPACE
+
+namespace xrdqt {
+
+class Bridge;
+
+/// Режим работы мыши по графику.
+enum class EditMode {
+    None,     ///< только просмотр
+    Anchors,  ///< правка опорных точек фона
+    Peaks,    ///< правка пиков
+};
+
+/// График образца.
+class PlotPanel : public QObject {
+    Q_OBJECT
+public:
+    explicit PlotPanel(QWidget* parent = nullptr);
+    ~PlotPanel() override;
+
+    /// Виджет с графиком (для компоновки окна).
+    QWidget* widget() const { return view_; }
+    /// Виджет с разностной кривой.
+    QWidget* differenceWidget() const { return difference_view_; }
+    /// Перестраивает все ряды по текущему состоянию образца.
+    void refresh(const Bridge& bridge);
+    /// Перестраивает только разностную кривую.
+    void refreshDifference(const Bridge& bridge);
+    /// Включает режим правки; None — только просмотр.
+    void setEditMode(EditMode mode);
+    EditMode editMode() const { return mode_; }
+    /// Включает показ разностной кривой.
+    void setDifferenceVisible(bool visible);
+    /// Показать или скрыть кривую остатка ΔI = Iнабл − Iрасч на графике.
+    ///
+    /// Кривая рисуется на собственной оси справа; на расчёт и экспорт не влияет.
+    void setResidualVisible(bool visible);
+    /// Видна ли кривая остатка.
+    bool residualVisible() const;
+    /// Включить упрощение экранной кривой (прореживание точек).
+    ///
+    /// Прореживание применяется только при отрисовке: расчёт ядра и экспорт
+    /// отчёта работают с полным набором точек и не меняются.
+    void setDecimationEnabled(bool enabled);
+    /// Включено ли упрощение экранной кривой.
+    bool decimationEnabled() const;
+    /// Явно включить или выключить сглаживание линий при отрисовке.
+    void setAntialiasingEnabled(bool enabled);
+    /// Включено ли сглаживание сейчас.
+    bool antialiasingEnabled() const;
+    /// Вернуть автоматический режим сглаживания.
+    ///
+    /// В автоматическом режиме сглаживание выключается для плотных кривых:
+    /// в программной отрисовке оно обходится дорого, а на плотной кривой
+    /// почти незаметно.
+    void setAntialiasingAuto();
+    /// Число точек, реально выведенных на графике (после прореживания).
+    int displayedPointCount() const;
+    /// Выделяет пик по индексу в списке пиков.
+    void selectPeak(int index);
+
+signals:
+    void anchorsChanged();
+    void peaksChanged();
+    void peakSelected(int index, double two_theta_deg);
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+    void rebuildProfile(const Bridge& bridge);
+    void rebuildPeaks(const Bridge& bridge);
+    void rebuildPhases(const Bridge& bridge);
+    void rebuildDifference(const Bridge& bridge);
+    void rebuildAnchors(const Bridge& bridge);
+    /// Положение графика в координатах 2θ/интенсивность.
+    QPointF mapToValue(const QPoint& position) const;
+    /// Обновить режим сглаживания под текущее число точек.
+    void updateAntialiasing();
+    /// Сколько точек оставлять на экране при прореживании.
+    std::size_t targetPointCount() const;
+    /// Индекс ближайшего якоря к точке (или -1).
+    int nearestAnchor(const QPointF& value) const;
+    /// Индекс ближайшего пика к точке (или -1).
+    int nearestPeak(const QPointF& value) const;
+
+    QChartView* view_ = nullptr;
+    QChart* chart_ = nullptr;
+    QValueAxis* axis_x_ = nullptr;
+    QValueAxis* axis_y_ = nullptr;
+    QLineSeries* measured_ = nullptr;
+    QLineSeries* background_ = nullptr;
+    QLineSeries* calculated_ = nullptr;
+    QLineSeries* residual_ = nullptr;
+    QValueAxis* residual_axis_ = nullptr;
+    QScatterSeries* peaks_ = nullptr;
+    QScatterSeries* anchors_ = nullptr;
+    QVector<QLineSeries*> phase_lines_;
+    QChartView* difference_view_ = nullptr;
+    QChart* difference_chart_ = nullptr;
+    QLineSeries* difference_ = nullptr;
+
+    EditMode mode_ = EditMode::None;
+    int drag_anchor_ = -1;
+    int drag_peak_ = -1;
+    bool pressed_ = false;
+    bool residual_visible_ = false;   ///< показывать ли кривую остатка ΔI
+    bool decimation_enabled_ = false; ///< прореживать ли экранную кривую
+    bool antialiasing_manual_ = false; ///< сглаживание задано вручную
+    bool antialiasing_enabled_ = true; ///< сглаживание сейчас включено
+    /// Образец, с которым работает график (правки идут прямо в него).
+    Bridge* bridge_ = nullptr;
+};
+
+}  // namespace xrdqt

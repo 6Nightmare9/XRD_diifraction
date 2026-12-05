@@ -1,0 +1,37 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-03T23:25:30Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "candidates": [
+    {
+      "phase_id": "SYN-QZ",
+      "decision": "recommended",
+      "decision_reason": "улучшение 12,27 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+      "status": "evaluated",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.19041913972471386,
+        "rwp_after": 0.06776559240771829,
+        "delta_rwp": 0.12265354731699557,
+        "delta_rwp_percent_points": 12.265354731699556,
+        "n_newly_explained": 3,
+        "n_matched": 3,
+        "n_exclusive": 3
+      },
+      "unmatched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 56.37041019466132,
+          "intensity": 22
+        }
+      ],
+      "unmatched_obs": []
+    }
+  ]
+}

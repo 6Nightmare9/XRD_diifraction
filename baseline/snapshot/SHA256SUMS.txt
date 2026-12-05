@@ -1,0 +1,9 @@
+# Снимок исходной версии xrdtoolkit (этап 0 миграции на C++-ядро)
+# Создано (UTC): 2026-12-02T21:35:50Z
+# Корень проекта: /workspace/xrd-toolkit
+# Архив: xrdtoolkit-python-baseline-2026-12-02.tar.gz
+sha256  b386f43cdcade6c49831f2c85806eeef24f8588d45d9dddb1e3a82bbec2391d0
+files  198
+bytes  1792988
+tree_files  198   # файлов в дереве с теми же исключениями
+# Исключено из архива: .venv/ results/ out/ dist/ .pytest_cache/ __pycache__/ baseline/

@@ -1,0 +1,500 @@
+#include "plotpanel.hpp"
+
+#include <QEvent>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QToolTip>
+
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QScatterSeries>
+#include <QtCharts/QValueAxis>
+
+#include "core_bridge.hpp"
+
+namespace xrdqt {
+
+namespace {
+/// Высота линии фазы в долях от максимума профиля.
+const double kPhaseLineHeight = 0.45;
+/// Минимальная ширина щелчка для добавления точки, пиксели.
+const int kClickTolerance = 3;
+/// Минимальное число точек на экране при прореживании.
+const std::size_t kMinDecimationTarget = 1500;
+/// Число экранных точек на один пиксель ширины графика.
+const std::size_t kPointsPerPixel = 2;
+/// Начиная с этого числа точек сглаживание линий отключается.
+const int kAntialiasPointLimit = 1500;
+
+/// Индексы точек, остающихся на экране после прореживания.
+///
+/// Прореживание ведётся по «минимум–максимум» внутри интервалов: форма пиков
+/// сохраняется, а число точек падает. Расчёт ядра и экспорт отчёта при этом
+/// не затрагиваются — упрощается только отрисовка.
+std::vector<std::size_t> decimationIndices(const std::vector<double>& values,
+                                            std::size_t target) {
+    const std::size_t n = values.size();
+    std::vector<std::size_t> keep;
+    if (n == 0) return keep;
+    if (target < 4 || n <= target) {
+        keep.resize(n);
+        for (std::size_t i = 0; i < n; ++i) keep[i] = i;
+        return keep;
+    }
+    const std::size_t buckets = std::max<std::size_t>(1, target / 2);
+    const std::size_t chunk = (n + buckets - 1) / buckets;
+    keep.reserve(buckets * 2 + 2);
+    for (std::size_t begin = 0; begin < n; begin += chunk) {
+        const std::size_t end = std::min(n, begin + chunk);
+        std::size_t lowest = begin;
+        std::size_t highest = begin;
+        for (std::size_t i = begin + 1; i < end; ++i) {
+            if (values[i] < values[lowest]) lowest = i;
+            if (values[i] > values[highest]) highest = i;
+        }
+        if (lowest <= highest) {
+            keep.push_back(lowest);
+            keep.push_back(highest);
+        } else {
+            keep.push_back(highest);
+            keep.push_back(lowest);
+        }
+    }
+    std::sort(keep.begin(), keep.end());
+    keep.erase(std::unique(keep.begin(), keep.end()), keep.end());
+    return keep;
+}
+}  // namespace
+
+PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
+    view_ = new QChartView(parent);
+    chart_ = new QChart();
+    chart_->setAnimationOptions(QChart::NoAnimation);
+    chart_->setTheme(QChart::ChartThemeLight);
+    view_->setChart(chart_);
+    view_->setRenderHint(QPainter::Antialiasing);
+    view_->setRubberBand(QChartView::RectangleRubberBand);
+    view_->installEventFilter(this);
+    // Мышиные события приходят в область просмотра (viewport) — фильтр
+    // ставится и туда, иначе правка фона и пиков мышью не срабатывает.
+    view_->viewport()->installEventFilter(this);
+
+    axis_x_ = new QValueAxis();
+    axis_x_->setTitleText("2θ, °");
+    axis_y_ = new QValueAxis();
+    axis_y_->setTitleText("интенсивность, counts");
+    chart_->addAxis(axis_x_, Qt::AlignBottom);
+    chart_->addAxis(axis_y_, Qt::AlignLeft);
+
+    measured_ = new QLineSeries();
+    measured_->setName("измеренный профиль");
+    chart_->addSeries(measured_);
+    measured_->attachAxis(axis_x_);
+    measured_->attachAxis(axis_y_);
+
+    background_ = new QLineSeries();
+    background_->setName("фон");
+    background_->setPen(QPen(QColor(60, 110, 190), 1.2, Qt::DashLine));
+    chart_->addSeries(background_);
+    background_->attachAxis(axis_x_);
+    background_->attachAxis(axis_y_);
+
+    calculated_ = new QLineSeries();
+    calculated_->setName("расчётный профиль");
+    calculated_->setPen(QPen(QColor(200, 60, 60), 1.4));
+    chart_->addSeries(calculated_);
+    calculated_->attachAxis(axis_x_);
+    calculated_->attachAxis(axis_y_);
+
+    residual_ = new QLineSeries();
+    residual_->setName("ΔI = Iнабл − Iрасч");
+    residual_->setPen(QPen(QColor(130, 80, 170), 1.0, Qt::DotLine));
+    chart_->addSeries(residual_);
+    residual_axis_ = new QValueAxis();
+    residual_axis_->setTitleText("ΔI, counts");
+    chart_->addAxis(residual_axis_, Qt::AlignRight);
+    residual_->attachAxis(axis_x_);
+    residual_->attachAxis(residual_axis_);
+    residual_->setVisible(false);
+    residual_axis_->setVisible(false);
+
+    peaks_ = new QScatterSeries();
+    peaks_->setName("пики");
+    peaks_->setMarkerSize(7.0);
+    peaks_->setColor(QColor(30, 140, 90));
+    chart_->addSeries(peaks_);
+    peaks_->attachAxis(axis_x_);
+    peaks_->attachAxis(axis_y_);
+
+    anchors_ = new QScatterSeries();
+    anchors_->setName("опорные точки фона");
+    anchors_->setMarkerSize(9.0);
+    anchors_->setColor(QColor(230, 140, 20));
+    chart_->addSeries(anchors_);
+    anchors_->attachAxis(axis_x_);
+    anchors_->attachAxis(axis_y_);
+
+    // Разностная кривая — отдельный график под основным.
+    difference_view_ = new QChartView(parent);
+    difference_chart_ = new QChart();
+    difference_chart_->setAnimationOptions(QChart::NoAnimation);
+    difference_chart_->setTheme(QChart::ChartThemeLight);
+    difference_view_->setChart(difference_chart_);
+    difference_view_->setRenderHint(QPainter::Antialiasing);
+    difference_chart_->addAxis(new QValueAxis(), Qt::AlignBottom);
+    difference_chart_->addAxis(new QValueAxis(), Qt::AlignLeft);
+    difference_ = new QLineSeries();
+    difference_->setName("ΔI = Iнабл − Iрасч");
+    difference_->setPen(QPen(QColor(90, 90, 90), 1.0));
+    difference_chart_->addSeries(difference_);
+    difference_->attachAxis(difference_chart_->axes(Qt::Horizontal).first());
+    difference_->attachAxis(difference_chart_->axes(Qt::Vertical).first());
+    difference_view_->setVisible(false);
+}
+
+PlotPanel::~PlotPanel() {
+    for (QLineSeries* series : phase_lines_) {
+        chart_->removeSeries(series);
+        delete series;
+    }
+    phase_lines_.clear();
+}
+
+// --- Перестроение рядов ------------------------------------------------------
+
+void PlotPanel::rebuildProfile(const Bridge& bridge) {
+    const Sample& sample = bridge.sample;
+
+    // Экранную кривую можно прорежить: упрощается только отрисовка, расчёт
+    // ядра и экспорт отчёта работают с полным набором точек.
+    std::vector<std::size_t> keep;
+    if (decimation_enabled_) {
+        keep = decimationIndices(sample.y, targetPointCount());
+    } else {
+        keep.resize(sample.y.size());
+        for (std::size_t i = 0; i < sample.y.size(); ++i) keep[i] = i;
+    }
+
+    // Точки задаются одним вызовом replace(): добавление по одной точке
+    // заставляет QChart пересчитывать оси на каждом шаге, а это квадратичная
+    // сложность по числу точек профиля.
+    QList<QPointF> measured_points;
+    QList<QPointF> background_points;
+    QList<QPointF> calculated_points;
+    QList<QPointF> residual_points;
+    measured_points.reserve(static_cast<int>(keep.size()));
+    background_points.reserve(static_cast<int>(keep.size()));
+    for (const std::size_t i : keep) {
+        if (i >= sample.x.size()) break;
+        measured_points.append(QPointF(sample.x[i], sample.y[i]));
+        if (i < sample.background.size()) {
+            background_points.append(QPointF(sample.x[i], sample.background[i]));
+        }
+        if (sample.has_refinement) {
+            const std::vector<double>& calculated = sample.refinement.calculated;
+            if (i < calculated.size()) {
+                calculated_points.append(QPointF(sample.x[i], calculated[i]));
+            }
+            const std::vector<double>& residual = sample.refinement.residual;
+            if (i < residual.size()) {
+                residual_points.append(QPointF(sample.x[i], residual[i]));
+            }
+        }
+    }
+    measured_->replace(measured_points);
+    background_->replace(background_points);
+    calculated_->replace(calculated_points);
+    residual_->replace(residual_points);
+
+    double max_y = 0.0;
+    for (const double value : sample.y) max_y = std::max(max_y, value);
+    axis_x_->setRange(sample.x.empty() ? 0.0 : sample.x.front(),
+                      sample.x.empty() ? 100.0 : sample.x.back());
+    axis_y_->setRange(0.0, max_y > 0.0 ? max_y * 1.15 : 1.0);
+    if (!antialiasing_manual_) updateAntialiasing();
+}
+
+void PlotPanel::rebuildPeaks(const Bridge& bridge) {
+    QList<QPointF> points;
+    for (const xrd::Peak& peak : bridge.effectivePeaks()) {
+        points.append(QPointF(peak.two_theta_deg, peak.intensity));
+    }
+    peaks_->replace(points);
+}
+
+void PlotPanel::rebuildAnchors(const Bridge& bridge) {
+    QList<QPointF> points;
+    for (const Anchor& anchor : bridge.sample.anchors) {
+        points.append(QPointF(anchor.two_theta_deg, anchor.intensity));
+    }
+    anchors_->replace(points);
+}
+
+void PlotPanel::rebuildPhases(const Bridge& bridge) {
+    for (QLineSeries* series : phase_lines_) {
+        chart_->removeSeries(series);
+        delete series;
+    }
+    phase_lines_.clear();
+    const Sample& sample = bridge.sample;
+    double max_y = 0.0;
+    for (const double value : sample.y) max_y = std::max(max_y, value);
+    if (max_y <= 0.0) return;
+
+    // Линии фаз берём из результата уточнения (если есть) либо считаем
+    // по эталону: d → 2θ по Брэггу.
+    for (std::size_t p = 0; p < sample.active.size(); ++p) {
+        const PhaseModel& model = sample.active[p];
+        QLineSeries* series = new QLineSeries();
+        series->setName(QString::fromStdString(model.label));
+        const QColor colors[] = {QColor(200, 60, 60), QColor(40, 120, 200),
+                                 QColor(40, 160, 80), QColor(190, 130, 30),
+                                 QColor(130, 80, 190)};
+        series->setPen(QPen(colors[p % 5], 1.0));
+        double rel_max = 0.0;
+        for (const double value : model.phase.reference_intensities) {
+            rel_max = std::max(rel_max, value);
+        }
+        if (rel_max <= 0.0) rel_max = 1.0;
+        const double lambda = bridge.sample.radiation.primaryWavelength();
+        QList<QPointF> points;
+        for (std::size_t k = 0; k < model.phase.hkl.size(); ++k) {
+            const double d = xrd::dSpacing(model.phase.system, model.phase.cell,
+                                            model.phase.hkl[k]);
+            if (!(d > 0.0)) continue;
+            double two_theta = 0.0;
+            if (!xrd::twoThetaBragg(d, lambda, two_theta)) continue;
+            const double rel = (k < model.phase.reference_intensities.size())
+                                   ? model.phase.reference_intensities[k] / rel_max
+                                   : 1.0;
+            const double height = max_y * kPhaseLineHeight * rel;
+            points.append(QPointF(two_theta, 0.0));
+            points.append(QPointF(two_theta, height));
+            // NaN разрывает ломаную: без него соседние отражения соединяются
+            // наклонными линиями и полоса фаз выглядит неверно.
+            points.append(QPointF(two_theta, std::numeric_limits<double>::quiet_NaN()));
+        }
+        series->replace(points);
+        chart_->addSeries(series);
+        series->attachAxis(axis_x_);
+        series->attachAxis(axis_y_);
+        phase_lines_.push_back(series);
+    }
+}
+
+void PlotPanel::rebuildDifference(const Bridge& bridge) {
+    const Sample& sample = bridge.sample;
+    QList<QPointF> points;
+    if (sample.has_refinement) {
+        const std::vector<double>& residual = sample.refinement.residual;
+        for (std::size_t i = 0; i < residual.size() && i < sample.x.size(); ++i) {
+            points.append(QPointF(sample.x[i], residual[i]));
+        }
+    }
+    difference_->replace(points);
+}
+
+void PlotPanel::refresh(const Bridge& bridge) {
+    bridge_ = const_cast<Bridge*>(&bridge);
+    rebuildProfile(bridge);
+    rebuildPeaks(bridge);
+    rebuildAnchors(bridge);
+    rebuildPhases(bridge);
+    rebuildDifference(bridge);
+}
+
+void PlotPanel::refreshDifference(const Bridge& bridge) {
+    rebuildDifference(bridge);
+}
+
+void PlotPanel::setEditMode(EditMode mode) {
+    mode_ = mode;
+    view_->setCursor(mode == EditMode::None ? Qt::ArrowCursor : Qt::CrossCursor);
+}
+
+void PlotPanel::setDifferenceVisible(bool visible) {
+    difference_view_->setVisible(visible);
+}
+
+void PlotPanel::setResidualVisible(bool visible) {
+    residual_visible_ = visible;
+    residual_->setVisible(visible);
+    residual_axis_->setVisible(visible);
+}
+
+bool PlotPanel::residualVisible() const {
+    return residual_visible_;
+}
+
+void PlotPanel::setDecimationEnabled(bool enabled) {
+    if (decimation_enabled_ == enabled) return;
+    decimation_enabled_ = enabled;
+    // Перестроение рядов: прореживание применяется к экранной кривой.
+    if (bridge_ != nullptr) refresh(*bridge_);
+}
+
+bool PlotPanel::decimationEnabled() const {
+    return decimation_enabled_;
+}
+
+int PlotPanel::displayedPointCount() const {
+    return measured_ ? static_cast<int>(measured_->count()) : 0;
+}
+
+void PlotPanel::setAntialiasingEnabled(bool enabled) {
+    antialiasing_manual_ = true;
+    antialiasing_enabled_ = enabled;
+    view_->setRenderHint(QPainter::Antialiasing, enabled);
+}
+
+bool PlotPanel::antialiasingEnabled() const {
+    return antialiasing_enabled_;
+}
+
+void PlotPanel::setAntialiasingAuto() {
+    antialiasing_manual_ = false;
+    updateAntialiasing();
+}
+
+void PlotPanel::updateAntialiasing() {
+    // На плотной кривой сглаживание почти незаметно, а в программной
+    // отрисовке стоит дорого: для больших профилей оно отключается.
+    const int points = measured_ ? static_cast<int>(measured_->count()) : 0;
+    antialiasing_enabled_ = points <= kAntialiasPointLimit;
+    view_->setRenderHint(QPainter::Antialiasing, antialiasing_enabled_);
+}
+
+std::size_t PlotPanel::targetPointCount() const {
+    const int width = view_ != nullptr ? view_->viewport()->width() : 0;
+    const std::size_t by_width =
+        static_cast<std::size_t>(std::max(1, width)) * kPointsPerPixel;
+    return std::max(kMinDecimationTarget, by_width);
+}
+
+void PlotPanel::selectPeak(int index) {
+    if (bridge_ == nullptr) return;
+    const std::vector<xrd::Peak> peaks = bridge_->effectivePeaks();
+    if (index < 0 || index >= static_cast<int>(peaks.size())) return;
+    emit peakSelected(index, peaks[static_cast<std::size_t>(index)].two_theta_deg);
+}
+
+// --- Работа с мышью -----------------------------------------------------------
+
+QPointF PlotPanel::mapToValue(const QPoint& position) const {
+    if (!measured_ || measured_->count() == 0) return QPointF();
+    return chart_->mapToValue(position, measured_);
+}
+
+int PlotPanel::nearestAnchor(const QPointF& value) const {
+    if (bridge_ == nullptr) return -1;
+    const Sample& sample = bridge_->sample;
+    int best = -1;
+    double best_distance = 0.25;   // градусы 2θ
+    for (std::size_t i = 0; i < sample.anchors.size(); ++i) {
+        const double distance =
+            std::fabs(sample.anchors[i].two_theta_deg - value.x());
+        if (distance < best_distance) {
+            best_distance = distance;
+            best = static_cast<int>(i);
+        }
+    }
+    return best;
+}
+
+int PlotPanel::nearestPeak(const QPointF& value) const {
+    if (bridge_ == nullptr) return -1;
+    const Sample& sample = bridge_->sample;
+    int best = -1;
+    double best_distance = 0.25;
+    for (std::size_t i = 0; i < sample.peaks.size(); ++i) {
+        const double distance =
+            std::fabs(sample.peaks[i].two_theta_deg - value.x());
+        if (distance < best_distance) {
+            best_distance = distance;
+            best = static_cast<int>(i);
+        }
+    }
+    return best;
+}
+
+bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
+    if (watched != view_ && watched != view_->viewport()) return false;
+    if (mode_ == EditMode::None) return false;
+
+    if (event->type() == QEvent::MouseButtonPress) {
+        QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+        const QPointF value = mapToValue(mouse->pos());
+        pressed_ = true;
+        if (mouse->button() == Qt::LeftButton) {
+            if (mode_ == EditMode::Anchors) {
+                const int index = nearestAnchor(value);
+                if (index >= 0) {
+                    drag_anchor_ = index;
+                } else {
+                    Anchor anchor;
+                    anchor.two_theta_deg = value.x();
+                    anchor.intensity = value.y();
+                    bridge_->sample.anchors.push_back(anchor);
+                    drag_anchor_ = static_cast<int>(bridge_->sample.anchors.size()) - 1;
+                    emit anchorsChanged();
+                }
+            } else if (mode_ == EditMode::Peaks) {
+                const int index = nearestPeak(value);
+                if (index >= 0) {
+                    drag_peak_ = index;
+                } else {
+                    ManualPeak peak;
+                    peak.two_theta_deg = value.x();
+                    peak.intensity = value.y();
+                    peak.fwhm_deg = 0.15;
+                    bridge_->sample.manual_peaks.push_back(peak);
+                    drag_peak_ = static_cast<int>(bridge_->sample.manual_peaks.size()) - 1;
+                    emit peaksChanged();
+                }
+            }
+        } else if (mouse->button() == Qt::RightButton) {
+            if (mode_ == EditMode::Anchors) {
+                const int index = nearestAnchor(value);
+                if (index >= 0) {
+                    bridge_->sample.anchors.erase(
+                        bridge_->sample.anchors.begin() + index);
+                    emit anchorsChanged();
+                }
+            } else if (mode_ == EditMode::Peaks) {
+                const int index = nearestPeak(value);
+                if (index >= 0) {
+                    bridge_->sample.peaks.erase(bridge_->sample.peaks.begin() + index);
+                    emit peaksChanged();
+                }
+            }
+        }
+        return true;
+    }
+    if (event->type() == QEvent::MouseMove && pressed_) {
+        QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+        const QPointF value = mapToValue(mouse->pos());
+        if (drag_anchor_ >= 0 && drag_anchor_ <
+                                     static_cast<int>(bridge_->sample.anchors.size())) {
+            bridge_->sample.anchors[drag_anchor_].two_theta_deg = value.x();
+            bridge_->sample.anchors[drag_anchor_].intensity = value.y();
+            emit anchorsChanged();
+        } else if (drag_peak_ >= 0 && drag_peak_ <
+                                         static_cast<int>(bridge_->sample.peaks.size())) {
+            bridge_->sample.peaks[drag_peak_].two_theta_deg = value.x();
+            bridge_->sample.peaks[drag_peak_].intensity = value.y();
+            emit peaksChanged();
+        }
+        return true;
+    }
+    if (event->type() == QEvent::MouseButtonRelease) {
+        pressed_ = false;
+        drag_anchor_ = -1;
+        drag_peak_ = -1;
+        return true;
+    }
+    return false;
+}
+
+}  // namespace xrdqt

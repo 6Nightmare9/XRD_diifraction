@@ -1,0 +1,5 @@
+# Каталог сборки CMake
+build/
+
+# Отчёты компилятора
+compile_commands.json

@@ -1,0 +1,2 @@
+phase_id,name,source,w_percent,quant_method,quant_status,quant_reason,scale,rir,score,n_matched,n_exclusive_lines,cell_source,cell_status,cell_reason,a,b,c,alpha,beta,gamma,volume_A3,size_nm,size_method,size_reason,strain,strain_method,strain_reason,doc_percent,notes
+SYN-NACL,синтетический NaCl (Fm-3m),SYNTHETIC-TEACHING,100,rir,ok,,20.0147,100,87.471,8,8,refinement,refined,,5.64,5.64,5.64,90,90,90,179.406,59.2219,scherrer,,0.000299105,williamson_hall,,,

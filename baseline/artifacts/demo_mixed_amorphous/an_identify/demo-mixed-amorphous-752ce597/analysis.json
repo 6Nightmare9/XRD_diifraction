@@ -1,0 +1,395 @@
+{
+  "sample_id": "demo-mixed-amorphous-752ce597",
+  "status": "ok",
+  "identify_only": true,
+  "wavelength_A": 1.5406,
+  "wavelength_source": "Cu Kα1 = 1.5406 Å (демонстрационные данные)",
+  "database": "data/reference_db.csv",
+  "phases": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "elements": [
+        "Na",
+        "Cl"
+      ],
+      "crystal_system": "cubic",
+      "cell": {
+        "a": 5.6399999315625715,
+        "b": 5.6399999315625715,
+        "c": 5.6399999315625715,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "volume_A3": 179.40613746909833,
+      "cell_source": "matched_lines",
+      "cell_status": "refined",
+      "cell_reason": null,
+      "score": 89.7168767956524,
+      "score_detail": {
+        "phase_id": "SYN-NACL",
+        "name": "синтетический NaCl (Fm-3m)",
+        "score": 89.717,
+        "coverage_ref": 1.0,
+        "coverage_obs": 1.0,
+        "intensity_agreement": 0.9906,
+        "unmatched_penalty": 0.0,
+        "n_matched": 8,
+        "exclusive_lines": 8,
+        "scale": 75.36807768537768
+      },
+      "quantification": {
+        "phase_id": "SYN-NACL",
+        "name": "синтетический NaCl (Fm-3m)",
+        "w_percent": null,
+        "status": "skipped",
+        "reason": "режим --identify-only: количественный анализ не выполнялся",
+        "scale": null,
+        "rir": 100.0,
+        "method": "rir"
+      },
+      "size_scherrer": {
+        "value": 67.5539782211777,
+        "unit": "nm",
+        "method": "scherrer",
+        "reason": null,
+        "selected_line_two_theta_deg": 27.367197497982414,
+        "per_line": [
+          {
+            "two_theta_calc_deg": 53.8698239420643,
+            "value": 64.75697387628752,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.13760574931302832,
+            "beta_observed_deg": 0.140838,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 45.449061401568535,
+            "value": 66.0702163437814,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.13035954237799396,
+            "beta_observed_deg": 0.133767,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 27.367197497982414,
+            "value": 67.5539782211777,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.12103446537660256,
+            "beta_observed_deg": 0.124697,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 75.29410633363507,
+            "value": 69.78287025626794,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.1437795513138082,
+            "beta_observed_deg": 0.146876,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 31.70431117400193,
+            "value": 66.79831908390629,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.12363120140563223,
+            "beta_observed_deg": 0.127219,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 56.47403411669672,
+            "value": 64.09670922864062,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.1406838988974929,
+            "beta_observed_deg": 0.143847,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 73.07227014821919,
+            "value": 57.85591173166811,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.1708957959722825,
+            "beta_observed_deg": 0.173509,
+            "instrument_model": "constant"
+          },
+          {
+            "two_theta_calc_deg": 66.22874134790133,
+            "value": 57.508424871652764,
+            "unit": "nm",
+            "method": "scherrer",
+            "reason": null,
+            "beta_corrected_deg": 0.164928751965811,
+            "beta_observed_deg": 0.167635,
+            "instrument_model": "constant"
+          }
+        ]
+      },
+      "williamson_hall": {
+        "CSize": 68.25546675314408,
+        "GStrain": 0.00041066489569862636,
+        "unit_size": "nm",
+        "unit_strain": "Δd/d (безразмерно)",
+        "reason": "качество регрессии низкое (R² = 0.217 < 0.90) — оценка размера и микроискажений не подтверждена",
+        "n_lines": 8,
+        "r2": 0.21701419749540107,
+        "intercept": 4.1265767242095274e-06,
+        "slope": 6.745826262366547e-07,
+        "reflections": [
+          {
+            "two_theta_calc_deg": 53.8698239420643,
+            "fwhm_deg": 0.140838
+          },
+          {
+            "two_theta_calc_deg": 45.449061401568535,
+            "fwhm_deg": 0.133767
+          },
+          {
+            "two_theta_calc_deg": 27.367197497982414,
+            "fwhm_deg": 0.124697
+          },
+          {
+            "two_theta_calc_deg": 75.29410633363507,
+            "fwhm_deg": 0.146876
+          },
+          {
+            "two_theta_calc_deg": 31.70431117400193,
+            "fwhm_deg": 0.127219
+          },
+          {
+            "two_theta_calc_deg": 56.47403411669672,
+            "fwhm_deg": 0.143847
+          },
+          {
+            "two_theta_calc_deg": 73.07227014821919,
+            "fwhm_deg": 0.173509
+          },
+          {
+            "two_theta_calc_deg": 66.22874134790133,
+            "fwhm_deg": 0.167635
+          }
+        ]
+      },
+      "unmatched_reference_lines": [],
+      "matched_lines": [
+        {
+          "obs_two_theta_deg": 53.87,
+          "ref_two_theta_deg": 53.8698239420643,
+          "delta_deg": 0.00017605793569686057,
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "d_A": 1.700524,
+          "obs_intensity": 1087.17,
+          "obs_area": null,
+          "ref_intensity": 16.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 45.45,
+          "ref_two_theta_deg": 45.449061401568535,
+          "delta_deg": 0.0009385984314675966,
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "d_A": 1.994041,
+          "obs_intensity": 2311.56,
+          "obs_area": null,
+          "ref_intensity": 32.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 27.37,
+          "ref_two_theta_deg": 27.367197497982414,
+          "delta_deg": 0.0028025020175874715,
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "d_A": 3.256256,
+          "obs_intensity": 7596.96,
+          "obs_area": null,
+          "ref_intensity": 100.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 75.29,
+          "ref_two_theta_deg": 75.29410633363507,
+          "delta_deg": -0.0041063336350646296,
+          "hkl": [
+            4,
+            2,
+            0
+          ],
+          "d_A": 1.261142,
+          "obs_intensity": 198.405,
+          "obs_area": null,
+          "ref_intensity": 3.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 31.7,
+          "ref_two_theta_deg": 31.70431117400193,
+          "delta_deg": -0.0043111740019305955,
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "d_A": 2.82,
+          "obs_intensity": 4149.16,
+          "obs_area": null,
+          "ref_intensity": 55.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 56.48,
+          "ref_two_theta_deg": 56.47403411669672,
+          "delta_deg": 0.005965883303275632,
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "d_A": 1.628128,
+          "obs_intensity": 567.672,
+          "obs_area": null,
+          "ref_intensity": 8.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 73.08,
+          "ref_two_theta_deg": 73.07227014821919,
+          "delta_deg": 0.007729851780808872,
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "d_A": 1.293905,
+          "obs_intensity": 241.645,
+          "obs_area": null,
+          "ref_intensity": 4.0,
+          "exclusive": true
+        },
+        {
+          "obs_two_theta_deg": 66.22,
+          "ref_two_theta_deg": 66.22874134790133,
+          "delta_deg": -0.008741347901334962,
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "d_A": 1.41,
+          "obs_intensity": 365.625,
+          "obs_area": null,
+          "ref_intensity": 6.0,
+          "exclusive": true
+        }
+      ]
+    }
+  ],
+  "quantification": {
+    "mode": "rir",
+    "measure": "height",
+    "scale_fit": "least_squares",
+    "denominator": null,
+    "denominator_definition": "сумма включённых кристаллических фаз",
+    "rows": [
+      {
+        "phase_id": "SYN-NACL",
+        "name": "синтетический NaCl (Fm-3m)",
+        "w_percent": null,
+        "status": "skipped",
+        "reason": "режим --identify-only: количественный анализ не выполнялся",
+        "scale": null,
+        "rir": 100.0,
+        "method": "rir"
+      }
+    ],
+    "notes": [
+      "количественный анализ пропущен (--identify-only)"
+    ],
+    "complete": false
+  },
+  "unexplained_peaks": [],
+  "ambiguity": {
+    "n_candidates_accepted": 1,
+    "best_alternative": {
+      "phase_id": "SYN-QZ",
+      "score": 25.833,
+      "delta_to_best": 63.884
+    },
+    "ambiguous": false
+  },
+  "doc": null,
+  "refinement_used": false,
+  "program": "xrd-analyze",
+  "program_version": "1.0.0",
+  "schema_version": "xrdtoolkit/1.0",
+  "timestamp_utc": "2026-12-02T21:22:29+00:00",
+  "source_files": [
+    "baseline/runs/demo_mixed_amorphous/pre/demo-mixed-amorphous-752ce597/peaks.csv"
+  ],
+  "config": {
+    "analyze": {
+      "database": "data/reference_db.csv",
+      "position_tolerance_deg": 0.06,
+      "intensity_tolerance": 0.3,
+      "min_score": 60.0,
+      "min_matches": 3,
+      "max_phases": 3,
+      "min_unique_peaks": 2,
+      "min_gain": 3.0,
+      "strong_line_fraction": 0.2,
+      "quant": {
+        "mode": "rir",
+        "scale_fit": "least_squares",
+        "measure": "auto"
+      },
+      "scherrer": {
+        "K": 0.9,
+        "instrument": {
+          "model": "constant",
+          "fwhm_deg": 0.03
+        }
+      },
+      "williamson_hall": {
+        "enabled": true,
+        "K": 0.9,
+        "min_lines": 3,
+        "min_r2": 0.9,
+        "instrument": {
+          "model": "constant",
+          "fwhm_deg": 0.03
+        }
+      },
+      "doc": {
+        "enabled": false,
+        "range_deg": null,
+        "halo_fwhm_deg": 12.0
+      },
+      "observed_significant_fraction": 0.02
+    }
+  },
+  "warnings": []
+}

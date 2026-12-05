@@ -1,0 +1,3 @@
+phase_id,name,source,w_percent,quant_method,quant_status,quant_reason,scale,rir,score,n_matched,n_exclusive_lines,cell_source,cell_status,cell_reason,a,b,c,alpha,beta,gamma,volume_A3,size_nm,size_method,size_reason,strain,strain_method,strain_reason,doc_percent,notes
+SYN-NACL,синтетический NaCl (Fm-3m),SYNTHETIC-TEACHING,70.4189,rir,ok,,13.9045,100,84.233,8,8,refinement,refined,,5.63992,5.63992,5.63992,90,90,90,179.398,54.9381,scherrer,,0.000266501,williamson_hall,,,
+SYN-QZ,синтетический цинковый блеск (F-43m),SYNTHETIC-TEACHING,29.5811,rir,ok,,2.68683,46,71.695,3,2,refinement,refined,,5.40875,5.40875,5.40875,90,90,90,158.231,55.4246,scherrer,,0.000384218,williamson_hall,,,

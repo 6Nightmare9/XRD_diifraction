@@ -1,0 +1,2029 @@
+#include "core_bridge.hpp"
+
+#include "xrd/args.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <map>
+#include <sstream>
+#include <type_traits>
+#include <utility>
+
+#include "xrd/cif.hpp"
+#include "xrd/crystal.hpp"
+#include "xrd/csv.hpp"
+#include "xrd/json.hpp"
+#include "xrd/model_io.hpp"
+#include "xrd/reference.hpp"
+
+namespace xrdqt {
+
+namespace {
+
+/// Разбор числа с запятой в качестве десятичного разделителя.
+double toDouble(const std::string& text, double fallback = 0.0) {
+    std::string s = text;
+    std::replace(s.begin(), s.end(), ',', '.');
+    try {
+        return std::stod(s);
+    } catch (...) {
+        return fallback;
+    }
+}
+
+int toInt(const std::string& text, int fallback = 0) {
+    try {
+        return static_cast<int>(std::stol(text));
+    } catch (...) {
+        return fallback;
+    }
+}
+
+std::string trim(const std::string& text) {
+    const char* spaces = " \t\r\n";
+    const std::size_t begin = text.find_first_not_of(spaces);
+    if (begin == std::string::npos) return std::string();
+    const std::size_t end = text.find_last_not_of(spaces);
+    return text.substr(begin, end - begin + 1);
+}
+
+/// Разбор «1,1,1» или «1 1 1» в тройку индексов.
+bool parseHkl(const std::string& text, xrd::Hkl& hkl) {
+    std::vector<int> values;
+    std::string current;
+    for (const char ch : text) {
+        if (ch == ',' || ch == ' ' || ch == '\t' || ch == ';') {
+            if (!current.empty()) {
+                values.push_back(toInt(current));
+                current.clear();
+            }
+        } else {
+            current.push_back(ch);
+        }
+    }
+    if (!current.empty()) values.push_back(toInt(current));
+    if (values.size() < 3) return false;
+    hkl.h = values[0];
+    hkl.k = values[1];
+    hkl.l = values[2];
+    return true;
+}
+
+/// Допуск сопоставления линии фазы с пиком, ° 2θ (как в ядре).
+constexpr double kMatchToleranceDeg = 0.06;
+
+/// Порог «сильной» эталонной линии (доля от максимальной интенсивности).
+constexpr double kStrongLineFraction = 0.2;
+
+/// Форматирование числа для интерфейса и отчёта.
+std::string formatValue(double value, int precision) {
+    std::ostringstream stream;
+    stream.setf(std::ios::fixed);
+    stream.precision(precision);
+    stream << value;
+    return stream.str();
+}
+
+/// Текст «hkl @ 2θ» для диагностики.
+std::string lineLabel(const xrd::Hkl& hkl, double two_theta) {
+    std::ostringstream out;
+    out << "(" << hkl.h << " " << hkl.k << " " << hkl.l << ") @ "
+        << formatValue(two_theta, 3) << "°";
+    return out.str();
+}
+
+/// Признак наличия в структуре метрик отдельного поля has_chi2_red.
+/// Нужен, чтобы код одинаково собирался до и после появления этого поля в
+/// ядре: пока поля нет, χ²red определяется общим признаком has_chi2.
+template <typename T, typename = void>
+struct HasChi2RedFlag : std::false_type {};
+
+template <typename T>
+struct HasChi2RedFlag<T, std::void_t<decltype(std::declval<const T&>().has_chi2_red)>>
+    : std::true_type {};
+
+/// Признак наличия отдельной причины недоступности χ²red.
+template <typename T, typename = void>
+struct HasChi2RedReason : std::false_type {};
+
+template <typename T>
+struct HasChi2RedReason<
+    T, std::void_t<decltype(std::declval<const T&>().chi2_red_reason)>>
+    : std::true_type {};
+
+/// Посчитана ли χ²red. χ²red — отдельная величина: она требует положительного
+/// числа степеней свободы (N − P), поэтому при N ≤ P недоступна, даже если χ²
+/// посчитана.
+template <typename M>
+bool chi2RedAvailable(const M& metrics) {
+    if constexpr (HasChi2RedFlag<M>::value) {
+        return metrics.has_chi2_red;
+    } else {
+        return metrics.has_chi2;
+    }
+}
+
+/// Причина недоступности χ²red (пустая, если величина посчитана).
+template <typename M>
+std::string chi2RedReason(const M& metrics) {
+    std::string reason;
+    if constexpr (HasChi2RedReason<M>::value) {
+        reason = metrics.chi2_red_reason;
+    }
+    if (reason.empty()) reason = metrics.chi2_reason;
+    return reason;
+}
+
+/// Приоритет решения: подтверждённые кандидаты выше неоднозначных.
+int decisionPriority(const std::string& decision) {
+    if (decision == "recommended") return 0;
+    if (decision == "active") return 1;
+    if (decision == "ambiguous") return 2;
+    return 3;
+}
+
+}  // namespace
+
+// --- Спектр излучения --------------------------------------------------------
+
+std::vector<xrd::SpectrumComponent> Radiation::components() const {
+    std::vector<xrd::SpectrumComponent> out;
+    xrd::SpectrumComponent primary;
+    primary.intensity_ratio = 1.0;
+    primary.role = "primary";
+    switch (mode) {
+        case Mode::FromHeader:
+            if (has_header_lambda && header_lambda_A > 0.0) {
+                primary.wavelength_A = header_lambda_A;
+                primary.source = "header";
+            } else {
+                // В заголовке длины волны нет — считаем её неизвестной и
+                // работаем на заданном вручную значении (причина — в описании).
+                primary.wavelength_A = lambda1_A;
+                primary.source = "user";
+            }
+            out.push_back(primary);
+            break;
+        case Mode::Single:
+            primary.wavelength_A = lambda1_A;
+            primary.source = "user";
+            out.push_back(primary);
+            break;
+        case Mode::Doublet: {
+            // Дублет: два положения одного отражения при общей площади.
+            primary.wavelength_A = lambda1_A;
+            primary.source = "preset";
+            out.push_back(primary);
+            xrd::SpectrumComponent secondary = primary;
+            secondary.wavelength_A = lambda2_A;
+            secondary.intensity_ratio = ratio;
+            secondary.role = "secondary";
+            out.push_back(secondary);
+            break;
+        }
+        case Mode::Custom:
+            for (const std::string& item : custom) {
+                const std::size_t colon = item.find(':');
+                xrd::SpectrumComponent component = primary;
+                if (colon == std::string::npos) {
+                    component.wavelength_A = toDouble(item, 1.5406);
+                } else {
+                    component.wavelength_A = toDouble(item.substr(0, colon), 1.5406);
+                    component.intensity_ratio = toDouble(item.substr(colon + 1), 1.0);
+                }
+                out.push_back(component);
+            }
+            if (out.empty()) out.push_back(primary);
+            break;
+    }
+    return out;
+}
+
+double Radiation::primaryWavelength() const {
+    const std::vector<xrd::SpectrumComponent> list = components();
+    return list.empty() ? 1.5406 : list.front().wavelength_A;
+}
+
+std::string Radiation::describe() const {
+    std::ostringstream out;
+    switch (mode) {
+        case Mode::FromHeader:
+            if (has_header_lambda && header_lambda_A > 0.0) {
+                out << "из заголовка: λ = " << header_lambda_A << " Å";
+                if (!header_lambda_source.empty()) {
+                    out << " (" << header_lambda_source << ")";
+                }
+            } else {
+                out << "из заголовка: λ недоступна";
+                if (!header_lambda_reason.empty()) out << " — " << header_lambda_reason;
+                out << "; в расчёте используется заданная вручную λ = "
+                    << lambda1_A << " Å";
+            }
+            break;
+        case Mode::Single:
+            out << "одночастотное, λ = " << lambda1_A << " Å";
+            break;
+        case Mode::Doublet:
+            out << "дублет Cu Kα1/Kα2: " << lambda1_A << " Å и " << lambda2_A
+                << " Å, I(Kα2)/I(Kα1) = " << ratio
+                << " (два положения одного отражения, общая площадь)";
+            break;
+        case Mode::Custom: {
+            out << "свой набор: ";
+            const std::vector<xrd::SpectrumComponent> list = components();
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                if (i) out << ", ";
+                out << list[i].wavelength_A << " Å × " << list[i].intensity_ratio;
+            }
+            break;
+        }
+    }
+    return out.str();
+}
+
+// --- Загрузка профиля --------------------------------------------------------
+
+bool Bridge::loadProfile(const std::string& path, std::string& error) {
+    const xrd::ProfileRead read = xrd::readProfileFile(path);
+    if (!read.error.empty()) {
+        error = read.error;
+        return false;
+    }
+    Sample fresh;
+    fresh.loaded = true;
+    fresh.path = path;
+    fresh.label = path;
+    // Идентификатор образца: к нему привязывается результат фоновой задачи,
+    // чтобы поздний результат не записался поверх актуального.
+    fresh.sample_id = read.profile.sample_id.empty() ? path : read.profile.sample_id;
+    fresh.x = read.profile.two_theta_deg;
+    fresh.raw = read.profile.intensity;
+    fresh.y = fresh.raw;
+    fresh.sigma = read.profile.sigma;
+    fresh.has_sigma = read.profile.has_sigma &&
+                      fresh.sigma.size() == fresh.raw.size();
+    fresh.sigma_reason = read.profile.sigma_reason;
+    fresh.mask.assign(fresh.x.size(), 1);
+    // Излучение: по умолчанию — из заголовка файла.
+    fresh.radiation.mode = Radiation::Mode::FromHeader;
+    if (!read.profile.spectrum.empty()) {
+        const xrd::SpectrumComponent& first = read.profile.spectrum.front();
+        fresh.radiation.header_lambda_A = first.wavelength_A;
+        fresh.radiation.has_header_lambda = first.wavelength_A > 0.0;
+        fresh.radiation.header_lambda_source = "заголовок файла";
+        fresh.radiation.lambda1_A = first.wavelength_A;
+    } else {
+        fresh.radiation.has_header_lambda = false;
+        fresh.radiation.header_lambda_reason =
+            read.profile.wavelength_reason.empty()
+                ? "в заголовке файла нет длины волны"
+                : read.profile.wavelength_reason;
+    }
+    sample = fresh;
+    updateSpectrum();
+    return recompute(error);
+}
+
+// --- Фон ---------------------------------------------------------------------
+
+bool Bridge::computeBackground(std::string& error) {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.raw.size() != sample.x.size()) {
+        error = "исходный сигнал не соответствует сетке 2θ";
+        return false;
+    }
+    xrd::BackgroundConfig config;
+    config.method = sample.background_manual ? "manual" : sample.background_method;
+    config.degree = sample.background_degree;
+    config.interpolation = sample.interpolation;
+    config.boundary = sample.boundary;
+    std::vector<xrd::BackgroundAnchor> anchors;
+    for (const Anchor& anchor : sample.anchors) {
+        xrd::BackgroundAnchor item;
+        item.two_theta_deg = anchor.two_theta_deg;
+        item.intensity = anchor.intensity;
+        anchors.push_back(item);
+    }
+    const std::vector<double> weights;
+    // Фон считается всегда от исходных интенсивностей (sample.raw), а не от
+    // уже скорректированного сигнала: повторное применение фона даёт тот же
+    // результат и не «съедает» фон дважды.
+    sample.background = xrd::computeBackground(sample.x, sample.raw, weights, config,
+                                               anchors);
+    if (sample.background.size() != sample.raw.size()) {
+        error = "фон рассчитан не на всех точках профиля";
+        return false;
+    }
+    sample.corrected.resize(sample.raw.size());
+    for (std::size_t i = 0; i < sample.raw.size(); ++i) {
+        sample.corrected[i] = sample.raw[i] - sample.background[i];
+    }
+    // Рабочий сигнал: либо исходный, либо за вычетом фона.
+    sample.y = sample.subtract_background ? sample.corrected : sample.raw;
+    updateWeights();
+    return true;
+}
+
+// --- Пики --------------------------------------------------------------------
+
+bool Bridge::detectPeaks(std::string& error) {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    sample.smoothed = xrd::savgolSmooth(sample.raw, 11, 3);
+    xrd::PeakConfig config;
+    config.threshold_mode = "fraction";
+    config.min_height_fraction = 0.02;
+    config.min_prominence_fraction = 0.02;
+    config.min_distance_deg = 0.3;
+    config.smoothing_window_points = 11;
+    config.smoothing_polyorder = 3;
+    const double lambda = sample.radiation.primaryWavelength();
+    sample.peaks = xrd::detectPeaks(sample.x, sample.raw, sample.corrected,
+                                    sample.smoothed, sample.background, config,
+                                    lambda);
+    // Пики вне маски в анализ не входят.
+    if (!sample.mask.empty()) {
+        std::vector<xrd::Peak> kept;
+        for (const xrd::Peak& peak : sample.peaks) {
+            bool visible = true;
+            for (std::size_t i = 0; i < sample.x.size(); ++i) {
+                if (sample.x[i] > peak.two_theta_deg) continue;
+                visible = sample.mask[i] != 0;
+                break;
+            }
+            if (visible) kept.push_back(peak);
+        }
+        sample.peaks = kept;
+    }
+    return true;
+}
+
+bool Bridge::recompute(std::string& error) {
+    if (!computeBackground(error)) return false;
+    if (!detectPeaks(error)) return false;
+    markStale("изменены фон и пики");
+    return true;
+}
+
+void Bridge::updateSpectrum() {
+    sample.spectrum = sample.radiation.components();
+}
+
+void Bridge::updateWeights() {
+    const std::size_t n = sample.x.size();
+    sample.weights.assign(n, 1.0);
+    if (sample.weights_scheme == "poisson_from_sigma" && sample.has_sigma &&
+        sample.sigma.size() == n) {
+        for (std::size_t i = 0; i < n; ++i) {
+            const double s = sample.sigma[i];
+            sample.weights[i] = (s > 0.0) ? 1.0 / (s * s) : 0.0;
+        }
+    }
+}
+
+std::vector<xrd::Peak> Bridge::effectivePeaksOf(const Sample& state) {
+    std::vector<xrd::Peak> out = state.peaks;
+    for (const ManualPeak& manual : state.manual_peaks) {
+        // Ручной пик имеет приоритет: близкий найденный пик из списка
+        // убирается (как в эталонном конвейере), сам ручной пик добавляется.
+        const double reach = std::max(0.05, 0.5 * manual.fwhm_deg);
+        out.erase(std::remove_if(out.begin(), out.end(),
+                                  [&manual, reach](const xrd::Peak& peak) {
+                                      return std::fabs(peak.two_theta_deg -
+                                                       manual.two_theta_deg) <= reach;
+                                  }),
+                  out.end());
+        xrd::Peak peak;
+        peak.two_theta_deg = manual.two_theta_deg;
+        peak.intensity = manual.intensity;
+        peak.intensity_raw = manual.intensity;
+        peak.intensity_corrected = manual.intensity;
+        peak.fwhm_deg = manual.fwhm_deg;
+        peak.d_A = 0.0;
+        out.push_back(peak);
+    }
+    // Ручные ширины (FWHM) относятся к ближайшему пику.
+    for (const PeakWidth& width : state.peak_widths) {
+        if (!(width.fwhm_deg > 0.0)) continue;
+        std::size_t best = out.size();
+        double best_distance = 0.0;
+        for (std::size_t i = 0; i < out.size(); ++i) {
+            const double distance = std::fabs(out[i].two_theta_deg - width.two_theta_deg);
+            if (distance <= 0.5 && (best == out.size() || distance < best_distance)) {
+                best = i;
+                best_distance = distance;
+            }
+        }
+        if (best < out.size()) out[best].fwhm_deg = width.fwhm_deg;
+    }
+    std::sort(out.begin(), out.end(),
+              [](const xrd::Peak& a, const xrd::Peak& b) {
+                  return a.two_theta_deg < b.two_theta_deg;
+              });
+    return out;
+}
+
+std::vector<xrd::Peak> Bridge::effectivePeaks() const {
+    return effectivePeaksOf(sample);
+}
+
+bool Bridge::setPeakFwhm(int index, double fwhm_deg, std::string& error) {
+    const std::vector<xrd::Peak> peaks = effectivePeaks();
+    if (index < 0 || index >= static_cast<int>(peaks.size())) {
+        error = "пик не выбран";
+        return false;
+    }
+    if (!(fwhm_deg > 0.0) || fwhm_deg > 10.0) {
+        error = "FWHM должен быть положительным и меньше 10° 2θ";
+        return false;
+    }
+    const double two_theta = peaks[static_cast<std::size_t>(index)].two_theta_deg;
+    bool found = false;
+    for (PeakWidth& width : sample.peak_widths) {
+        if (std::fabs(width.two_theta_deg - two_theta) < 0.5) {
+            width.two_theta_deg = two_theta;
+            width.fwhm_deg = fwhm_deg;
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        PeakWidth width;
+        width.two_theta_deg = two_theta;
+        width.fwhm_deg = fwhm_deg;
+        sample.peak_widths.push_back(width);
+    }
+    for (ManualPeak& manual : sample.manual_peaks) {
+        if (std::fabs(manual.two_theta_deg - two_theta) < 1e-6) {
+            manual.fwhm_deg = fwhm_deg;
+        }
+    }
+    markStale("изменена ширина пика");
+    return true;
+}
+
+void Bridge::markStale(const std::string& reason) {
+    // Любая правка состояния увеличивает ревизию настроек: результат
+    // фоновой задачи, посчитанный до правки, больше не актуален.
+    ++sample.settings_revision;
+    if (sample.has_refinement) sample.refinement_stale = true;
+    if (!sample.candidates.empty()) sample.candidates_stale = true;
+    if (reason.empty()) return;
+    for (const std::string& item : sample.stale_reasons) {
+        if (item == reason) return;
+    }
+    sample.stale_reasons.push_back(reason);
+}
+
+void Bridge::setMaskRange(bool enabled, double from_deg, double to_deg) {
+    if (sample.mask.size() != sample.x.size()) {
+        sample.mask.assign(sample.x.size(), 1);
+    }
+    if (!enabled || !(from_deg < to_deg)) {
+        std::fill(sample.mask.begin(), sample.mask.end(), 1);
+        return;
+    }
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        sample.mask[i] = (sample.x[i] >= from_deg && sample.x[i] <= to_deg) ? 1 : 0;
+    }
+}
+
+// --- Состояние измерения для подгонки ----------------------------------------
+
+xrd::FitInput Bridge::fitInput() const {
+    xrd::FitInput input;
+    input.sample_id = sample.sample_id;
+    input.settings_revision = sample.settings_revision;
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        if (i < sample.mask.size() && !sample.mask[i]) continue;
+        const double background =
+            (i < sample.background.size()) ? sample.background[i] : 0.0;
+        const bool subtracted = sample.subtract_background;
+        const double observed =
+            subtracted
+                ? ((i < sample.corrected.size()) ? sample.corrected[i] : sample.y[i])
+                : ((i < sample.raw.size()) ? sample.raw[i] : sample.y[i]);
+        input.x.push_back(sample.x[i]);
+        input.y.push_back(observed);
+        // Фон входит в модель; если он вычтен из сигнала на предобработке, то
+        // в модель он не входит, но вычитается при счёте R-факторов — иначе
+        // шкала метрики зависела бы от режима «вычесть фон».
+        input.background.push_back(subtracted ? 0.0 : background);
+        input.background_offset.push_back(subtracted ? background : 0.0);
+        input.source_index.push_back(i);
+        if (sample.has_sigma && i < sample.sigma.size()) {
+            input.sigma.push_back(sample.sigma[i]);
+            input.has_sigma = true;
+        }
+    }
+    if (input.has_sigma && input.sigma.size() != input.y.size()) {
+        input.has_sigma = false;
+        input.sigma.clear();
+    }
+    // Веса точек среза — из состояния (та же схема, что и в уточнении).
+    input.weights.assign(input.y.size(), 1.0);
+    for (std::size_t i = 0; i < input.source_index.size(); ++i) {
+        const std::size_t index = input.source_index[i];
+        if (index < sample.weights.size()) input.weights[i] = sample.weights[index];
+    }
+    // Пики образца (найденные и ручные) — с ними сверяются линии фаз.
+    input.peaks = effectivePeaks();
+    input.spectrum = sample.spectrum;
+    input.config = makeRefineConfig();
+    input.intensity_source = sample.subtract_background
+                                ? xrd::IntensitySource::BackgroundSubtracted
+                                : xrd::IntensitySource::Raw;
+    input.weights_scheme = sample.weights_scheme;
+    return input;
+}
+
+xrd::RankingPolicy Bridge::rankingPolicy() const {
+    xrd::RankingPolicy policy;
+    policy.min_delta_rwp_percent_points = sample.min_delta_rwp_percent_points;
+    policy.min_exclusive_matches = sample.min_exclusive_matches;
+    return policy;
+}
+
+bool Bridge::isCurrent(const std::string& sample_id, unsigned long long revision) const {
+    return sample.sample_id == sample_id && sample.settings_revision == revision;
+}
+
+void Bridge::bumpRevision() {
+    ++sample.settings_revision;
+}
+
+xrd::RefineConfig Bridge::makeRefineConfig() const {
+    xrd::RefineConfig config;
+    config.refine_cell = true;
+    // Схема весов: «unit» — равные, «poisson_from_sigma» — по 1/σ².
+    config.weights_scheme =
+        (sample.weights_scheme == "poisson_from_sigma" && sample.has_sigma)
+            ? "poisson_from_sigma"
+            : "unit";
+    config.counts = false;
+    return config;
+}
+
+std::vector<xrd::ReferencePhase> Bridge::activePhases() const {
+    std::vector<xrd::ReferencePhase> phases;
+    for (const PhaseModel& model : sample.active) {
+        phases.push_back(model.phase);
+    }
+    return phases;
+}
+
+// --- Уточнение ---------------------------------------------------------------
+
+namespace {
+
+/// Раскрывает результат подгонки (по срезу без маскированных точек) на полную
+/// сетку профиля: маскированные точки помечаются NaN, чтобы график и отчёт
+/// показывали общий масштаб, а метрики считались по срезу.
+void expandToFullGrid(xrd::RefineResult& result, const std::vector<double>& x,
+                      const std::vector<std::size_t>& index) {
+    if (result.x.size() == x.size()) return;   // маски нет — разворачивать нечего
+    const std::vector<double> observed = result.observed;
+    const std::vector<double> calculated = result.calculated;
+    const std::vector<double> background = result.background;
+    const std::vector<double> residual = result.residual;
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    result.x.clear();
+    result.observed.clear();
+    result.calculated.clear();
+    result.background.clear();
+    result.residual.clear();
+    result.x.reserve(x.size());
+    std::size_t cursor = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        const bool inside = cursor < index.size() && index[cursor] == i;
+        result.x.push_back(x[i]);
+        if (inside) {
+            result.observed.push_back(observed[cursor]);
+            result.calculated.push_back(calculated[cursor]);
+            result.background.push_back(background[cursor]);
+            result.residual.push_back(residual[cursor]);
+            ++cursor;
+        } else {
+            result.observed.push_back(nan);
+            result.calculated.push_back(nan);
+            result.background.push_back(nan);
+            result.residual.push_back(nan);
+        }
+    }
+}
+
+}  // namespace
+
+bool Bridge::refine(const std::vector<xrd::SpectrumComponent>& spectrum,
+                    std::string& error) {
+    sample.spectrum = spectrum;
+    return refine(error);
+}
+
+bool Bridge::refine(std::string& error) {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
+    if (phases.empty()) {
+        error = "не выбрано ни одной активной фазы";
+        return false;
+    }
+    // Итоговое уточнение и пробная оценка кандидатов берут одно и то же
+    // состояние измерения: интенсивности, маску, фон, пики, спектр и веса.
+    const xrd::FitInput input = fitInput();
+    if (input.y.size() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    xrd::RefineResult result = xrd::ranking::fit(input, phases);
+    expandToFullGrid(result, sample.x, input.source_index);
+    sample.refinement = result;
+    sample.has_refinement = true;
+    sample.refinement_stale = false;
+    if (!sample.candidates_stale) sample.stale_reasons.clear();
+    // Количественный анализ по Хиллу–Хоуарду: массовые доли по масштабному
+    // коэффициенту фазы и коэффициенту рассеяния (I/Ic).
+    sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
+    sample.has_quantification = true;
+    sample.properties = phaseProperties();
+    if (sample.refinement.metrics.Rwp != sample.refinement.metrics.Rwp) {
+        error = "уточнение не сошлось";
+        return false;
+    }
+    return true;
+}
+
+bool Bridge::refine(const std::string& sample_id, unsigned long long revision,
+                    std::string& error) {
+    // Поздний результат фоновой задачи не применяется к изменившемуся
+    // состоянию: он был посчитан для другой ревизии настроек.
+    if (!isCurrent(sample_id, revision)) {
+        error = "состояние образца изменилось — результат не применён";
+        return false;
+    }
+    return refine(error);
+}
+
+std::vector<xrd::PhaseProperties> Bridge::phaseProperties() const {
+    std::vector<xrd::PhaseMassFraction> masses;
+    for (const xrd::PhaseQuantity& row : sample.quantification.phases) {
+        xrd::PhaseMassFraction mass;
+        mass.phase_id = row.phase_id;
+        mass.w_percent = row.w_percent;
+        mass.has_w = row.has_w;
+        mass.status = row.status;
+        mass.reason = row.reason;
+        masses.push_back(mass);
+    }
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
+    if (phases.empty()) return std::vector<xrd::PhaseProperties>();
+    return xrd::ranking::phaseProperties(fitInput(), phases, sample.refinement, masses);
+}
+
+// --- Кандидаты ---------------------------------------------------------------
+
+std::vector<PhaseLineView> Bridge::phaseLines(const PhaseModel& model) const {
+    std::vector<PhaseLineView> lines;
+    for (std::size_t i = 0; i < model.phase.hkl.size(); ++i) {
+        const double d =
+            xrd::dSpacing(model.phase.system, model.phase.cell, model.phase.hkl[i]);
+        if (!(d > 0.0)) continue;
+        PhaseLineView line;
+        line.hkl = model.phase.hkl[i];
+        line.relative_intensity = (i < model.phase.reference_intensities.size())
+                                      ? model.phase.reference_intensities[i]
+                                      : 1.0;
+        for (const xrd::SpectrumComponent& component : sample.spectrum) {
+            double two_theta = 0.0;
+            if (!xrd::twoThetaBragg(d, component.wavelength_A, two_theta)) continue;
+            line.two_theta.push_back(two_theta);
+        }
+        if (!line.two_theta.empty()) lines.push_back(line);
+    }
+    return lines;
+}
+
+int Bridge::matchPeak(const std::vector<xrd::Peak>& peaks,
+                       const PhaseLineView& line) {
+    int best = -1;
+    double best_distance = 0.0;
+    for (const double two_theta : line.two_theta) {
+        for (std::size_t i = 0; i < peaks.size(); ++i) {
+            const double distance = std::fabs(peaks[i].two_theta_deg - two_theta);
+            // Допуск не меньше половины ширины пика: широкий пик (в том числе
+            // заданный вручную) сопоставляется с линией шире.
+            const double tolerance =
+                std::max(kMatchToleranceDeg, 0.5 * peaks[i].fwhm_deg);
+            if (distance <= tolerance && (best < 0 || distance < best_distance)) {
+                best = static_cast<int>(i);
+                best_distance = distance;
+            }
+        }
+    }
+    return best;
+}
+
+PhaseDiagnostics Bridge::diagnose(const PhaseModel& model) const {
+    PhaseDiagnostics diag;
+    diag.phase_id = model.phase.phase_id;
+    const std::vector<xrd::Peak> peaks = effectivePeaks();
+    const std::vector<PhaseLineView> lines = phaseLines(model);
+    if (lines.empty() || peaks.empty()) return diag;
+
+    // Что объясняют активные фазы.
+    std::vector<bool> active_explains(peaks.size(), false);
+    for (const PhaseModel& active_model : sample.active) {
+        for (const PhaseLineView& line : phaseLines(active_model)) {
+            const int index = matchPeak(peaks, line);
+            if (index >= 0) active_explains[static_cast<std::size_t>(index)] = true;
+        }
+    }
+
+    std::vector<bool> candidate_explains(peaks.size(), false);
+    double max_relative = 0.0;
+    for (const PhaseLineView& line : lines) {
+        max_relative = std::max(max_relative, line.relative_intensity);
+    }
+    int strong_lines = 0;
+    for (const PhaseLineView& line : lines) {
+        const bool strong =
+            max_relative > 0.0 &&
+            line.relative_intensity / max_relative >= kStrongLineFraction;
+        if (strong) ++strong_lines;
+        const int index = matchPeak(peaks, line);
+        if (index < 0) {
+            if (strong) {
+                ++diag.n_unmatched_ref;
+                diag.unmatched_ref_two_theta.push_back(line.two_theta.front());
+            }
+            continue;
+        }
+        ++diag.n_matched;
+        candidate_explains[static_cast<std::size_t>(index)] = true;
+        diag.matched_two_theta.push_back(peaks[static_cast<std::size_t>(index)].two_theta_deg);
+        diag.matched_lines.push_back(
+            lineLabel(line.hkl, peaks[static_cast<std::size_t>(index)].two_theta_deg));
+        if (!active_explains[static_cast<std::size_t>(index)]) ++diag.n_exclusive;
+    }
+    for (std::size_t i = 0; i < peaks.size(); ++i) {
+        if (candidate_explains[i] && !active_explains[i]) ++diag.n_newly_explained;
+        if (!candidate_explains[i] && !active_explains[i]) {
+            ++diag.n_unmatched_obs;
+            diag.unmatched_obs_two_theta.push_back(peaks[i].two_theta_deg);
+        }
+    }
+    if (strong_lines > 0) {
+        diag.quantifiable = static_cast<double>(diag.n_matched) /
+                            static_cast<double>(strong_lines);
+    }
+    return diag;
+}
+
+double Bridge::phaseCellVolume(const PhaseModel& model) const {
+    xrd::Cell cell = model.phase.cell;
+    for (const xrd::PhaseFit& fit : sample.refinement.phases) {
+        if (fit.phase_id == model.phase.phase_id) {
+            cell = fit.cell;
+            break;
+        }
+    }
+    if (!(cell.a > 0.0) || !(cell.b > 0.0) || !(cell.c > 0.0)) return 0.0;
+    return xrd::cellVolume(model.phase.system, cell);
+}
+
+double Bridge::phaseContribution(const std::string& phase_id, bool& known) const {
+    known = false;
+    if (!sample.has_refinement) return 0.0;
+    double phase_area = 0.0;
+    double total_area = 0.0;
+    for (const xrd::Reflection& reflection : sample.refinement.reflections) {
+        const double area = reflection.intensity;
+        if (!(area > 0.0)) continue;
+        total_area += area;
+        if (reflection.phase_id == phase_id) phase_area += area;
+    }
+    if (!(total_area > 0.0)) return 0.0;
+    known = true;
+    return 100.0 * phase_area / total_area;
+}
+
+bool Bridge::rank(const std::vector<xrd::SpectrumComponent>& spectrum,
+                  std::string& error) {
+    sample.spectrum = spectrum;
+    return rank(error);
+}
+
+bool Bridge::rank(std::string& error) {
+    std::vector<std::size_t> subset;
+    for (const std::size_t index : sample.preselected) {
+        if (index < sample.candidates_pool.size()) subset.push_back(index);
+    }
+    if (subset.empty()) {
+        for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+            subset.push_back(i);
+        }
+    }
+    return rankSubset(subset, error);
+}
+
+bool Bridge::rankAll(std::string& error) {
+    std::vector<std::size_t> subset;
+    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+        subset.push_back(i);
+    }
+    return rankSubset(subset, error);
+}
+
+bool Bridge::rankOne(const std::string& phase_id, std::string& error) {
+    std::vector<std::size_t> subset;
+    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+        if (sample.candidates_pool[i].phase.phase_id == phase_id) {
+            subset.push_back(i);
+            break;
+        }
+    }
+    if (subset.empty()) {
+        error = "кандидат не найден в списке отобранных";
+        return false;
+    }
+    return rankSubset(subset, error);
+}
+
+bool Bridge::rankSubset(const std::vector<std::size_t>& subset, std::string& error) {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.candidates_pool.empty()) {
+        error = "нет кандидатов для оценки";
+        return false;
+    }
+    if (subset.empty()) {
+        error = "нет кандидатов для оценки";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+    std::vector<xrd::ReferencePhase> candidates;
+    for (const std::size_t index : subset) {
+        if (index >= sample.candidates_pool.size()) continue;
+        candidates.push_back(sample.candidates_pool[index].phase);
+    }
+    if (candidates.empty()) {
+        error = "нет кандидатов для оценки";
+        return false;
+    }
+
+    // Пробная оценка идёт по тому же состоянию измерения, что и итоговое
+    // уточнение: правило решения и его формулировки живут в ядре
+    // (core/src/ranking.cpp), в окне остаётся только показ результата.
+    const xrd::FitInput input = fitInput();
+    if (input.y.size() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    const xrd::RankingSession session = xrd::ranking::rankWithFitInput(
+        input, activePhases(), candidates, rankingPolicy());
+
+    for (std::size_t i = 0; i < session.suggestions.size(); ++i) {
+        const xrd::PhaseSuggestion& suggestion = session.suggestions[i];
+        xrd::CandidateEvaluation evaluation;
+        evaluation.phase_id = suggestion.phase_id;
+        evaluation.decision = suggestion.decision;
+        evaluation.decision_reason = suggestion.decision_reason;
+        evaluation.status =
+            suggestion.exclusion_reason.empty() ? "evaluated" : "excluded";
+        evaluation.exclusion_reason = suggestion.exclusion_reason;
+        evaluation.rwp_before = suggestion.rwp_before;
+        evaluation.rwp_after = suggestion.rwp_after;
+        evaluation.delta_rwp = suggestion.delta_rwp;
+        evaluation.delta_rwp_percent_points = suggestion.delta_rwp_percent_points;
+        evaluation.rwp_base = suggestion.rwp_base;
+        evaluation.n_matched = suggestion.n_matched;
+        evaluation.n_exclusive = suggestion.n_exclusive;
+        evaluation.n_newly_explained = suggestion.n_newly_explained;
+
+        // Диагностика по актуальному списку пиков образца: совпавшие,
+        // необъяснённые линии и пики показываются в подробностях кандидата.
+        PhaseDiagnostics diag;
+        for (const PhaseModel& model : sample.candidates_pool) {
+            if (model.phase.phase_id != suggestion.phase_id) continue;
+            diag = diagnose(model);
+            break;
+        }
+        // Диагностика добавляется к причине решения — она одинакова и для
+        // отклонённых кандидатов.
+        evaluation.decision_reason +=
+            "; диагностика: совпадений с пиками " +
+            std::to_string(diag.n_matched) +
+            ", из них уникальных " + std::to_string(diag.n_exclusive) +
+            ", необъяснённых пиков " + std::to_string(diag.n_unmatched_obs) +
+            ", сильных эталонных линий без пика " +
+            std::to_string(diag.n_unmatched_ref);
+
+        const std::vector<xrd::UnmatchedRef> refs = suggestion.unmatched_ref;
+        const std::vector<xrd::UnmatchedObs> obs = suggestion.unmatched_obs;
+
+        // Слияние с прежними оценками: переоценённые фазы заменяются, остальные
+        // остаются (но помечаются устаревшими, если состояние менялось).
+        bool replaced = false;
+        for (std::size_t k = 0; k < sample.candidates.size(); ++k) {
+            if (sample.candidates[k].phase_id != evaluation.phase_id) continue;
+            sample.candidates[k] = evaluation;
+            if (k < sample.diagnostics.size()) sample.diagnostics[k] = diag;
+            if (k < sample.unmatched_ref.size()) sample.unmatched_ref[k] = refs;
+            if (k < sample.unmatched_obs.size()) sample.unmatched_obs[k] = obs;
+            replaced = true;
+            break;
+        }
+        if (!replaced) {
+            sample.candidates.push_back(evaluation);
+            sample.diagnostics.push_back(diag);
+            sample.unmatched_ref.push_back(refs);
+            sample.unmatched_obs.push_back(obs);
+        }
+    }
+    // Порядок: сначала подтверждённые, затем по улучшению Rwp.
+    std::vector<std::size_t> order;
+    for (std::size_t i = 0; i < sample.candidates.size(); ++i) order.push_back(i);
+    const Sample& state = sample;
+    std::stable_sort(order.begin(), order.end(),
+                     [&state](std::size_t a, std::size_t b) {
+                         const int priority_a =
+                             decisionPriority(state.candidates[a].decision);
+                         const int priority_b =
+                             decisionPriority(state.candidates[b].decision);
+                         if (priority_a != priority_b) return priority_a < priority_b;
+                         return state.candidates[a].delta_rwp_percent_points >
+                                state.candidates[b].delta_rwp_percent_points;
+                     });
+    std::vector<xrd::CandidateEvaluation> sorted_candidates;
+    std::vector<PhaseDiagnostics> sorted_diagnostics;
+    std::vector<std::vector<xrd::UnmatchedRef>> sorted_ref;
+    std::vector<std::vector<xrd::UnmatchedObs>> sorted_obs;
+    for (const std::size_t index : order) {
+        sorted_candidates.push_back(sample.candidates[index]);
+        sorted_diagnostics.push_back(index < sample.diagnostics.size()
+                                          ? sample.diagnostics[index]
+                                          : PhaseDiagnostics());
+        sorted_ref.push_back(index < sample.unmatched_ref.size()
+                                  ? sample.unmatched_ref[index]
+                                  : std::vector<xrd::UnmatchedRef>());
+        sorted_obs.push_back(index < sample.unmatched_obs.size()
+                                  ? sample.unmatched_obs[index]
+                                  : std::vector<xrd::UnmatchedObs>());
+    }
+    sample.candidates = sorted_candidates;
+    sample.diagnostics = sorted_diagnostics;
+    sample.unmatched_ref = sorted_ref;
+    sample.unmatched_obs = sorted_obs;
+    sample.candidates_stale = false;
+    if (!sample.refinement_stale) sample.stale_reasons.clear();
+    return true;
+}
+
+bool Bridge::addPhaseAndRerank(const std::string& phase_id, std::string& error) {
+    const PhaseModel* found = nullptr;
+    for (const PhaseModel& model : sample.candidates_pool) {
+        if (model.phase.phase_id == phase_id) {
+            found = &model;
+            break;
+        }
+    }
+    if (found == nullptr) {
+        error = "кандидат не найден в списке отобранных";
+        return false;
+    }
+    for (const PhaseModel& active : sample.active) {
+        if (active.phase.phase_id == phase_id) {
+            error = "фаза уже включена в активный набор";
+            return false;
+        }
+    }
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+
+    // Активный набор изменён — прежние результаты помечаются устаревшими,
+    // а новая ревизия настроек отличает новый результат от старого.
+    sample.active.push_back(*found);
+    markStale("добавлена активная фаза");
+
+    const xrd::FitInput input = fitInput();
+    if (input.y.size() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
+
+    // Совместное уточнение активного набора — тем же состоянием, что и
+    // пробная оценка кандидатов.
+    xrd::RefineResult result = xrd::ranking::fit(input, phases);
+    expandToFullGrid(result, sample.x, input.source_index);
+    sample.refinement = result;
+    sample.has_refinement = true;
+    sample.refinement_stale = false;
+    sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
+    sample.has_quantification = true;
+
+    // Повторная оценка оставшихся кандидатов: под новым активным набором у
+    // них меняются Rwp до, улучшение и число совпадений.
+    std::vector<std::size_t> remaining;
+    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+        const std::string& id = sample.candidates_pool[i].phase.phase_id;
+        if (id == phase_id) continue;
+        bool was_evaluated = false;
+        for (const xrd::CandidateEvaluation& evaluation : sample.candidates) {
+            if (evaluation.phase_id == id) {
+                was_evaluated = true;
+                break;
+            }
+        }
+        if (was_evaluated) remaining.push_back(i);
+    }
+    if (!remaining.empty()) {
+        std::string rank_error;
+        if (!rankSubset(remaining, rank_error)) {
+            error = "фаза добавлена, но повторная оценка кандидатов не выполнена: " +
+                    rank_error;
+            return false;
+        }
+    }
+    sample.properties = phaseProperties();
+    if (!sample.candidates_stale) sample.stale_reasons.clear();
+    return true;
+}
+
+// --- Эталонная фаза из файла CIF --------------------------------------------
+
+bool Bridge::loadCifReference(const std::string& path, PhaseModel& out,
+                               std::string& error) {
+    xrd::CifBlock block;
+    if (!xrd::readCif(path, block, error)) return false;
+    const xrd::CifStructure structure = xrd::structureFromCif(block, path);
+    if (!(structure.cell.a > 0.0)) {
+        error = "в CIF нет параметров ячейки (нужны _cell_length_a, _cell_length_b, "
+                "_cell_length_c)";
+        return false;
+    }
+    const std::vector<xrd::PowderLine> lines = xrd::powderLines(structure, 1.5406, 1.0, 24);
+    if (lines.empty()) {
+        error = "в диапазоне d ≥ 1,0 Å не найдено ни одной линии";
+        return false;
+    }
+    xrd::PhaseScattering scattering =
+        xrd::scatteringFromStructure(structure, 1.5406, 1.0, 24);
+    const xrd::PhaseScattering reference = xrd::corundumReference(1.5406, 1.0, 24);
+
+    std::string phase_id = block.get({"_cod_database_code"});
+    if (!phase_id.empty()) {
+        phase_id = "COD-" + phase_id;
+    } else {
+        const std::size_t slash = path.find_last_of("/\\");
+        const std::string stem = (slash == std::string::npos) ? path : path.substr(slash + 1);
+        const std::size_t dot = stem.find_last_of('.');
+        phase_id = (dot == std::string::npos) ? stem : stem.substr(0, dot);
+    }
+
+    PhaseModel model;
+    xrd::ReferencePhase& phase = model.phase;
+    phase.phase_id = phase_id;
+    phase.name = structure.name.empty()
+                     ? (structure.formula.empty() ? phase_id : structure.formula)
+                     : structure.name;
+    phase.source = "cif:" + path;
+    phase.system = structure.geometry;
+    phase.cell = structure.cell;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        phase.hkl.push_back(lines[i].hkl);
+        phase.reference_intensities.push_back(lines[i].intensity);
+    }
+    if (scattering.scattering > 0.0 && reference.scattering > 0.0) {
+        phase.rir = 100.0 * scattering.scattering / reference.scattering;
+        phase.has_rir = true;
+        phase.rir_source = "structure";
+    }
+    model.label = phase.name;
+    out = model;
+    return true;
+}
+
+xrd::CrystalSystem Bridge::parseSystem(const std::string& name,
+                                                const xrd::Cell& cell) {
+    return xrd::crystalSystemFor(name, cell);
+}
+
+// --- Модель фаз из JSON ------------------------------------------------------
+
+bool Bridge::loadPhaseModel(const std::string& path, std::vector<PhaseModel>& out,
+                             std::string& error, std::vector<std::string>* warnings) {
+    std::ifstream stream{xrd::existingPath(path)};
+    if (!stream) {
+        error = "не удалось открыть файл: " + path;
+        return false;
+    }
+    std::ostringstream buffer;
+    buffer << stream.rdbuf();
+    std::string parse_error;
+    const xrd::Json root = xrd::Json::parse(buffer.str(), &parse_error);
+    if (!parse_error.empty()) {
+        error = "не удалось разобрать JSON (" + path + "): " + parse_error;
+        return false;
+    }
+    const xrd::Json& phases = root["phases"];
+    if (!phases.isArray()) {
+        error = "в файле нет списка фаз: " + path;
+        return false;
+    }
+    out.clear();
+    // Модель читается тем же кодом, что и в командной строке (xrd/model_io.hpp):
+    // окно и CLI не должны расходиться в понимании полей «rir» и «cell».
+    std::vector<xrd::PhaseRirProblem> problems;
+    const std::vector<xrd::ReferencePhase> parsed =
+        xrd::parseReferencePhases(root, &problems);
+    for (const xrd::ReferencePhase& parsed_phase : parsed) {
+        PhaseModel model;
+        xrd::ReferencePhase& phase = model.phase;
+        phase = parsed_phase;
+        if (phase.name.empty()) phase.name = phase.phase_id;
+        if (phase.source.empty()) phase.source = path;
+        if (phase.cell.a <= 0.0) phase.cell.a = 1.0;
+        if (phase.hkl.empty()) {
+            error = "у фазы " + phase.phase_id + " пустой список отражений";
+            return false;
+        }
+        model.label = phase.name;
+        out.push_back(model);
+    }
+    // Предупреждения о записанных неверно полях: файл прочитан, но коэффициент
+    // рассеяния в нём получить нельзя — молча пропускать это нельзя.
+    if (warnings != nullptr) {
+        warnings->clear();
+        for (const xrd::PhaseRirProblem& problem : problems) {
+            warnings->push_back("фаза " + problem.phase_id + ": " + problem.reason);
+        }
+    }
+    if (out.empty()) {
+        error = "в файле нет ни одной фазы: " + path;
+        return false;
+    }
+    return true;
+}
+
+// --- База эталонов из CSV ----------------------------------------------------
+
+bool Bridge::loadReferenceDb(const std::string& path, std::vector<PhaseModel>& out,
+                              std::string& error) {
+    std::ifstream stream{xrd::existingPath(path)};
+    if (!stream) {
+        error = "не удалось открыть базу эталонов: " + path;
+        return false;
+    }
+    std::ostringstream buffer;
+    buffer << stream.rdbuf();
+    const std::vector<std::string> header = xrd::readCsvHeader(buffer.str());
+    if (header.empty()) {
+        error = "база эталонов пуста: " + path;
+        return false;
+    }
+    std::map<std::string, std::size_t> column;
+    for (std::size_t i = 0; i < header.size(); ++i) {
+        column[trim(header[i])] = i;
+    }
+    const auto cell = [&column](const std::vector<std::string>& row,
+                                const std::string& name) -> std::string {
+        const auto it = column.find(name);
+        if (it == column.end() || it->second >= row.size()) return std::string();
+        return trim(row[it->second]);
+    };
+
+    std::vector<std::vector<std::string>> rows = xrd::readCsvRows(buffer.str());
+    std::vector<PhaseModel> phases;
+    std::map<std::string, std::size_t> index;
+    for (const std::vector<std::string>& row : rows) {
+        const std::string id = cell(row, "phase_id");
+        if (id.empty()) continue;
+        xrd::Hkl hkl;
+        if (!parseHkl(cell(row, "hkl"), hkl)) continue;
+        auto it = index.find(id);
+        if (it == index.end()) {
+            PhaseModel model;
+            xrd::ReferencePhase& phase = model.phase;
+            phase.phase_id = id;
+            phase.name = cell(row, "name");
+            phase.source = cell(row, "source");
+            phase.cell.a = toDouble(cell(row, "a"), 1.0);
+            phase.cell.b = toDouble(cell(row, "b"), phase.cell.a);
+            phase.cell.c = toDouble(cell(row, "c"), phase.cell.a);
+            phase.cell.alpha = toDouble(cell(row, "alpha"), 90.0);
+            phase.cell.beta = toDouble(cell(row, "beta"), 90.0);
+            phase.cell.gamma = toDouble(cell(row, "gamma"), 90.0);
+            phase.system = parseSystem(cell(row, "crystal_system"), phase.cell);
+            const double rir = toDouble(cell(row, "rir"), 0.0);
+            if (rir > 0.0) {
+                phase.rir = rir;
+                phase.has_rir = true;
+                phase.rir_source = cell(row, "rir_source");
+            }
+            phase.hkl.push_back(hkl);
+            phase.reference_intensities.push_back(
+                toDouble(cell(row, "relative_intensity"), 0.0));
+            model.label = phase.name.empty() ? id : phase.name;
+            index[id] = phases.size();
+            phases.push_back(model);
+            continue;
+        }
+        xrd::ReferencePhase& phase = phases[it->second].phase;
+        phase.hkl.push_back(hkl);
+        phase.reference_intensities.push_back(
+            toDouble(cell(row, "relative_intensity"), 0.0));
+    }
+    if (phases.empty()) {
+        error = "в базе эталонов не найдено ни одной фазы: " + path;
+        return false;
+    }
+    out = phases;
+    return true;
+}
+
+int Bridge::adoptRirFromDatabase(std::vector<PhaseModel>& phases) const {
+    int adopted = 0;
+    for (PhaseModel& model : phases) {
+        if (model.phase.has_rir) continue;
+        for (const PhaseModel& source : sample.candidates_pool) {
+            if (source.phase.phase_id != model.phase.phase_id) continue;
+            if (!source.phase.has_rir) break;
+            model.phase.rir = source.phase.rir;
+            model.phase.has_rir = true;
+            model.phase.rir_source = source.phase.rir_source;
+            ++adopted;
+            break;
+        }
+    }
+    return adopted;
+}
+
+// --- Отбор кандидатов --------------------------------------------------------
+
+int Bridge::countMatches(const PhaseModel& model, const Sample& sample,
+                         double tolerance_deg) {
+    int matches = 0;
+    const double lambda = sample.radiation.primaryWavelength();
+    const std::vector<xrd::Peak> peaks = effectivePeaksOf(sample);
+    for (const xrd::Hkl& hkl : model.phase.hkl) {
+        const double d = xrd::dSpacing(model.phase.system, model.phase.cell, hkl);
+        if (!(d > 0.0)) continue;
+        double two_theta = 0.0;
+        if (!xrd::twoThetaBragg(d, lambda, two_theta)) continue;
+        bool found = false;
+        for (const xrd::Peak& peak : peaks) {
+            if (std::fabs(peak.two_theta_deg - two_theta) <= tolerance_deg) {
+                found = true;
+                break;
+            }
+        }
+        if (found) ++matches;
+    }
+    return matches;
+}
+
+std::vector<std::size_t> Bridge::preselectCandidates(
+    const std::vector<PhaseModel>& phases, const Sample& sample,
+    double tolerance_deg, std::size_t limit) {
+    std::vector<std::pair<int, std::size_t>> scored;
+    for (std::size_t i = 0; i < phases.size(); ++i) {
+        const int matches = countMatches(phases[i], sample, tolerance_deg);
+        if (matches >= 2) scored.emplace_back(matches, i);
+    }
+    std::sort(scored.begin(), scored.end(),
+              [](const std::pair<int, std::size_t>& a,
+                 const std::pair<int, std::size_t>& b) {
+                  if (a.first != b.first) return a.first > b.first;
+                  return a.second < b.second;
+              });
+    std::vector<std::size_t> out;
+    for (const auto& item : scored) {
+        if (out.size() >= limit) break;
+        out.push_back(item.second);
+    }
+    return out;
+}
+
+// --- Сохранение и загрузка проекта -------------------------------------------
+
+bool Bridge::saveProject(const std::string& path, std::string& error) const {
+    if (!sample.loaded) {
+        error = "нечего сохранять: образец не загружен";
+        return false;
+    }
+    xrd::Json root = xrd::Json::object();
+    root.set("kind", xrd::Json::string("project"));
+    root.set("schema", xrd::Json::string("xrdtoolkit/2"));
+    root.set("program", xrd::Json::string("xrdtoolkit-qt"));
+    root.set("sample_path", xrd::Json::string(sample.path));
+    root.set("sample_label", xrd::Json::string(sample.label));
+
+    xrd::Json radiation_json = xrd::Json::object();
+    radiation_json.set("mode", xrd::Json::string(
+        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
+        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
+        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+                                                               : "custom"));
+    radiation_json.set("lambda1_A", xrd::Json::number(sample.radiation.lambda1_A));
+    radiation_json.set("lambda2_A", xrd::Json::number(sample.radiation.lambda2_A));
+    radiation_json.set("ratio", xrd::Json::number(sample.radiation.ratio));
+    radiation_json.set("header_lambda_A", sample.radiation.has_header_lambda
+                                             ? xrd::Json::number(sample.radiation.header_lambda_A)
+                                             : xrd::Json::null());
+    root.set("radiation", radiation_json);
+
+    xrd::Json background_json = xrd::Json::object();
+    background_json.set("method", xrd::Json::string(
+        sample.background_manual ? "manual" : sample.background_method));
+    background_json.set("degree", xrd::Json::integer(sample.background_degree));
+    background_json.set("interpolation", xrd::Json::string(sample.interpolation));
+    background_json.set("boundary", xrd::Json::string(sample.boundary));
+    background_json.set("subtract", xrd::Json::boolean(sample.subtract_background));
+    xrd::Json anchors = xrd::Json::array();
+    for (const Anchor& anchor : sample.anchors) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(anchor.two_theta_deg));
+        item.set("intensity", xrd::Json::number(anchor.intensity));
+        anchors.push(item);
+    }
+    background_json.set("anchors", anchors);
+    root.set("background", background_json);
+
+    xrd::Json peaks_json = xrd::Json::object();
+    xrd::Json manual = xrd::Json::array();
+    for (const ManualPeak& peak : sample.manual_peaks) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(peak.two_theta_deg));
+        item.set("intensity", xrd::Json::number(peak.intensity));
+        item.set("fwhm_deg", xrd::Json::number(peak.fwhm_deg));
+        manual.push(item);
+    }
+    peaks_json.set("manual", manual);
+    xrd::Json widths = xrd::Json::array();
+    for (const PeakWidth& width : sample.peak_widths) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(width.two_theta_deg));
+        item.set("fwhm_deg", xrd::Json::number(width.fwhm_deg));
+        widths.push(item);
+    }
+    peaks_json.set("widths", widths);
+    root.set("peaks", peaks_json);
+
+    xrd::Json mask_json = xrd::Json::object();
+    mask_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
+    int masked = 0;
+    for (const char flag : sample.mask) {
+        if (!flag) ++masked;
+    }
+    mask_json.set("masked_points", xrd::Json::integer(masked));
+    root.set("analysis", mask_json);
+
+    xrd::Json active_json = xrd::Json::array();
+    for (const PhaseModel& model : sample.active) {
+        xrd::Json item = xrd::Json::object();
+        item.set("phase_id", xrd::Json::string(model.phase.phase_id));
+        item.set("name", xrd::Json::string(model.phase.name));
+        item.set("source", xrd::Json::string(model.phase.source));
+        item.set("system", xrd::Json::string(xrd::crystalSystemName(model.phase.system)));
+        xrd::Json cell = xrd::Json::object();
+        cell.set("a", xrd::Json::number(model.phase.cell.a));
+        cell.set("b", xrd::Json::number(model.phase.cell.b));
+        cell.set("c", xrd::Json::number(model.phase.cell.c));
+        cell.set("alpha", xrd::Json::number(model.phase.cell.alpha));
+        cell.set("beta", xrd::Json::number(model.phase.cell.beta));
+        cell.set("gamma", xrd::Json::number(model.phase.cell.gamma));
+        item.set("cell", cell);
+        xrd::Json hkl = xrd::Json::array();
+        for (const xrd::Hkl& triple : model.phase.hkl) {
+            xrd::Json entry = xrd::Json::array();
+            entry.push(xrd::Json::integer(triple.h));
+            entry.push(xrd::Json::integer(triple.k));
+            entry.push(xrd::Json::integer(triple.l));
+            hkl.push(entry);
+        }
+        item.set("hkl", hkl);
+        xrd::Json intensities = xrd::Json::array();
+        for (const double value : model.phase.reference_intensities) {
+            intensities.push(xrd::Json::number(value));
+        }
+        item.set("reference_intensities", intensities);
+        item.set("rir", model.phase.has_rir ? xrd::Json::number(model.phase.rir)
+                                            : xrd::Json::null());
+        item.set("rir_source", model.phase.rir_source.empty()
+                                   ? xrd::Json::null()
+                                   : xrd::Json::string(model.phase.rir_source));
+        active_json.push(item);
+    }
+    root.set("active_phases", active_json);
+
+    std::ofstream stream{xrd::existingPath(path)};
+    if (!stream) {
+        error = "не удалось записать проект: " + path;
+        return false;
+    }
+    stream << root.dump(2);
+    return true;
+}
+
+bool Bridge::loadProject(const std::string& path, std::string& error) {
+    std::ifstream stream{xrd::existingPath(path)};
+    if (!stream) {
+        error = "не удалось открыть проект: " + path;
+        return false;
+    }
+    std::ostringstream buffer;
+    buffer << stream.rdbuf();
+    std::string parse_error;
+    const xrd::Json root = xrd::Json::parse(buffer.str(), &parse_error);
+    if (!parse_error.empty()) {
+        error = "не удалось разобрать проект (" + path + "): " + parse_error;
+        return false;
+    }
+    if (root["kind"].asString() != "project") {
+        error = "файл не является проектом xrdtoolkit: " + path;
+        return false;
+    }
+    // Профиль открывается первым: состояние проекта относится к нему.
+    const std::string sample_path = root["sample_path"].asString();
+    if (!sample.loaded && !sample_path.empty() && sample_path != sample.path) {
+        if (!loadProfile(sample_path, error)) {
+            error = "профиль проекта не прочитан: " + error;
+            return false;
+        }
+    }
+    const std::string sample_label = root["sample_label"].asString();
+    if (!sample_label.empty()) sample.label = sample_label;
+    const xrd::Json& radiation = root["radiation"];
+    const std::string mode = radiation["mode"].asString("from_header");
+    if (mode == "from_header") {
+        sample.radiation.mode = Radiation::Mode::FromHeader;
+    } else if (mode == "single") {
+        sample.radiation.mode = Radiation::Mode::Single;
+    } else if (mode == "doublet") {
+        sample.radiation.mode = Radiation::Mode::Doublet;
+    } else {
+        sample.radiation.mode = Radiation::Mode::Custom;
+    }
+    sample.radiation.lambda1_A = radiation["lambda1_A"].asNumber(sample.radiation.lambda1_A);
+    sample.radiation.lambda2_A = radiation["lambda2_A"].asNumber(sample.radiation.lambda2_A);
+    sample.radiation.ratio = radiation["ratio"].asNumber(sample.radiation.ratio);
+    if (radiation["header_lambda_A"].isNumber()) {
+        sample.radiation.header_lambda_A = radiation["header_lambda_A"].asNumber(0.0);
+        sample.radiation.has_header_lambda = sample.radiation.header_lambda_A > 0.0;
+    }
+
+    const xrd::Json& background = root["background"];
+    sample.background_method = background["method"].asString(sample.background_method);
+    sample.background_manual = (sample.background_method == "manual");
+    sample.background_degree = static_cast<int>(background["degree"].asInt(sample.background_degree));
+    sample.interpolation = background["interpolation"].asString(sample.interpolation);
+    sample.boundary = background["boundary"].asString(sample.boundary);
+    sample.subtract_background = background["subtract"].asBool(false);
+    sample.anchors.clear();
+    const xrd::Json& anchors = background["anchors"];
+    for (std::size_t i = 0; i < anchors.size(); ++i) {
+        Anchor anchor;
+        anchor.two_theta_deg = anchors.at(i)["two_theta_deg"].asNumber(0.0);
+        anchor.intensity = anchors.at(i)["intensity"].asNumber(0.0);
+        sample.anchors.push_back(anchor);
+    }
+
+    const xrd::Json& peaks = root["peaks"];
+    sample.manual_peaks.clear();
+    const xrd::Json& manual = peaks["manual"];
+    for (std::size_t i = 0; i < manual.size(); ++i) {
+        ManualPeak peak;
+        peak.two_theta_deg = manual.at(i)["two_theta_deg"].asNumber(0.0);
+        peak.intensity = manual.at(i)["intensity"].asNumber(0.0);
+        peak.fwhm_deg = manual.at(i)["fwhm_deg"].asNumber(0.0);
+        sample.manual_peaks.push_back(peak);
+    }
+    sample.peak_widths.clear();
+    const xrd::Json& widths = peaks["widths"];
+    for (std::size_t i = 0; i < widths.size(); ++i) {
+        PeakWidth width;
+        width.two_theta_deg = widths.at(i)["two_theta_deg"].asNumber(0.0);
+        width.fwhm_deg = widths.at(i)["fwhm_deg"].asNumber(0.0);
+        sample.peak_widths.push_back(width);
+    }
+
+    const xrd::Json& analysis = root["analysis"];
+    sample.weights_scheme = analysis["weights_scheme"].asString(sample.weights_scheme);
+
+    sample.active.clear();
+    const xrd::Json& active = root["active_phases"];
+    for (std::size_t i = 0; i < active.size(); ++i) {
+        const xrd::Json& item = active.at(i);
+        PhaseModel model;
+        xrd::ReferencePhase& phase = model.phase;
+        phase.phase_id = item["phase_id"].asString();
+        phase.name = item["name"].asString(phase.phase_id);
+        phase.source = item["source"].asString();
+        phase.system = parseSystem(item["system"].asString("cubic"), phase.cell);
+        const xrd::Json& cell = item["cell"];
+        phase.cell.a = cell["a"].asNumber(1.0);
+        phase.cell.b = cell["b"].asNumber(phase.cell.a);
+        phase.cell.c = cell["c"].asNumber(phase.cell.a);
+        phase.cell.alpha = cell["alpha"].asNumber(90.0);
+        phase.cell.beta = cell["beta"].asNumber(90.0);
+        phase.cell.gamma = cell["gamma"].asNumber(90.0);
+        const xrd::Json& hkl = item["hkl"];
+        for (std::size_t k = 0; k < hkl.size(); ++k) {
+            const xrd::Json& triple = hkl.at(k);
+            xrd::Hkl h;
+            h.h = static_cast<int>(triple.at(0).asInt(0));
+            h.k = static_cast<int>(triple.at(1).asInt(0));
+            h.l = static_cast<int>(triple.at(2).asInt(0));
+            phase.hkl.push_back(h);
+        }
+        const xrd::Json& intensities = item["reference_intensities"];
+        for (std::size_t k = 0; k < intensities.size(); ++k) {
+            phase.reference_intensities.push_back(intensities.at(k).asNumber(0.0));
+        }
+        if (item["rir"].isNumber()) {
+            phase.rir = item["rir"].asNumber(0.0);
+            phase.has_rir = phase.rir > 0.0;
+        }
+        if (item["rir_source"].isString()) {
+            phase.rir_source = item["rir_source"].asString();
+        }
+        model.label = phase.name.empty() ? phase.phase_id : phase.name;
+        sample.active.push_back(model);
+    }
+    updateSpectrum();
+    markStale("загружен проект");
+    return true;
+}
+
+// --- Текст метрик ------------------------------------------------------------
+
+std::string metricsText(const xrd::Metrics& metrics, const xrd::OptimizerInfo& opt) {
+    std::ostringstream out;
+    out << "Rp = " << metrics.Rp << "\n"
+        << "Rwp = " << metrics.Rwp << "\n"
+        << "SSE = " << metrics.SSE << "\n"
+        << "RMSE = " << metrics.RMSE << "\n";
+    if (metrics.has_chi2) {
+        out << "χ² = " << metrics.chi2 << "\n";
+    } else if (!metrics.chi2_reason.empty()) {
+        out << "χ²: недоступно — " << metrics.chi2_reason << "\n";
+    }
+    // χ²red — самостоятельная величина (нужны положительные степени свободы),
+    // поэтому при N ≤ P она недоступна, даже когда χ² посчитана.
+    const bool chi2_red_known = chi2RedAvailable(metrics);
+    const std::string chi2_red_why = chi2RedReason(metrics);
+    if (chi2_red_known) {
+        out << "χ²red = " << metrics.chi2_red << "\n";
+    } else if (metrics.has_chi2 || chi2_red_why != metrics.chi2_reason) {
+        // Своя причина недоступности χ²red — показываем её; если χ²red
+        // недоступна вместе с χ², причина уже показана строкой выше.
+        out << "χ²red: недоступно — "
+            << (chi2_red_why.empty() ? std::string("причина не указана")
+                                      : chi2_red_why)
+            << "\n";
+    }
+    if (metrics.has_GOF) {
+        out << "GOF = " << metrics.GOF << "\n";
+    } else if (!metrics.GOF_reason.empty()) {
+        out << "GOF: недоступно — " << metrics.GOF_reason << "\n";
+    }
+    if (metrics.has_Rexp) {
+        out << "Rexp = " << metrics.Rexp << "\n";
+    } else if (!metrics.Rexp_reason.empty()) {
+        out << "Rexp: недоступно — " << metrics.Rexp_reason << "\n";
+    }
+    out << "\nОптимизатор: " << opt.status << " (" << opt.stop_reason << "), "
+        << "итераций " << opt.n_iterations << ", вычислений " << opt.n_function_evals;
+    if (!opt.message.empty()) out << "\n" << opt.message;
+    return out.str();
+}
+
+// --- Экспорт отчёта -----------------------------------------------------------
+
+bool exportReport(const Sample& sample, const std::string& json_path,
+                  const std::string& csv_path, std::string& error) {
+    if (!sample.loaded) {
+        error = "нечего экспортировать: образец не загружен";
+        return false;
+    }
+    xrd::Json root = xrd::Json::object();
+    root.set("schema", xrd::Json::string("xrdtoolkit/2"));
+    root.set("kind", xrd::Json::string("report"));
+    root.set("program", xrd::Json::string("xrdtoolkit-qt"));
+    root.set("sample_id", xrd::Json::string(sample.label));
+    root.set("source", xrd::Json::string(sample.path));
+
+    xrd::Json radiation_json = xrd::Json::object();
+    const std::vector<xrd::SpectrumComponent> spectrum = sample.spectrum;
+    xrd::Json components = xrd::Json::array();
+    for (const xrd::SpectrumComponent& component : spectrum) {
+        xrd::Json item = xrd::Json::object();
+        item.set("wavelength_A", xrd::Json::number(component.wavelength_A));
+        item.set("intensity_ratio", xrd::Json::number(component.intensity_ratio));
+        item.set("role", xrd::Json::string(component.role));
+        item.set("source", xrd::Json::string(component.source));
+        components.push(item);
+    }
+    radiation_json.set("components", components);
+    radiation_json.set("note", xrd::Json::string(sample.radiation.describe()));
+    radiation_json.set("mode", xrd::Json::string(
+        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
+        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
+        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+                                                               : "custom"));
+    radiation_json.set("header_lambda_A", sample.radiation.has_header_lambda
+                                             ? xrd::Json::number(sample.radiation.header_lambda_A)
+                                             : xrd::Json::null());
+    root.set("wavelength", radiation_json);
+
+    xrd::Json background_json = xrd::Json::object();
+    background_json.set("method", xrd::Json::string(
+        sample.background_manual ? "manual" : sample.background_method));
+    background_json.set("degree", xrd::Json::integer(sample.background_degree));
+    background_json.set("source",
+                        xrd::Json::string(sample.background_manual ? "manual"
+                                                                 : "calculated"));
+    background_json.set("subtracted", xrd::Json::boolean(sample.subtract_background));
+    xrd::Json anchors = xrd::Json::array();
+    for (const Anchor& anchor : sample.anchors) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(anchor.two_theta_deg));
+        item.set("intensity", xrd::Json::number(anchor.intensity));
+        anchors.push(item);
+    }
+    background_json.set("anchors", anchors);
+    root.set("background", background_json);
+
+    xrd::Json analysis_json = xrd::Json::object();
+    analysis_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
+    analysis_json.set("has_sigma", xrd::Json::boolean(sample.has_sigma));
+    if (!sample.has_sigma && !sample.sigma_reason.empty()) {
+        analysis_json.set("sigma_reason", xrd::Json::string(sample.sigma_reason));
+    }
+    int masked = 0;
+    for (const char flag : sample.mask) {
+        if (!flag) ++masked;
+    }
+    analysis_json.set("masked_points", xrd::Json::integer(masked));
+    analysis_json.set("refinement_stale", xrd::Json::boolean(sample.refinement_stale));
+    analysis_json.set("candidates_stale", xrd::Json::boolean(sample.candidates_stale));
+    xrd::Json stale = xrd::Json::array();
+    for (const std::string& reason : sample.stale_reasons) {
+        stale.push(xrd::Json::string(reason));
+    }
+    analysis_json.set("stale_reasons", stale);
+    root.set("analysis", analysis_json);
+
+    xrd::Json peaks_json = xrd::Json::array();
+    for (const xrd::Peak& peak : sample.peaks) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(peak.two_theta_deg));
+        item.set("intensity", xrd::Json::number(peak.intensity));
+        item.set("fwhm_deg", xrd::Json::number(peak.fwhm_deg));
+        item.set("d_A", xrd::Json::number(peak.d_A));
+        item.set("snr", xrd::Json::number(peak.snr_before));
+        item.set("source", xrd::Json::string("detected"));
+        peaks_json.push(item);
+    }
+    xrd::Json manual_json = xrd::Json::array();
+    for (const ManualPeak& peak : sample.manual_peaks) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(peak.two_theta_deg));
+        item.set("intensity", xrd::Json::number(peak.intensity));
+        item.set("fwhm_deg", xrd::Json::number(peak.fwhm_deg));
+        item.set("source", xrd::Json::string("manual"));
+        item.set("fwhm_source", xrd::Json::string("manual"));
+        manual_json.push(item);
+    }
+    xrd::Json widths_json = xrd::Json::array();
+    for (const PeakWidth& width : sample.peak_widths) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(width.two_theta_deg));
+        item.set("fwhm_deg", xrd::Json::number(width.fwhm_deg));
+        item.set("source", xrd::Json::string("manual"));
+        widths_json.push(item);
+    }
+    root.set("peaks", peaks_json);
+    root.set("manual_peaks", manual_json);
+    root.set("peak_widths", widths_json);
+
+    if (sample.has_refinement) {
+        const xrd::RefineResult& result = sample.refinement;
+        xrd::Json refinement = xrd::Json::object();
+        refinement.set("method", xrd::Json::string("le_bail"));
+        refinement.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
+        refinement.set("n_observations",
+                       xrd::Json::integer(result.n_observations));
+        refinement.set("n_independent_parameters",
+                       xrd::Json::integer(result.n_independent_parameters));
+        xrd::Json metrics = xrd::Json::object();
+        metrics.set("Rp", xrd::Json::number(result.metrics.Rp));
+        metrics.set("Rwp", xrd::Json::number(result.metrics.Rwp));
+        metrics.set("SSE", xrd::Json::number(result.metrics.SSE));
+        metrics.set("RMSE", xrd::Json::number(result.metrics.RMSE));
+        metrics.set("Rexp", result.metrics.has_Rexp
+                                ? xrd::Json::number(result.metrics.Rexp)
+                                : xrd::Json::null());
+        metrics.set("GOF", result.metrics.has_GOF
+                               ? xrd::Json::number(result.metrics.GOF)
+                               : xrd::Json::null());
+        metrics.set("chi2", result.metrics.has_chi2
+                                ? xrd::Json::number(result.metrics.chi2)
+                                : xrd::Json::null());
+        metrics.set("chi2_red", chi2RedAvailable(result.metrics)
+                                    ? xrd::Json::number(result.metrics.chi2_red)
+                                    : xrd::Json::null());
+        refinement.set("metrics", metrics);
+        xrd::Json reasons = xrd::Json::object();
+        if (!result.metrics.Rexp_reason.empty()) {
+            reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
+        }
+        if (!result.metrics.GOF_reason.empty()) {
+            reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
+        }
+        if (!result.metrics.chi2_reason.empty()) {
+            reasons.set("chi2", xrd::Json::string(result.metrics.chi2_reason));
+        }
+        if (!chi2RedAvailable(result.metrics)) {
+            const std::string chi2_red_why = chi2RedReason(result.metrics);
+            if (!chi2_red_why.empty() && chi2_red_why != result.metrics.chi2_reason) {
+                reasons.set("chi2_red", xrd::Json::string(chi2_red_why));
+            }
+        }
+        refinement.set("metrics_reasons", reasons);
+        xrd::Json optimizer = xrd::Json::object();
+        optimizer.set("status", xrd::Json::string(result.optimizer.status));
+        optimizer.set("stop_reason", xrd::Json::string(result.optimizer.stop_reason));
+        optimizer.set("message", xrd::Json::string(result.optimizer.message));
+        optimizer.set("n_iterations", xrd::Json::integer(result.optimizer.n_iterations));
+        refinement.set("optimizer", optimizer);
+
+        // Площади отражений по фазам — вклад в профиль.
+        std::map<std::string, double> phase_area;
+        double total_area = 0.0;
+        for (const xrd::Reflection& reflection : result.reflections) {
+            if (!(reflection.intensity > 0.0)) continue;
+            phase_area[reflection.phase_id] += reflection.intensity;
+            total_area += reflection.intensity;
+        }
+
+        xrd::Json phases = xrd::Json::array();
+        for (const PhaseModel& model : sample.active) {
+            xrd::Json item = xrd::Json::object();
+            item.set("phase_id", xrd::Json::string(model.phase.phase_id));
+            item.set("name", xrd::Json::string(model.phase.name));
+            item.set("rir", model.phase.has_rir
+                               ? xrd::Json::number(model.phase.rir)
+                               : xrd::Json::null());
+            item.set("rir_source", model.phase.rir_source.empty()
+                                       ? xrd::Json::null()
+                                       : xrd::Json::string(model.phase.rir_source));
+            // Ячейка фазы (по уточнению, если оно было).
+            xrd::Cell cell = model.phase.cell;
+            for (const xrd::PhaseFit& fit : result.phases) {
+                if (fit.phase_id == model.phase.phase_id) {
+                    cell = fit.cell;
+                    break;
+                }
+            }
+            xrd::Json cell_json = xrd::Json::object();
+            cell_json.set("a", xrd::Json::number(cell.a));
+            cell_json.set("b", xrd::Json::number(cell.b));
+            cell_json.set("c", xrd::Json::number(cell.c));
+            cell_json.set("alpha", xrd::Json::number(cell.alpha));
+            cell_json.set("beta", xrd::Json::number(cell.beta));
+            cell_json.set("gamma", xrd::Json::number(cell.gamma));
+            cell_json.set("system", xrd::Json::string(
+                xrd::crystalSystemName(model.phase.system)));
+            cell_json.set("volume_A3", xrd::Json::number(
+                xrd::cellVolume(model.phase.system, cell)));
+            item.set("cell", cell_json);
+
+            const xrd::PhaseQuantity* quantity = nullptr;
+            for (std::size_t k = 0; k < sample.quantification.phases.size(); ++k) {
+                if (sample.quantification.phases[k].phase_id == model.phase.phase_id) {
+                    quantity = &sample.quantification.phases[k];
+                }
+            }
+            if (quantity != nullptr && quantity->has_w) {
+                item.set("w_percent", xrd::Json::number(quantity->w_percent));
+                item.set("quant_method", xrd::Json::string(sample.quantification.mode));
+                item.set("quant_status", xrd::Json::string(quantity->status));
+                item.set("quant_reason", xrd::Json::null());
+                item.set("scale", xrd::Json::number(quantity->scale));
+            } else {
+                item.set("w_percent", xrd::Json::null());
+                item.set("quant_method", xrd::Json::string(sample.quantification.mode));
+                item.set("quant_status", xrd::Json::string(
+                    quantity != nullptr ? quantity->status : "unavailable"));
+                item.set("quant_reason", xrd::Json::string(
+                    quantity != nullptr && !quantity->reason.empty()
+                        ? quantity->reason
+                        : "количественный анализ не выполнен"));
+                item.set("scale", xrd::Json::null());
+            }
+            const auto area = phase_area.find(model.phase.phase_id);
+            if (area != phase_area.end() && total_area > 0.0) {
+                item.set("contribution_percent",
+                         xrd::Json::number(100.0 * area->second / total_area));
+            } else {
+                item.set("contribution_percent", xrd::Json::null());
+            }
+            phases.push(item);
+        }
+        refinement.set("phases", phases);
+        root.set("refinement", refinement);
+
+        // Блок количественного анализа (формат как в команде refine CLI).
+        xrd::Json quant_json = xrd::Json::object();
+        quant_json.set("mode", xrd::Json::string(sample.quantification.mode));
+        quant_json.set("measure", xrd::Json::string(sample.quantification.measure));
+        quant_json.set("scale_fit", xrd::Json::string(sample.quantification.scale_fit));
+        quant_json.set("denominator", xrd::Json::number(sample.quantification.denominator));
+        quant_json.set("denominator_definition",
+                       xrd::Json::string(sample.quantification.denominator_definition));
+        quant_json.set("basis", xrd::Json::string(sample.quantification.basis));
+        quant_json.set("rir_basis", xrd::Json::string(sample.quantification.rir_basis));
+        quant_json.set("complete", xrd::Json::boolean(sample.quantification.complete));
+        xrd::Json quant_sources = xrd::Json::array();
+        for (std::size_t i = 0; i < sample.quantification.rir_sources.size(); ++i) {
+            quant_sources.push(xrd::Json::string(sample.quantification.rir_sources[i]));
+        }
+        quant_json.set("rir_sources", quant_sources);
+        xrd::Json quant_notes = xrd::Json::array();
+        for (std::size_t i = 0; i < sample.quantification.notes.size(); ++i) {
+            quant_notes.push(xrd::Json::string(sample.quantification.notes[i]));
+        }
+        quant_json.set("notes", quant_notes);
+        root.set("quantification", quant_json);
+    }
+
+    xrd::Json candidates = xrd::Json::array();
+    for (std::size_t i = 0; i < sample.candidates.size(); ++i) {
+        const xrd::CandidateEvaluation& evaluation = sample.candidates[i];
+        xrd::Json item = xrd::Json::object();
+        item.set("phase_id", xrd::Json::string(evaluation.phase_id));
+        item.set("decision", xrd::Json::string(evaluation.decision));
+        item.set("decision_reason", xrd::Json::string(evaluation.decision_reason));
+        item.set("status", xrd::Json::string(evaluation.status));
+        xrd::Json trial = xrd::Json::object();
+        trial.set("rwp_before", xrd::Json::number(evaluation.rwp_before));
+        trial.set("rwp_after", xrd::Json::number(evaluation.rwp_after));
+        trial.set("delta_rwp_percent_points",
+                  xrd::Json::number(evaluation.delta_rwp_percent_points));
+        trial.set("n_newly_explained",
+                  xrd::Json::integer(evaluation.n_newly_explained));
+        trial.set("n_matched", xrd::Json::integer(evaluation.n_matched));
+        trial.set("n_exclusive", xrd::Json::integer(evaluation.n_exclusive));
+        item.set("trial", trial);
+        if (i < sample.diagnostics.size()) {
+            const PhaseDiagnostics& diag = sample.diagnostics[i];
+            xrd::Json diagnostics = xrd::Json::object();
+            diagnostics.set("n_unmatched_ref",
+                            xrd::Json::integer(diag.n_unmatched_ref));
+            diagnostics.set("n_unmatched_obs",
+                            xrd::Json::integer(diag.n_unmatched_obs));
+            xrd::Json matched = xrd::Json::array();
+            for (const std::string& label : diag.matched_lines) {
+                matched.push(xrd::Json::string(label));
+            }
+            diagnostics.set("diagnostic_lines", matched);
+            xrd::Json unmatched_ref = xrd::Json::array();
+            for (const double two_theta : diag.unmatched_ref_two_theta) {
+                unmatched_ref.push(xrd::Json::number(two_theta));
+            }
+            diagnostics.set("unmatched_reference_lines", unmatched_ref);
+            xrd::Json unmatched_obs = xrd::Json::array();
+            for (const double two_theta : diag.unmatched_obs_two_theta) {
+                unmatched_obs.push(xrd::Json::number(two_theta));
+            }
+            diagnostics.set("unexplained_peaks", unmatched_obs);
+            if (diag.quantifiable >= 0.0) {
+                diagnostics.set("quantifiable_fraction",
+                                xrd::Json::number(diag.quantifiable));
+            } else {
+                diagnostics.set("quantifiable_fraction", xrd::Json::null());
+            }
+            item.set("diagnostics", diagnostics);
+        }
+        candidates.push(item);
+    }
+    root.set("candidates", candidates);
+
+    std::ofstream json_stream{xrd::pathFromUtf8(json_path)};
+    if (!json_stream) {
+        error = "не удалось записать отчёт: " + json_path;
+        return false;
+    }
+    json_stream << root.dump(2);
+
+    std::ofstream csv_stream{xrd::pathFromUtf8(csv_path)};
+    if (!csv_stream) {
+        error = "не удалось записать сводку: " + csv_path;
+        return false;
+    }
+    csv_stream << "key,value\n";
+    csv_stream << "sample," << sample.label << "\n";
+    csv_stream << "radiation," << sample.radiation.describe() << "\n";
+    csv_stream << "background_method,"
+               << (sample.background_manual ? "manual" : sample.background_method)
+               << "\n";
+    csv_stream << "background_subtracted," << (sample.subtract_background ? 1 : 0)
+               << "\n";
+    csv_stream << "weights_scheme," << sample.weights_scheme << "\n";
+    csv_stream << "refinement_stale," << (sample.refinement_stale ? 1 : 0) << "\n";
+    if (sample.has_refinement) {
+        csv_stream << "refinement,Rp," << sample.refinement.metrics.Rp << "\n";
+        csv_stream << "refinement,Rwp," << sample.refinement.metrics.Rwp << "\n";
+        csv_stream << "refinement,RMSE," << sample.refinement.metrics.RMSE << "\n";
+        csv_stream << "refinement,chi2," << (sample.refinement.metrics.has_chi2
+                                                ? std::to_string(sample.refinement.metrics.chi2)
+                                                : std::string("null"))
+                   << "\n";
+        csv_stream << "refinement,chi2_red,"
+                   << (chi2RedAvailable(sample.refinement.metrics)
+                           ? std::to_string(sample.refinement.metrics.chi2_red)
+                           : std::string("null"))
+                   << "\n";
+        csv_stream << "refinement,GOF," << (sample.refinement.metrics.has_GOF
+                                               ? std::to_string(sample.refinement.metrics.GOF)
+                                               : std::string("null"))
+                   << "\n";
+    }
+    if (sample.has_quantification) {
+        csv_stream << "quantification,method," << sample.quantification.mode << "\n";
+        csv_stream << "quantification,basis," << sample.quantification.basis << "\n";
+        csv_stream << "quantification,rir_basis," << sample.quantification.rir_basis
+                   << "\n";
+        csv_stream << "quantification,denominator,"
+                   << sample.quantification.denominator << "\n";
+        for (const xrd::PhaseQuantity& quantity : sample.quantification.phases) {
+            csv_stream << "phase," << quantity.phase_id << ",w_percent,";
+            if (quantity.has_w) {
+                csv_stream << quantity.w_percent;
+            } else {
+                csv_stream << "null";
+            }
+            csv_stream << "\n";
+            if (!quantity.has_w && !quantity.reason.empty()) {
+                csv_stream << "phase," << quantity.phase_id << ",quant_reason,"
+                           << quantity.reason << "\n";
+            }
+            csv_stream << "phase," << quantity.phase_id << ",rir,";
+            if (quantity.has_rir) {
+                csv_stream << quantity.rir;
+            } else {
+                csv_stream << "null";
+            }
+            csv_stream << "\n";
+            csv_stream << "phase," << quantity.phase_id << ",rir_source,"
+                       << (quantity.rir_source.empty() ? std::string("null")
+                                                      : quantity.rir_source)
+                       << "\n";
+        }
+    }
+    for (const xrd::CandidateEvaluation& evaluation : sample.candidates) {
+        csv_stream << "candidate," << evaluation.phase_id << ","
+                   << evaluation.decision << " (ΔRwp "
+                   << evaluation.delta_rwp_percent_points << " п.п.)\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",rwp_before,"
+                   << evaluation.rwp_before << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",rwp_after,"
+                   << evaluation.rwp_after << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",n_newly_explained,"
+                   << evaluation.n_newly_explained << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",n_matched,"
+                   << evaluation.n_matched << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",n_exclusive,"
+                   << evaluation.n_exclusive << "\n";
+    }
+    return true;
+}
+
+}  // namespace xrdqt

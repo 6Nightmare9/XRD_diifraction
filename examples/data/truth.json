@@ -1,0 +1,597 @@
+{
+  "generator": "tools/generate_synthetic.py",
+  "seed": 20241126,
+  "wavelength_A": 1.5406,
+  "two_theta_range_deg": [
+    10.0,
+    80.0
+  ],
+  "step_deg": 0.01,
+  "scherrer_K": 0.9,
+  "scale_counts": 20.0,
+  "samples": {
+    "demo_single_nacl": {
+      "file": "demo_single_nacl.xy",
+      "noise_model": "poisson",
+      "phases": [
+        {
+          "phase_id": "SYN-NACL",
+          "weight": 1.0,
+          "rir": 100.0,
+          "size_nm": 60.0,
+          "strain": 0.0003
+        }
+      ],
+      "instrument_fwhm_deg": 0.03,
+      "crystalline_area_counts_deg": 4574.0,
+      "amorphous": null,
+      "reflections": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "d_A": 3.2562555182294886,
+          "two_theta_calc_deg": 27.36720162580169,
+          "area_counts_deg": 2000.0,
+          "fwhm_deg": 0.1405363271607447
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "d_A": 2.82,
+          "two_theta_calc_deg": 31.70431117400193,
+          "area_counts_deg": 1100.0,
+          "fwhm_deg": 0.14221718968188746
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "d_A": 1.994041122946064,
+          "two_theta_calc_deg": 45.449058442517334,
+          "area_counts_deg": 640.0,
+          "fwhm_deg": 0.14944971839295
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "d_A": 1.7005239834185868,
+          "two_theta_calc_deg": 53.86982450978749,
+          "area_counts_deg": 320.0,
+          "fwhm_deg": 0.1554903602163992
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "d_A": 1.6281277591147443,
+          "two_theta_calc_deg": 56.474043221505326,
+          "area_counts_deg": 160.0,
+          "fwhm_deg": 0.15763974763732927
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "d_A": 1.41,
+          "two_theta_calc_deg": 66.22874134790133,
+          "area_counts_deg": 120.0,
+          "fwhm_deg": 0.16703399080917164
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "d_A": 1.2939047390299683,
+          "two_theta_calc_deg": 73.07228727290372,
+          "area_counts_deg": 80.0,
+          "fwhm_deg": 0.17507306858680555
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            0
+          ],
+          "d_A": 1.261142339309881,
+          "two_theta_calc_deg": 75.29408255035118,
+          "area_counts_deg": 60.0,
+          "fwhm_deg": 0.1779787276961189
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "d_A": 1.1512601791080936,
+          "two_theta_calc_deg": 83.99418428895027,
+          "area_counts_deg": 40.0,
+          "fwhm_deg": 0.1909783969723378
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "d_A": 1.0854185060764963,
+          "two_theta_calc_deg": 90.41779958572545,
+          "area_counts_deg": 30.0,
+          "fwhm_deg": 0.20252483180548128
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "d_A": 0.997020561473032,
+          "two_theta_calc_deg": 101.17623482172958,
+          "area_counts_deg": 24.0,
+          "fwhm_deg": 0.2266989045717204
+        }
+      ]
+    },
+    "demo_mix_70_30": {
+      "file": "demo_mix_70_30.xy",
+      "noise_model": "poisson",
+      "phases": [
+        {
+          "phase_id": "SYN-NACL",
+          "weight": 0.7,
+          "rir": 100.0,
+          "size_nm": 55.0,
+          "strain": 0.0003
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "weight": 0.3,
+          "rir": 46.0,
+          "size_nm": 55.0,
+          "strain": 0.0003
+        }
+      ],
+      "instrument_fwhm_deg": 0.03,
+      "crystalline_area_counts_deg": 3735.86,
+      "amorphous": null,
+      "reflections": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "d_A": 3.2562555182294886,
+          "two_theta_calc_deg": 27.36720162580169,
+          "area_counts_deg": 1400.0,
+          "fwhm_deg": 0.15257896077466
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "d_A": 2.82,
+          "two_theta_calc_deg": 31.70431117400193,
+          "area_counts_deg": 770.0000000000001,
+          "fwhm_deg": 0.15435920108663465
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "d_A": 1.994041122946064,
+          "two_theta_calc_deg": 45.449058442517334,
+          "area_counts_deg": 448.0,
+          "fwhm_deg": 0.1620249038856796
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "d_A": 1.7005239834185868,
+          "two_theta_calc_deg": 53.86982450978749,
+          "area_counts_deg": 224.0,
+          "fwhm_deg": 0.16843360422749482
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "d_A": 1.6281277591147443,
+          "two_theta_calc_deg": 56.474043221505326,
+          "area_counts_deg": 112.0,
+          "fwhm_deg": 0.17071519920071485
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "d_A": 1.41,
+          "two_theta_calc_deg": 66.22874134790133,
+          "area_counts_deg": 84.0,
+          "fwhm_deg": 0.18069415170903036
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "d_A": 1.2939047390299683,
+          "two_theta_calc_deg": 73.07228727290372,
+          "area_counts_deg": 56.0,
+          "fwhm_deg": 0.18924149976578236
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            0
+          ],
+          "d_A": 1.261142339309881,
+          "two_theta_calc_deg": 75.29408255035118,
+          "area_counts_deg": 42.0,
+          "fwhm_deg": 0.19233246176809357
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "d_A": 1.1512601791080936,
+          "two_theta_calc_deg": 83.99418428895027,
+          "area_counts_deg": 28.0,
+          "fwhm_deg": 0.20617023625385775
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "d_A": 1.0854185060764963,
+          "two_theta_calc_deg": 90.41779958572545,
+          "area_counts_deg": 21.0,
+          "fwhm_deg": 0.21847186094181598
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "d_A": 0.997020561473032,
+          "two_theta_calc_deg": 101.17623482172958,
+          "area_counts_deg": 16.8,
+          "fwhm_deg": 0.24425288365142284
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "d_A": 3.1228876060466857,
+          "two_theta_calc_deg": 28.56023510179482,
+          "area_counts_deg": 276.0,
+          "fwhm_deg": 0.153040019067032
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "d_A": 1.9123702897190178,
+          "two_theta_calc_deg": 47.50649398743294,
+          "area_counts_deg": 132.48,
+          "fwhm_deg": 0.16346096245114353
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "d_A": 1.6308748628211236,
+          "two_theta_calc_deg": 56.37041019466131,
+          "area_counts_deg": 60.72,
+          "fwhm_deg": 0.17062152107058376
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "d_A": 1.35225,
+          "two_theta_calc_deg": 69.45069573050802,
+          "area_counts_deg": 27.6,
+          "fwhm_deg": 0.18454364608931909
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "d_A": 1.2409097045058686,
+          "two_theta_calc_deg": 76.74247268337383,
+          "area_counts_deg": 16.56,
+          "fwhm_deg": 0.19443832908250738
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "d_A": 1.1041075015595174,
+          "two_theta_calc_deg": 88.48034248484653,
+          "area_counts_deg": 8.28,
+          "fwhm_deg": 0.21455010404018923
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "d_A": 0.9561851448595089,
+          "two_theta_calc_deg": 107.33592401280947,
+          "area_counts_deg": 5.5200000000000005,
+          "fwhm_deg": 0.2628264762457806
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "d_A": 1.0409625353488954,
+          "two_theta_calc_deg": 95.46082198088095,
+          "area_counts_deg": 4.14,
+          "fwhm_deg": 0.22964524562168753
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "hkl": [
+            4,
+            4,
+            4
+          ],
+          "d_A": 0.7807219015116714,
+          "two_theta_calc_deg": 161.25535447100788,
+          "area_counts_deg": 2.7600000000000002,
+          "fwhm_deg": 0.9803730665955466
+        }
+      ]
+    },
+    "demo_mixed_amorphous": {
+      "file": "demo_mixed_amorphous.xy",
+      "noise_model": "poisson",
+      "phases": [
+        {
+          "phase_id": "SYN-NACL",
+          "weight": 0.6,
+          "rir": 100.0,
+          "size_nm": 70.0,
+          "strain": 0.0002
+        }
+      ],
+      "instrument_fwhm_deg": 0.03,
+      "crystalline_area_counts_deg": 2744.4,
+      "amorphous": {
+        "fraction_of_total": 0.4,
+        "area_counts_deg": 1829.6000000000001,
+        "center_deg": 34.0,
+        "fwhm_deg": 16.0
+      },
+      "reflections": [
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "d_A": 3.2562555182294886,
+          "two_theta_calc_deg": 27.36720162580169,
+          "area_counts_deg": 1200.0,
+          "fwhm_deg": 0.12111144886821569
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "d_A": 2.82,
+          "two_theta_calc_deg": 31.70431117400193,
+          "area_counts_deg": 660.0,
+          "fwhm_deg": 0.12242493021030017
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "d_A": 1.994041122946064,
+          "two_theta_calc_deg": 45.449058442517334,
+          "area_counts_deg": 384.0,
+          "fwhm_deg": 0.12809237293692782
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "d_A": 1.7005239834185868,
+          "two_theta_calc_deg": 53.86982450978749,
+          "area_counts_deg": 192.0,
+          "fwhm_deg": 0.13284365796938136
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "d_A": 1.6281277591147443,
+          "two_theta_calc_deg": 56.474043221505326,
+          "area_counts_deg": 96.0,
+          "fwhm_deg": 0.13453782314162765
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "d_A": 1.41,
+          "two_theta_calc_deg": 66.22874134790133,
+          "area_counts_deg": 72.0,
+          "fwhm_deg": 0.14196222202258418
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            3,
+            3,
+            1
+          ],
+          "d_A": 1.2939047390299683,
+          "two_theta_calc_deg": 73.07228727290372,
+          "area_counts_deg": 48.0,
+          "fwhm_deg": 0.14833850649368377
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            0
+          ],
+          "d_A": 1.261142339309881,
+          "two_theta_calc_deg": 75.29408255035118,
+          "area_counts_deg": 36.0,
+          "fwhm_deg": 0.15064780104656006
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "d_A": 1.1512601791080936,
+          "two_theta_calc_deg": 83.99418428895027,
+          "area_counts_deg": 24.0,
+          "fwhm_deg": 0.16100597857640406
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "d_A": 1.0854185060764963,
+          "two_theta_calc_deg": 90.41779958572545,
+          "area_counts_deg": 18.0,
+          "fwhm_deg": 0.17023797842381017
+        },
+        {
+          "phase_id": "SYN-NACL",
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "d_A": 0.997020561473032,
+          "two_theta_calc_deg": 101.17623482172958,
+          "area_counts_deg": 14.4,
+          "fwhm_deg": 0.18964334243177752
+        }
+      ]
+    },
+    "demo_broken": {
+      "file": "demo_broken.xy",
+      "noise_model": "poisson",
+      "phases": [
+        {
+          "phase_id": "SYN-NACL",
+          "weight": 1.0,
+          "rir": 100.0
+        }
+      ],
+      "defect": "NaN в строке 1001 и повтор угла 2θ в строке 2002",
+      "expected_status": "error"
+    }
+  }
+}

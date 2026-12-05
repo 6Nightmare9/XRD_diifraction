@@ -1,0 +1,9 @@
+phase_id,obs_two_theta_deg,ref_two_theta_deg,delta_deg,h,k,l,d_A,obs_intensity,obs_area,ref_intensity,exclusive,used_for_scale
+SYN-NACL,53.87,53.8698,0.000176058,3,1,1,1.70052,1625.45,,16,true,true
+SYN-NACL,45.45,45.4491,0.000938598,2,2,0,1.99404,3288.12,,32,true,true
+SYN-NACL,66.23,66.2287,0.00125865,4,0,0,1.41,572.961,,6,true,true
+SYN-NACL,27.37,27.3672,0.0028025,1,1,1,3.25626,11059.7,,100,true,true
+SYN-NACL,31.71,31.7043,0.00568883,2,0,0,2.82,6003.62,,55,true,true
+SYN-NACL,75.3,75.2941,0.00589367,4,2,0,1.26114,263.576,,3,true,true
+SYN-NACL,56.48,56.474,0.00596588,2,2,2,1.62813,776.571,,8,true,true
+SYN-NACL,73.08,73.0723,0.00772985,3,3,1,1.29391,366.984,,4,true,true

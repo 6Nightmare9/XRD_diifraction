@@ -1,0 +1,9 @@
+# Правила окончаний строк: лаунчеры Windows — только CRLF, остальное — LF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.md text eol=lf
+*.json text eol=lf

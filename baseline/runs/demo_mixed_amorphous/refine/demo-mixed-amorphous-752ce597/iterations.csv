@@ -1,0 +1,6 @@
+iteration,objective_chi2,rwp,delta_objective,parameters
+1,138627,0.0325695,,zero_shift_deg=0; SYN-NACL.cell.a=5.64; SYN-NACL.size_nm=60; SYN-NACL.strain=0.0003; background.c0=0; background.c1=0
+2,58374.8,0.0211349,-80252,zero_shift_deg=-0.000249971; SYN-NACL.cell.a=5.63998; SYN-NACL.size_nm=69.2668; SYN-NACL.strain=0.000325604; background.c0=1.31538; background.c1=-0.696297
+3,57638.7,0.0210012,-736.091,zero_shift_deg=-0.000353582; SYN-NACL.cell.a=5.63997; SYN-NACL.size_nm=70.2759; SYN-NACL.strain=0.000319955; background.c0=1.26805; background.c1=-0.701771
+4,57638.6,0.0210012,-0.108552,zero_shift_deg=-0.000364078; SYN-NACL.cell.a=5.63997; SYN-NACL.size_nm=70.2628; SYN-NACL.strain=0.000319654; background.c0=1.27126; background.c1=-0.704962
+5,57638.6,0.0210012,0,zero_shift_deg=-0.000364044; SYN-NACL.cell.a=5.63997; SYN-NACL.size_nm=70.2631; SYN-NACL.strain=0.000319662; background.c0=1.27129; background.c1=-0.704977

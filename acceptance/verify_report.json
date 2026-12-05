@@ -1,0 +1,235 @@
+{
+  "schema": "xrdtoolkit/verify/2",
+  "date": "2026-12-05T13:53:17+00:00",
+  "platform": "Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36",
+  "dist_dir": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows",
+  "runner": [
+    "wine"
+  ],
+  "mdi": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+  "binaries": {
+    "core": {
+      "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe",
+      "sha256": "fa5a5ae376801a451a640b996b2a021d6e0e4e66cc94da7dc888de3b880b1f26"
+    },
+    "qt": {
+      "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdtoolkit-qt.exe",
+      "sha256": "74e7d88c26921d8b7bba938a088f8411ba5d5d7e187ff699a3be392d17b1cb11"
+    },
+    "tests": {
+      "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdcore_tests.exe",
+      "sha256": "fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae0685218d2"
+    }
+  },
+  "summary": "ПРОЙДЕНО",
+  "ok": true,
+  "steps": [
+    {
+      "name": "Unicode-пути",
+      "status": "PASS",
+      "ok": true,
+      "variants": [
+        {
+          "variant": "ASCII",
+          "path": "/tmp/xrd_verify_h0sb2t6i/ascii/SrW_N5_synthetic.mdi",
+          "file_name": "SrW_N5_synthetic.mdi",
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/ascii/SrW_N5_synthetic.mdi --out /tmp/xrd_verify_h0sb2t6i/ascii/profile.json",
+          "returncode": 0,
+          "n_points": 4501,
+          "error": "",
+          "ok": true,
+          "reason": "эталон"
+        },
+        {
+          "variant": "кириллица",
+          "path": "/tmp/xrd_verify_h0sb2t6i/кириллица/Образец SrW N5 (синтетика).mdi",
+          "file_name": "Образец SrW N5 (синтетика).mdi",
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/кириллица/Образец SrW N5 (синтетика).mdi --out /tmp/xrd_verify_h0sb2t6i/кириллица/profile.json",
+          "returncode": 0,
+          "n_points": 4501,
+          "error": "",
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "variant": "знак °",
+          "path": "/tmp/xrd_verify_h0sb2t6i/градус °/Sample 1400 °C (N5).mdi",
+          "file_name": "Sample 1400 °C (N5).mdi",
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/градус °/Sample 1400 °C (N5).mdi --out /tmp/xrd_verify_h0sb2t6i/градус °/profile.json",
+          "returncode": 0,
+          "n_points": 4501,
+          "error": "",
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "variant": "кириллица и °",
+          "path": "/tmp/xrd_verify_h0sb2t6i/смесь кириллица °/SrW_relax_Co3O4_X=2_1400°C_16h_N5 (образец).mdi",
+          "file_name": "SrW_relax_Co3O4_X=2_1400°C_16h_N5 (образец).mdi",
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/смесь кириллица °/SrW_relax_Co3O4_X=2_1400°C_16h_N5 (образец).mdi --out /tmp/xrd_verify_h0sb2t6i/смесь кириллица °/profile.json",
+          "returncode": 0,
+          "n_points": 4501,
+          "error": "",
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "variant": "экспорт в каталог с кириллицей",
+          "path": "/tmp/xrd_verify_h0sb2t6i/экспорт кириллица °",
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/смесь кириллица °/SrW_relax_Co3O4_X=2_1400°C_16h_N5 (образец).mdi --out /tmp/xrd_verify_h0sb2t6i/экспорт кириллица °/профиль.json --csv /tmp/xrd_verify_h0sb2t6i/экспорт кириллица °/профиль.csv",
+          "returncode": 0,
+          "ok": true,
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "Угловые сетки",
+      "status": "PASS",
+      "ok": true,
+      "first_angle": 5,
+      "last_angle": 95,
+      "checks": [
+        {
+          "grid": "0,02°",
+          "step_deg": 0.02,
+          "n_points": 4501,
+          "expected_n_points": 4501,
+          "canonical_points": 4501,
+          "ok": true,
+          "reason": ""
+        },
+        {
+          "grid": "0,01°",
+          "step_deg": 0.01,
+          "n_points": 9001,
+          "expected_n_points": 9001,
+          "canonical_points": 9001,
+          "angles_match": true,
+          "intensities_match": true,
+          "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe profile --input /tmp/xrd_verify_h0sb2t6i/сетка 0,01°.xy --out /tmp/xrd_verify_h0sb2t6i/profile_0.01.json",
+          "returncode": 0,
+          "ok": true,
+          "reason": ""
+        }
+      ]
+    },
+    {
+      "name": "Метрики (численный эталон)",
+      "status": "PASS",
+      "ok": true,
+      "checks": [
+        {
+          "metric": "SSE",
+          "got": 20,
+          "expected": 20.0,
+          "tolerance": 1e-09,
+          "ok": true
+        },
+        {
+          "metric": "chi2",
+          "got": 8,
+          "expected": 8.0,
+          "tolerance": 1e-09,
+          "ok": true
+        },
+        {
+          "metric": "chi2_red",
+          "got": 4,
+          "expected": 4.0,
+          "tolerance": 1e-09,
+          "ok": true
+        },
+        {
+          "metric": "GOF",
+          "got": 2,
+          "expected": 2.0,
+          "tolerance": 1e-09,
+          "ok": true
+        },
+        {
+          "metric": "Rexp",
+          "got": 0.04264014327112209,
+          "expected": 0.04264,
+          "tolerance": 1e-05,
+          "ok": true
+        },
+        {
+          "metric": "Rexp = sqrt(2/1100)",
+          "got": 0.04264014327112209,
+          "expected": 0.04264014327112209,
+          "ok": true
+        }
+      ],
+      "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe metrics --observed /tmp/xrd_verify_h0sb2t6i/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_h0sb2t6i/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_h0sb2t6i/metrics.json",
+      "returncode": 0
+    },
+    {
+      "name": "Смесь 70/30",
+      "status": "PASS",
+      "ok": true,
+      "rows": [
+        {
+          "phase_id": "SYN-NACL",
+          "w_percent": 70.27977018708637,
+          "expected": 70.28,
+          "truth": 70.0,
+          "error_pp": 0.27977018708637047,
+          "quant_status": "ok",
+          "ok": true
+        },
+        {
+          "phase_id": "SYN-QZ",
+          "w_percent": 29.72022981291364,
+          "expected": 29.72,
+          "truth": 30.0,
+          "error_pp": -0.2797701870863598,
+          "quant_status": "ok",
+          "ok": true
+        }
+      ],
+      "metrics": {
+        "Rp": 0.033942323435072544,
+        "Rwp": 0.036170158932766164,
+        "SSE": 4111800.7467149617,
+        "RMSE": 24.234607575916257,
+        "weighted_SSE": 4111800.7467149617,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "n_observations": 7001,
+        "n_independent_parameters": 2,
+        "n_degrees_of_freedom": 6999,
+        "weights_scheme": "unit",
+        "weights_scheme_label": "единичные веса (wᵢ = 1)"
+      },
+      "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_h0sb2t6i/смесь (фазы).json --out /tmp/xrd_verify_h0sb2t6i/mixture_refine.json",
+      "returncode": 0,
+      "reason": ""
+    },
+    {
+      "name": "Окно Qt (--self-test)",
+      "status": "PASS",
+      "ok": true,
+      "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_h0sb2t6i/qt_report.json --model /tmp/xrd_verify_h0sb2t6i/смесь (фазы).json",
+      "returncode": 0,
+      "reason": "",
+      "n_points": null,
+      "stdout": "профиль: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi, точек 4501, пиков 38\nуточнение: Rp = 0.432532, Rwp = 0.779912, RMSE = 78.9269\nχ²: недоступно — недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)\nколичественный анализ: rir, база нормировки: I/Ic, корунд = 100\n  SYN-NACL: w = 52.4214 %, S = 1.08204, I/Ic = 100\n  SYN-QZ: w = 47.5786 %, S = 0.451756, I/Ic = 46\nотчёт: /tmp/xrd_verify_h0sb2t6i/qt_report.json и /tmp/xrd_verify_h0sb2t6i/qt_report_report.csv\nсамопроверка пройдена\n",
+      "stderr": ""
+    },
+    {
+      "name": "Комплектные тесты ядра",
+      "status": "PASS",
+      "ok": true,
+      "command": "wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdcore_tests.exe --testdata=/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/testdata",
+      "returncode": 0,
+      "total": 166,
+      "failed": 0,
+      "testdata": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/testdata",
+      "reason": "",
+      "tail": "values\n[ OK ] csv_crlf_line_endings\n[ OK ] csv_header_only_file_has_no_rows\n[ OK ] csv_empty_text_has_no_header_and_no_rows\n[ OK ] csv_write_file_preserves_quoted_content\n[ OK ] csv_write_file_without_header\n[ OK ] csv_write_file_reports_unavailable_path\n[ OK ] json_default_value_is_null\n[ OK ] json_boolean_roundtrip\n[ OK ] json_number_roundtrip\n[ OK ] json_integer_has_no_fraction_part\n[ OK ] json_integral_double_dumps_without_fraction\n[ OK ] json_number_uses_minimal_precision\n[ OK ] json_string_roundtrip\n[ OK ] json_string_escapes_are_serialized\n[ OK ] json_parse_unicode_escape\n[ OK ] json_parse_surrogate_pair\n[ OK ] json_array_basics\n[ OK ] json_at_out_of_range_returns_static_null\n[ OK ] json_mutable_at_throws_out_of_range\n[ OK ] json_object_preserves_key_order\n[ OK ] json_object_missing_key_returns_static_null\n[ OK ] json_object_set_replaces_value_without_reordering\n[ OK ] json_index_operator_creates_missing_key\n[ OK ] json_nested_structure_is_readable\n[ OK ] json_parse_accepts_whitespace\n[ OK ] json_parse_rejects_trailing_garbage\n[ OK ] json_parse_empty_input_reports_error\n[ OK ] json_parse_invalid_input_reports_error\n[ OK ] json_parse_number_with_exponent\n[ OK ] json_parse_integer_without_fraction\n[ OK ] json_dump_pretty_prints_with_indent\n[ OK ] json_roundtrip_of_all_types\n[ OK ] json_type_mismatch_returns_defaults\n[ OK ] json_number_out_of_range_is_rejected\n[ OK ] json_huge_double_keeps_scientific_form\n[ OK ] json_non_object_has_no_keys_or_items\n166 тестов, 0 провалов\n"
+    }
+  ]
+}

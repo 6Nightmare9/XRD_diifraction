@@ -1,0 +1,9 @@
+phase_id,h,k,l,two_theta_calc_deg,d_A,intensity_integrated,fwhm_deg,overlap_group,intensity_status,group_intensity_total,group_relative_intensity,multiplicity,below_output_threshold
+SYN-NACL,1,1,1,27.367,3.25624,1187.41,0.121489,g1,individual,1187.41,1,8,false
+SYN-NACL,2,0,0,31.7041,2.81999,656.782,0.123074,g2,individual,656.782,0.553123,6,false
+SYN-NACL,2,2,0,45.4489,1.99403,385.822,0.129874,g3,individual,385.822,0.324928,12,false
+SYN-NACL,3,1,1,53.8698,1.70052,189.604,0.135534,g4,individual,189.604,0.159679,24,true
+SYN-NACL,2,2,2,56.474,1.62812,99.037,0.137544,g5,individual,99.037,0.0834062,8,true
+SYN-NACL,4,0,0,66.2288,1.40999,69.4047,0.146306,g6,individual,69.4047,0.0584507,6,true
+SYN-NACL,3,3,1,73.0724,1.2939,47.5828,0.15378,g7,individual,47.5828,0.0400729,24,true
+SYN-NACL,4,2,0,75.2942,1.26114,36.3207,0.156476,g8,individual,36.3207,0.0305883,24,true

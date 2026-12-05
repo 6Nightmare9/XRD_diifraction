@@ -1,0 +1,5 @@
+[xrd-analyze] demo-mixed-amorphous-752ce597: обработка…
+[xrd-analyze] demo-mixed-amorphous-752ce597: готово
+
+Готово: обработано 1 из 1 образцов, ошибок: 0.
+Сводка: baseline/probes/doc_run/an/batch_summary.csv

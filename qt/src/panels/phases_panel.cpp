@@ -1,0 +1,150 @@
+#include "phases_panel.hpp"
+
+#include <QComboBox>
+#include <QObject>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QPushButton>
+#include <QTreeWidget>
+#include <QVBoxLayout>
+
+namespace xrdqt {
+
+namespace {
+
+/// Число с запятой в качестве десятичного разделителя.
+QString number(double value, int precision) {
+    QString text = QString::number(value, 'f', precision);
+    text.replace('.', ',');
+    return text;
+}
+
+/// Ячейка фазы одной строкой: a, b, c и углы.
+QString cellText(const xrd::Cell& cell) {
+    return QObject::tr("a = %1, b = %2, c = %3 Å; α = %4°, β = %5°, γ = %6°")
+        .arg(number(cell.a, 4))
+        .arg(number(cell.b, 4))
+        .arg(number(cell.c, 4))
+        .arg(number(cell.alpha, 2))
+        .arg(number(cell.beta, 2))
+        .arg(number(cell.gamma, 2));
+}
+
+}  // namespace
+
+PhasesPanel::PhasesPanel(QWidget* parent) : QWidget(parent) {
+    QVBoxLayout* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(6, 6, 6, 6);
+
+    QGroupBox* active_box = new QGroupBox(tr("Активные фазы"), this);
+    QVBoxLayout* active_layout = new QVBoxLayout(active_box);
+    table_ = new QTreeWidget(active_box);
+    table_->setColumnCount(6);
+    table_->setHeaderLabels({tr("Фаза"), tr("Ячейка"), tr("V, Å³"),
+                              tr("Определимость"), tr("Вклад, %"), tr("w, %")});
+    table_->header()->setStretchLastSection(true);
+    table_->setRootIsDecorated(false);
+    table_->setMinimumHeight(120);
+    active_layout->addWidget(table_);
+    layout->addWidget(active_box);
+
+    QGroupBox* add_box = new QGroupBox(tr("Добавить фазу в уточнение"), this);
+    QFormLayout* add_layout = new QFormLayout(add_box);
+    candidates_ = new QComboBox(add_box);
+    add_layout->addRow(tr("Кандидат"), candidates_);
+    add_button_ = new QPushButton(tr("Добавить выбранную фазу в уточнение"), add_box);
+    add_button_->setToolTip(
+        tr("Активный набор уточняется совместно с новой фазой, а оставшиеся "
+           "кандидаты оцениваются заново: показываются новое изменение Rwp, "
+           "новые и эксклюзивные совпадения и причина рекомендации."));
+    add_layout->addRow(add_button_);
+    hint_ = new QLabel(tr("Кандидаты появляются после загрузки базы эталонов."), add_box);
+    hint_->setWordWrap(true);
+    add_layout->addRow(hint_);
+    layout->addWidget(add_box);
+
+    connect(add_button_, &QPushButton::clicked, this, &PhasesPanel::onAddClicked);
+    connect(table_, &QTreeWidget::itemSelectionChanged, this, [this]() {
+        QTreeWidgetItem* item = table_->currentItem();
+        if (item == nullptr) return;
+        emit phaseSelected(item->text(0));
+    });
+}
+
+void PhasesPanel::setPhases(const std::vector<xrd::PhaseProperties>& phases) {
+    phases_ = phases;
+    table_->clear();
+    for (const xrd::PhaseProperties& phase : phases_) {
+        QTreeWidgetItem* item = new QTreeWidgetItem(table_);
+        item->setText(0, QString::fromStdString(phase.phase_id));
+        item->setToolTip(0, QString::fromStdString(phase.name));
+        item->setText(1, cellText(phase.cell));
+        item->setText(2, phase.cell_volume_A3 > 0.0
+                              ? number(phase.cell_volume_A3, 1)
+                              : tr("—"));
+        item->setText(3, phase.quantifiable >= 0.0
+                              ? number(phase.quantifiable * 100.0, 0) + QStringLiteral(" %")
+                              : tr("—"));
+        item->setToolTip(3, phase.quantifiable >= 0.0
+                               ? tr("Подтверждено %1 сильных линий из %2")
+                                     .arg(phase.n_matched)
+                                     .arg(phase.n_strong_lines)
+                               : tr("Определимость неизвестна: уточнение не выполнялось"));
+        item->setText(4, phase.has_contribution
+                              ? number(phase.contribution_percent, 1)
+                              : tr("—"));
+        item->setToolTip(4, phase.has_contribution
+                               ? tr("Доля площади пиков фазы в профиле: %1 %")
+                                     .arg(number(phase.contribution_percent, 1))
+                               : tr("Вклад не определён: уточнение не выполнялось"));
+        if (phase.has_mass) {
+            item->setText(5, number(phase.mass_percent, 2));
+        } else {
+            item->setText(5, tr("—"));
+        }
+        item->setToolTip(5, phase.has_mass
+                               ? tr("Массовая доля фазы (Хилл–Хоуард): %1 %")
+                                     .arg(number(phase.mass_percent, 2))
+                               : (phase.mass_reason.empty()
+                                      ? tr("Количественный анализ не выполнялся")
+                                      : QString::fromStdString(phase.mass_reason)));
+    }
+}
+
+void PhasesPanel::setCandidates(const std::vector<std::string>& candidate_ids) {
+    const QString current = candidates_->currentText();
+    const bool blocked = candidates_->blockSignals(true);
+    candidates_->clear();
+    for (const std::string& id : candidate_ids) {
+        candidates_->addItem(QString::fromStdString(id));
+    }
+    const int index = candidates_->findText(current);
+    if (index >= 0) candidates_->setCurrentIndex(index);
+    candidates_->blockSignals(blocked);
+    const bool empty = candidate_ids.empty();
+    candidates_->setEnabled(!empty);
+    add_button_->setEnabled(!empty);
+    hint_->setText(empty ? tr("Кандидаты появляются после загрузки базы эталонов.")
+                         : tr("После добавления фазы оставшиеся кандидаты "
+                              "оцениваются заново."));
+}
+
+std::string PhasesPanel::selectedCandidate() const {
+    return candidates_->currentText().toStdString();
+}
+
+void PhasesPanel::setBusy(bool busy) {
+    candidates_->setEnabled(!busy && candidates_->count() > 0);
+    add_button_->setEnabled(!busy && candidates_->count() > 0);
+}
+
+void PhasesPanel::onAddClicked() {
+    const std::string id = selectedCandidate();
+    if (id.empty()) return;
+    emit phaseAddRequested(QString::fromStdString(id));
+}
+
+}  // namespace xrdqt

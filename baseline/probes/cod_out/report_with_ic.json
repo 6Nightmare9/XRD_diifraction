@@ -1,0 +1,22 @@
+{
+  "phases": [
+    "COD-1000017",
+    "COD-1000041",
+    "COD-1010928",
+    "COD-1010942",
+    "COD-1010981",
+    "COD-1011172"
+  ],
+  "reflections": 182,
+  "downloaded": [],
+  "rir_comparison": [
+    {
+      "phase_id": "COD-1000017",
+      "cod_id": "1000017",
+      "powcod": 100.0,
+      "structure": 99.96610962550169,
+      "ratio": 1.0003390186396697
+    }
+  ],
+  "skipped": []
+}

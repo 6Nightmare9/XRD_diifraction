@@ -1,0 +1,1758 @@
+#include "mainwindow.hpp"
+
+#include <QAction>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QGroupBox>
+#include <QHeaderView>
+#include <QMimeData>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QSpinBox>
+#include <QSplitter>
+#include <QStatusBar>
+#include <QTextEdit>
+#include <QToolBar>
+#include <QTreeWidget>
+#include <QVBoxLayout>
+
+#include "core_bridge.hpp"
+#include "dragdrop.hpp"
+#include "plotpanel.hpp"
+#include "worker.hpp"
+
+namespace xrdqt {
+
+namespace {
+
+/// Число с запятой в качестве десятичного разделителя (для интерфейса).
+QString number(double value, int precision) {
+    QString text = QString::number(value, 'f', precision);
+    text.replace('.', ',');
+    return text;
+}
+
+/// Список чисел через запятую.
+QString numberList(const std::vector<double>& values, int precision) {
+    QStringList parts;
+    for (const double value : values) {
+        parts << number(value, precision);
+    }
+    return parts.join(QStringLiteral(", "));
+}
+
+/// Подпись решения по кандидату.
+QString decisionLabel(const QString& decision) {
+    if (decision == QStringLiteral("recommended")) return QStringLiteral("рекомендована");
+    if (decision == QStringLiteral("active")) return QStringLiteral("активна");
+    if (decision == QStringLiteral("rejected")) return QStringLiteral("отклонена");
+    if (decision == QStringLiteral("ambiguous")) return QStringLiteral("неоднозначно");
+    return decision;
+}
+
+}  // namespace
+
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+    bridge_ = new Bridge();
+    // Импорт файлов: один список форматов для диалогов, перетаскивания и
+    // каталогов; библиотека эталонов и очередь измерений живут в импортёре.
+    importer_ = new xrdqt::Importer(*bridge_);
+    // Фоновые задачи: уточнение и оценка кандидатов не блокируют окно.
+    runner_ = new xrdqt::TaskRunner(this);
+    setWindowTitle(tr("xrdtoolkit 2.0 — нативное окно"));
+    resize(1280, 860);
+    setAcceptDrops(true);
+    buildUi();
+    buildMenus();
+
+    // Ход фоновой задачи: процент и текст в строке состояния.
+    connect(runner_, &xrdqt::TaskRunner::progress, this,
+            [this](int percent, const QString& message) {
+                progress_->setValue(percent);
+                progress_->setVisible(true);
+                setStatus(tr("Фоновая задача: %1 % — %2").arg(percent).arg(message));
+            });
+    // Завершение задачи: результат устаревшей задачи не трогает состояние.
+    connect(runner_, &xrdqt::TaskRunner::finished, this,
+            [this](quint64 generation, bool ok, const QString& error) {
+                if (generation != runner_->generation()) return;
+                progress_->setVisible(false);
+                setBusy(false);
+                const TaskKind kind = task_kind_;
+                task_kind_ = TaskKind::None;
+                if (!ok) {
+                    if (error.contains(QString::fromUtf8("отменена"))) {
+                        setStatus(tr("Задача отменена."));
+                    } else {
+                        setStatus(tr("Задача не выполнена: %1").arg(error));
+                    }
+                    refreshAll();
+                    return;
+                }
+                switch (kind) {
+                    case TaskKind::Refine:
+                        showRefinementResult();
+                        break;
+                    case TaskKind::RefinePhase:
+                        showRefinementResult();
+                        showProperties(tr("Активная фаза"),
+                                       phaseDetails(task_phase_id_.toStdString()));
+                        setStatus(tr("Фаза %1 добавлена в активный набор; уточнение "
+                                     "выполнено совместно с ней.")
+                                      .arg(task_phase_id_));
+                        break;
+                    case TaskKind::Rank:
+                        refreshCandidateList();
+                        if (!bridge_->sample.candidates.empty()) {
+                            const xrd::CandidateEvaluation& best =
+                                bridge_->sample.candidates.front();
+                            showProperties(tr("Рекомендованная фаза"),
+                                           candidateDetails(best.phase_id));
+                        }
+                        setStatus(tr("Оценено кандидатов: %1")
+                                      .arg(bridge_->sample.candidates.size()));
+                        break;
+                    case TaskKind::RankAll:
+                        refreshCandidateList();
+                        setStatus(tr("Оценено кандидатов: %1 из %2 в базе")
+                                      .arg(bridge_->sample.candidates.size())
+                                      .arg(bridge_->sample.candidates_pool.size()));
+                        break;
+                    case TaskKind::RankOne:
+                        refreshCandidateList();
+                        showProperties(tr("Кандидат"),
+                                       candidateDetails(task_phase_id_.toStdString()));
+                        setStatus(tr("Кандидат %1 оценён").arg(task_phase_id_));
+                        break;
+                    case TaskKind::None:
+                        refreshAll();
+                        break;
+                }
+                emit backgroundTaskFinished(ok);
+            });
+
+    setStatus(tr("Откройте файл .mdi или .xy — перетащите его в окно или "
+                 "воспользуйтесь меню «Файл»."));
+}
+
+MainWindow::~MainWindow() {
+    // Фоновая задача должна закончиться до освобождения моста: поток
+    // задачи работает с ним.
+    delete runner_;
+    // Импортёр ссылается на мост, поэтому удаляется раньше него.
+    delete importer_;
+    delete bridge_;
+}
+
+// --- Построение интерфейса ---------------------------------------------------
+
+void MainWindow::buildUi() {
+    plot_ = new PlotPanel(this);
+
+    QSplitter* central = new QSplitter(Qt::Vertical, this);
+    central->addWidget(plot_->widget());
+    central->addWidget(plot_->differenceWidget());
+    central->setStretchFactor(0, 4);
+    central->setStretchFactor(1, 1);
+    setCentralWidget(central);
+
+    // --- левая панель: образец, фазы, кандидаты ---
+    QWidget* left = new QWidget(this);
+    QVBoxLayout* left_layout = new QVBoxLayout(left);
+    left_layout->setContentsMargins(6, 6, 6, 6);
+
+    sample_label_ = new QLabel(tr("Образец не загружен"), left);
+    sample_label_->setWordWrap(true);
+    left_layout->addWidget(sample_label_);
+
+    // Очередь импортированных профилей: наполняется модулем импорта.
+    left_layout->addWidget(new QLabel(tr("Файлы (очередь импорта)"), left));
+    file_list_ = new QListWidget(left);
+    file_list_->setMaximumHeight(90);
+    file_list_->setToolTip(tr("Профили, принятые импортом. Мост хранит один "
+                               "образец, поэтому в расчёте участвует последний "
+                               "загруженный профиль."));
+    left_layout->addWidget(file_list_);
+
+    // Панель фаз: свойства активных фаз и добавление следующей фазы в
+    // уточнение (после добавления оставшиеся кандидаты оцениваются заново).
+    phases_panel_ = new PhasesPanel(left);
+    left_layout->addWidget(phases_panel_, 2);
+
+    left_layout->addWidget(new QLabel(tr("Кандидаты базы"), left));
+    candidate_tree_ = new QTreeWidget(left);
+    candidate_tree_->setColumnCount(5);
+    candidate_tree_->setHeaderLabels({tr("Кандидат"), tr("ΔRwp, п.п."), tr("Решение"),
+                                      tr("Совп."), tr("Необъясн.")});
+    candidate_tree_->header()->setStretchLastSection(true);
+    candidate_tree_->setRootIsDecorated(false);
+    connect(candidate_tree_, &QTreeWidget::itemDoubleClicked, this,
+            [this](QTreeWidgetItem* item, int column) {
+                onCandidateActivated(item, column);
+            });
+    left_layout->addWidget(candidate_tree_, 1);
+
+    // --- правая панель: свойства и инструменты ---
+    QWidget* right = new QWidget(this);
+    QVBoxLayout* right_layout = new QVBoxLayout(right);
+    right_layout->setContentsMargins(6, 6, 6, 6);
+
+    properties_ = new QTextEdit(right);
+    properties_->setReadOnly(true);
+    properties_->setMinimumHeight(150);
+    right_layout->addWidget(properties_);
+
+    QGroupBox* radiation_box = new QGroupBox(tr("Излучение"), right);
+    QFormLayout* radiation_layout = new QFormLayout(radiation_box);
+    radiation_mode_ = new QComboBox(radiation_box);
+    radiation_mode_->addItem(tr("из заголовка"));
+    radiation_mode_->addItem(tr("одночастотное"));
+    radiation_mode_->addItem(tr("дублет Cu Kα1/Kα2"));
+    radiation_mode_->addItem(tr("свой набор"));
+    radiation_layout->addRow(tr("Режим"), radiation_mode_);
+    lambda1_ = new QDoubleSpinBox(radiation_box);
+    lambda1_->setRange(0.1, 10.0);
+    lambda1_->setDecimals(5);
+    lambda1_->setValue(1.5406);
+    lambda1_->setSuffix(tr(" Å"));
+    radiation_layout->addRow(tr("λ₁"), lambda1_);
+    lambda2_ = new QDoubleSpinBox(radiation_box);
+    lambda2_->setRange(0.1, 10.0);
+    lambda2_->setDecimals(5);
+    lambda2_->setValue(1.5444);
+    lambda2_->setSuffix(tr(" Å"));
+    radiation_layout->addRow(tr("λ₂"), lambda2_);
+    ratio_ = new QDoubleSpinBox(radiation_box);
+    ratio_->setRange(0.0, 10.0);
+    ratio_->setSingleStep(0.05);
+    ratio_->setValue(0.5);
+    radiation_layout->addRow(tr("I(Kα2)/I(Kα1)"), ratio_);
+    radiation_hint_ = new QLabel(tr("Излучение не выбрано"), radiation_box);
+    radiation_hint_->setWordWrap(true);
+    radiation_layout->addRow(radiation_hint_);
+    QLabel* mono_hint = new QLabel(
+        tr("«Monochromator: ON» в заголовке .mdi — отдельная метка, "
+           "а не «одна линия»: дублет на детекторе остаётся."),
+        radiation_box);
+    mono_hint->setWordWrap(true);
+    radiation_layout->addRow(mono_hint);
+    right_layout->addWidget(radiation_box);
+
+    QGroupBox* background_box = new QGroupBox(tr("Фон"), right);
+    QFormLayout* background_layout = new QFormLayout(background_box);
+    background_method_ = new QComboBox(background_box);
+    background_method_->addItems({QStringLiteral("polynomial"),
+                                  QStringLiteral("snip"),
+                                  QStringLiteral("manual")});
+    background_layout->addRow(tr("Метод"), background_method_);
+    background_degree_ = new QSpinBox(background_box);
+    background_degree_->setRange(1, 16);
+    background_degree_->setValue(8);
+    background_layout->addRow(tr("Степень полинома"), background_degree_);
+    interpolation_ = new QComboBox(background_box);
+    interpolation_->addItems({QStringLiteral("pchip"), QStringLiteral("cubic"),
+                               QStringLiteral("linear")});
+    background_layout->addRow(tr("Сплайн"), interpolation_);
+    boundary_ = new QComboBox(background_box);
+    boundary_->addItems({QStringLiteral("clamp"), QStringLiteral("extrapolate")});
+    background_layout->addRow(tr("Границы"), boundary_);
+    edit_anchors_ = new QCheckBox(tr("Править опорные точки (мышь)"), background_box);
+    background_layout->addRow(edit_anchors_);
+    reset_anchors_button_ = new QPushButton(tr("Сбросить опорные точки"),
+                                              background_box);
+    background_layout->addRow(reset_anchors_button_);
+    compute_background_button_ = new QPushButton(tr("Определить фон"),
+                                                 background_box);
+    background_layout->addRow(compute_background_button_);
+    subtract_background_ = new QCheckBox(tr("Вычесть фон"), background_box);
+    background_layout->addRow(subtract_background_);
+    right_layout->addWidget(background_box);
+
+    QGroupBox* peaks_box = new QGroupBox(tr("Пики"), right);
+    QFormLayout* peaks_layout = new QFormLayout(peaks_box);
+    edit_peaks_ = new QCheckBox(tr("Править пики (мышь)"), peaks_box);
+    peaks_layout->addRow(edit_peaks_);
+    peak_list_ = new QListWidget(peaks_box);
+    peak_list_->setMinimumHeight(110);
+    peaks_layout->addRow(peak_list_);
+    fwhm_ = new QDoubleSpinBox(peaks_box);
+    fwhm_->setRange(0.001, 10.0);
+    fwhm_->setSingleStep(0.005);
+    fwhm_->setDecimals(4);
+    fwhm_->setSuffix(tr("° 2θ"));
+    peaks_layout->addRow(tr("FWHM выбранного пика"), fwhm_);
+    reset_peaks_button_ = new QPushButton(tr("Сбросить ручные пики"), peaks_box);
+    peaks_layout->addRow(reset_peaks_button_);
+    right_layout->addWidget(peaks_box);
+
+    QGroupBox* analysis_box = new QGroupBox(tr("Анализ"), right);
+    QFormLayout* analysis_layout = new QFormLayout(analysis_box);
+    weights_scheme_ = new QComboBox(analysis_box);
+    weights_scheme_->addItem(tr("равные веса"));
+    weights_scheme_->addItem(tr("по 1/σ² (если есть σ)"));
+    analysis_layout->addRow(tr("Веса"), weights_scheme_);
+    mask_enabled_ = new QCheckBox(tr("Ограничить диапазон 2θ (маска)"), analysis_box);
+    analysis_layout->addRow(mask_enabled_);
+    mask_from_ = new QDoubleSpinBox(analysis_box);
+    mask_from_->setRange(0.0, 200.0);
+    mask_from_->setDecimals(3);
+    mask_from_->setValue(10.0);
+    mask_from_->setSuffix(tr("° 2θ"));
+    analysis_layout->addRow(tr("Маска от"), mask_from_);
+    mask_to_ = new QDoubleSpinBox(analysis_box);
+    mask_to_->setRange(0.0, 200.0);
+    mask_to_->setDecimals(3);
+    mask_to_->setValue(80.0);
+    mask_to_->setSuffix(tr("° 2θ"));
+    analysis_layout->addRow(tr("Маска до"), mask_to_);
+    right_layout->addWidget(analysis_box);
+
+    // Панели готовятся другими модулями (шумоподавление и теоретическая
+    // дифрактограмма): здесь они подключены к состоянию образца.
+    denoise_panel_ = new DenoisePanel(right);
+    right_layout->addWidget(denoise_panel_);
+    theory_panel_ = new TheoryPanel(right);
+    right_layout->addWidget(theory_panel_);
+
+    QGroupBox* actions_box = new QGroupBox(tr("Действия"), right);
+    QVBoxLayout* actions_layout = new QVBoxLayout(actions_box);
+    refine_button_ = new QPushButton(tr("Уточнить"), actions_box);
+    evaluate_button_ = new QPushButton(tr("Оценить кандидатов"), actions_box);
+    evaluate_all_button_ = new QPushButton(tr("Оценить всех кандидатов"),
+                                           actions_box);
+    add_phase_button_ = new QPushButton(tr("Добавить как активную фазу"),
+                                        actions_box);
+    cancel_button_ = new QPushButton(tr("Отменить задачу"), actions_box);
+    cancel_button_->setEnabled(false);
+    cancel_button_->setToolTip(tr("Прервать фоновую задачу: уточнение или "
+                                  "оценку кандидатов."));
+    save_project_button_ = new QPushButton(tr("Сохранить проект…"), actions_box);
+    QPushButton* load_project_button = new QPushButton(tr("Загрузить проект…"),
+                                                        actions_box);
+    export_button_ = new QPushButton(tr("Экспорт отчёта…"), actions_box);
+    actions_layout->addWidget(refine_button_);
+    actions_layout->addWidget(evaluate_button_);
+    actions_layout->addWidget(evaluate_all_button_);
+    actions_layout->addWidget(add_phase_button_);
+    actions_layout->addWidget(cancel_button_);
+    actions_layout->addWidget(save_project_button_);
+    actions_layout->addWidget(load_project_button);
+    actions_layout->addWidget(export_button_);
+    right_layout->addWidget(actions_box);
+    right_layout->addStretch(1);
+
+    QSplitter* side = new QSplitter(Qt::Horizontal, this);
+    side->addWidget(left);
+    side->addWidget(central);
+    side->addWidget(right);
+    side->setStretchFactor(0, 0);
+    side->setStretchFactor(1, 1);
+    side->setStretchFactor(2, 0);
+    side->setSizes({270, 700, 330});
+    left->setMinimumWidth(220);
+    right->setMinimumWidth(300);
+    setCentralWidget(side);
+
+    stale_label_ = new QLabel(tr(""), this);
+    stale_label_->setStyleSheet(QStringLiteral("color: #a03000;"));
+    statusBar()->addPermanentWidget(stale_label_);
+
+    // Прогресс фоновой задачи: виден только во время её выполнения.
+    progress_ = new QProgressBar(this);
+    progress_->setRange(0, 100);
+    progress_->setFixedWidth(160);
+    progress_->setVisible(false);
+    statusBar()->addPermanentWidget(progress_);
+
+    connect(refine_button_, &QPushButton::clicked, this, &MainWindow::onRefine);
+    connect(evaluate_button_, &QPushButton::clicked, this,
+            &MainWindow::onEvaluateCandidates);
+    connect(evaluate_all_button_, &QPushButton::clicked, this,
+            &MainWindow::onEvaluateAllCandidates);
+    connect(add_phase_button_, &QPushButton::clicked, this, &MainWindow::onAddActivePhase);
+    connect(cancel_button_, &QPushButton::clicked, this, [this]() {
+        if (!runner_->busy()) return;
+        runner_->cancel();
+        setStatus(tr("Задача прерывается…"));
+    });
+    connect(export_button_, &QPushButton::clicked, this, &MainWindow::onExportReport);
+    connect(save_project_button_, &QPushButton::clicked, this,
+            &MainWindow::onSaveProject);
+    connect(load_project_button, &QPushButton::clicked, this,
+            &MainWindow::onLoadProject);
+    connect(reset_anchors_button_, &QPushButton::clicked, this,
+            &MainWindow::onResetAnchors);
+    connect(reset_peaks_button_, &QPushButton::clicked, this,
+            &MainWindow::onResetManualPeaks);
+    connect(compute_background_button_, &QPushButton::clicked, this,
+            &MainWindow::onComputeBackground);
+    connect(radiation_mode_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &MainWindow::onRadiationChanged);
+    connect(lambda1_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onRadiationChanged);
+    connect(lambda2_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onRadiationChanged);
+    connect(ratio_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onRadiationChanged);
+    connect(background_method_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &MainWindow::onBackgroundChanged);
+    connect(background_degree_, qOverload<int>(&QSpinBox::valueChanged), this,
+            &MainWindow::onBackgroundChanged);
+    connect(interpolation_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &MainWindow::onBackgroundChanged);
+    connect(boundary_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &MainWindow::onBackgroundChanged);
+    connect(subtract_background_, &QCheckBox::toggled, this,
+            &MainWindow::onSubtractBackgroundChanged);
+    connect(weights_scheme_, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            &MainWindow::onWeightsChanged);
+    connect(mask_enabled_, &QCheckBox::toggled, this, &MainWindow::onMaskChanged);
+    connect(mask_from_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onMaskChanged);
+    connect(mask_to_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onMaskChanged);
+    connect(edit_anchors_, &QCheckBox::toggled, this, &MainWindow::onToggleAnchors);
+    connect(edit_peaks_, &QCheckBox::toggled, this, &MainWindow::onTogglePeaks);
+    connect(peak_list_, &QListWidget::currentRowChanged, this,
+            &MainWindow::onPeakListRowChanged);
+    connect(fwhm_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onFwhmChanged);
+    connect(phases_panel_, &PhasesPanel::phaseAddRequested, this,
+            &MainWindow::onAddPhaseToRefinement);
+    connect(phases_panel_, &PhasesPanel::phaseSelected, this,
+            [this](const QString& phase_id) {
+                showProperties(tr("Активная фаза"),
+                               phaseDetails(phase_id.toStdString()));
+            });
+    connect(denoise_panel_, &DenoisePanel::applied, this,
+            [this](const xrd::DenoiseResult& result) {
+                Q_UNUSED(result)
+                showProperties(tr("Шумоподавление"),
+                               tr("Оценка шума после подавления: %1\n"
+                                  "Окно сглаживания: %2 точек.")
+                                   .arg(denoise_panel_->noiseSigma(), 0, 'f', 4)
+                                   .arg(denoise_panel_->windowPointsUsed()));
+                bridge_->markStale("применено шумоподавление");
+                refreshAll();
+            });
+    connect(theory_panel_, &TheoryPanel::calculated, this,
+            [this](const xrd::TheoryResult& result) {
+                Q_UNUSED(result)
+                showProperties(tr("Теоретическая дифрактограмма"),
+                               tr("Дифрактограмма рассчитана. Добавьте её в "
+                                  "кандидаты кнопкой панели."));
+            });
+    connect(plot_, &PlotPanel::anchorsChanged, this, &MainWindow::onAnchorsChanged);
+    connect(plot_, &PlotPanel::peaksChanged, this, &MainWindow::onPeaksChanged);
+    connect(plot_, &PlotPanel::peakSelected, this, &MainWindow::onPeakSelected);
+
+    // Пока идёт фоновая задача, менять образец, фон и набор фаз нельзя:
+    // мостом в это время владеет поток задачи.
+    locked_widgets_ = {radiation_mode_,      lambda1_,
+                       lambda2_,             ratio_,
+                       background_method_,   background_degree_,
+                       interpolation_,       boundary_,
+                       subtract_background_, edit_anchors_,
+                       edit_peaks_,          fwhm_,
+                       weights_scheme_,      mask_enabled_,
+                       mask_from_,           mask_to_,
+                       refine_button_,       evaluate_button_,
+                       evaluate_all_button_, add_phase_button_,
+                       export_button_,       save_project_button_,
+                       candidate_tree_};
+    // Панель фаз на время фоновой задачи тоже блокируется: мостом в это
+    // время владеет поток задачи.
+    locked_widgets_.push_back(phases_panel_);
+}
+
+void MainWindow::buildMenus() {
+    // Список поддерживаемых форматов берётся у модуля импорта: меню и
+    // диалог открытия не расходятся.
+    QString measurement_formats;
+    for (const std::string& extension : xrdqt::Importer::measurementExtensions()) {
+        if (!measurement_formats.isEmpty()) measurement_formats += QLatin1Char(' ');
+        measurement_formats += QString::fromStdString(extension);
+    }
+
+    QMenu* file_menu = menuBar()->addMenu(tr("Файл"));
+    action_open_profile_ = file_menu->addAction(
+        tr("Открыть профиль (%1)…").arg(measurement_formats), this,
+        &MainWindow::onOpenProfile);
+    action_open_model_ = file_menu->addAction(tr("Открыть модель фаз (JSON)…"), this,
+                                              &MainWindow::onOpenPhaseModel);
+    action_open_database_ = file_menu->addAction(tr("Открыть базу эталонов (CSV)…"), this,
+                                                  &MainWindow::onOpenDatabase);
+    action_open_cif_ = file_menu->addAction(tr("Открыть структуру (CIF)…"), this,
+                                            &MainWindow::onOpenCif);
+    file_menu->addSeparator();
+    file_menu->addAction(tr("Сохранить проект…"), this, &MainWindow::onSaveProject);
+    action_load_project_ = file_menu->addAction(tr("Загрузить проект…"), this,
+                                                 &MainWindow::onLoadProject);
+    file_menu->addSeparator();
+    file_menu->addAction(tr("Экспорт отчёта…"), this, &MainWindow::onExportReport);
+    file_menu->addSeparator();
+    file_menu->addAction(tr("Выход"), this, &QWidget::close);
+
+    QMenu* edit_menu = menuBar()->addMenu(tr("Правка"));
+    action_compute_background_ = edit_menu->addAction(tr("Определить фон"), this,
+                                                       &MainWindow::onComputeBackground);
+    action_reset_anchors_ = edit_menu->addAction(tr("Сбросить опорные точки фона"), this,
+                                                  &MainWindow::onResetAnchors);
+    action_reset_peaks_ = edit_menu->addAction(tr("Сбросить ручные пики"), this,
+                                                &MainWindow::onResetManualPeaks);
+
+    QMenu* view_menu = menuBar()->addMenu(tr("Вид"));
+    QAction* difference = view_menu->addAction(tr("Разностная кривая"));
+    difference->setCheckable(true);
+    connect(difference, &QAction::toggled, this, [this](bool checked) {
+        plot_->setDifferenceVisible(checked);
+    });
+    // Остаток ΔI = Iнабл − Iрасч: отдельная кривая на собственной оси.
+    action_residual_ = view_menu->addAction(tr("Остаток ΔI = Iнабл − Iрасч"));
+    action_residual_->setCheckable(true);
+    action_residual_->setToolTip(tr("Кривая остатка на правой оси; на расчёт "
+                                    "и на экспорт отчёта не влияет."));
+    connect(action_residual_, &QAction::toggled, this, [this](bool checked) {
+        plot_->setResidualVisible(checked);
+    });
+    // Прореживание экранной кривой: расчёт идёт по полному набору точек.
+    action_decimation_ = view_menu->addAction(tr("Прореживать экранную кривую"));
+    action_decimation_->setCheckable(true);
+    action_decimation_->setToolTip(tr("Прореживание применяется только при "
+                                      "отрисовке: расчёт и отчёт работают с "
+                                      "полным набором точек."));
+    connect(action_decimation_, &QAction::toggled, this, [this](bool checked) {
+        plot_->setDecimationEnabled(checked);
+    });
+
+    // Действия, меняющие образец, фон или набор фаз, на время фоновой
+    // задачи блокируются.
+    locked_actions_ = {action_open_profile_, action_open_model_,
+                       action_open_database_, action_open_cif_,
+                       action_load_project_, action_compute_background_,
+                       action_reset_anchors_, action_reset_peaks_};
+}
+
+// --- Открытие файлов ---------------------------------------------------------
+
+bool MainWindow::openProfile(const QString& path) {
+    std::string error;
+    if (!bridge_->loadProfile(path.toStdString(), error)) {
+        QMessageBox::warning(this, tr("Не удалось открыть профиль"),
+                             QString::fromStdString(error));
+        return false;
+    }
+    last_profile_ = path;
+    syncUiWithSample();
+    setStatus(tr("Профиль загружен: %1").arg(QFileInfo(path).fileName()));
+    return true;
+}
+
+void MainWindow::onOpenProfile() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Открыть профиль"), QString(),
+        xrdqt::Importer::dialogFilter(xrdqt::ImportKind::Measurement));
+    if (path.isEmpty()) return;
+    // Открытие через модуль импорта: файл попадает в очередь измерений,
+    // а результат сообщается тем же способом, что и при перетаскивании.
+    importPaths({path.toStdString()}, false);
+}
+
+/// Замечания к прочитанной модели фаз: конкретные причины, а не общие слова.
+QString MainWindow::describeWarnings(const std::vector<std::string>& warnings) {
+    if (warnings.empty()) return QString();
+    QStringList parts;
+    for (const std::string& warning : warnings) {
+        parts << QString::fromStdString(warning);
+    }
+    return tr("замечания к модели фаз: %1").arg(parts.join("; "));
+}
+
+bool MainWindow::openPhaseModelFile(const QString& path) {
+    std::vector<PhaseModel> phases;
+    std::string error;
+    std::vector<std::string> warnings;
+    if (!Bridge::loadPhaseModel(path.toStdString(), phases, error, &warnings)) {
+        QMessageBox::warning(this, tr("Модель фаз"), QString::fromStdString(error));
+        return false;
+    }
+    // Если в модели нет коэффициента рассеяния, берём его из загруженной
+    // базы эталонов (источник — запись базы; неизвестный источник не
+    // выдумывается).
+    const int adopted = bridge_->adoptRirFromDatabase(phases);
+    bridge_->sample.active = phases;
+    const QString note = describeWarnings(warnings);
+    if (adopted > 0) {
+        setStatus(tr("Коэффициент рассеяния взят из базы эталонов для фаз: %1%2")
+                      .arg(adopted)
+                      .arg(note.isEmpty() ? QString() : tr("; ") + note));
+    } else if (!note.isEmpty()) {
+        setStatus(note);
+    }
+    // Уточнение выполняется в фоне.
+    onRefine();
+    return true;
+}
+
+void MainWindow::onOpenPhaseModel() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Открыть модель фаз"), QString(), tr("Модель фаз (*.json)"));
+    if (path.isEmpty()) return;
+    std::vector<PhaseModel> phases;
+    std::string error;
+    std::vector<std::string> warnings;
+    if (!Bridge::loadPhaseModel(path.toStdString(), phases, error, &warnings)) {
+        QMessageBox::warning(this, tr("Модель фаз"),
+                             QString::fromStdString(error));
+        return;
+    }
+    const int adopted = bridge_->adoptRirFromDatabase(phases);
+    bridge_->sample.active = phases;
+    const QString note = describeWarnings(warnings);
+    if (adopted > 0) {
+        setStatus(tr("Коэффициент рассеяния взят из базы эталонов для фаз: %1%2")
+                      .arg(adopted)
+                      .arg(note.isEmpty() ? QString() : tr("; ") + note));
+    } else if (!note.isEmpty()) {
+        setStatus(note);
+    }
+    // Уточнение выполняется в фоне.
+    onRefine();
+}
+
+// --- Открытие структуры CIF -------------------------------------------------
+
+void MainWindow::onOpenCif() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Открыть структуру (CIF)"), QString(),
+        xrdqt::Importer::dialogFilter(xrdqt::ImportKind::Reference));
+    if (path.isEmpty()) return;
+    openCif(path);
+}
+
+bool MainWindow::openCif(const QString& path) {
+    // Структура читается и для сообщения пользователю, и для импорта в
+    // библиотеку эталонов: библиотеку ведёт модуль импорта.
+    PhaseModel model;
+    std::string error;
+    if (!Bridge::loadCifReference(path.toStdString(), model, error)) {
+        QMessageBox::warning(this, tr("Не удалось открыть CIF"),
+                             QString::fromStdString(error));
+        return false;
+    }
+    const ImportSummary summary = importer_->importPaths({path.toStdString()}, false);
+    bool accepted = false;
+    for (const ImportResult& result : summary.results) {
+        if (result.path == path.toStdString() && result.ok) accepted = true;
+    }
+    if (!accepted) {
+        const QString message = summary.results.empty()
+                                    ? tr("Файл не импортирован")
+                                    : QString::fromStdString(summary.results.front().message);
+        QMessageBox::warning(this, tr("Не удалось открыть CIF"), message);
+        return false;
+    }
+    applyImportedReferences();
+    setStatus(tr("Фаза из CIF: %1 — отражений: %2, I/Ic: %3")
+                  .arg(QString::fromStdString(model.phase.name))
+                  .arg(model.phase.hkl.size())
+                  .arg(model.phase.has_rir
+                           ? QString::number(model.phase.rir, 'f', 2)
+                           : tr("не определён")));
+    return true;
+}
+
+void MainWindow::onOpenDatabase() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Открыть базу эталонов"), QString(), tr("База (*.csv)"));
+    if (path.isEmpty()) return;
+    std::vector<PhaseModel> phases;
+    std::string error;
+    if (!Bridge::loadReferenceDb(path.toStdString(), phases, error)) {
+        QMessageBox::warning(this, tr("База эталонов"), QString::fromStdString(error));
+        return;
+    }
+    // Источник коэффициента рассеяния: если в базе есть колонка rir_source —
+    // он и есть источник; иначе указывается сама база (и её пометка).
+    for (PhaseModel& model : phases) {
+        if (!model.phase.has_rir || !model.phase.rir_source.empty()) continue;
+        model.phase.rir_source = model.phase.source.empty()
+                                     ? "reference_db"
+                                     : ("reference_db:" + model.phase.source);
+    }
+    // База эталонов заменяет пул кандидатов; эталоны (CIF), принятые
+    // импортёром, в неё не входят.
+    reference_pool_ = phases;
+    applyReferencePool();
+    setStatus(tr("База эталонов: %1 фаз, отобрано кандидатов: %2")
+                  .arg(phases.size())
+                  .arg(bridge_->sample.preselected.size()));
+}
+
+// --- Сценарий ----------------------------------------------------------------
+
+void MainWindow::onRefine() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
+    // Уточнение считается в фоне: ядро работает с образцом целиком, а окно
+    // остаётся живым (прогресс, отмена).
+    startTask(TaskKind::Refine, tr("Уточнение"),
+              [this](xrdqt::ProgressSink& sink) {
+                  std::string error;
+                  sink.report(5, "Подготовка данных образца");
+                  if (sink.cancelled()) return;
+                  if (!bridge_->refine(error)) {
+                      sink.fail(error);
+                      return;
+                  }
+                  sink.report(100, "Уточнение завершено");
+              });
+}
+
+void MainWindow::showRefinementResult() {
+    refreshAll();
+    QString quant_text;
+    if (bridge_->sample.has_quantification) {
+        QString lines;
+        for (const xrd::PhaseQuantity& quantity : bridge_->sample.quantification.phases) {
+            if (!lines.isEmpty()) lines += "\n";
+            if (quantity.has_w) {
+                lines += tr("%1: %2 % (S = %3, I/Ic = %4%5)")
+                             .arg(QString::fromStdString(quantity.phase_id))
+                             .arg(QString::number(quantity.w_percent, 'f', 2))
+                             .arg(QString::number(quantity.scale, 'g', 6))
+                             .arg(quantity.has_rir
+                                      ? QString::number(quantity.rir, 'f', 2)
+                                      : tr("—"))
+                             .arg(quantity.rir_source.empty()
+                                      ? QString()
+                                      : tr(", источник: %1")
+                                            .arg(QString::fromStdString(quantity.rir_source)));
+            } else {
+                lines += tr("%1: доля недоступна — %2")
+                             .arg(QString::fromStdString(quantity.phase_id))
+                             .arg(QString::fromStdString(quantity.reason));
+            }
+        }
+        quant_text = tr("\n\nМассовые доли (Хилл–Хоуард, %1; база нормировки: %2):\n%3")
+                         .arg(QString::fromStdString(bridge_->sample.quantification.mode))
+                         .arg(QString::fromStdString(bridge_->sample.quantification.rir_basis))
+                         .arg(lines);
+    }
+    showProperties(tr("Уточнение"),
+                   QString::fromStdString(metricsText(bridge_->sample.refinement.metrics,
+                                                      bridge_->sample.refinement.optimizer))
+                       + quant_text);
+    QString status = tr("Уточнение завершено: Rp = %1, Rwp = %2")
+                         .arg(bridge_->sample.refinement.metrics.Rp, 0, 'f', 5)
+                         .arg(bridge_->sample.refinement.metrics.Rwp, 0, 'f', 5);
+    if (bridge_->sample.has_quantification
+        && !bridge_->sample.quantification.phases.empty()) {
+        const xrd::PhaseQuantity& first = bridge_->sample.quantification.phases.front();
+        if (first.has_w) {
+            status += tr("; массовая доля %1: %2 %")
+                          .arg(QString::fromStdString(first.phase_id))
+                          .arg(QString::number(first.w_percent, 'f', 2));
+        }
+    }
+    setStatus(status);
+}
+
+void MainWindow::onEvaluateCandidates() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    if (bridge_->sample.candidates_pool.empty()) {
+        setStatus(tr("Откройте базу эталонов — список кандидатов будет отобран "
+                     "по совпадению линий с пиками."));
+        return;
+    }
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
+    // Пробная подгонка кандидатов считается в фоне.
+    startTask(TaskKind::Rank, tr("Оценка кандидатов"),
+              [this](xrdqt::ProgressSink& sink) {
+                  std::string error;
+                  sink.report(10, "Оценка кандидатов: пробная подгонка");
+                  if (sink.cancelled()) return;
+                  if (!bridge_->rank(error)) {
+                      sink.fail(error);
+                      return;
+                  }
+                  sink.report(100, "Оценка завершена");
+              });
+}
+
+void MainWindow::onEvaluateAllCandidates() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    if (bridge_->sample.candidates_pool.empty()) {
+        setStatus(tr("Откройте базу эталонов — список кандидатов будет отобран "
+                     "по совпадению линий с пиками."));
+        return;
+    }
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
+    startTask(TaskKind::RankAll, tr("Оценка всех кандидатов"),
+              [this](xrdqt::ProgressSink& sink) {
+                  std::string error;
+                  sink.report(10, "Оценка всех кандидатов: пробная подгонка");
+                  if (sink.cancelled()) return;
+                  if (!bridge_->rankAll(error)) {
+                      sink.fail(error);
+                      return;
+                  }
+                  sink.report(100, "Оценка завершена");
+              });
+}
+
+void MainWindow::onAddActivePhase() {
+    QTreeWidgetItem* item = candidate_tree_->currentItem();
+    if (item == nullptr) {
+        setStatus(tr("Выберите кандидата в списке."));
+        return;
+    }
+    onAddPhaseToRefinement(item->text(0));
+}
+
+void MainWindow::onAddPhaseToRefinement(const QString& phase_id) {
+    if (phase_id.isEmpty()) {
+        setStatus(tr("Выберите кандидата в списке."));
+        return;
+    }
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
+    const std::string id = phase_id.toStdString();
+    // Фоновая задача привязывается к образцу и ревизии настроек: результат,
+    // посчитанный для изменившегося состояния, не применяется.
+    const std::string sample_id = bridge_->sample.sample_id;
+    const unsigned long long revision = bridge_->sample.settings_revision;
+    task_phase_id_ = phase_id;
+    startTask(TaskKind::RefinePhase, tr("Уточнение с новой фазой"),
+              [this, id, sample_id, revision](xrdqt::ProgressSink& sink) {
+                  std::string error;
+                  sink.report(5, "Проверка состояния образца");
+                  if (sink.cancelled()) return;
+                  if (!bridge_->isCurrent(sample_id, revision)) {
+                      sink.fail("состояние образца изменилось — результат не применён");
+                      return;
+                  }
+                  sink.report(20, "Совместное уточнение активного набора");
+                  if (sink.cancelled()) return;
+                  // Активный набор уточняется вместе с новой фазой, а
+                  // оставшиеся кандидаты оцениваются заново — с новым Rwp до,
+                  // новым улучшением и новыми совпадениями.
+                  if (!bridge_->addPhaseAndRerank(id, error)) {
+                      sink.fail(error);
+                      return;
+                  }
+                  sink.report(100, "Уточнение и переоценка кандидатов завершены");
+              });
+}
+
+void MainWindow::onExportReport() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Нечего экспортировать."));
+        return;
+    }
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Экспорт отчёта"), QString(), tr("Отчёт (*.json)"));
+    if (path.isEmpty()) return;
+    const QString csv_path = path.endsWith(".json", Qt::CaseInsensitive)
+                                 ? path.left(path.size() - 5) + "_report.csv"
+                                 : path + "_report.csv";
+    std::string error;
+    if (!exportReport(bridge_->sample, path.toStdString(), csv_path.toStdString(),
+                      error)) {
+        QMessageBox::warning(this, tr("Экспорт отчёта"),
+                             QString::fromStdString(error));
+        return;
+    }
+    setStatus(tr("Отчёт записан: %1 и %2").arg(path).arg(csv_path));
+}
+
+void MainWindow::onSaveProject() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Нечего сохранять."));
+        return;
+    }
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Сохранить проект"), QString(), tr("Проект (*.json)"));
+    if (path.isEmpty()) return;
+    std::string error;
+    if (!bridge_->saveProject(path.toStdString(), error)) {
+        QMessageBox::warning(this, tr("Сохранение проекта"),
+                             QString::fromStdString(error));
+        return;
+    }
+    last_project_ = path;
+    setStatus(tr("Проект сохранён: %1").arg(path));
+}
+
+void MainWindow::onLoadProject() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("Загрузить проект"), QString(), tr("Проект (*.json)"));
+    if (path.isEmpty()) return;
+    std::string error;
+    if (!bridge_->loadProject(path.toStdString(), error)) {
+        QMessageBox::warning(this, tr("Загрузка проекта"),
+                             QString::fromStdString(error));
+        return;
+    }
+    last_project_ = path;
+    // Пул кандидатов проекта становится источником кандидатов окна.
+    reference_pool_ = bridge_->sample.candidates_pool;
+    // Настройки из проекта переносятся в окно.
+    const int mode_index = bridge_->sample.radiation.mode == Radiation::Mode::FromHeader ? 0
+                           : bridge_->sample.radiation.mode == Radiation::Mode::Single  ? 1
+                           : bridge_->sample.radiation.mode == Radiation::Mode::Doublet ? 2
+                                                                                        : 3;
+    {
+        // Настройки из проекта переносятся в окно без лишних пересчётов:
+        // сигналы блокируются, пересчёт выполняется ниже явно.
+        const QSignalBlocker blocker_mode(radiation_mode_);
+        const QSignalBlocker blocker_l1(lambda1_);
+        const QSignalBlocker blocker_l2(lambda2_);
+        const QSignalBlocker blocker_ratio(ratio_);
+        const QSignalBlocker blocker_method(background_method_);
+        const QSignalBlocker blocker_degree(background_degree_);
+        const QSignalBlocker blocker_interp(interpolation_);
+        const QSignalBlocker blocker_boundary(boundary_);
+        const QSignalBlocker blocker_subtract(subtract_background_);
+        const QSignalBlocker blocker_weights(weights_scheme_);
+        radiation_mode_->setCurrentIndex(mode_index);
+        lambda1_->setValue(bridge_->sample.radiation.lambda1_A);
+        lambda2_->setValue(bridge_->sample.radiation.lambda2_A);
+        ratio_->setValue(bridge_->sample.radiation.ratio);
+        background_method_->setCurrentText(
+            QString::fromStdString(bridge_->sample.background_method));
+        background_degree_->setValue(bridge_->sample.background_degree);
+        interpolation_->setCurrentText(
+            QString::fromStdString(bridge_->sample.interpolation));
+        boundary_->setCurrentText(QString::fromStdString(bridge_->sample.boundary));
+        subtract_background_->setChecked(bridge_->sample.subtract_background);
+        weights_scheme_->setCurrentIndex(bridge_->sample.weights_scheme ==
+                                                 "poisson_from_sigma"
+                                             ? 1
+                                             : 0);
+    }
+    updateRadiationHint();
+    std::string recompute_error;
+    bridge_->recompute(recompute_error);
+    std::string refine_error;
+    if (!bridge_->sample.active.empty()) {
+        bridge_->refine(refine_error);
+    }
+    refreshAll();
+    setStatus(tr("Проект загружен: %1").arg(path));
+}
+
+// --- Правки -------------------------------------------------------------------
+
+void MainWindow::onAnchorsChanged() {
+    bridge_->sample.background_manual = !bridge_->sample.anchors.empty();
+    bridge_->markStale("изменены опорные точки фона");
+    std::string error;
+    // Фон пересчитывается от исходных интенсивностей, а не от уже
+    // скорректированного сигнала.
+    if (!bridge_->recompute(error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    plot_->refresh(*bridge_);
+    refreshPeakList();
+    setStatus(tr("Опорных точек фона: %1; фон пересчитан от исходного сигнала")
+                  .arg(bridge_->sample.anchors.size()));
+}
+
+void MainWindow::onPeaksChanged() {
+    bridge_->markStale("изменён список пиков");
+    plot_->refresh(*bridge_);
+    refreshPeakList();
+    setStatus(tr("Пиков: %1 (ручных %2)")
+                  .arg(bridge_->sample.peaks.size())
+                  .arg(bridge_->sample.manual_peaks.size()));
+}
+
+void MainWindow::onPeakSelected(int index, double two_theta_deg) {
+    selected_peak_ = index;
+    selected_two_theta_ = two_theta_deg;
+    const std::vector<xrd::Peak> peaks = bridge_->effectivePeaks();
+    if (index >= 0 && index < static_cast<int>(peaks.size())) {
+        updating_fwhm_ = true;
+        fwhm_->setValue(peaks[static_cast<std::size_t>(index)].fwhm_deg);
+        updating_fwhm_ = false;
+        peak_list_->setCurrentRow(index);
+    }
+    showProperties(tr("Пик"),
+                   tr("2θ = %1°\nFWHM = %2° 2θ")
+                       .arg(two_theta_deg, 0, 'f', 4)
+                       .arg(fwhm_->value(), 0, 'f', 4));
+}
+
+void MainWindow::onPeakListRowChanged(int row) {
+    if (row < 0) return;
+    const std::vector<xrd::Peak> peaks = bridge_->effectivePeaks();
+    if (row >= static_cast<int>(peaks.size())) return;
+    onPeakSelected(row, peaks[static_cast<std::size_t>(row)].two_theta_deg);
+    plot_->selectPeak(row);
+}
+
+void MainWindow::onFwhmChanged(double value) {
+    if (updating_fwhm_) return;
+    if (selected_peak_ < 0) {
+        setStatus(tr("Сначала выберите пик в списке пиков."));
+        return;
+    }
+    std::string error;
+    if (!bridge_->setPeakFwhm(selected_peak_, value, error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    setStatus(tr("FWHM пика 2θ = %1°: %2° 2θ")
+                  .arg(selected_two_theta_, 0, 'f', 4)
+                  .arg(value, 0, 'f', 4));
+}
+
+void MainWindow::onRadiationChanged() {
+    applyRadiation();
+    updateRadiationHint();
+    if (!bridge_->sample.loaded) return;
+    bridge_->markStale("изменено излучение");
+    std::string error;
+    // Фон от излучения не зависит, а пики — зависят от длины волны.
+    bridge_->recompute(error);
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    setStatus(tr("Излучение: %1")
+                  .arg(QString::fromStdString(bridge_->sample.radiation.describe())));
+}
+
+void MainWindow::applyRadiation() {
+    switch (radiation_mode_->currentIndex()) {
+        case 0:
+            bridge_->sample.radiation.mode = Radiation::Mode::FromHeader;
+            break;
+        case 1:
+            bridge_->sample.radiation.mode = Radiation::Mode::Single;
+            break;
+        case 2:
+            bridge_->sample.radiation.mode = Radiation::Mode::Doublet;
+            break;
+        default:
+            bridge_->sample.radiation.mode = Radiation::Mode::Custom;
+            break;
+    }
+    bridge_->sample.radiation.lambda1_A = lambda1_->value();
+    bridge_->sample.radiation.lambda2_A = lambda2_->value();
+    bridge_->sample.radiation.ratio = ratio_->value();
+    bridge_->updateSpectrum();
+}
+
+void MainWindow::updateRadiationHint() {
+    radiation_hint_->setText(
+        QString::fromStdString(bridge_->sample.radiation.describe()));
+    radiation_hint_->setToolTip(
+        tr("Единый спектр используется и для пробной оценки кандидатов, "
+           "и для итогового уточнения."));
+}
+
+void MainWindow::onBackgroundChanged() {
+    if (!bridge_->sample.loaded) return;
+    const QString method = background_method_->currentText();
+    bridge_->sample.background_manual = (method == QLatin1String("manual"));
+    bridge_->sample.background_method = method.toStdString();
+    bridge_->sample.background_degree = background_degree_->value();
+    bridge_->sample.interpolation = interpolation_->currentText().toStdString();
+    bridge_->sample.boundary = boundary_->currentText().toStdString();
+    bridge_->markStale("изменены настройки фона");
+    std::string error;
+    if (!bridge_->recompute(error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    setStatus(tr("Фон пересчитан от исходного сигнала: метод %1, степень %2")
+                  .arg(method)
+                  .arg(background_degree_->value()));
+}
+
+void MainWindow::onComputeBackground() {
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    bridge_->markStale("пересчитан фон");
+    std::string error;
+    if (!bridge_->recompute(error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    setStatus(tr("Фон определён от исходных интенсивностей; прежние результаты "
+                 "подгонки помечены устаревшими."));
+}
+
+void MainWindow::onSubtractBackgroundChanged(bool checked) {
+    bridge_->sample.subtract_background = checked;
+    bridge_->markStale(checked ? "фон вычтен из сигнала"
+                                : "фон возвращён в сигнал");
+    std::string error;
+    // Фон не пересчитывается от скорректированного сигнала: меняется только
+    // рабочий сигнал, сам фон остаётся прежним.
+    if (!bridge_->computeBackground(error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    bridge_->detectPeaks(error);
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    setStatus(checked ? tr("Фон вычтен: рабочий сигнал — исходный минус фон.")
+                      : tr("Фон возвращён в сигнал: рабочий сигнал — исходный."));
+}
+
+void MainWindow::onWeightsChanged() {
+    bridge_->sample.weights_scheme = (weights_scheme_->currentIndex() == 1)
+                                         ? "poisson_from_sigma"
+                                         : "unit";
+    bridge_->markStale("изменена схема весов");
+    updateStaleHint();
+    setStatus(tr("Схема весов: %1; настройка применена к пробной подгонке "
+                 "и к уточнению одинаково")
+                  .arg(weights_scheme_->currentText()));
+}
+
+void MainWindow::onMaskChanged() {
+    bridge_->setMaskRange(mask_enabled_->isChecked(), mask_from_->value(),
+                          mask_to_->value());
+    bridge_->markStale("изменена маска точек");
+    std::string error;
+    bridge_->recompute(error);
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+    updateStaleHint();
+    setStatus(tr("Маска 2θ: %1–%2°; точки вне диапазона исключены из подгонки "
+                 "и из поиска пиков")
+                  .arg(mask_from_->value(), 0, 'f', 3)
+                  .arg(mask_to_->value(), 0, 'f', 3));
+}
+
+void MainWindow::onToggleAnchors(bool checked) {
+    plot_->setEditMode(checked ? EditMode::Anchors : EditMode::None);
+    if (checked) edit_peaks_->setChecked(false);
+    setStatus(checked ? tr("Левый щелчок — добавить опорную точку, "
+                           "перетаскивание — сдвинуть, правая кнопка — удалить.")
+                      : tr("Режим правки фона выключен."));
+}
+
+void MainWindow::onTogglePeaks(bool checked) {
+    plot_->setEditMode(checked ? EditMode::Peaks : EditMode::None);
+    if (checked) edit_anchors_->setChecked(false);
+    setStatus(checked ? tr("Левый щелчок — добавить пик, перетаскивание — сдвинуть, "
+                           "правая кнопка — удалить.")
+                      : tr("Режим правки пиков выключен."));
+}
+
+void MainWindow::onResetAnchors() {
+    bridge_->sample.anchors.clear();
+    bridge_->sample.background_manual = false;
+    bridge_->markStale("сброшены опорные точки фона");
+    std::string error;
+    bridge_->recompute(error);
+    refreshPeakList();
+    plot_->refresh(*bridge_);
+}
+
+void MainWindow::onResetManualPeaks() {
+    bridge_->sample.manual_peaks.clear();
+    bridge_->markStale("сброшены ручные пики");
+    plot_->refresh(*bridge_);
+    refreshPeakList();
+}
+
+void MainWindow::onCandidateActivated(QTreeWidgetItem* item, int column) {
+    Q_UNUSED(column)
+    if (item == nullptr) return;
+    const std::string id = item->text(0).toStdString();
+    // Кандидат, ещё не оцененный, оценивается отдельно — в фоне.
+    bool evaluated = false;
+    for (const xrd::CandidateEvaluation& evaluation : bridge_->sample.candidates) {
+        if (evaluation.phase_id == id) evaluated = true;
+    }
+    if (!evaluated && !bridge_->sample.candidates_pool.empty()) {
+        if (busy_ || runner_->busy()) {
+            setStatus(tr("Дождитесь окончания фоновой задачи."));
+            return;
+        }
+        task_phase_id_ = item->text(0);
+        startTask(TaskKind::RankOne, tr("Оценка кандидата %1").arg(task_phase_id_),
+                  [this, id](xrdqt::ProgressSink& sink) {
+                      std::string error;
+                      sink.report(10, "Пробная подгонка кандидата " +
+                                           QString::fromStdString(id).toStdString());
+                      if (sink.cancelled()) return;
+                      if (!bridge_->rankOne(id, error)) {
+                          sink.fail(error);
+                          return;
+                      }
+                      sink.report(100, "Оценка завершена");
+                  });
+        return;
+    }
+    showProperties(tr("Кандидат"), candidateDetails(id));
+}
+
+void MainWindow::onPhaseActivated(QTreeWidgetItem* item, int column) {
+    Q_UNUSED(column)
+    if (item == nullptr) return;
+    // Свойства активной фазы: ячейка, объём, определимость, вклад, доля.
+    showProperties(tr("Активная фаза"), phaseDetails(item->text(0).toStdString()));
+}
+
+void MainWindow::refreshAll() {
+    plot_->refresh(*bridge_);
+    refreshPhaseList();
+    refreshCandidateList();
+    refreshPeakList();
+    updateStaleHint();
+}
+
+void MainWindow::refreshPhaseList() {
+    // Свойства активных фаз считает ядро (тот же расчёт, что и в отчёте):
+    // ячейка, объём, численная определимость, вклад в профиль и доля.
+    bridge_->sample.properties = bridge_->phaseProperties();
+    phases_panel_->setPhases(bridge_->sample.properties);
+    // Кандидаты, которые можно добавить в уточнение следующим шагом.
+    std::vector<std::string> candidates;
+    for (const PhaseModel& model : bridge_->sample.candidates_pool) {
+        bool active = false;
+        for (const PhaseModel& item : bridge_->sample.active) {
+            if (item.phase.phase_id == model.phase.phase_id) active = true;
+        }
+        if (!active) candidates.push_back(model.phase.phase_id);
+    }
+    phases_panel_->setCandidates(candidates);
+}
+
+void MainWindow::refreshCandidateList() {
+    candidate_tree_->clear();
+    for (std::size_t i = 0; i < bridge_->sample.candidates.size(); ++i) {
+        const xrd::CandidateEvaluation& evaluation = bridge_->sample.candidates[i];
+        QTreeWidgetItem* item = new QTreeWidgetItem(candidate_tree_);
+        item->setText(0, QString::fromStdString(evaluation.phase_id));
+        item->setText(1, number(evaluation.delta_rwp_percent_points, 2));
+        item->setText(2, decisionLabel(QString::fromStdString(evaluation.decision)));
+        item->setText(3, QString::number(evaluation.n_matched));
+        const int unmatched = (i < bridge_->sample.diagnostics.size())
+                                  ? bridge_->sample.diagnostics[i].n_unmatched_obs
+                                  : 0;
+        item->setText(4, QString::number(unmatched));
+        item->setToolTip(0, QString::fromStdString(evaluation.decision_reason));
+        item->setToolTip(1, tr("Rwp до: %1, после: %2")
+                              .arg(number(evaluation.rwp_before, 5))
+                              .arg(number(evaluation.rwp_after, 5)));
+        item->setToolTip(3, tr("Совпадений с пиками: %1, уникальных: %2, "
+                               "новых объяснённых: %3")
+                              .arg(evaluation.n_matched)
+                              .arg(evaluation.n_exclusive)
+                              .arg(evaluation.n_newly_explained));
+    }
+    // Не оценённые кандидаты пула показываем ниже — с пометкой.
+    for (std::size_t i = 0; i < bridge_->sample.candidates_pool.size(); ++i) {
+        const PhaseModel& model = bridge_->sample.candidates_pool[i];
+        bool evaluated = false;
+        for (const xrd::CandidateEvaluation& evaluation : bridge_->sample.candidates) {
+            if (evaluation.phase_id == model.phase.phase_id) evaluated = true;
+        }
+        if (evaluated) continue;
+        QTreeWidgetItem* item = new QTreeWidgetItem(candidate_tree_);
+        item->setText(0, QString::fromStdString(model.phase.phase_id));
+        item->setText(1, tr("не оценён"));
+        item->setText(2, tr("кандидат"));
+        item->setToolTip(0, tr("Двойной щелчок — оценить этого кандидата "
+                               "по пробной подгонке."));
+    }
+}
+
+void MainWindow::refreshPeakList() {
+    const bool blocked = peak_list_->blockSignals(true);
+    peak_list_->clear();
+    const std::vector<xrd::Peak> peaks = bridge_->effectivePeaks();
+    for (std::size_t i = 0; i < peaks.size(); ++i) {
+        const xrd::Peak& peak = peaks[i];
+        const QString text = tr("2θ = %1° · I = %2 · FWHM = %3°")
+                                 .arg(number(peak.two_theta_deg, 3))
+                                 .arg(number(peak.intensity, 0))
+                                 .arg(number(peak.fwhm_deg, 3));
+        peak_list_->addItem(text);
+    }
+    if (selected_peak_ >= 0 && selected_peak_ < static_cast<int>(peaks.size())) {
+        peak_list_->setCurrentRow(selected_peak_);
+    }
+    peak_list_->blockSignals(blocked);
+}
+
+void MainWindow::updateStaleHint() {
+    QStringList parts;
+    if (bridge_->sample.refinement_stale) parts << tr("уточнение устарело");
+    if (bridge_->sample.candidates_stale) parts << tr("оценка кандидатов устарела");
+    if (parts.isEmpty()) {
+        stale_label_->setText(QString());
+        return;
+    }
+    stale_label_->setText(parts.join(QStringLiteral("; ")) + tr(" — пересчитайте"));
+    QStringList reasons;
+    for (const std::string& reason : bridge_->sample.stale_reasons) {
+        reasons << QString::fromStdString(reason);
+    }
+    stale_label_->setToolTip(reasons.join(QStringLiteral("; ")));
+}
+
+void MainWindow::showProperties(const QString& title, const QString& text) {
+    properties_->setPlainText(title + QLatin1String("\n\n") + text);
+}
+
+void MainWindow::setStatus(const QString& text) {
+    statusBar()->showMessage(text);
+}
+
+// --- Подробности ---------------------------------------------------------------
+
+QString MainWindow::candidateDetails(const std::string& phase_id) const {
+    for (std::size_t i = 0; i < bridge_->sample.candidates.size(); ++i) {
+        const xrd::CandidateEvaluation& evaluation = bridge_->sample.candidates[i];
+        if (evaluation.phase_id != phase_id) continue;
+        const PhaseDiagnostics* diag =
+            (i < bridge_->sample.diagnostics.size())
+                ? &bridge_->sample.diagnostics[i]
+                : nullptr;
+        QString text = tr("Фаза: %1\nРешение: %2\nRwp до: %3, после: %4\n"
+                          "Улучшение: %5 п.п.\nСовпадений с пиками: %6 "
+                          "(уникальных %7), новых объяснённых пиков: %8")
+                          .arg(QString::fromStdString(evaluation.phase_id))
+                          .arg(decisionLabel(QString::fromStdString(evaluation.decision)))
+                          .arg(number(evaluation.rwp_before, 5))
+                          .arg(number(evaluation.rwp_after, 5))
+                          .arg(number(evaluation.delta_rwp_percent_points, 2))
+                          .arg(evaluation.n_matched)
+                          .arg(evaluation.n_exclusive)
+                          .arg(evaluation.n_newly_explained);
+        if (diag != nullptr) {
+            if (!diag->matched_lines.empty()) {
+                QStringList labels;
+                for (const std::string& label : diag->matched_lines) {
+                    labels << QString::fromStdString(label);
+                }
+                text += tr("\nДиагностические линии: %1")
+                            .arg(labels.join(QStringLiteral(", ")));
+            }
+            if (!diag->unmatched_obs_two_theta.empty()) {
+                text += tr("\nНеобъяснённые пики (%1): %2°")
+                            .arg(diag->n_unmatched_obs)
+                            .arg(numberList(diag->unmatched_obs_two_theta, 3));
+            }
+            if (!diag->unmatched_ref_two_theta.empty()) {
+                text += tr("\nСильные эталонные линии без пика (%1): %2°")
+                            .arg(diag->n_unmatched_ref)
+                            .arg(numberList(diag->unmatched_ref_two_theta, 3));
+            }
+            if (diag->quantifiable >= 0.0) {
+                text += tr("\nЧисловая определимость: подтверждено %1 сильных линий "
+                           "из %2")
+                            .arg(diag->n_matched)
+                            .arg(QString::number(diag->quantifiable * 100.0, 'f', 0) +
+                                 QStringLiteral(" %"));
+            }
+        }
+        text += tr("\n\nПричина решения: %1")
+                    .arg(QString::fromStdString(evaluation.decision_reason));
+        return text;
+    }
+    return tr("Кандидат %1 не оценён.").arg(QString::fromStdString(phase_id));
+}
+
+QString MainWindow::phaseDetails(const std::string& phase_id) const {
+    for (const PhaseModel& model : bridge_->sample.active) {
+        if (model.phase.phase_id != phase_id) continue;
+        xrd::Cell cell = model.phase.cell;
+        for (const xrd::PhaseFit& fit : bridge_->sample.refinement.phases) {
+            if (fit.phase_id == phase_id) {
+                cell = fit.cell;
+                break;
+            }
+        }
+        const double volume = bridge_->phaseCellVolume(model);
+        bool known = false;
+        const double contribution = bridge_->phaseContribution(phase_id, known);
+        const xrd::PhaseQuantity* quantity = nullptr;
+        for (const xrd::PhaseQuantity& item : bridge_->sample.quantification.phases) {
+            if (item.phase_id == phase_id) quantity = &item;
+        }
+        QString text = tr("Фаза: %1\nЯчейка (%2): a = %3 Å, b = %4 Å, c = %5 Å, "
+                          "α = %6°, β = %7°, γ = %8°\nОбъём ячейки: %9 Å³")
+                          .arg(QString::fromStdString(model.phase.phase_id))
+                          .arg(QString::fromStdString(
+                              xrd::crystalSystemName(model.phase.system)))
+                          .arg(number(cell.a, 4))
+                          .arg(number(cell.b, 4))
+                          .arg(number(cell.c, 4))
+                          .arg(number(cell.alpha, 2))
+                          .arg(number(cell.beta, 2))
+                          .arg(number(cell.gamma, 2))
+                          .arg(volume > 0.0 ? number(volume, 1) : tr("неизвестен"));
+        if (quantity != nullptr && quantity->has_w) {
+            text += tr("\nМассовая доля: %1 % (метод %2, S = %3, I/Ic = %4%5)")
+                        .arg(number(quantity->w_percent, 2))
+                        .arg(QString::fromStdString(
+                            bridge_->sample.quantification.mode))
+                        .arg(QString::number(quantity->scale, 'g', 6))
+                        .arg(quantity->has_rir
+                                 ? QString::number(quantity->rir, 'f', 2)
+                                 : tr("—"))
+                        .arg(quantity->rir_source.empty()
+                                 ? QString()
+                                 : tr(", источник: %1")
+                                       .arg(QString::fromStdString(quantity->rir_source)));
+            text += tr("\nЧисловая определимость: доля определена");
+        } else {
+            text += tr("\nЧисловая определимость: доля недоступна — %1")
+                        .arg(quantity != nullptr && !quantity->reason.empty()
+                                ? QString::fromStdString(quantity->reason)
+                                : tr("количественный анализ не выполнялся"));
+        }
+        text += tr("\nВклад в профиль: %1")
+                    .arg(known ? tr("%1 %").arg(number(contribution, 1))
+                               : tr("не определён (уточнение не выполнялось)"));
+        return text;
+    }
+    return tr("Фаза %1 не найдена в активном наборе.")
+        .arg(QString::fromStdString(phase_id));
+}
+
+xrd::Profile MainWindow::currentProfile() const {
+    // Панели шумоподавления и теоретической дифрактограммы работают с
+    // профилем образца: тот же сигнал, что и в расчётах ядра.
+    xrd::Profile profile;
+    profile.sample_id = bridge_->sample.sample_id;
+    profile.source_path = bridge_->sample.path;
+    profile.source_kind = "text";
+    profile.two_theta_deg = bridge_->sample.x;
+    profile.intensity =
+        bridge_->sample.raw.empty() ? bridge_->sample.y : bridge_->sample.raw;
+    profile.sigma = bridge_->sample.sigma;
+    profile.has_sigma = bridge_->sample.has_sigma;
+    profile.sigma_reason = bridge_->sample.sigma_reason;
+    profile.spectrum = bridge_->sample.spectrum;
+    return profile;
+}
+
+QString MainWindow::databasePath() const {
+    return QString();
+}
+
+QString MainWindow::phaseModelPath() const {
+    return QString();
+}
+
+// --- Импорт файлов -------------------------------------------------------------
+
+void MainWindow::importPaths(const std::vector<std::string>& paths, bool recursive) {
+    if (paths.empty()) return;
+    // Путь текущего образца: по нему видно, загрузился ли новый профиль.
+    const std::string previous_profile = bridge_->sample.path;
+    const ImportSummary summary = importer_->importPaths(paths, recursive);
+    showImportSummary(summary);
+    // Эталоны (CIF) переносятся в пул кандидатов.
+    applyImportedReferences();
+    refreshFileList();
+    if (bridge_->sample.loaded && bridge_->sample.path != previous_profile) {
+        // Мост хранит один образец: в нём остался последний принятый
+        // профиль — окно показывает именно его.
+        syncUiWithSample();
+    } else {
+        refreshAll();
+    }
+}
+
+void MainWindow::showImportSummary(const ImportSummary& summary) {
+    if (summary.results.empty()) return;
+    QString text;
+    for (const ImportResult& result : summary.results) {
+        const QString kind = (result.kind == ImportKind::Reference) ? tr("эталон")
+                                                                   : tr("измерение");
+        QString state;
+        if (result.duplicate) {
+            state = tr("дубликат");
+        } else if (result.ok) {
+            state = tr("принято");
+        } else {
+            state = tr("ошибка");
+        }
+        if (!text.isEmpty()) text += "\n";
+        text += tr("%1 — %2 (%3): %4")
+                    .arg(QString::fromStdString(result.path))
+                    .arg(state)
+                    .arg(kind)
+                    .arg(QString::fromStdString(result.message));
+    }
+    const QString total = tr("Итого: измерений %1, эталонов %2, ошибок %3, дубликатов %4")
+                              .arg(summary.measurements)
+                              .arg(summary.references)
+                              .arg(summary.errors)
+                              .arg(summary.duplicates);
+    setStatus(total);
+    // Подробный отчёт по каждому файлу показывается, когда файлов было
+    // несколько или хотя бы один не принят (ошибка либо дубликат).
+    if (summary.results.size() > 1 || summary.errors > 0 || summary.duplicates > 0) {
+        QMessageBox::information(this, tr("Импорт файлов"), text + "\n\n" + total);
+    }
+}
+
+void MainWindow::applyImportedReferences() {
+    // Библиотека эталонов дополняет пул кандидатов: фаза с тем же
+    // идентификатором заменяется, новая — добавляется.
+    for (const PhaseModel& model : importer_->referenceLibrary()) {
+        bool replaced = false;
+        for (PhaseModel& existing : reference_pool_) {
+            if (existing.phase.phase_id == model.phase.phase_id) {
+                existing = model;
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) reference_pool_.push_back(model);
+    }
+    // Пул переносится в мост и после загрузки нового профиля: загрузка
+    // профиля сбрасывает состояние образца, а кандидаты — это база, а не
+    // часть образца.
+    applyReferencePool();
+}
+
+void MainWindow::applyReferencePool() {
+    // Пул изменился — прежние результаты помечаются устаревшими.
+    bool same = bridge_->sample.candidates_pool.size() == reference_pool_.size();
+    if (same) {
+        for (std::size_t i = 0; i < reference_pool_.size(); ++i) {
+            if (bridge_->sample.candidates_pool[i].phase.phase_id !=
+                reference_pool_[i].phase.phase_id) {
+                same = false;
+                break;
+            }
+        }
+    }
+    bridge_->sample.candidates_pool = reference_pool_;
+    // Отобранные кандидаты пересчитываются под текущие пики образца.
+    bridge_->sample.preselected = Bridge::preselectCandidates(
+        bridge_->sample.candidates_pool, bridge_->sample, 0.06, 8);
+    if (!same) bridge_->markStale("обновлён пул кандидатов");
+    refreshCandidateList();
+    updateStaleHint();
+}
+
+// --- Фоновые задачи -----------------------------------------------------------
+
+void MainWindow::startTask(TaskKind kind, const QString& title,
+                           std::function<void(ProgressSink&)> job) {
+    if (runner_->busy()) {
+        setStatus(tr("Дождитесь окончания текущей задачи."));
+        return;
+    }
+    task_kind_ = kind;
+    setBusy(true);
+    progress_->setValue(0);
+    progress_->setVisible(true);
+    setStatus(tr("%1 — выполняется в фоне…").arg(title));
+    runner_->start(std::move(job));
+}
+
+void MainWindow::setBusy(bool busy) {
+    busy_ = busy;
+    // Пока идёт задача, мостом владеет её поток: изменять образец, фон и
+    // набор фаз нельзя.
+    for (QWidget* widget : locked_widgets_) {
+        if (widget != nullptr) widget->setEnabled(!busy);
+    }
+    for (QAction* action : locked_actions_) {
+        if (action != nullptr) action->setEnabled(!busy);
+    }
+    cancel_button_->setEnabled(busy);
+    // Правка мышью по графику тоже меняет образец — на время задачи она
+    // выключается, а после задачи восстанавливается.
+    if (busy) {
+        anchors_before_busy_ = edit_anchors_->isChecked();
+        peaks_before_busy_ = edit_peaks_->isChecked();
+        const QSignalBlocker blocker_anchors(edit_anchors_);
+        const QSignalBlocker blocker_peaks(edit_peaks_);
+        edit_anchors_->setChecked(false);
+        edit_peaks_->setChecked(false);
+        plot_->setEditMode(EditMode::None);
+    } else {
+        const QSignalBlocker blocker_anchors(edit_anchors_);
+        const QSignalBlocker blocker_peaks(edit_peaks_);
+        edit_anchors_->setChecked(anchors_before_busy_);
+        edit_peaks_->setChecked(peaks_before_busy_);
+        if (anchors_before_busy_) {
+            plot_->setEditMode(EditMode::Anchors);
+        } else if (peaks_before_busy_) {
+            plot_->setEditMode(EditMode::Peaks);
+        } else {
+            plot_->setEditMode(EditMode::None);
+        }
+    }
+}
+
+// --- Показ состояния образца ---------------------------------------------------
+
+void MainWindow::syncUiWithSample() {
+    if (!bridge_->sample.loaded) return;
+    const QString path = QString::fromStdString(bridge_->sample.path);
+    sample_label_->setText(tr("Образец: %1\nточек: %2, 2θ: %3–%4°")
+                               .arg(QFileInfo(path).fileName())
+                               .arg(bridge_->sample.x.size())
+                               .arg(bridge_->sample.x.empty()
+                                        ? 0.0
+                                        : bridge_->sample.x.front())
+                               .arg(bridge_->sample.x.empty()
+                                        ? 0.0
+                                        : bridge_->sample.x.back()));
+    // Режим излучения — из заголовка, если длина волны там есть.
+    const int mode_index = bridge_->sample.radiation.has_header_lambda ? 0 : 1;
+    {
+        const QSignalBlocker blocker(radiation_mode_);
+        radiation_mode_->setCurrentIndex(mode_index);
+    }
+    lambda1_->setValue(bridge_->sample.radiation.has_header_lambda
+                            ? bridge_->sample.radiation.header_lambda_A
+                            : bridge_->sample.radiation.lambda1_A);
+    // Маска нового образца пуста: элементы окна приводятся в соответствие
+    // с состоянием.
+    {
+        const QSignalBlocker blocker(mask_enabled_);
+        mask_enabled_->setChecked(false);
+    }
+    syncControlsFromSample();
+    applyRadiation();
+    updateRadiationHint();
+    // Панели подготовки (шумоподавление, теоретическая дифрактограмма)
+    // получают профиль образца.
+    denoise_panel_->setProfile(currentProfile());
+    theory_panel_->setProfile(currentProfile());
+    refreshAll();
+}
+
+void MainWindow::syncControlsFromSample() {
+    // Настройки фона и весов показываются из состояния образца: элементы
+    // окна не должны расходиться с тем, что считает ядро.
+    const QSignalBlocker blocker_method(background_method_);
+    const QSignalBlocker blocker_degree(background_degree_);
+    const QSignalBlocker blocker_interp(interpolation_);
+    const QSignalBlocker blocker_boundary(boundary_);
+    const QSignalBlocker blocker_subtract(subtract_background_);
+    const QSignalBlocker blocker_weights(weights_scheme_);
+    background_method_->setCurrentText(
+        QString::fromStdString(bridge_->sample.background_method));
+    background_degree_->setValue(bridge_->sample.background_degree);
+    interpolation_->setCurrentText(QString::fromStdString(bridge_->sample.interpolation));
+    boundary_->setCurrentText(QString::fromStdString(bridge_->sample.boundary));
+    subtract_background_->setChecked(bridge_->sample.subtract_background);
+    weights_scheme_->setCurrentIndex(bridge_->sample.weights_scheme ==
+                                             "poisson_from_sigma"
+                                         ? 1
+                                         : 0);
+}
+
+void MainWindow::refreshFileList() {
+    file_list_->clear();
+    for (const std::string& path : importer_->measurementQueue()) {
+        file_list_->addItem(QString::fromStdString(path));
+    }
+    file_list_->setToolTip(tr("Принято профилей: %1. Мост хранит один образец, "
+                               "поэтому в расчёте участвует последний загруженный.")
+                               .arg(importer_->measurementQueue().size()));
+}
+
+// --- Перетаскивание файлов ----------------------------------------------------
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
+    if (!event->mimeData()->hasUrls()) return;
+    // Окно принимает и профиль, и структуру, и каталог с файлами:
+    // список поддерживаемых форматов ведёт модуль импорта.
+    const QList<QUrl> urls = event->mimeData()->urls();
+    for (int i = 0; i < urls.size(); ++i) {
+        const QString local = urls.at(i).toLocalFile();
+        if (local.isEmpty()) continue;
+        xrdqt::ImportKind kind = xrdqt::ImportKind::Measurement;
+        const QFileInfo info(local);
+        if (info.isDir() || xrdqt::Importer::classify(local.toStdString(), kind)) {
+            event->acceptProposedAction();
+            return;
+        }
+    }
+}
+
+void MainWindow::dropEvent(QDropEvent* event) {
+    const QList<QUrl> urls = event->mimeData()->urls();
+    // Обрабатываются все перетащенные элементы, а не только первый.
+    std::vector<std::string> paths;
+    for (const QUrl& url : urls) {
+        const QString local = url.toLocalFile();
+        if (!local.isEmpty()) paths.push_back(local.toStdString());
+    }
+    if (paths.empty()) return;
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи — сейчас образец "
+                     "менять нельзя."));
+        return;
+    }
+    event->acceptProposedAction();
+    // Каталоги раскрываются рекурсивно: внутри могут быть и профили,
+    // и структуры.
+    importPaths(paths, true);
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    if (runner_->busy()) {
+        // Закрытие не отменяет вычисление молча: задача прерывается, а
+        // окно ждёт её выхода (деструктор исполнителя дожидается потока).
+        runner_->cancel();
+        setStatus(tr("Задача прерывается…"));
+    }
+    QMainWindow::closeEvent(event);
+}
+
+}  // namespace xrdqt

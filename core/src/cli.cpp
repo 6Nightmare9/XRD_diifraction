@@ -1,0 +1,1601 @@
+/**
+ * @file cli.cpp
+ * @brief Команды командной строки вычислительного ядра XRD.
+ *
+ * Каждая команда читает входной файл, выполняет одно вычисление и
+ * выводит результат в JSON (схема xrdtoolkit/2) и, при желании, в CSV.
+ * Форматы вывода заданы документом docs/CONTRACTS_RU.md и совпадают
+ * с тем, что читает настольное окно.
+ *
+ * Реализация опирается только на стандартную библиотеку C++17.
+ */
+
+#include "xrd/args.hpp"
+#include "xrd/cli.hpp"
+
+#include "xrd/absorption.hpp"
+#include "xrd/background.hpp"
+#include "xrd/cif.hpp"
+#include "xrd/crystal.hpp"
+#include "xrd/csv.hpp"
+#include "xrd/reference.hpp"
+#include "xrd/spectrum.hpp"
+
+#ifdef XRD_WITH_ENGINE
+#include "xrd/engine.hpp"
+#endif  // XRD_WITH_ENGINE
+#include "xrd/json.hpp"
+#include "xrd/metrics.hpp"
+#include "xrd/model_io.hpp"
+#include "xrd/peaks.hpp"
+#include "xrd/profile.hpp"
+#include "xrd/quantify.hpp"
+#include "xrd/version.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace {
+
+/// Разобранные аргументы командной строки.
+struct Options {
+  std::map<std::string, std::string> values;  ///< именованные параметры
+  std::vector<std::string> positional;         ///< позиционные параметры
+};
+
+/// Печатает справку по командам ядра.
+void printCliUsage() {
+  std::cout <<
+      "xrd-core " XRDCORE_VERSION_STR " — вычислительное ядро XRD\n\n"
+      "Использование: xrd-core <команда> [опции]\n\n"
+      "Команды:\n"
+      "  profile     прочитать профиль (.mdi или текст) и вывести его в JSON\n"
+      "  background  рассчитать фон профиля\n"
+      "  peaks       найти пики над фоном\n"
+      "  metrics     посчитать Rp, Rwp и статистику по двум профилям\n"
+      "  cif         эталонная фаза по файлу CIF (структура → линии)\n"
+      "  refine      полнопрофильное уточнение по набору эталонов\n"
+      "  rank        оценка кандидатов по пробной подгонке\n"
+      "  help        эта справка\n\n"
+      "Общие опции:\n"
+      "  --out ФАЙЛ     записать JSON в файл (иначе — в stdout)\n"
+      "  --csv ФАЙЛ     дополнительно записать результат в CSV\n";
+}
+
+/// Печатает справку по одной команде.
+void printCommandUsage(const std::string& command) {
+  if (command == "profile") {
+    std::cout <<
+        "xrd-core profile --input ФАЙЛ [--out ФАЙЛ] [--csv ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ   исходный профиль: .mdi (STOE) или текст\n"
+        "  --sample-id ID идентификатор образца\n"
+        "  --wavelength A длина волны, Å (перекрывает заголовок файла)\n"
+        "  --doublet       включить пресет дублета Kα1/Kα2\n"
+        "  --ratio R       отношение I(Kα2)/I(Kα1) для дублета\n";
+  } else if (command == "background") {
+    std::cout <<
+        "xrd-core background --input ФАЙЛ [--method M] [--out ФАЙЛ] [--csv ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ        исходный профиль\n"
+        "  --method M          polynomial | snip | manual\n"
+        "  --degree N          степень полинома (по умолчанию 8)\n"
+        "  --iterations N      итерации исключения пиков (12)\n"
+        "  --exclude-sigma X   порог отбрасывания точек, в σ (1.5)\n"
+        "  --snip-iterations N итерации SNIP (25)\n"
+        "  --snip-window X     окно SNIP, ° 2θ (1.0)\n"
+        "  --anchors СПИСОК   ручные опоры: 12.4:95,30.1:120\n"
+        "  --interpolation K   linear | pchip | cubic (pchip)\n"
+        "  --boundary B        clamp | extrapolate (clamp)\n";
+  } else if (command == "peaks") {
+    std::cout <<
+        "xrd-core peaks --input ФАЙЛ [--out ФАЙЛ] [--csv ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ            исходный профиль\n"
+        "  --background-method M   метод фона под пиками (polynomial)\n"
+        "  --background-degree N   степень полинома фона (8)\n"
+        "  --threshold-mode M      fraction | absolute (fraction)\n"
+        "  --min-height X          порог высоты (0.02 от максимума)\n"
+        "  --min-prominence X      порог значимости (0.02)\n"
+        "  --min-distance X        минимальное расстояние между пиками, ° (0.3)\n"
+        "  --smooth-window N       окно сглаживания, точек (11)\n"
+        "  --smooth-poly N         порядок полинома сглаживания (3)\n"
+        "  --wavelength A          длина волны, Å (из заголовка файла)\n";
+  } else if (command == "cif") {
+    std::cout <<
+        "xrd-core cif --input ФАЙЛ [--out ФАЙЛ] [--csv ФАЙЛ] [--phases-out ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ      файл CIF со структурой\n"
+        "  --wavelength A    длина волны, Å (1.5406)\n"
+        "  --d-min X         минимальное межплоскостное расстояние, Å (1.0)\n"
+        "  --max-index N     максимальный индекс отражения по каждой оси (24)\n"
+        "  --phase-id ID     идентификатор фазы (иначе — из _cod_database_code)\n"
+        "  --phases-out ФАЙЛ дополнительно записать JSON со списком фаз\n"
+        "                     (формат для команд refine и rank)\n";
+  } else if (command == "refine") {
+    std::cout <<
+        "xrd-core refine --input ФАЙЛ --phases ФАЙЛ [--out ФАЙЛ] [--csv ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ        наблюдаемый профиль\n"
+        "  --phases ФАЙЛ       JSON со списком фаз (контракт §4)\n"
+        "  --method M          le_bail | pawley\n"
+        "  --weights W         unit | poisson_from_sigma | poisson_from_counts\n"
+        "  --fwhm X            начальная ширина пиков, ° 2θ\n"
+        "  --mixing X          доля гауссовой составляющей псевдо-Войга\n"
+        "  --refine-cell       уточнять параметры ячейки\n"
+        "  --refine-zero       уточнять сдвиг нуля\n"
+        "  --max-iter N        максимум итераций\n";
+  } else if (command == "rank") {
+    std::cout <<
+        "xrd-core rank --input ФАЙЛ --candidates ФАЙЛ [--active ФАЙЛ] [--out ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ        наблюдаемый профиль\n"
+        "  --candidates ФАЙЛ   JSON со списком кандидатов\n"
+        "  --active ФАЙЛ       JSON с уже подтверждёнными фазами\n"
+        "  --min-delta-rwp X   минимальное улучшение Rwp, п.п. (1.0)\n"
+        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n";
+  } else if (command == "metrics") {
+    std::cout <<
+        "xrd-core metrics --observed ФАЙЛ --calculated ФАЙЛ [--sigma ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --observed ФАЙЛ   наблюдаемый профиль (2θ, интенсивность)\n"
+        "  --calculated ФАЙЛ расчётный профиль\n"
+        "  --sigma ФАЙЛ      неопределённости интенсивностей (необязательно)\n"
+        "  --params N        число независимых параметров модели\n"
+        "  --weights W       схема весов: auto | unit | poisson_from_sigma (auto)\n"
+        "  --angle-tolerance X  допуск расхождения углов, ° 2θ (1e-06)\n";
+  }
+}
+
+/// Разбирает аргументы вида --ключ значение и --флаг.
+Options parseOptions(int argc, char** argv, int from) {
+  Options opts;
+  for (int i = from; i < argc; ++i) {
+    std::string arg = argv[i];
+    if (arg.size() > 2 && arg.compare(0, 2, "--") == 0) {
+      std::string key = arg.substr(2);
+      std::size_t eq = key.find('=');
+      if (eq != std::string::npos) {
+        opts.values[key] = key.substr(eq + 1);
+        continue;
+      }
+      if (i + 1 < argc && std::string(argv[i + 1]).compare(0, 2, "--") != 0) {
+        opts.values[key] = argv[i + 1];
+        ++i;
+      } else {
+        opts.values[key] = "1";
+      }
+      continue;
+    }
+    opts.positional.push_back(arg);
+  }
+  return opts;
+}
+
+/// Есть ли параметр с указанным именем.
+bool has(const Options& opts, const std::string& key) {
+  return opts.values.find(key) != opts.values.end();
+}
+
+/// Строковое значение параметра или значение по умолчанию.
+std::string optString(const Options& opts, const std::string& key,
+                       const std::string& def) {
+  std::map<std::string, std::string>::const_iterator it = opts.values.find(key);
+  return it == opts.values.end() ? def : it->second;
+}
+
+/// Целое значение параметра; при ошибке возвращает значение по умолчанию.
+int optInt(const Options& opts, const std::string& key, int def) {
+  std::map<std::string, std::string>::const_iterator it = opts.values.find(key);
+  if (it == opts.values.end()) return def;
+  try {
+    return std::stoi(it->second);
+  } catch (...) {
+    return def;
+  }
+}
+
+/// Вещественное значение параметра; при ошибке возвращает значение по умолчанию.
+double optDouble(const Options& opts, const std::string& key, double def) {
+  std::map<std::string, std::string>::const_iterator it = opts.values.find(key);
+  if (it == opts.values.end()) return def;
+  try {
+    return std::stod(it->second);
+  } catch (...) {
+    return def;
+  }
+}
+
+/// Записывает текст в файл; при ошибке возвращает false.
+bool writeWholeFile(const std::string& path, const std::string& text) {
+  std::ofstream out(xrd::existingPath(path), std::ios::binary);
+  if (!out) return false;
+  out << text;
+  return static_cast<bool>(out);
+}
+
+/// Текущее время UTC в формате ISO 8601.
+std::string isoUtcNow() {
+  std::time_t now = std::time(nullptr);
+  std::tm tm_utc;
+#if defined(_WIN32)
+  gmtime_s(&tm_utc, &now);
+#else
+  gmtime_r(&now, &tm_utc);
+#endif
+  char buffer[32];
+  std::strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%SZ", &tm_utc);
+  return std::string(buffer);
+}
+
+/// Базовая оболочка результата: схема, вид, время, программа.
+xrd::Json envelope(const std::string& kind) {
+  xrd::Json root = xrd::Json::object();
+  root.set("schema", xrd::Json::string("xrdtoolkit/2"));
+  root.set("kind", xrd::Json::string(kind));
+  root.set("created_utc", xrd::Json::string(isoUtcNow()));
+  root.set("program", xrd::Json::string("xrd-core"));
+  root.set("program_version", xrd::Json::string(XRDCORE_VERSION_STR));
+  return root;
+}
+
+/// Формирует массив чисел JSON.
+xrd::Json numberArray(const std::vector<double>& values) {
+  xrd::Json arr = xrd::Json::array();
+  for (std::size_t i = 0; i < values.size(); ++i) {
+    arr.push(xrd::Json::number(values[i]));
+  }
+  return arr;
+}
+
+/// Число с ограниченной точностью печати для CSV.
+std::string num(double v, int digits = 6) {
+  std::ostringstream out;
+  out.setf(std::ios::fixed, std::ios::floatfield);
+  out.precision(digits);
+  out << v;
+  return out.str();
+}
+
+/// Описывает спектр излучения в терминах контракта.
+xrd::Json spectrumJson(const xrd::Profile& profile, const Options& opts,
+                       bool doublet, double ratio) {
+  xrd::Json spec = xrd::Json::object();
+  std::vector<xrd::SpectrumComponent> components = profile.spectrum;
+
+  if (doublet) {
+    components.clear();
+    xrd::SpectrumComponent k1;
+    k1.wavelength_A = 1.5406;
+    k1.intensity_ratio = 1.0;
+    k1.role = "primary";
+    k1.source = "preset";
+    xrd::SpectrumComponent k2 = k1;
+    k2.wavelength_A = 1.5444;
+    k2.intensity_ratio = ratio;
+    k2.role = "secondary";
+    components.push_back(k1);
+    components.push_back(k2);
+    spec.set("source", xrd::Json::string("preset"));
+  } else if (has(opts, "wavelength")) {
+    const double wl = optDouble(opts, "wavelength", 1.5406);
+    components.clear();
+    xrd::SpectrumComponent only;
+    only.wavelength_A = wl;
+    only.intensity_ratio = 1.0;
+    only.role = "primary";
+    only.source = "user";
+    components.push_back(only);
+    spec.set("source", xrd::Json::string("user"));
+  } else if (!components.empty()) {
+    spec.set("source", xrd::Json::string(components.front().source));
+  } else {
+    // длины волны в файле нет — значение по умолчанию не подставляется
+    spec.set("source", xrd::Json::string("unknown"));
+    spec.set("reason", xrd::Json::string(
+        "длина волны в файле не указана; значение по умолчанию не подставляется"));
+  }
+
+  xrd::Json arr = xrd::Json::array();
+  for (std::size_t i = 0; i < components.size(); ++i) {
+    xrd::Json item = xrd::Json::object();
+    item.set("wavelength_A", xrd::Json::number(components[i].wavelength_A));
+    item.set("intensity_ratio", xrd::Json::number(components[i].intensity_ratio));
+    item.set("role", xrd::Json::string(components[i].role));
+    item.set("source", xrd::Json::string(components[i].source));
+    arr.push(item);
+  }
+  spec.set("components", arr);
+  return spec;
+}
+
+/// Основная длина волны профиля (для пересчёта d по Брэггу).
+double primaryWavelength(const xrd::Profile& profile, const Options& opts) {
+  if (has(opts, "wavelength")) return optDouble(opts, "wavelength", 1.5406);
+  if (!profile.spectrum.empty()) return profile.spectrum.front().wavelength_A;
+  return 0.0;   // длина волны неизвестна — значение по умолчанию не подставляется
+}
+
+/// Разбирает список ручных опор фона "x:y,x:y".
+bool parseAnchors(const std::string& text,
+                  std::vector<xrd::BackgroundAnchor>& anchors) {
+  std::stringstream parts(text);
+  std::string item;
+  while (std::getline(parts, item, ',')) {
+    if (item.empty()) continue;
+    const std::size_t colon = item.find(':');
+    if (colon == std::string::npos) return false;
+    try {
+      xrd::BackgroundAnchor anchor;
+      anchor.two_theta_deg = std::stod(item.substr(0, colon));
+      anchor.intensity = std::stod(item.substr(colon + 1));
+      anchors.push_back(anchor);
+    } catch (...) {
+      return false;
+    }
+  }
+  std::sort(anchors.begin(), anchors.end(),
+            [](const xrd::BackgroundAnchor& a, const xrd::BackgroundAnchor& b) {
+              return a.two_theta_deg < b.two_theta_deg;
+            });
+  return true;
+}
+
+/// Конфигурация фона из аргументов командной строки.
+xrd::BackgroundConfig backgroundConfig(const Options& opts) {
+  xrd::BackgroundConfig cfg;
+  cfg.method = optString(opts, "method", "polynomial");
+  cfg.degree = optInt(opts, "degree", cfg.degree);
+  cfg.iterations = optInt(opts, "iterations", cfg.iterations);
+  cfg.exclude_sigma = optDouble(opts, "exclude-sigma", cfg.exclude_sigma);
+  cfg.snip_iterations = optInt(opts, "snip-iterations", cfg.snip_iterations);
+  cfg.snip_window_deg = optDouble(opts, "snip-window", cfg.snip_window_deg);
+  cfg.interpolation = optString(opts, "interpolation", cfg.interpolation);
+  cfg.boundary = optString(opts, "boundary", cfg.boundary);
+  return cfg;
+}
+
+/// Параметры поиска пиков из аргументов командной строки.
+xrd::PeakConfig peakConfig(const Options& opts) {
+  xrd::PeakConfig cfg;
+  cfg.threshold_mode = optString(opts, "threshold-mode", cfg.threshold_mode);
+  cfg.min_height_fraction = optDouble(opts, "min-height", cfg.min_height_fraction);
+  cfg.min_height_absolute = optDouble(opts, "min-height-absolute", cfg.min_height_absolute);
+  cfg.min_prominence_fraction =
+      optDouble(opts, "min-prominence", cfg.min_prominence_fraction);
+  cfg.min_distance_deg = optDouble(opts, "min-distance", cfg.min_distance_deg);
+  cfg.smoothing_window_points = optInt(opts, "smooth-window", cfg.smoothing_window_points);
+  cfg.smoothing_polyorder = optInt(opts, "smooth-poly", cfg.smoothing_polyorder);
+  return cfg;
+}
+
+/// Площадь пика интегралом сигнала после вычитания фона.
+double peakArea(const std::vector<double>& x, const std::vector<double>& corrected,
+                double left_deg, double right_deg) {
+  double area = 0.0;
+  bool inside = false;
+  for (std::size_t i = 0; i + 1 < x.size() && i + 1 < corrected.size(); ++i) {
+    if (!inside && x[i] >= left_deg) inside = true;
+    if (inside) {
+      area += 0.5 * (corrected[i] + corrected[i + 1]) * (x[i + 1] - x[i]);
+      if (x[i + 1] > right_deg) break;
+    }
+  }
+  return area;
+}
+
+/// Печатает сообщение об ошибке и её причину.
+void reportError(const std::string& what, const std::string& reason) {
+  std::cerr << "Ошибка: " << what;
+  if (!reason.empty()) std::cerr << " — " << reason;
+  std::cerr << "\n";
+}
+
+/// Сохраняет JSON: в файл или в stdout.
+bool emitJson(const Options& opts, const xrd::Json& root) {
+  const std::string text = root.dump(2);
+  const std::string outPath = optString(opts, "out", "");
+  if (outPath.empty()) {
+    std::cout << text << "\n";
+    return true;
+  }
+  if (!writeWholeFile(outPath, text + "\n")) {
+    reportError("не удалось записать файл", outPath);
+    return false;
+  }
+  return true;
+}
+
+/// Команда profile: чтение файла и вывод профиля в JSON.
+int commandProfile(const Options& opts) {
+  const std::string input = optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  if (input.empty()) {
+    printCommandUsage("profile");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  const xrd::Profile& profile = read.profile;
+
+  xrd::Json root = envelope("profile");
+  root.set("sample_id", xrd::Json::string(
+      optString(opts, "sample-id", profile.sample_id.empty() ? "" : profile.sample_id)));
+  xrd::Json source = xrd::Json::object();
+  source.set("path", xrd::Json::string(profile.source_path));
+  source.set("kind", xrd::Json::string(profile.source_kind));
+  xrd::Json headerLines = xrd::Json::array();
+  for (std::size_t i = 0; i < profile.header_lines.size(); ++i) {
+    headerLines.push(xrd::Json::string(profile.header_lines[i]));
+  }
+  source.set("header_lines", headerLines);
+  root.set("source", source);
+  root.set("n_points", xrd::Json::integer(static_cast<long long>(profile.size())));
+  root.set("two_theta_deg", numberArray(profile.two_theta_deg));
+  root.set("intensity", numberArray(profile.intensity));
+  if (profile.has_sigma) {
+    root.set("sigma", numberArray(profile.sigma));
+    root.set("sigma_reason", xrd::Json::null());
+  } else {
+    root.set("sigma", xrd::Json::null());
+    root.set("sigma_reason", xrd::Json::string(
+        profile.sigma_reason.empty()
+            ? "в файле отсутствуют неопределённости интенсивностей (σ)"
+            : profile.sigma_reason));
+  }
+  xrd::Json range = xrd::Json::array();
+  range.push(xrd::Json::number(profile.two_theta_min()));
+  range.push(xrd::Json::number(profile.two_theta_max()));
+  root.set("two_theta_range_deg", range);
+  root.set("step_deg", xrd::Json::number(profile.step_mean()));
+  root.set("uniform", xrd::Json::boolean(profile.uniform()));
+  root.set("wavelength", spectrumJson(profile, opts, has(opts, "doublet"),
+                                     optDouble(opts, "ratio", 0.5)));
+  xrd::Json tail = xrd::Json::object();
+  tail.set("present", xrd::Json::boolean(profile.has_tail));
+  tail.set("raw", xrd::Json::string(profile.tail_raw));
+  tail.set("meaning", xrd::Json::string("хвост файла, не данные"));
+  root.set("tail", tail);
+  xrd::Json config = xrd::Json::object();
+  config.set("doublet", xrd::Json::boolean(has(opts, "doublet")));
+  config.set("ratio", xrd::Json::number(optDouble(opts, "ratio", 0.5)));
+  root.set("config", config);
+
+  xrd::Json warnings = xrd::Json::array();
+  for (std::size_t i = 0; i < read.warnings.size(); ++i) {
+    warnings.push(xrd::Json::string(read.warnings[i]));
+  }
+  root.set("warnings", warnings);
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("two_theta_deg");
+    header.push_back("intensity");
+    if (profile.has_sigma) header.push_back("sigma");
+    std::vector<std::vector<std::string>> rows;
+    rows.reserve(profile.size());
+    for (std::size_t i = 0; i < profile.size(); ++i) {
+      std::vector<std::string> row;
+      row.push_back(num(profile.two_theta_deg[i]));
+      row.push_back(num(profile.intensity[i]));
+      if (profile.has_sigma) row.push_back(num(profile.sigma[i]));
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/// Команда cif: эталонная фаза по файлу CIF (контракт §4).
+///
+/// Читает CIF, раскрывает асимметричную единицу операциями симметрии,
+/// считает структурные факторы и порошковые линии, оценивает коэффициент
+/// рассеяния (I/Ic к корундуму) и выводит эталон в формате контракта §4.
+int commandCif(const Options& opts) {
+  const std::string input =
+      optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  if (input.empty()) {
+    printCommandUsage("cif");
+    return 2;
+  }
+  const double wavelength = optDouble(opts, "wavelength", 1.5406);
+  const double d_min = optDouble(opts, "d-min", 1.0);
+  const int max_index = optInt(opts, "max-index", 24);
+
+  xrd::CifBlock block;
+  std::string error;
+  if (!xrd::readCif(input, block, error)) {
+    reportError("не удалось прочитать CIF", error);
+    return 1;
+  }
+  const xrd::CifStructure structure = xrd::structureFromCif(block, input);
+  if (!(structure.cell.a > 0.0)) {
+    reportError("в CIF нет параметров ячейки",
+                "нужны теги _cell_length_a, _cell_length_b и _cell_length_c");
+    return 1;
+  }
+  const std::vector<xrd::PowderLine> lines =
+      xrd::powderLines(structure, wavelength, d_min, max_index);
+  if (lines.empty()) {
+    reportError("не найдено ни одной линии",
+                "в диапазоне d ≥ " + num(d_min, 3) + " Å нет отражений");
+    return 1;
+  }
+
+  xrd::PhaseScattering scattering =
+      xrd::scatteringFromStructure(structure, wavelength, d_min, max_index);
+  const xrd::PhaseScattering reference =
+      xrd::corundumReference(wavelength, d_min, max_index);
+  if (scattering.scattering > 0.0 && reference.scattering > 0.0) {
+    scattering.rir_iic = 100.0 * scattering.scattering / reference.scattering;
+    scattering.has_rir = true;
+  } else {
+    scattering.rir_reason =
+        "недоступно: не определены число формульных единиц Z или молярная масса фазы";
+  }
+
+  std::string phase_id = optString(opts, "phase-id", "");
+  if (phase_id.empty()) {
+    const std::string cod = block.get({"_cod_database_code"});
+    if (!cod.empty()) {
+      phase_id = "COD-" + cod;
+    } else {
+      const std::size_t slash = input.find_last_of("/\\");
+      const std::string stem =
+          (slash == std::string::npos) ? input : input.substr(slash + 1);
+      const std::size_t dot = stem.find_last_of('.');
+      phase_id = (dot == std::string::npos) ? stem : stem.substr(0, dot);
+    }
+  }
+
+  xrd::Json root = envelope("reference");
+  root.set("phase_id", xrd::Json::string(phase_id));
+  root.set("name", xrd::Json::string(structure.name));
+  root.set("formula", xrd::Json::string(structure.formula));
+  root.set("source", xrd::Json::string("cif:" + input));
+  root.set("system", xrd::Json::string(structure.system));
+
+  xrd::Json cell = xrd::Json::object();
+  cell.set("a", xrd::Json::number(structure.cell.a));
+  cell.set("b", xrd::Json::number(structure.cell.b));
+  cell.set("c", xrd::Json::number(structure.cell.c));
+  cell.set("alpha", xrd::Json::number(structure.cell.alpha));
+  cell.set("beta", xrd::Json::number(structure.cell.beta));
+  cell.set("gamma", xrd::Json::number(structure.cell.gamma));
+  cell.set("volume_A3",
+           xrd::Json::number(xrd::cellVolume(structure.geometry, structure.cell)));
+  root.set("cell", cell);
+
+  xrd::Json group = xrd::Json::object();
+  if (structure.has_space_group_number) {
+    group.set("number", xrd::Json::integer(structure.space_group_number));
+  } else {
+    group.set("number", xrd::Json::null());
+    group.set("number_reason", xrd::Json::string(
+        "номер пространственной группы в файле не указан и по символу не определён"));
+  }
+  group.set("symbol", xrd::Json::string(structure.space_group_symbol));
+  root.set("space_group", group);
+
+  xrd::Json reflections = xrd::Json::array();
+  for (std::size_t i = 0; i < lines.size(); ++i) {
+    const xrd::PowderLine& line = lines[i];
+    xrd::Json item = xrd::Json::object();
+    xrd::Json hkl = xrd::Json::array();
+    hkl.push(xrd::Json::integer(line.hkl.h));
+    hkl.push(xrd::Json::integer(line.hkl.k));
+    hkl.push(xrd::Json::integer(line.hkl.l));
+    item.set("hkl", hkl);
+    item.set("two_theta_deg", xrd::Json::number(line.two_theta_deg));
+    item.set("d_A", xrd::Json::number(line.d_A));
+    item.set("intensity", xrd::Json::number(line.intensity));
+    item.set("intensity_abs", xrd::Json::number(line.intensity_abs));
+    item.set("multiplicity", xrd::Json::integer(line.multiplicity));
+    reflections.push(item);
+  }
+  root.set("reflections", reflections);
+
+  xrd::Json rir = xrd::Json::object();
+  if (scattering.has_rir) {
+    rir.set("value", xrd::Json::number(scattering.rir_iic));
+    rir.set("source", xrd::Json::string("structure"));
+    rir.set("note", xrd::Json::string("I/Ic относительно корундума (Al2O3, R-3c)"));
+  } else {
+    rir.set("value", xrd::Json::null());
+    rir.set("source", xrd::Json::null());
+    rir.set("reason", xrd::Json::string(scattering.rir_reason));
+  }
+  root.set("rir", rir);
+
+  xrd::Json scatter = xrd::Json::object();
+  scatter.set("z", xrd::Json::integer(scattering.z));
+  scatter.set("molar_mass", xrd::Json::number(scattering.molar_mass));
+  scatter.set("volume_A3", xrd::Json::number(scattering.volume_A3));
+  scatter.set("density", xrd::Json::number(scattering.density));
+  scatter.set("zmv", xrd::Json::number(scattering.zmv));
+  scatter.set("scattering", xrd::Json::number(scattering.scattering));
+  scatter.set("peak_intensity", xrd::Json::number(scattering.peak_intensity));
+  scatter.set("peak_d_A", xrd::Json::number(scattering.peak_d_A));
+  scatter.set("peak_two_theta_deg", xrd::Json::number(scattering.peak_two_theta_deg));
+  scatter.set("peak_multiplicity", xrd::Json::integer(scattering.peak_multiplicity));
+  scatter.set("wavelength_A", xrd::Json::number(wavelength));
+  // массовый коэффициент поглощения (NIST XCOM) и поправка на поглощение
+  const double mu_over_rho = xrd::phaseMuOverRho(structure.formula, wavelength);
+  if (mu_over_rho > 0.0) {
+    scatter.set("mu_over_rho", xrd::Json::number(mu_over_rho));
+    scatter.set("absorption_correction",
+                xrd::Json::number(xrd::absorptionCorrection(mu_over_rho)));
+  } else {
+    scatter.set("mu_over_rho", xrd::Json::null());
+    scatter.set("mu_over_rho_reason", xrd::Json::string(
+        "не удалось разобрать формулу фазы — массовый коэффициент поглощения "
+        "не вычислен"));
+  }
+  root.set("scattering", scatter);
+
+  xrd::Json notes = xrd::Json::array();
+  for (std::size_t i = 0; i < structure.notes.size(); ++i) {
+    notes.push(xrd::Json::string(structure.notes[i]));
+  }
+  for (std::size_t i = 0; i < scattering.notes.size(); ++i) {
+    notes.push(xrd::Json::string(scattering.notes[i]));
+  }
+  root.set("notes", notes);
+
+  xrd::Json config = xrd::Json::object();
+  config.set("wavelength_A", xrd::Json::number(wavelength));
+  config.set("d_min", xrd::Json::number(d_min));
+  config.set("max_index", xrd::Json::integer(max_index));
+  root.set("config", config);
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("hkl_h");
+    header.push_back("hkl_k");
+    header.push_back("hkl_l");
+    header.push_back("d_A");
+    header.push_back("two_theta_deg");
+    header.push_back("intensity");
+    header.push_back("intensity_abs");
+    header.push_back("multiplicity");
+    std::vector<std::vector<std::string>> rows;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      const xrd::PowderLine& line = lines[i];
+      std::vector<std::string> row;
+      row.push_back(std::to_string(line.hkl.h));
+      row.push_back(std::to_string(line.hkl.k));
+      row.push_back(std::to_string(line.hkl.l));
+      row.push_back(num(line.d_A));
+      row.push_back(num(line.two_theta_deg));
+      row.push_back(num(line.intensity));
+      row.push_back(num(line.intensity_abs));
+      row.push_back(std::to_string(line.multiplicity));
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+
+  const std::string phasesPath = optString(opts, "phases-out", "");
+  if (!phasesPath.empty()) {
+    xrd::Json phases_root = envelope("reference_phases");
+    xrd::Json array = xrd::Json::array();
+    xrd::Json item = xrd::Json::object();
+    item.set("phase_id", xrd::Json::string(phase_id));
+    item.set("name", xrd::Json::string(structure.name));
+    item.set("source", xrd::Json::string("cif:" + input));
+    item.set("system", xrd::Json::string(structure.system));
+    xrd::Json phase_cell = xrd::Json::object();
+    phase_cell.set("a", xrd::Json::number(structure.cell.a));
+    phase_cell.set("b", xrd::Json::number(structure.cell.b));
+    phase_cell.set("c", xrd::Json::number(structure.cell.c));
+    phase_cell.set("alpha", xrd::Json::number(structure.cell.alpha));
+    phase_cell.set("beta", xrd::Json::number(structure.cell.beta));
+    phase_cell.set("gamma", xrd::Json::number(structure.cell.gamma));
+    item.set("cell", phase_cell);
+    xrd::Json hkl_array = xrd::Json::array();
+    xrd::Json intensities = xrd::Json::array();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      const xrd::PowderLine& line = lines[i];
+      xrd::Json triple = xrd::Json::array();
+      triple.push(xrd::Json::integer(line.hkl.h));
+      triple.push(xrd::Json::integer(line.hkl.k));
+      triple.push(xrd::Json::integer(line.hkl.l));
+      hkl_array.push(triple);
+      intensities.push(xrd::Json::number(line.intensity));
+    }
+    item.set("hkl", hkl_array);
+    item.set("reference_intensities", intensities);
+    xrd::Json phase_rir = xrd::Json::object();
+    if (scattering.has_rir) {
+      phase_rir.set("value", xrd::Json::number(scattering.rir_iic));
+      phase_rir.set("source", xrd::Json::string("structure"));
+    } else {
+      phase_rir.set("value", xrd::Json::null());
+      phase_rir.set("reason", xrd::Json::string(scattering.rir_reason));
+    }
+    item.set("rir", phase_rir);
+    array.push(item);
+    phases_root.set("phases", array);
+    if (!writeWholeFile(phasesPath, phases_root.dump(2) + "\n")) {
+      reportError("не удалось записать файл фаз", phasesPath);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/// Команда background: расчёт фона и вывод кривой фона.
+int commandBackground(const Options& opts) {
+  const std::string input = optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  if (input.empty()) {
+    printCommandUsage("background");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  const xrd::Profile& profile = read.profile;
+  const xrd::BackgroundConfig cfg = backgroundConfig(opts);
+
+  std::vector<xrd::BackgroundAnchor> anchors;
+  if (has(opts, "anchors")) {
+    if (!parseAnchors(optString(opts, "anchors", ""), anchors)) {
+      reportError("не разобраны опорные точки фона",
+                  "ожидается список вида 12.4:95,30.1:120");
+      return 2;
+    }
+  }
+  if (cfg.method == "manual" && anchors.empty()) {
+    reportError("метод manual требует опорных точек", "задайте --anchors");
+    return 2;
+  }
+
+  std::vector<double> weights;
+  const std::vector<double> background =
+      xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, cfg, anchors);
+
+  xrd::Json root = envelope("background");
+  root.set("method", xrd::Json::string(cfg.method));
+  xrd::Json params = xrd::Json::object();
+  params.set("degree", xrd::Json::integer(cfg.degree));
+  params.set("iterations", xrd::Json::integer(cfg.iterations));
+  params.set("exclude_sigma", xrd::Json::number(cfg.exclude_sigma));
+  params.set("snip_iterations", xrd::Json::integer(cfg.snip_iterations));
+  params.set("snip_window_deg", xrd::Json::number(cfg.snip_window_deg));
+  root.set("params", params);
+  xrd::Json anchorArr = xrd::Json::array();
+  for (std::size_t i = 0; i < anchors.size(); ++i) {
+    xrd::Json item = xrd::Json::object();
+    item.set("two_theta_deg", xrd::Json::number(anchors[i].two_theta_deg));
+    item.set("intensity", xrd::Json::number(anchors[i].intensity));
+    item.set("manual", xrd::Json::boolean(true));
+    anchorArr.push(item);
+  }
+  root.set("anchors", anchorArr);
+  xrd::Json spline = xrd::Json::object();
+  spline.set("kind", xrd::Json::string(cfg.interpolation));
+  spline.set("boundary", xrd::Json::string(cfg.boundary));
+  root.set("spline", spline);
+  root.set("applied", xrd::Json::boolean(true));
+  root.set("source", xrd::Json::string(cfg.method == "manual" ? "manual" : "calculated"));
+  root.set("n_points", xrd::Json::integer(static_cast<long long>(background.size())));
+  root.set("two_theta_deg", numberArray(profile.two_theta_deg));
+  root.set("background_intensity", numberArray(background));
+  std::vector<double> corrected(profile.intensity.size(), 0.0);
+  for (std::size_t i = 0; i < corrected.size() && i < background.size(); ++i) {
+    corrected[i] = profile.intensity[i] - background[i];
+  }
+  root.set("corrected_intensity", numberArray(corrected));
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("two_theta_deg");
+    header.push_back("intensity");
+    header.push_back("background");
+    header.push_back("corrected");
+    std::vector<std::vector<std::string>> rows;
+    for (std::size_t i = 0; i < profile.size(); ++i) {
+      std::vector<std::string> row;
+      row.push_back(num(profile.two_theta_deg[i]));
+      row.push_back(num(profile.intensity[i]));
+      row.push_back(i < background.size() ? num(background[i]) : std::string(""));
+      row.push_back(i < corrected.size() ? num(corrected[i]) : std::string(""));
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/// Команда peaks: поиск пиков над фоном.
+int commandPeaks(const Options& opts) {
+  const std::string input = optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  if (input.empty()) {
+    printCommandUsage("peaks");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  const xrd::Profile& profile = read.profile;
+
+  xrd::BackgroundConfig bg = backgroundConfig(opts);
+  bg.method = optString(opts, "background-method", bg.method);
+  bg.degree = optInt(opts, "background-degree", bg.degree);
+  std::vector<xrd::BackgroundAnchor> anchors;
+  if (has(opts, "anchors")) {
+    parseAnchors(optString(opts, "anchors", ""), anchors);
+  }
+  std::vector<double> weights;
+  const std::vector<double> background =
+      xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, bg, anchors);
+
+  std::vector<double> corrected(profile.intensity.size(), 0.0);
+  for (std::size_t i = 0; i < corrected.size() && i < background.size(); ++i) {
+    corrected[i] = profile.intensity[i] - background[i];
+  }
+
+  const xrd::PeakConfig cfg = peakConfig(opts);
+  // Сигнал детекции — сглаженный исходный сигнал (фон в него не вычтен):
+  // так же, как в эталонном конвейере Python.
+  const std::vector<double> detection =
+      xrd::savgolSmooth(profile.intensity, cfg.smoothing_window_points, cfg.smoothing_polyorder);
+  const double wavelength = primaryWavelength(profile, opts);
+  const std::vector<xrd::Peak> peaks = xrd::detectPeaks(
+      profile.two_theta_deg, profile.intensity, corrected, detection, background, cfg, wavelength);
+
+  xrd::Json root = envelope("peaks");
+  xrd::Json arr = xrd::Json::array();
+  for (std::size_t i = 0; i < peaks.size(); ++i) {
+    const xrd::Peak& p = peaks[i];
+    xrd::Json item = xrd::Json::object();
+    item.set("index", xrd::Json::integer(p.index));
+    item.set("two_theta_deg", xrd::Json::number(p.two_theta_deg));
+    item.set("intensity", xrd::Json::number(p.intensity));
+    item.set("area", xrd::Json::number(
+        peakArea(profile.two_theta_deg, corrected, p.left_base_two_theta_deg,
+                 p.right_base_two_theta_deg)));
+    item.set("fwhm_deg", xrd::Json::number(p.fwhm_deg));
+    if (wavelength > 0.0) {
+      item.set("d_A", xrd::Json::number(p.d_A));
+    } else {
+      item.set("d_A", xrd::Json::null());
+      item.set("d_reason", xrd::Json::string(
+          "длина волны неизвестна — d по Брэггу не вычислено"));
+    }
+    item.set("snr", xrd::Json::number(p.snr_after));
+    item.set("source", xrd::Json::string("detected"));
+    item.set("fwhm_source", xrd::Json::string("detected"));
+    item.set("prominence", xrd::Json::number(p.prominence));
+    item.set("intensity_raw", xrd::Json::number(p.intensity_raw));
+    item.set("background", xrd::Json::number(p.background));
+    item.set("intensity_corrected", xrd::Json::number(p.intensity_corrected));
+    item.set("snr_before", xrd::Json::number(p.snr_before));
+    item.set("snr_after", xrd::Json::number(p.snr_after));
+    item.set("left_base_two_theta_deg", xrd::Json::number(p.left_base_two_theta_deg));
+    item.set("right_base_two_theta_deg", xrd::Json::number(p.right_base_two_theta_deg));
+    arr.push(item);
+  }
+  root.set("peaks", arr);
+  root.set("n_points", xrd::Json::integer(static_cast<long long>(profile.size())));
+  root.set("two_theta_deg", numberArray(profile.two_theta_deg));
+  root.set("background_intensity", numberArray(background));
+  root.set("corrected_intensity", numberArray(corrected));
+  xrd::Json config = xrd::Json::object();
+  config.set("threshold_mode", xrd::Json::string(cfg.threshold_mode));
+  config.set("min_height_fraction", xrd::Json::number(cfg.min_height_fraction));
+  config.set("min_prominence_fraction", xrd::Json::number(cfg.min_prominence_fraction));
+  config.set("min_distance_deg", xrd::Json::number(cfg.min_distance_deg));
+  config.set("smoothing_window_points", xrd::Json::integer(cfg.smoothing_window_points));
+  config.set("smoothing_polyorder", xrd::Json::integer(cfg.smoothing_polyorder));
+  config.set("background_method", xrd::Json::string(bg.method));
+  config.set("background_degree", xrd::Json::integer(bg.degree));
+  config.set("wavelength_A", xrd::Json::number(wavelength));
+  root.set("config", config);
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("index");
+    header.push_back("two_theta_deg");
+    header.push_back("intensity");
+    header.push_back("area");
+    header.push_back("fwhm_deg");
+    header.push_back("d_A");
+    header.push_back("snr");
+    header.push_back("source");
+    header.push_back("fwhm_source");
+    std::vector<std::vector<std::string>> rows;
+    for (std::size_t i = 0; i < peaks.size(); ++i) {
+      const xrd::Peak& p = peaks[i];
+      std::vector<std::string> row;
+      row.push_back(std::to_string(p.index));
+      row.push_back(num(p.two_theta_deg));
+      row.push_back(num(p.intensity));
+      row.push_back(num(peakArea(profile.two_theta_deg, corrected,
+                                p.left_base_two_theta_deg, p.right_base_two_theta_deg)));
+      row.push_back(num(p.fwhm_deg));
+      row.push_back(num(p.d_A));
+      row.push_back(num(p.snr_after));
+      row.push_back("detected");
+      row.push_back("detected");
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/// Команда metrics: Rp, Rwp и статистика по двум профилям.
+int commandMetrics(const Options& opts) {
+  const std::string observedPath = optString(opts, "observed", "");
+  const std::string calculatedPath = optString(opts, "calculated", "");
+  if (observedPath.empty() || calculatedPath.empty()) {
+    printCommandUsage("metrics");
+    return 2;
+  }
+  const xrd::ProfileRead observedRead = xrd::readProfileFile(observedPath);
+  if (!observedRead.error.empty()) {
+    reportError("не удалось прочитать наблюдаемый профиль", observedRead.error);
+    return 1;
+  }
+  const xrd::ProfileRead calculatedRead = xrd::readProfileFile(calculatedPath);
+  if (!calculatedRead.error.empty()) {
+    reportError("не удалось прочитать расчётный профиль", calculatedRead.error);
+    return 1;
+  }
+  if (observedRead.profile.size() != calculatedRead.profile.size()) {
+    reportError("число точек наблюдаемого и расчётного профилей различается",
+                std::to_string(observedRead.profile.size()) + " и " +
+                    std::to_string(calculatedRead.profile.size()));
+    return 1;
+  }
+
+  std::vector<double> sigma;
+  bool hasSigma = false;
+  std::string sigmaReason = "в файле отсутствуют неопределённости интенсивностей (σ)";
+  std::vector<double> sigmaAngles;
+  if (has(opts, "sigma")) {
+    const xrd::ProfileRead sigmaRead = xrd::readProfileFile(optString(opts, "sigma", ""));
+    if (!sigmaRead.error.empty()) {
+      reportError("не удалось прочитать файл неопределённостей", sigmaRead.error);
+      return 1;
+    }
+    sigma = sigmaRead.profile.intensity;
+    sigmaAngles = sigmaRead.profile.two_theta_deg;
+    hasSigma = sigma.size() == observedRead.profile.size();
+    if (!hasSigma) {
+      sigma.clear();
+      sigmaReason = "число неопределённостей не совпадает с числом точек профиля";
+    }
+  } else if (observedRead.profile.has_sigma) {
+    sigma = observedRead.profile.sigma;
+    hasSigma = sigma.size() == observedRead.profile.size();
+  }
+
+  // Сверка угловых координат: совпадения числа строк недостаточно — при
+  // расхождении углов сообщается индекс и углы первой расходящейся точки.
+  const double gridTolerance = optDouble(opts, "angle-tolerance", 1e-6);
+  const xrd::AngleGridCheck grid = xrd::checkAngleGrids(
+      observedRead.profile.two_theta_deg, calculatedRead.profile.two_theta_deg, sigmaAngles,
+      gridTolerance);
+  if (!grid.ok) {
+    reportError("угловые сетки профилей не совпадают", grid.error);
+    return 1;
+  }
+
+  // Схема весов: при известных σ — веса 1/σᵢ² (как в полнопрофильном
+  // уточнении), иначе единичные. Схему можно задать явно: --weights.
+  const std::string weightsOption = optString(opts, "weights", "auto");
+  std::vector<double> weights;
+  std::string weightsScheme = xrd::kWeightsUnit;
+  if (weightsOption == xrd::kWeightsUnit) {
+    // Явно запрошенные единичные веса: веса 1/σᵢ² не применяются.
+    weightsScheme = xrd::kWeightsUnit;
+  } else if (weightsOption == xrd::kWeightsFromSigma) {
+    if (!hasSigma) {
+      reportError("схема весов poisson_from_sigma требует неопределённостей (σ)",
+                  "файл с σ не задан, в наблюдаемом профиле столбца σ нет");
+      return 1;
+    }
+    weightsScheme = xrd::kWeightsFromSigma;
+  } else if (weightsOption != "auto") {
+    reportError("неизвестная схема весов",
+                weightsOption + " (допустимо: auto, unit, poisson_from_sigma)");
+    return 1;
+  } else if (hasSigma) {
+    weightsScheme = xrd::kWeightsFromSigma;
+  }
+  if (weightsScheme == xrd::kWeightsFromSigma) {
+    weights.resize(sigma.size());
+    for (std::size_t i = 0; i < sigma.size(); ++i) {
+      weights[i] = 1.0 / (sigma[i] * sigma[i]);
+    }
+  } else {
+    // Явные единичные веса: общая реализация не выводит их из σ.
+    weights.assign(observedRead.profile.size(), 1.0);
+  }
+
+  const int nParams = optInt(opts, "params", 0);
+  // Метрики считает та же функция, что и полнопрофильное уточнение
+  // (xrd/metrics.hpp) — определения в отчётах не могут разойтись.
+  xrd::MetricsInput metrics_input;
+  metrics_input.observed = &observedRead.profile.intensity;
+  metrics_input.calculated = &calculatedRead.profile.intensity;
+  metrics_input.weights = weights.empty() ? nullptr : &weights;
+  metrics_input.sigma = hasSigma ? &sigma : nullptr;
+  metrics_input.n_independent_parameters = nParams;
+  metrics_input.weights_scheme = weightsScheme;
+  if (!hasSigma) metrics_input.sigma_reason = sigmaReason;
+  const xrd::QualityMetrics m = xrd::computeMetricsCore(metrics_input);
+
+  xrd::Json root = envelope("metrics");
+  xrd::Json metrics = xrd::Json::object();
+  metrics.set("Rp", xrd::Json::number(m.Rp));
+  metrics.set("Rwp", xrd::Json::number(m.Rwp));
+  metrics.set("SSE", xrd::Json::number(m.SSE));
+  metrics.set("RMSE", xrd::Json::number(m.RMSE));
+  metrics.set("weighted_SSE", xrd::Json::number(m.weighted_SSE));
+  metrics.set("Rexp", m.has_Rexp ? xrd::Json::number(m.Rexp) : xrd::Json::null());
+  metrics.set("GOF", m.has_GOF ? xrd::Json::number(m.GOF) : xrd::Json::null());
+  metrics.set("chi2", m.has_chi2 ? xrd::Json::number(m.chi2) : xrd::Json::null());
+  metrics.set("chi2_red",
+              m.has_chi2_red ? xrd::Json::number(m.chi2_red) : xrd::Json::null());
+  metrics.set("n_observations", xrd::Json::integer(m.n_observations));
+  metrics.set("n_independent_parameters", xrd::Json::integer(m.n_independent_parameters));
+  metrics.set("n_degrees_of_freedom", xrd::Json::integer(m.n_degrees_of_freedom));
+  metrics.set("weights_scheme", xrd::Json::string(m.weights_scheme));
+  metrics.set("weights_scheme_label", xrd::Json::string(m.weights_scheme_label));
+  root.set("metrics", metrics);
+  xrd::Json reasons = xrd::Json::object();
+  if (!m.has_Rexp) reasons.set("Rexp", xrd::Json::string(m.Rexp_reason));
+  if (!m.has_GOF) reasons.set("GOF", xrd::Json::string(m.GOF_reason));
+  if (!m.has_chi2) reasons.set("chi2", xrd::Json::string(m.chi2_reason));
+  if (!m.has_chi2_red) reasons.set("chi2_red", xrd::Json::string(m.chi2_red_reason));
+  if (!m.Rp_reason.empty()) reasons.set("Rp", xrd::Json::string(m.Rp_reason));
+  if (!m.Rwp_reason.empty()) reasons.set("Rwp", xrd::Json::string(m.Rwp_reason));
+  if (!m.size_reason.empty()) reasons.set("size", xrd::Json::string(m.size_reason));
+  if (!m.weights_reason.empty()) reasons.set("weights", xrd::Json::string(m.weights_reason));
+  root.set("metrics_reasons", reasons);
+  root.set("weights_scheme", xrd::Json::string(m.weights_scheme));
+  root.set("weights_scheme_label", xrd::Json::string(m.weights_scheme_label));
+  root.set("n_observations", xrd::Json::integer(m.n_observations));
+  root.set("n_independent_parameters", xrd::Json::integer(m.n_independent_parameters));
+  root.set("n_degrees_of_freedom", xrd::Json::integer(m.n_degrees_of_freedom));
+  if (!hasSigma) {
+    root.set("sigma_reason", xrd::Json::string(sigmaReason));
+  }
+  // Сверка угловых сеток: совпадения числа строк недостаточно.
+  xrd::Json grids = xrd::Json::object();
+  grids.set("status", xrd::Json::string("совпадают"));
+  grids.set("tolerance_deg", xrd::Json::number(gridTolerance));
+  grids.set("n_points",
+             xrd::Json::integer(static_cast<long long>(observedRead.profile.size())));
+  grids.set("sigma_checked", xrd::Json::boolean(!sigmaAngles.empty()));
+  root.set("angle_grids", grids);
+  xrd::Json config = xrd::Json::object();
+  config.set("observed", xrd::Json::string(observedPath));
+  config.set("calculated", xrd::Json::string(calculatedPath));
+  config.set("sigma_file", has(opts, "sigma") ? xrd::Json::string(optString(opts, "sigma", ""))
+                                             : xrd::Json::null());
+  root.set("config", config);
+
+  if (!emitJson(opts, root)) return 1;
+  return 0;
+}
+
+#ifdef XRD_WITH_ENGINE
+
+/// Читает список эталонных фаз из JSON (контракт §4 «reference»).
+///
+/// Разбор модели живёт в ядре (xrd/model_io.hpp): командная строка и
+/// настольное окно читают одни и те же поля одним и тем же кодом.
+std::vector<xrd::ReferencePhase> parsePhases(const xrd::Json& root) {
+  return xrd::parseReferencePhases(root);
+}
+
+/// Читает файл с эталонами и возвращает фазы.
+bool loadPhases(const std::string& path, std::vector<xrd::ReferencePhase>& phases,
+                std::string& error) {
+  std::ifstream stream{xrd::existingPath(path)};
+  if (!stream) {
+    error = "не удалось открыть файл: " + path;
+    return false;
+  }
+  std::ostringstream buffer;
+  buffer << stream.rdbuf();
+  std::string parse_error;
+  const xrd::Json root = xrd::Json::parse(buffer.str(), &parse_error);
+  if (!parse_error.empty()) {
+    error = "не удалось разобрать JSON (" + path + "): " + parse_error;
+    return false;
+  }
+  phases = parsePhases(root);
+  if (phases.empty()) {
+    error = "в файле нет ни одной фазы: " + path;
+    return false;
+  }
+  return true;
+}
+
+/// Конфигурация уточнения из аргументов командной строки.
+xrd::RefineConfig refineConfig(const Options& opts) {
+  xrd::RefineConfig cfg;
+  cfg.method = optString(opts, "method", cfg.method);
+  cfg.width_model = optString(opts, "width-model", cfg.width_model);
+  cfg.profile_model = optString(opts, "profile-model", cfg.profile_model);
+  cfg.background_mode = optString(opts, "background-mode", cfg.background_mode);
+  cfg.weights_scheme = optString(opts, "weights", cfg.weights_scheme);
+  cfg.fwhm_deg = optDouble(opts, "fwhm", cfg.fwhm_deg);
+  cfg.mixing = optDouble(opts, "mixing", cfg.mixing);
+  cfg.max_iterations = optInt(opts, "max-iter", cfg.max_iterations);
+  cfg.inner_iterations = optInt(opts, "inner-iter", cfg.inner_iterations);
+  cfg.refine_cell = has(opts, "refine-cell");
+  cfg.refine_zero_shift = has(opts, "refine-zero");
+  cfg.output_threshold = optDouble(opts, "output-threshold", cfg.output_threshold);
+  return cfg;
+}
+
+/// Компоненты спектра излучения для уточнения.
+std::vector<xrd::SpectrumComponent> engineSpectrum(const xrd::Profile& profile,
+                                                   const Options& opts) {
+  std::vector<xrd::SpectrumComponent> components;
+  if (has(opts, "doublet")) {
+    xrd::SpectrumComponent primary;
+    primary.wavelength_A = 1.5406;
+    primary.intensity_ratio = 1.0;
+    primary.role = "primary";
+    xrd::SpectrumComponent secondary = primary;
+    secondary.wavelength_A = 1.5444;
+    secondary.intensity_ratio = optDouble(opts, "ratio", 0.5);
+    secondary.role = "secondary";
+    components.push_back(primary);
+    components.push_back(secondary);
+    return components;
+  }
+  for (std::size_t i = 0; i < profile.spectrum.size(); ++i) {
+    xrd::SpectrumComponent component;
+    component.wavelength_A = profile.spectrum[i].wavelength_A;
+    component.intensity_ratio = profile.spectrum[i].intensity_ratio;
+    component.role = profile.spectrum[i].role;
+    components.push_back(component);
+  }
+  if (components.empty()) {
+    xrd::SpectrumComponent component;
+    component.wavelength_A = 1.5406;
+    components.push_back(component);
+  }
+  return components;
+}
+
+#endif  // XRD_WITH_ENGINE
+
+#ifdef XRD_WITH_ENGINE
+
+/// Команда refine: полнопрофильное уточнение по набору эталонных фаз.
+int commandRefine(const Options& opts) {
+  const std::string input =
+      optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  const std::string phasesPath = optString(opts, "phases", "");
+  if (input.empty() || phasesPath.empty()) {
+    printCommandUsage("refine");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  std::vector<xrd::ReferencePhase> phases;
+  std::string error;
+  if (!loadPhases(phasesPath, phases, error)) {
+    reportError("не удалось прочитать эталоны", error);
+    return 1;
+  }
+
+  const xrd::Profile& profile = read.profile;
+  const xrd::RefineConfig cfg = refineConfig(opts);
+  // Явно запрошенная схема весов по σ требует столбца неопределённостей —
+  // иначе это ошибка, а не молчаливая подмена схемы.
+  if (cfg.weights_scheme == xrd::kWeightsFromSigma && !profile.has_sigma) {
+    reportError("схема весов poisson_from_sigma требует столбца неопределённостей (σ)",
+                "в файле профиля «" + input + "» столбца σ нет");
+    return 1;
+  }
+
+  // Фон: по умолчанию полином, он же вычитается перед уточнением.
+  xrd::BackgroundConfig bg_config;
+  bg_config.method = optString(opts, "background-method", "polynomial");
+  bg_config.degree = optInt(opts, "background-degree", bg_config.degree);
+  std::vector<xrd::BackgroundAnchor> anchors;
+  if (has(opts, "anchors")) parseAnchors(optString(opts, "anchors", ""), anchors);
+  std::vector<double> weights;
+  const std::vector<double> background =
+      xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, bg_config,
+                            anchors);
+
+  // Столбец σ из файла (если он есть) задаёт веса уточнения 1/σᵢ² и модель
+  // неопределённостей для статистических метрик.
+  const std::vector<double>* sigma = profile.has_sigma ? &profile.sigma : nullptr;
+  const xrd::RefineResult result =
+      xrd::refinePattern(profile.two_theta_deg, profile.intensity, phases,
+                         engineSpectrum(profile, opts), cfg, sigma, &background);
+
+  xrd::Json root = envelope("refinement");
+  root.set("method", xrd::Json::string(cfg.method));
+  xrd::Json input_json = xrd::Json::object();
+  input_json.set("kind", xrd::Json::string("corrected"));
+  input_json.set("column", xrd::Json::string("intensity_detection"));
+  root.set("input", input_json);
+  // Фактическая схема весов уточнения (может отличаться от запрошенной —
+  // тогда рядом пишется причина расхождения).
+  root.set("weights_scheme", xrd::Json::string(result.weights_scheme));
+  root.set("weights_scheme_label", xrd::Json::string(result.weights_scheme_label));
+  root.set("weights_scheme_requested", xrd::Json::string(cfg.weights_scheme));
+  if (!result.weights_scheme_note.empty()) {
+    root.set("weights_scheme_note", xrd::Json::string(result.weights_scheme_note));
+  }
+  root.set("n_observations", xrd::Json::integer(result.n_observations));
+  root.set("n_independent_parameters",
+           xrd::Json::integer(result.n_independent_parameters));
+  xrd::Json metrics = xrd::Json::object();
+  metrics.set("Rp", xrd::Json::number(result.metrics.Rp));
+  metrics.set("Rwp", xrd::Json::number(result.metrics.Rwp));
+  metrics.set("SSE", xrd::Json::number(result.metrics.SSE));
+  metrics.set("RMSE", xrd::Json::number(result.metrics.RMSE));
+  metrics.set("weighted_SSE", xrd::Json::number(result.metrics.weighted_SSE));
+  metrics.set("Rexp", result.metrics.has_Rexp ? xrd::Json::number(result.metrics.Rexp)
+                                              : xrd::Json::null());
+  metrics.set("GOF", result.metrics.has_GOF ? xrd::Json::number(result.metrics.GOF)
+                                             : xrd::Json::null());
+  metrics.set("chi2", result.metrics.has_chi2 ? xrd::Json::number(result.metrics.chi2)
+                                               : xrd::Json::null());
+  metrics.set("chi2_red",
+              result.metrics.has_chi2_red ? xrd::Json::number(result.metrics.chi2_red)
+                                          : xrd::Json::null());
+  metrics.set("n_observations", xrd::Json::integer(result.metrics.n_observations));
+  metrics.set("n_independent_parameters",
+              xrd::Json::integer(result.metrics.n_independent_parameters));
+  metrics.set("n_degrees_of_freedom",
+              xrd::Json::integer(result.metrics.n_degrees_of_freedom));
+  metrics.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+  metrics.set("weights_scheme_label",
+              xrd::Json::string(result.metrics.weights_scheme_label));
+  root.set("metrics", metrics);
+  xrd::Json reasons = xrd::Json::object();
+  if (!result.metrics.has_Rexp) reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
+  if (!result.metrics.has_GOF) reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
+  if (!result.metrics.has_chi2) reasons.set("chi2", xrd::Json::string(result.metrics.chi2_reason));
+  if (!result.metrics.has_chi2_red) {
+    reasons.set("chi2_red", xrd::Json::string(result.metrics.chi2_red_reason));
+  }
+  if (!result.metrics.Rp_reason.empty()) {
+    reasons.set("Rp", xrd::Json::string(result.metrics.Rp_reason));
+  }
+  if (!result.metrics.Rwp_reason.empty()) {
+    reasons.set("Rwp", xrd::Json::string(result.metrics.Rwp_reason));
+  }
+  root.set("metrics_reasons", reasons);
+  xrd::Json optimizer = xrd::Json::object();
+  optimizer.set("status", xrd::Json::string(result.optimizer.status));
+  optimizer.set("n_iterations", xrd::Json::integer(result.optimizer.n_iterations));
+  optimizer.set("n_function_evals", xrd::Json::integer(result.optimizer.n_function_evals));
+  optimizer.set("stop_reason", xrd::Json::string(result.optimizer.stop_reason));
+  // Исходное сообщение движка и локализованная подпись показываются оба:
+  // подпись не подменяет исходную причину, расхождение фиксируется отдельно.
+  optimizer.set("message", xrd::Json::string(result.optimizer.message));
+  optimizer.set("stop_reason_label", xrd::Json::string(result.optimizer.stop_reason_label));
+  optimizer.set("label_matches_message",
+                xrd::Json::boolean(result.optimizer.label_matches_message));
+  if (!result.optimizer.label_discrepancy.empty()) {
+    optimizer.set("label_discrepancy",
+                  xrd::Json::string(result.optimizer.label_discrepancy));
+  }
+  // Фактическое условие остановки: что измерялось и с каким порогом.
+  optimizer.set("stop_criterion", xrd::Json::string(result.optimizer.stop_criterion));
+  optimizer.set("stop_value", xrd::Json::number(result.optimizer.stop_value));
+  optimizer.set("stop_threshold", xrd::Json::number(result.optimizer.stop_threshold));
+  xrd::Json tolerances = xrd::Json::object();
+  tolerances.set("xtol", xrd::Json::number(result.optimizer.xtol));
+  tolerances.set("ftol", xrd::Json::number(result.optimizer.ftol));
+  tolerances.set("gtol", xrd::Json::number(result.optimizer.gtol));
+  optimizer.set("tolerances", tolerances);
+  xrd::Json at_bounds = xrd::Json::array();
+  for (std::size_t i = 0; i < result.optimizer.parameters_at_bounds.size(); ++i) {
+    at_bounds.push(xrd::Json::string(result.optimizer.parameters_at_bounds[i]));
+  }
+  optimizer.set("parameters_at_bounds", at_bounds);
+  root.set("optimizer", optimizer);
+  xrd::Json cells = xrd::Json::array();
+  for (std::size_t i = 0; i < result.phases.size(); ++i) {
+    const xrd::PhaseFit& fit = result.phases[i];
+    xrd::Json item = xrd::Json::object();
+    item.set("phase_id", xrd::Json::string(fit.phase_id));
+    item.set("a", xrd::Json::number(fit.cell.a));
+    item.set("b", xrd::Json::number(fit.cell.b));
+    item.set("c", xrd::Json::number(fit.cell.c));
+    item.set("alpha", xrd::Json::number(fit.cell.alpha));
+    item.set("beta", xrd::Json::number(fit.cell.beta));
+    item.set("gamma", xrd::Json::number(fit.cell.gamma));
+    item.set("status", xrd::Json::string(fit.cell_status));
+    item.set("n_refined", xrd::Json::integer(fit.n_refined_lines));
+    root.set("cells", cells);
+    cells.push(item);
+  }
+  root.set("cells", cells);
+  // Количественный анализ по Хиллу–Хоуарду: массовые доли по
+  // коэффициенту рассеяния (I/Ic) и масштабному коэффициенту фазы.
+  const xrd::Quantification quant = xrd::quantifyPhases(phases, result.phases);
+  xrd::Json phases_json = xrd::Json::array();
+  for (std::size_t i = 0; i < phases.size(); ++i) {
+    xrd::Json item = xrd::Json::object();
+    item.set("phase_id", xrd::Json::string(phases[i].phase_id));
+    item.set("rir", phases[i].has_rir ? xrd::Json::number(phases[i].rir) : xrd::Json::null());
+    item.set("rir_source", phases[i].rir_source.empty()
+                                ? xrd::Json::null()
+                                : xrd::Json::string(phases[i].rir_source));
+    const xrd::PhaseQuantity* quantity = nullptr;
+    for (std::size_t k = 0; k < quant.phases.size(); ++k) {
+      if (quant.phases[k].phase_id == phases[i].phase_id) quantity = &quant.phases[k];
+    }
+    if (quantity != nullptr && quantity->has_w) {
+      item.set("w_percent", xrd::Json::number(quantity->w_percent));
+      item.set("quant_method", xrd::Json::string(quant.mode));
+      item.set("quant_status", xrd::Json::string(quantity->status));
+      item.set("quant_reason", xrd::Json::null());
+      item.set("scale", xrd::Json::number(quantity->scale));
+    } else {
+      item.set("w_percent", xrd::Json::null());
+      item.set("quant_method", xrd::Json::string(quant.mode));
+      item.set("quant_status", xrd::Json::string(
+          quantity != nullptr ? quantity->status : "unavailable"));
+      item.set("quant_reason", xrd::Json::string(
+          quantity != nullptr && !quantity->reason.empty()
+              ? quantity->reason
+              : "коэффициент рассеяния фазы неизвестен — массовая доля "
+                "не определена"));
+      item.set("scale", xrd::Json::null());
+    }
+    phases_json.push(item);
+  }
+  root.set("phases", phases_json);
+  xrd::Json quant_json = xrd::Json::object();
+  quant_json.set("mode", xrd::Json::string(quant.mode));
+  quant_json.set("measure", xrd::Json::string(quant.measure));
+  quant_json.set("scale_fit", xrd::Json::string(quant.scale_fit));
+  quant_json.set("denominator", xrd::Json::number(quant.denominator));
+  quant_json.set("denominator_definition", xrd::Json::string(quant.denominator_definition));
+  quant_json.set("basis", xrd::Json::string(quant.basis));
+  quant_json.set("complete", xrd::Json::boolean(quant.complete));
+  xrd::Json quant_sources = xrd::Json::array();
+  for (std::size_t i = 0; i < quant.rir_sources.size(); ++i) {
+    quant_sources.push(xrd::Json::string(quant.rir_sources[i]));
+  }
+  quant_json.set("rir_sources", quant_sources);
+  xrd::Json quant_notes = xrd::Json::array();
+  for (std::size_t i = 0; i < quant.notes.size(); ++i) {
+    quant_notes.push(xrd::Json::string(quant.notes[i]));
+  }
+  quant_json.set("notes", quant_notes);
+  root.set("quantification", quant_json);
+  root.set("two_theta_deg", numberArray(result.x));
+  root.set("calculated_intensity", numberArray(result.calculated));
+  root.set("residual", numberArray(result.residual));
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("two_theta_deg");
+    header.push_back("observed");
+    header.push_back("calculated");
+    header.push_back("background");
+    header.push_back("residual");
+    std::vector<std::vector<std::string>> rows;
+    for (std::size_t i = 0; i < result.x.size(); ++i) {
+      std::vector<std::string> row;
+      row.push_back(num(result.x[i]));
+      row.push_back(i < result.observed.size() ? num(result.observed[i]) : std::string(""));
+      row.push_back(i < result.calculated.size() ? num(result.calculated[i]) : std::string(""));
+      row.push_back(i < result.background.size() ? num(result.background[i]) : std::string(""));
+      row.push_back(i < result.residual.size() ? num(result.residual[i]) : std::string(""));
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/// Команда rank: оценка кандидатов по пробной подгонке.
+int commandRank(const Options& opts) {
+  const std::string input =
+      optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  const std::string candidatesPath = optString(opts, "candidates", "");
+  const std::string activePath = optString(opts, "active", "");
+  if (input.empty() || candidatesPath.empty()) {
+    printCommandUsage("rank");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  std::vector<xrd::ReferencePhase> candidates;
+  std::vector<xrd::ReferencePhase> active;
+  std::string error;
+  if (!loadPhases(candidatesPath, candidates, error)) {
+    reportError("не удалось прочитать кандидатов", error);
+    return 1;
+  }
+  if (!activePath.empty() && !loadPhases(activePath, active, error)) {
+    reportError("не удалось прочитать активные фазы", error);
+    return 1;
+  }
+
+  const xrd::Profile& profile = read.profile;
+  const xrd::RefineConfig cfg = refineConfig(opts);
+
+  // Фон вычитается до пробной подгонки — так Rwp кандидатов измеряется в той
+  // же шкале, что и Rwp команды refine (иначе под фоном модель «проваливалась
+  // бы» на сотни процентов и улучшение между кандидатами было бы нечитаемым).
+  xrd::BackgroundConfig bg_config;
+  bg_config.method = optString(opts, "background-method", "polynomial");
+  bg_config.degree = optInt(opts, "background-degree", bg_config.degree);
+  std::vector<xrd::BackgroundAnchor> anchors;
+  if (has(opts, "anchors")) parseAnchors(optString(opts, "anchors", ""), anchors);
+  std::vector<double> weights;
+  const std::vector<double> background =
+      xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights,
+                            bg_config, anchors);
+  std::vector<double> corrected(profile.intensity.size(), 0.0);
+  for (std::size_t i = 0; i < corrected.size(); ++i) {
+    corrected[i] = profile.intensity[i] -
+                   (i < background.size() ? background[i] : 0.0);
+  }
+
+  std::vector<std::vector<xrd::UnmatchedRef>> unmatched_ref;
+  std::vector<std::vector<xrd::UnmatchedObs>> unmatched_obs;
+  const std::vector<xrd::CandidateEvaluation> evaluations = xrd::rankCandidates(
+      profile.two_theta_deg, corrected, active, candidates,
+      engineSpectrum(profile, opts), cfg, nullptr,
+      optDouble(opts, "min-delta-rwp", 1.0), optInt(opts, "min-exclusive", 2),
+      &unmatched_ref, &unmatched_obs);
+
+  xrd::Json root = envelope("candidates");
+  xrd::Json array = xrd::Json::array();
+  for (std::size_t i = 0; i < evaluations.size(); ++i) {
+    const xrd::CandidateEvaluation& ev = evaluations[i];
+    xrd::Json item = xrd::Json::object();
+    item.set("phase_id", xrd::Json::string(ev.phase_id));
+    item.set("decision", xrd::Json::string(ev.decision));
+    item.set("decision_reason", xrd::Json::string(ev.decision_reason));
+    item.set("status", xrd::Json::string(ev.status));
+    item.set("exclusion_reason", ev.exclusion_reason.empty()
+                                      ? xrd::Json::null()
+                                      : xrd::Json::string(ev.exclusion_reason));
+    xrd::Json trial = xrd::Json::object();
+    trial.set("rwp_before", xrd::Json::number(ev.rwp_before));
+    trial.set("rwp_after", xrd::Json::number(ev.rwp_after));
+    trial.set("delta_rwp", xrd::Json::number(ev.delta_rwp));
+    trial.set("delta_rwp_percent_points", xrd::Json::number(ev.delta_rwp_percent_points));
+    trial.set("n_newly_explained", xrd::Json::integer(ev.n_newly_explained));
+    trial.set("n_matched", xrd::Json::integer(ev.n_matched));
+    trial.set("n_exclusive", xrd::Json::integer(ev.n_exclusive));
+    item.set("trial", trial);
+    xrd::Json refs = xrd::Json::array();
+    if (i < unmatched_ref.size()) {
+      for (std::size_t k = 0; k < unmatched_ref[i].size(); ++k) {
+        xrd::Json entry = xrd::Json::object();
+        xrd::Json hkl = xrd::Json::array();
+        hkl.push(xrd::Json::integer(unmatched_ref[i][k].hkl.h));
+        hkl.push(xrd::Json::integer(unmatched_ref[i][k].hkl.k));
+        hkl.push(xrd::Json::integer(unmatched_ref[i][k].hkl.l));
+        entry.set("hkl", hkl);
+        entry.set("two_theta_deg", xrd::Json::number(unmatched_ref[i][k].two_theta_deg));
+        entry.set("intensity", xrd::Json::number(unmatched_ref[i][k].intensity));
+        refs.push(entry);
+      }
+    }
+    item.set("unmatched_ref", refs);
+    xrd::Json obs = xrd::Json::array();
+    if (i < unmatched_obs.size()) {
+      for (std::size_t k = 0; k < unmatched_obs[i].size(); ++k) {
+        xrd::Json entry = xrd::Json::object();
+        entry.set("two_theta_deg", xrd::Json::number(unmatched_obs[i][k].two_theta_deg));
+        entry.set("intensity", xrd::Json::number(unmatched_obs[i][k].intensity));
+        obs.push(entry);
+      }
+    }
+    item.set("unmatched_obs", obs);
+    array.push(item);
+  }
+  root.set("candidates", array);
+  if (!emitJson(opts, root)) return 1;
+  return 0;
+}
+
+#endif  // XRD_WITH_ENGINE
+
+}  // namespace
+
+namespace xrd {
+
+int runCli(int argc, char** argv) {
+  if (argc < 2) {
+    printCliUsage();
+    return 2;
+  }
+  const std::string command = argv[1];
+  if (command == "help" || command == "--help" || command == "-h") {
+    printCliUsage();
+    return 0;
+  }
+  const Options opts = parseOptions(argc, argv, 2);
+  if (command == "profile") return commandProfile(opts);
+  if (command == "background") return commandBackground(opts);
+  if (command == "peaks") return commandPeaks(opts);
+  if (command == "metrics") return commandMetrics(opts);
+  if (command == "cif") return commandCif(opts);
+#ifdef XRD_WITH_ENGINE
+  if (command == "refine") return commandRefine(opts);
+  if (command == "rank") return commandRank(opts);
+#endif
+  std::cerr << "Неизвестная команда: " << command << "\n";
+  printCliUsage();
+  return 2;
+}
+
+}  // namespace xrd
+

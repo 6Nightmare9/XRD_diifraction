@@ -1,0 +1,36 @@
+{
+  "description": "Модель двухфазной смеси SYN-NACL + SYN-QZ (учебные эталоны) для xrd-refine",
+  "phases": [
+    {
+      "phase_id": "SYN-NACL",
+      "name": "синтетический NaCl (Fm-3m)",
+      "crystal_system": "cubic",
+      "cell": {"a": 5.640},
+      "cell_refine": {"a": {"refine": true, "min": 5.50, "max": 5.78}},
+      "hkl": [
+        [1, 1, 1], [2, 0, 0], [2, 2, 0], [3, 1, 1], [2, 2, 2],
+        [4, 0, 0], [3, 3, 1], [4, 2, 0], [4, 2, 2], [5, 1, 1], [4, 4, 0]
+      ],
+      "reference_intensities": [100, 55, 32, 16, 8, 6, 4, 3, 2, 1.5, 1.2],
+      "centering": "F",
+      "rir": {"value": 100, "source": "SYNTHETIC-TEACHING"},
+      "source": "examples/models/model_mix.json"
+    },
+    {
+      "phase_id": "SYN-QZ",
+      "name": "синтетический цинковый блеск (F-43m)",
+      "crystal_system": "cubic",
+      "cell": {"a": 5.409},
+      "cell_refine": {"a": {"refine": true, "min": 5.27, "max": 5.55}},
+      "hkl": [
+        [1, 1, 1], [2, 2, 0], [3, 1, 1], [4, 0, 0], [3, 3, 1],
+        [4, 2, 2], [4, 4, 0], [5, 1, 1], [4, 4, 4]
+      ],
+      "reference_intensities": [100, 48, 22, 10, 6, 3, 2, 1.5, 1.0],
+      "centering": "F",
+      "extinction": "diamond",
+      "rir": {"value": 46, "source": "SYNTHETIC-TEACHING"},
+      "source": "examples/models/model_mix.json"
+    }
+  ]
+}

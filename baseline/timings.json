@@ -1,0 +1,334 @@
+{
+  "created_utc": "2026-12-02T21:32:05Z",
+  "method": {
+    "repeats_per_item": 3,
+    "statistic": "медиана по 3 запускам",
+    "cold": "первый запуск в серии",
+    "warm": "второй и третий запуски (медиана)",
+    "timer": "time.perf_counter() вокруг запуска дочернего процесса",
+    "memory": "os.wait4() -> ru_maxrss дочернего процесса, КБ (эквивалент resource.getrusage(RUSAGE_CHILDREN).ru_maxrss для конкретного ребёнка)",
+    "page_cache": "кэш страниц ОС между запусками не сбрасывается",
+    "machine": {
+      "cpu_count": 2,
+      "loadavg": [
+        8.234375,
+        5.6767578125,
+        2.9482421875
+      ],
+      "kernel": "5.10.134-18.0.12.lifsea8.x86_64",
+      "project_filesystem": "alinas-ap-1766wm14fc9vpe302.131bfzouv0ys6amov6c-rfj89.us-east-1.tls.127.0.1.1-Z9vHri2N:/467329082777782/workspace nfs  524288000 1959936 522328064   1% /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8"
+    },
+    "environment": {
+      "python": "3.11.2 (.venv/bin/python -> /usr/bin/python3)",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9",
+      "PYTHONPATH": "/usr/local/lib/python3.11/dist-packages",
+      "MPLBACKEND": "Agg"
+    }
+  },
+  "items": {
+    "read_profile": {
+      "runs": [
+        {
+          "wall_seconds": 0.6036846829999831,
+          "peak_rss_kb": 38956,
+          "user_seconds": 0.545651,
+          "system_seconds": 0.032365,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/lib_read_profile/run1"
+        },
+        {
+          "wall_seconds": 0.5290810320000219,
+          "peak_rss_kb": 39148,
+          "user_seconds": 0.48074,
+          "system_seconds": 0.034827,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/lib_read_profile/run2"
+        },
+        {
+          "wall_seconds": 0.6648650449999423,
+          "peak_rss_kb": 38916,
+          "user_seconds": 0.545426,
+          "system_seconds": 0.038166,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/lib_read_profile/run3"
+        }
+      ],
+      "wall_seconds": [
+        0.6036846829999831,
+        0.5290810320000219,
+        0.6648650449999423
+      ],
+      "cold_wall_seconds": 0.6036846829999831,
+      "warm_wall_seconds_median": 0.5969730384999821,
+      "median_wall_seconds": 0.6036846829999831,
+      "peak_rss_kb_max": 39148,
+      "peak_rss_mb_max": 38.23046875,
+      "title": "чтение профиля (read_profile)",
+      "command": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/.venv/bin/python baseline/scripts/06_measure_timings.py --library-item read_profile",
+      "n_profiles": 3,
+      "n_points": 7001,
+      "n_db_entries": 0,
+      "detail": {
+        "inner_repeats": 10,
+        "per_operation_seconds": 0.037562324499981516,
+        "n_profiles": 3,
+        "n_points_per_profile": 7001,
+        "n_points_total": 21003
+      },
+      "note": "3 демо-файла (по 7001 точке), внутри процесса — 10 повторов; в отчёт идёт время на одну операцию"
+    },
+    "read_cif": {
+      "runs": [
+        {
+          "wall_seconds": 0.2966224780000175,
+          "peak_rss_kb": 33296,
+          "user_seconds": 0.26844,
+          "system_seconds": 0.026802,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/lib_read_cif/run1"
+        },
+        {
+          "wall_seconds": 0.2717593869999746,
+          "peak_rss_kb": 33296,
+          "user_seconds": 0.270548,
+          "system_seconds": 0.035058,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/lib_read_cif/run2"
+        },
+        {
+          "wall_seconds": 0.5217258610000499,
+          "peak_rss_kb": 33356,
+          "user_seconds": 0.25751199999999996,
+          "system_seconds": 0.033604999999999996,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/lib_read_cif/run3"
+        }
+      ],
+      "wall_seconds": [
+        0.2966224780000175,
+        0.2717593869999746,
+        0.5217258610000499
+      ],
+      "cold_wall_seconds": 0.2966224780000175,
+      "warm_wall_seconds_median": 0.39674262400001226,
+      "median_wall_seconds": 0.2966224780000175,
+      "peak_rss_kb_max": 33356,
+      "peak_rss_mb_max": 32.57421875,
+      "title": "чтение CIF (read_cif)",
+      "command": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/.venv/bin/python baseline/scripts/06_measure_timings.py --library-item read_cif",
+      "n_profiles": 0,
+      "n_points": 0,
+      "n_db_entries": 0,
+      "detail": {
+        "inner_repeats": 5,
+        "per_operation_seconds": 0.00675173999998151,
+        "n_cif_files": 6,
+        "n_atoms_total": 16
+      },
+      "note": "6 локальных CIF из tests/data, внутри процесса — 5 повторов; в отчёт идёт время на одну операцию"
+    },
+    "database_index": {
+      "runs": [
+        {
+          "wall_seconds": 0.28102855200017984,
+          "peak_rss_kb": 32984,
+          "user_seconds": 0.242394,
+          "system_seconds": 0.032078999999999996,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/lib_database_index/run1"
+        },
+        {
+          "wall_seconds": 0.24764961900018534,
+          "peak_rss_kb": 32832,
+          "user_seconds": 0.246269,
+          "system_seconds": 0.036543,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/lib_database_index/run2"
+        },
+        {
+          "wall_seconds": 0.23339980200012178,
+          "peak_rss_kb": 32992,
+          "user_seconds": 0.234349,
+          "system_seconds": 0.029532,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/lib_database_index/run3"
+        }
+      ],
+      "wall_seconds": [
+        0.28102855200017984,
+        0.24764961900018534,
+        0.23339980200012178
+      ],
+      "cold_wall_seconds": 0.28102855200017984,
+      "warm_wall_seconds_median": 0.24052471050015356,
+      "median_wall_seconds": 0.24764961900018534,
+      "peak_rss_kb_max": 32992,
+      "peak_rss_mb_max": 32.21875,
+      "title": "индексирование базы эталонов (load_reference_db)",
+      "command": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/.venv/bin/python baseline/scripts/06_measure_timings.py --library-item database_index",
+      "n_profiles": 0,
+      "n_points": 0,
+      "n_db_entries": 65,
+      "detail": {
+        "inner_repeats": 10,
+        "per_operation_seconds": 0.0016989093999882244,
+        "n_db_entries": 65,
+        "n_phases": 5,
+        "database": "data/reference_db.csv"
+      },
+      "note": "data/reference_db.csv: 65 записей отражений в 5 фазах, внутри процесса — 10 повторов"
+    },
+    "identify": {
+      "runs": [
+        {
+          "wall_seconds": 1.795790433000093,
+          "peak_rss_kb": 145256,
+          "user_seconds": 1.642808,
+          "system_seconds": 0.137067,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/identify/run1"
+        },
+        {
+          "wall_seconds": 1.759370565999916,
+          "peak_rss_kb": 145212,
+          "user_seconds": 1.577864,
+          "system_seconds": 0.152475,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/identify/run2"
+        },
+        {
+          "wall_seconds": 2.0072557140001663,
+          "peak_rss_kb": 145684,
+          "user_seconds": 1.716939,
+          "system_seconds": 0.151547,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/identify/run3"
+        }
+      ],
+      "wall_seconds": [
+        1.795790433000093,
+        1.759370565999916,
+        2.0072557140001663
+      ],
+      "cold_wall_seconds": 1.795790433000093,
+      "warm_wall_seconds_median": 1.8833131400000411,
+      "median_wall_seconds": 1.795790433000093,
+      "peak_rss_kb_max": 145684,
+      "peak_rss_mb_max": 142.26953125,
+      "n_profiles": 1,
+      "n_points": 7001,
+      "n_db_entries": 65,
+      "command": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/.venv/bin/xrd-analyze /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/runs/demo_mix_70_30/pre --out {out} --config examples/config_example.json --database data/reference_db.csv --identify-only",
+      "note": "xrd-analyze --identify-only по профилю demo_mix_70_30 (7001 точек, 10–80°)",
+      "title": "поиск фаз (xrd-analyze --identify-only)"
+    },
+    "refine": {
+      "runs": [
+        {
+          "wall_seconds": 2.479848750999963,
+          "peak_rss_kb": 155952,
+          "user_seconds": 2.33968,
+          "system_seconds": 0.171095,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/refine/run1"
+        },
+        {
+          "wall_seconds": 3.9788655099998778,
+          "peak_rss_kb": 156204,
+          "user_seconds": 2.915244,
+          "system_seconds": 0.17341399999999998,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/refine/run2"
+        },
+        {
+          "wall_seconds": 4.5836083110000345,
+          "peak_rss_kb": 156208,
+          "user_seconds": 3.038994,
+          "system_seconds": 0.189626,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/refine/run3"
+        }
+      ],
+      "wall_seconds": [
+        2.479848750999963,
+        3.9788655099998778,
+        4.5836083110000345
+      ],
+      "cold_wall_seconds": 2.479848750999963,
+      "warm_wall_seconds_median": 4.281236910499956,
+      "median_wall_seconds": 3.9788655099998778,
+      "peak_rss_kb_max": 156208,
+      "peak_rss_mb_max": 152.546875,
+      "n_profiles": 1,
+      "n_points": 7001,
+      "n_db_entries": 0,
+      "command": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/.venv/bin/xrd-refine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/runs/demo_mix_70_30/pre --out {out} --config examples/config_example.json --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/baseline/runs/demo_mix_70_30/an_identify/demo-mix-70-30-04740e6f/candidates.json",
+      "note": "xrd-refine по модели из candidates.json (2 фазы: SYN-NACL, SYN-QZ)",
+      "title": "полнопрофильное уточнение (xrd-refine)"
+    },
+    "full_package": {
+      "runs": [
+        {
+          "wall_seconds": 46.13018953100004,
+          "peak_rss_kb": 156960,
+          "user_seconds": 23.106588,
+          "system_seconds": 1.540124,
+          "returncode": 0,
+          "run": 1,
+          "output_dir": "baseline/.tmp_timings/full_package/run1"
+        },
+        {
+          "wall_seconds": 51.80368336000015,
+          "peak_rss_kb": 156820,
+          "user_seconds": 22.813402,
+          "system_seconds": 1.49845,
+          "returncode": 0,
+          "run": 2,
+          "output_dir": "baseline/.tmp_timings/full_package/run2"
+        },
+        {
+          "wall_seconds": 35.52035554200006,
+          "peak_rss_kb": 156872,
+          "user_seconds": 21.96146,
+          "system_seconds": 1.500905,
+          "returncode": 0,
+          "run": 3,
+          "output_dir": "baseline/.tmp_timings/full_package/run3"
+        }
+      ],
+      "wall_seconds": [
+        46.13018953100004,
+        51.80368336000015,
+        35.52035554200006
+      ],
+      "cold_wall_seconds": 46.13018953100004,
+      "warm_wall_seconds_median": 43.662019451000106,
+      "median_wall_seconds": 46.13018953100004,
+      "peak_rss_kb_max": 156960,
+      "peak_rss_mb_max": 153.28125,
+      "n_profiles": 3,
+      "n_points": 21003,
+      "n_db_entries": 65,
+      "command": "sh baseline/scripts/05_run_full_package.sh <out>",
+      "note": "preprocess → analyze --identify-only → refine → analyze для трёх демо-файлов",
+      "title": "полный пакет из 3 демо-файлов"
+    }
+  }
+}

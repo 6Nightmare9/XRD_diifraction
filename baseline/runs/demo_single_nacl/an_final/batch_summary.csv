@@ -1,0 +1,2 @@
+sample_id,source,program,status,message,output_dir,timestamp_utc
+demo-single-nacl-01d2f31d,baseline/runs/demo_single_nacl/pre/demo-single-nacl-01d2f31d,xrd-analyze,ok,,baseline/runs/demo_single_nacl/an_final/demo-single-nacl-01d2f31d,2026-12-02T21:22:24+00:00
