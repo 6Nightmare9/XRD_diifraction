@@ -446,6 +446,42 @@ inline AngleGridCheck checkAngleGrids(const std::vector<double>& observed_x,
   return check;
 }
 
+/// Локальная статистика остатка в окне 2θ.
+///
+/// Нужна для разбора расхождения по участкам диапазона: где именно модель
+/// расходится с измерением и какую долю общей суммы квадратов даёт этот
+/// участок. Определения те же, что у остальных метрик: ΔIᵢ = Iнабл,i − Iрасч,i
+/// по тому же набору точек, что и SSE, RMSE, Rp и Rwp; веса в этой сводке не
+/// участвуют, как и в SSE/RMSE.
+struct LocalResidualStats {
+  double from_deg = 0.0;              ///< нижняя граница окна 2θ, °
+  double to_deg = 0.0;                ///< верхняя граница окна 2θ, °
+  int n_points = 0;                   ///< число точек в окне
+  double max_abs_delta = 0.0;         ///< max |ΔI| в окне, counts
+  double max_abs_delta_at_deg = 0.0;  ///< 2θ, где достигнут max |ΔI|, °
+  double min_delta = 0.0;             ///< min ΔI в окне, counts
+  double max_delta = 0.0;             ///< max ΔI в окне, counts
+  double rmse = 0.0;                  ///< локальный RMSE = √(Σ ΔI² / N), counts
+  double sse = 0.0;                   ///< Σ ΔI² в окне
+  double share_of_sse = 0.0;          ///< доля окна в общей сумме квадратов (0..1)
+  bool valid = false;                 ///< в окне есть точки и массивы согласованы
+};
+
+/// Локальная статистика остатка в окне 2θ [from_deg, to_deg].
+///
+/// total_sse — общая сумма квадратов остатка по всему набору точек: по ней
+/// считается доля окна (share_of_sse). Если значение меньше нуля, берётся
+/// сумма квадратов по переданным массивам целиком.
+///
+/// Если длины массивов различаются или в окне нет ни одной точки, результат
+/// помечается как недействительный (valid = false), а числа остаются нулевыми.
+LocalResidualStats computeLocalResidualStats(const std::vector<double>& two_theta_deg,
+                                              const std::vector<double>& observed,
+                                              const std::vector<double>& calculated,
+                                              double from_deg,
+                                              double to_deg,
+                                              double total_sse = -1.0);
+
 /// Считает метрики по наблюдаемому и расчётному профилю.
 /// weights — веса точек (пусто → единичные; если задан σ и веса не заданы,
 /// берутся веса 1/σ²).
