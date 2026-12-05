@@ -1,0 +1,15 @@
+import json
+d = json.load(open('/workspace/wt_n_qt/acceptance/night_qt/report_after_switch.json'))
+print('sample_id:', d.get('sample_id'))
+print('source:', d.get('source'))
+prof = d.get('profile', {})
+xs = prof.get('two_theta_deg', [])
+print('points in profile:', len(xs))
+cands = d.get('candidates', [])
+print('candidates:', len(cands))
+for c in cands[:4]:
+    print('  ', c.get('phase_id'), 'dRwp=', c.get('delta_rwp_percent_points'), 'rwp_after=', c.get('rwp_after'))
+ref = d.get('refinement', {})
+print('has refinement:', bool(ref))
+print('metrics:', {k: v for k, v in (ref.get('metrics') or {}).items() if k in ('Rp', 'Rwp', 'n_observations')})
+print('stale:', d.get('analysis', {}).get('stale_reasons'))
