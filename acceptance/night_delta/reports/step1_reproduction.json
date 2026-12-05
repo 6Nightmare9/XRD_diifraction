@@ -1,0 +1,318 @@
+{
+  "measurement": {
+    "path": "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "sha256": "b5406f2dfe57a0ab1fcda966ab350ea8677a0b85d803e582c779a2465592685c",
+    "size_bytes": 37327
+  },
+  "binary": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/build/core/xrd-core",
+  "phases_source": "acceptance/radiation_sequential/sequential_search_mono.json",
+  "phases_file": "acceptance/night_delta/work/phases.json",
+  "phase_ids": [
+    "34_SrCo2Fe16O27_W",
+    "COD-1526955"
+  ],
+  "commands": {
+    "mono_fixed": "refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/acceptance/night_delta/work/phases.json --method le_bail --weights unit",
+    "mono_refined_cell": "refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/acceptance/night_delta/work/phases.json --method le_bail --weights unit --refine-cell",
+    "doublet_fixed": "refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/acceptance/night_delta/work/phases.json --method le_bail --weights unit --doublet",
+    "doublet_refined_cell": "refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_delta/acceptance/night_delta/work/phases.json --method le_bail --weights unit --doublet --refine-cell"
+  },
+  "runs": {
+    "mono_fixed": {
+      "reference": "acceptance/srw_n5_final/refine_mono_fixed.json",
+      "produced": "acceptance/night_delta/work/refine_mono_fixed.json",
+      "Rwp_reference": 0.15384737503536322,
+      "Rwp_produced": 0.15384737503536322,
+      "Rp_reference": 0.13718221904325817,
+      "Rp_produced": 0.13718221904325817,
+      "SSE_reference": 1091058.0072317482,
+      "SSE_produced": 1091058.0072317482,
+      "n_observations_reference": 4501,
+      "n_observations_produced": 4501,
+      "n_independent_parameters_reference": 2,
+      "n_independent_parameters_produced": 2,
+      "optimizer_reference": {
+        "status": "converged",
+        "n_iterations": 5,
+        "n_function_evals": 77,
+        "stop_reason": "ftol"
+      },
+      "optimizer_produced": {
+        "status": "converged",
+        "n_iterations": 5,
+        "n_function_evals": 77,
+        "stop_reason": "ftol"
+      },
+      "cells_reference": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.89486,
+          "b": 10.20939,
+          "c": 32.75442,
+          "status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.92767,
+          "b": 5.92767,
+          "c": 14.5699,
+          "status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0
+        }
+      ],
+      "cells_produced": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.89486,
+          "b": 10.20939,
+          "c": 32.75442,
+          "status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.92767,
+          "b": 5.92767,
+          "c": 14.5699,
+          "status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0
+        }
+      ],
+      "max_abs_array_difference": {
+        "observed": 0.0,
+        "background": 0.0,
+        "calculated": 0.0,
+        "residual": 0.0,
+        "two_theta": 0.0
+      },
+      "identical": true
+    },
+    "mono_refined_cell": {
+      "reference": "acceptance/srw_n5_final/refine_mono_refined_cell.json",
+      "produced": "acceptance/night_delta/work/refine_mono_refined_cell.json",
+      "Rwp_reference": 0.14381594526662747,
+      "Rwp_produced": 0.14381594526662747,
+      "Rp_reference": 0.13339939137564708,
+      "Rp_produced": 0.13339939137564708,
+      "SSE_reference": 953414.4720410336,
+      "SSE_produced": 953414.4720410336,
+      "n_observations_reference": 4501,
+      "n_observations_produced": 4501,
+      "n_independent_parameters_reference": 7,
+      "n_independent_parameters_produced": 7,
+      "optimizer_reference": {
+        "status": "converged",
+        "n_iterations": 21,
+        "n_function_evals": 169,
+        "stop_reason": "ftol"
+      },
+      "optimizer_produced": {
+        "status": "converged",
+        "n_iterations": 21,
+        "n_function_evals": 169,
+        "stop_reason": "ftol"
+      },
+      "cells_reference": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.894736647716815,
+          "b": 10.216116064028316,
+          "c": 32.75264862325695,
+          "status": "refined",
+          "n_reflections": 196,
+          "n_refined_parameters": 3
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.922129203459282,
+          "b": 5.922129203459282,
+          "c": 14.547725150896708,
+          "status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2
+        }
+      ],
+      "cells_produced": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.894736647716815,
+          "b": 10.216116064028316,
+          "c": 32.75264862325695,
+          "status": "refined",
+          "n_reflections": 196,
+          "n_refined_parameters": 3
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.922129203459282,
+          "b": 5.922129203459282,
+          "c": 14.547725150896708,
+          "status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2
+        }
+      ],
+      "max_abs_array_difference": {
+        "observed": 0.0,
+        "background": 0.0,
+        "calculated": 0.0,
+        "residual": 0.0,
+        "two_theta": 0.0
+      },
+      "identical": true
+    },
+    "doublet_fixed": {
+      "reference": "acceptance/srw_n5_final/refine_doublet_fixed.json",
+      "produced": "acceptance/night_delta/work/refine_doublet_fixed.json",
+      "Rwp_reference": 0.16543479344264367,
+      "Rwp_produced": 0.16543479344264367,
+      "Rp_reference": 0.13780708424922067,
+      "Rp_produced": 0.13780708424922067,
+      "SSE_reference": 1261599.0888561269,
+      "SSE_produced": 1261599.0888561269,
+      "n_observations_reference": 4501,
+      "n_observations_produced": 4501,
+      "n_independent_parameters_reference": 2,
+      "n_independent_parameters_produced": 2,
+      "optimizer_reference": {
+        "status": "converged",
+        "n_iterations": 5,
+        "n_function_evals": 16,
+        "stop_reason": "ftol"
+      },
+      "optimizer_produced": {
+        "status": "converged",
+        "n_iterations": 5,
+        "n_function_evals": 16,
+        "stop_reason": "ftol"
+      },
+      "cells_reference": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.89486,
+          "b": 10.20939,
+          "c": 32.75442,
+          "status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.92767,
+          "b": 5.92767,
+          "c": 14.5699,
+          "status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0
+        }
+      ],
+      "cells_produced": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.89486,
+          "b": 10.20939,
+          "c": 32.75442,
+          "status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.92767,
+          "b": 5.92767,
+          "c": 14.5699,
+          "status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0
+        }
+      ],
+      "max_abs_array_difference": {
+        "observed": 0.0,
+        "background": 0.0,
+        "calculated": 0.0,
+        "residual": 0.0,
+        "two_theta": 0.0
+      },
+      "identical": true
+    },
+    "doublet_refined_cell": {
+      "reference": "acceptance/srw_n5_final/refine_doublet_refined_cell.json",
+      "produced": "acceptance/night_delta/work/refine_doublet_refined_cell.json",
+      "Rwp_reference": 0.10300159361861928,
+      "Rwp_produced": 0.10300159361861928,
+      "Rp_reference": 0.10887475617941367,
+      "Rp_produced": 0.10887475617941367,
+      "SSE_reference": 489052.57253747154,
+      "SSE_produced": 489052.57253747154,
+      "n_observations_reference": 4501,
+      "n_observations_produced": 4501,
+      "n_independent_parameters_reference": 7,
+      "n_independent_parameters_produced": 7,
+      "optimizer_reference": {
+        "status": "converged",
+        "n_iterations": 12,
+        "n_function_evals": 101,
+        "stop_reason": "ftol"
+      },
+      "optimizer_produced": {
+        "status": "converged",
+        "n_iterations": 12,
+        "n_function_evals": 101,
+        "stop_reason": "ftol"
+      },
+      "cells_reference": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.891479089643974,
+          "b": 10.218078973751112,
+          "c": 32.74257104184812,
+          "status": "refined",
+          "n_reflections": 195,
+          "n_refined_parameters": 3
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.923136956927916,
+          "b": 5.923136956927916,
+          "c": 14.528518813120778,
+          "status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2
+        }
+      ],
+      "cells_produced": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "a": 5.891479089643974,
+          "b": 10.218078973751112,
+          "c": 32.74257104184812,
+          "status": "refined",
+          "n_reflections": 195,
+          "n_refined_parameters": 3
+        },
+        {
+          "phase_id": "COD-1526955",
+          "a": 5.923136956927916,
+          "b": 5.923136956927916,
+          "c": 14.528518813120778,
+          "status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2
+        }
+      ],
+      "max_abs_array_difference": {
+        "observed": 0.0,
+        "background": 0.0,
+        "calculated": 0.0,
+        "residual": 0.0,
+        "two_theta": 0.0
+      },
+      "identical": true
+    }
+  }
+}

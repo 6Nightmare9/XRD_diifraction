@@ -1,0 +1,1588 @@
+{
+  "baseline_config": {
+    "method": "le_bail",
+    "weights_scheme": "unit",
+    "refine_cell": "1"
+  },
+  "windows": [
+    {
+      "name": "W32_36",
+      "from_deg": 32.0,
+      "to_deg": 36.0
+    },
+    {
+      "name": "W55_58",
+      "from_deg": 55.0,
+      "to_deg": 58.0
+    },
+    {
+      "name": "W62_64",
+      "from_deg": 62.0,
+      "to_deg": 64.0
+    }
+  ],
+  "experiments": [
+    {
+      "name": "E0_baseline",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1"
+      },
+      "rwp_engine": 0.1438159453112824,
+      "rwp_recomputed": 0.1438159453112824,
+      "SSE": 953414.4726331049,
+      "n_iterations": 21.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.89473664771369,
+        "34_SrCo2Fe16O27_W.cell.b": 10.216116064561588,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75264862311542,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.17179656147331643,
+        "COD-1526955.cell.a": 5.922129203485252,
+        "COD-1526955.cell.c": 14.547725150363936,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.17390172808186047
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.89473664771369,
+          "b": 10.216116064561588,
+          "c": 32.75264862311542,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.17179656147331643,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.922129203485252,
+          "b": 5.922129203485252,
+          "c": 14.547725150363936,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.17390172808186047,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 126.49814281526506,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -126.49814281526506,
+          "max_dI": 105.74054643186605,
+          "rmse": 32.27842744629334,
+          "sse_window": 209421.27255953028,
+          "share_of_sse": 0.2196539685213277
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 123.4008446021968,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -123.4008446021968,
+          "max_dI": 97.1768728959346,
+          "rmse": 36.72524780544665,
+          "sse_window": 203660.31778209104,
+          "share_of_sse": 0.2136115232440614
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 182.9043409227054,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -84.05346798120758,
+          "max_dI": 182.9043409227054,
+          "rmse": 45.14929736567675,
+          "sse_window": 205884.36431404485,
+          "share_of_sse": 0.21594424064640116
+        }
+      }
+    },
+    {
+      "name": "E1_zero_shift",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "refine_zero_shift": "1"
+      },
+      "rwp_engine": 0.1397604860583728,
+      "rwp_recomputed": 0.13976048605837302,
+      "SSE": 900402.0276569515,
+      "n_iterations": 13.0,
+      "n_independent_parameters": 8.0,
+      "parameters": {
+        "zero_shift_deg": 0.023061186085364862,
+        "34_SrCo2Fe16O27_W.cell.a": 5.897570289099096,
+        "34_SrCo2Fe16O27_W.cell.b": 10.22092640926802,
+        "34_SrCo2Fe16O27_W.cell.c": 32.77316129862898,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.16918589404263398,
+        "COD-1526955.cell.a": 5.9258646728976645,
+        "COD-1526955.cell.c": 14.5526974125785,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.1761649232836371
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.897570289099096,
+          "b": 10.22092640926802,
+          "c": 32.77316129862898,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.16918589404263398,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.9258646728976645,
+          "b": 5.9258646728976645,
+          "c": 14.5526974125785,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.1761649232836371,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 117.77019798850756,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -117.77019798850756,
+          "max_dI": 110.68001685326033,
+          "rmse": 31.744343855721894,
+          "sse_window": 202548.37673289195,
+          "share_of_sse": 0.22495326588720416
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 95.57175135487796,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -95.57175135487796,
+          "max_dI": 91.69527738135422,
+          "rmse": 33.94275859288883,
+          "sse_window": 173968.7399951644,
+          "share_of_sse": 0.19321229256654404
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 187.44609919783906,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -67.96008684489823,
+          "max_dI": 187.44609919783906,
+          "rmse": 46.4656763616708,
+          "sse_window": 218064.9670545008,
+          "share_of_sse": 0.2421862238826304
+        }
+      }
+    },
+    {
+      "name": "E2_williamson_hall",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "width_model": "williamson_hall",
+        "refine_size": "1",
+        "refine_strain": "1"
+      },
+      "rwp_engine": 0.12813763182477686,
+      "rwp_recomputed": 0.1281376318247769,
+      "SSE": 756869.5726121743,
+      "n_iterations": 82.0,
+      "n_independent_parameters": 9.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.893818310838528,
+        "34_SrCo2Fe16O27_W.cell.b": 10.219605815290917,
+        "34_SrCo2Fe16O27_W.cell.c": 32.74807962640286,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.size_nm": 68.11691365669384,
+        "34_SrCo2Fe16O27_W.strain": 0.001608604733200361,
+        "COD-1526955.cell.a": 5.933006826776762,
+        "COD-1526955.cell.c": 14.484565806450986,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.size_nm": 54.296202120906685,
+        "COD-1526955.strain": 0.0
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.893818310838528,
+          "b": 10.219605815290917,
+          "c": 32.74807962640286,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.16769734341835354,
+          "mixing": 0.5,
+          "size": 68.11691365669384,
+          "strain": 0.001608604733200361,
+          "n_lines": 206.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.933006826776762,
+          "b": 5.933006826776762,
+          "c": 14.484565806450986,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.15375826467249815,
+          "mixing": 0.5,
+          "size": 54.296202120906685,
+          "strain": 0.0,
+          "n_lines": 44.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 101.77926391384807,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -101.77926391384807,
+          "max_dI": 83.53828559032411,
+          "rmse": 29.217849874102896,
+          "sse_window": 171590.23300438854,
+          "share_of_sse": 0.2267104389098129
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 124.69851522111964,
+          "max_abs_dI_at_deg": 56.14,
+          "min_dI": -123.589098344842,
+          "max_dI": 124.69851522111964,
+          "rmse": 33.049372305821514,
+          "sse_window": 164931.41248112908,
+          "share_of_sse": 0.21791259478420225
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 117.09369387348613,
+          "max_abs_dI_at_deg": 63.26,
+          "min_dI": -101.09017850356162,
+          "max_dI": 117.09369387348613,
+          "rmse": 38.07226030707835,
+          "sse_window": 146399.19749388332,
+          "share_of_sse": 0.19342724663724772
+        }
+      }
+    },
+    {
+      "name": "E3_wh_fixed_30nm",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "width_model": "williamson_hall",
+        "size_nm": "30",
+        "strain": "0.0005"
+      },
+      "rwp_engine": 0.23381525750497,
+      "rwp_recomputed": 0.23381525750497037,
+      "SSE": 2520074.352733468,
+      "n_iterations": 50.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.8934675706009925,
+        "34_SrCo2Fe16O27_W.cell.b": 10.227366230770585,
+        "34_SrCo2Fe16O27_W.cell.c": 32.745483289822964,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.size_nm": 30.0,
+        "34_SrCo2Fe16O27_W.strain": 0.0005,
+        "COD-1526955.cell.a": 5.927258843233948,
+        "COD-1526955.cell.c": 14.516850044252202,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.size_nm": 30.0,
+        "COD-1526955.strain": 0.0005
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.8934675706009925,
+          "b": 10.227366230770585,
+          "c": 32.745483289822964,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.2798593562447291,
+          "mixing": 0.5,
+          "size": 30.0,
+          "strain": 0.0005,
+          "n_lines": 204.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.927258843233948,
+          "b": 5.927258843233948,
+          "c": 14.516850044252202,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.280695781949893,
+          "mixing": 0.5,
+          "size": 30.0,
+          "strain": 0.0005,
+          "n_lines": 48.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 255.0748942963088,
+          "max_abs_dI_at_deg": 35.5,
+          "min_dI": -187.85593498090486,
+          "max_dI": 255.0748942963088,
+          "rmse": 84.68594194067107,
+          "sse_window": 1441513.461238121,
+          "share_of_sse": 0.5720122740325275
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 159.9046145887894,
+          "max_abs_dI_at_deg": 56.14,
+          "min_dI": -98.26388401469256,
+          "max_dI": 159.9046145887894,
+          "rmse": 39.548848880771025,
+          "sse_window": 236180.8286169036,
+          "share_of_sse": 0.09371978583120913
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 142.27610333178654,
+          "max_abs_dI_at_deg": 63.08,
+          "min_dI": -123.24015648043752,
+          "max_dI": 142.27610333178654,
+          "rmse": 47.2138814801075,
+          "sse_window": 225144.21104618147,
+          "share_of_sse": 0.08934030490091398
+        }
+      }
+    },
+    {
+      "name": "E4_wh_fixed_60nm",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "width_model": "williamson_hall",
+        "size_nm": "60",
+        "strain": "0.0005"
+      },
+      "rwp_engine": 0.15239735251338984,
+      "rwp_recomputed": 0.1523973525133899,
+      "SSE": 1070588.3284382382,
+      "n_iterations": 17.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894743405699642,
+        "34_SrCo2Fe16O27_W.cell.b": 10.209175440355517,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75396585423105,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.size_nm": 60.0,
+        "34_SrCo2Fe16O27_W.strain": 0.0005,
+        "COD-1526955.cell.a": 5.923926262701395,
+        "COD-1526955.cell.c": 14.554075581505884,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.size_nm": 60.0,
+        "COD-1526955.strain": 0.0005
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894743405699642,
+          "b": 10.209175440355517,
+          "c": 32.75396585423105,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.14329632314306953,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0005,
+          "n_lines": 198.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.923926262701395,
+          "b": 5.923926262701395,
+          "c": 14.554075581505884,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.14389551174633677,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0005,
+          "n_lines": 45.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 143.11910411198073,
+          "max_abs_dI_at_deg": 34.7,
+          "min_dI": -113.85401383123894,
+          "max_dI": 143.11910411198073,
+          "rmse": 41.532652230364995,
+          "sse_window": 346717.20145897695,
+          "share_of_sse": 0.32385669846108256
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 116.83891366784405,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -116.83891366784405,
+          "max_dI": 93.3617956039426,
+          "rmse": 36.92135951728278,
+          "sse_window": 205841.20507927163,
+          "share_of_sse": 0.19226924076367466
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 183.17348391468556,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -84.25094319486061,
+          "max_dI": 183.17348391468556,
+          "rmse": 46.58875002551119,
+          "sse_window": 219221.67452289644,
+          "share_of_sse": 0.20476748036539355
+        }
+      }
+    },
+    {
+      "name": "E5_profile_tch",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "profile_model": "thompson_cox_hastings"
+      },
+      "rwp_engine": 0.14935305016724687,
+      "rwp_recomputed": 0.14935305016724693,
+      "SSE": 1028243.2150314728,
+      "n_iterations": 26.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894576325900212,
+        "34_SrCo2Fe16O27_W.cell.b": 10.21662852694115,
+        "34_SrCo2Fe16O27_W.cell.c": 32.751401603489064,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.18554516953048789,
+        "COD-1526955.cell.a": 5.921459677469335,
+        "COD-1526955.cell.c": 14.552640942163677,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.1826845088467771
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894576325900212,
+          "b": 10.21662852694115,
+          "c": 32.751401603489064,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.18554516953048789,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.921459677469335,
+          "b": 5.921459677469335,
+          "c": 14.552640942163677,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.1826845088467771,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 130.36707483727878,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -130.36707483727878,
+          "max_dI": 119.53831988032948,
+          "rmse": 34.77117183657863,
+          "sse_window": 243015.91256866467,
+          "share_of_sse": 0.23634088610176374
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 134.27101286689083,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -134.27101286689083,
+          "max_dI": 104.23461100619068,
+          "rmse": 38.377097727189714,
+          "sse_window": 222393.04612430278,
+          "share_of_sse": 0.21628447712878485
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 176.4487426186526,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -92.97890012473795,
+          "max_dI": 176.4487426186526,
+          "rmse": 45.82905492982314,
+          "sse_window": 212130.5298518354,
+          "share_of_sse": 0.20630384596833196
+        }
+      }
+    },
+    {
+      "name": "E6_mixing_refined",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "refine_mixing": "1"
+      },
+      "rwp_engine": 0.14321813803239303,
+      "rwp_recomputed": 0.14321813803239294,
+      "SSE": 945504.73045636,
+      "n_iterations": 19.0,
+      "n_independent_parameters": 9.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894823486223197,
+        "34_SrCo2Fe16O27_W.cell.b": 10.216078400166628,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75336577183889,
+        "34_SrCo2Fe16O27_W.mixing": 0.6351382020359907,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.16517129148984838,
+        "COD-1526955.cell.a": 5.922085115954614,
+        "COD-1526955.cell.c": 14.546986108076492,
+        "COD-1526955.mixing": 0.4903655610224942,
+        "COD-1526955.fwhm_deg": 0.17361449058888961
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894823486223197,
+          "b": 10.216078400166628,
+          "c": 32.75336577183889,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.16517129148984838,
+          "mixing": 0.6351382020359907,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.922085115954614,
+          "b": 5.922085115954614,
+          "c": 14.546986108076492,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.17361449058888961,
+          "mixing": 0.4903655610224942,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 123.90653844059585,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -123.90653844059585,
+          "max_dI": 105.71017549571468,
+          "rmse": 32.36171593590797,
+          "sse_window": 210503.41232159635,
+          "share_of_sse": 0.22263602237081792
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 116.20150728016006,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -116.20150728016006,
+          "max_dI": 99.21100995016644,
+          "rmse": 36.227352697893856,
+          "sse_window": 198175.58360813718,
+          "share_of_sse": 0.2095976648498471
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 186.1812039304416,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -77.67381282389005,
+          "max_dI": 186.1812039304416,
+          "rmse": 44.83658749181056,
+          "sse_window": 203042.27736898913,
+          "share_of_sse": 0.21474485619018338
+        }
+      }
+    },
+    {
+      "name": "E7_mixing_fixed_0_2",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "mixing": "0.2",
+        "refine_mixing": "0"
+      },
+      "rwp_engine": 0.1488567721189353,
+      "rwp_recomputed": 0.14885677211893517,
+      "SSE": 1021421.1686277057,
+      "n_iterations": 19.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894566575935135,
+        "34_SrCo2Fe16O27_W.cell.b": 10.216383155029861,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75111913656771,
+        "34_SrCo2Fe16O27_W.mixing": 0.2,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.18446283657769882,
+        "COD-1526955.cell.a": 5.921441084636739,
+        "COD-1526955.cell.c": 14.552250146342635,
+        "COD-1526955.mixing": 0.2,
+        "COD-1526955.fwhm_deg": 0.1816000416753746
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894566575935135,
+          "b": 10.216383155029861,
+          "c": 32.75111913656771,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.18446283657769882,
+          "mixing": 0.2,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.921441084636739,
+          "b": 5.921441084636739,
+          "c": 14.552250146342635,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.1816000416753746,
+          "mixing": 0.2,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 129.17947650935344,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -129.17947650935344,
+          "max_dI": 119.14162368536881,
+          "rmse": 34.46239054685616,
+          "sse_window": 238718.92880301224,
+          "share_of_sse": 0.23371253321852986
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 134.73543264750532,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -134.73543264750532,
+          "max_dI": 104.88984583654047,
+          "rmse": 38.32333262559635,
+          "sse_window": 221770.35135334672,
+          "share_of_sse": 0.2171194000720569
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 176.03986948203323,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -93.24002001871918,
+          "max_dI": 176.03986948203323,
+          "rmse": 45.712775847707995,
+          "sse_window": 211055.44544598236,
+          "share_of_sse": 0.20662920637286034
+        }
+      }
+    },
+    {
+      "name": "E7_mixing_fixed_0_35",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "mixing": "0.35",
+        "refine_mixing": "0"
+      },
+      "rwp_engine": 0.14573136554959262,
+      "rwp_recomputed": 0.14573136554959257,
+      "SSE": 978979.7946434224,
+      "n_iterations": 19.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894628936524272,
+        "34_SrCo2Fe16O27_W.cell.b": 10.216296545489133,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75185093191304,
+        "34_SrCo2Fe16O27_W.mixing": 0.35,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.1788141819070522,
+        "COD-1526955.cell.a": 5.921762197833875,
+        "COD-1526955.cell.c": 14.550116217738463,
+        "COD-1526955.mixing": 0.35,
+        "COD-1526955.fwhm_deg": 0.178055285488945
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894628936524272,
+          "b": 10.216296545489133,
+          "c": 32.75185093191304,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.1788141819070522,
+          "mixing": 0.35,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.921762197833875,
+          "b": 5.921762197833875,
+          "c": 14.550116217738463,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.178055285488945,
+          "mixing": 0.35,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 128.55897138512438,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -128.55897138512438,
+          "max_dI": 112.81724924108948,
+          "rmse": 32.98834953907998,
+          "sse_window": 218734.47226781616,
+          "share_of_sse": 0.22343103858183985
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 129.86731587272266,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -129.86731587272266,
+          "max_dI": 100.91719691690997,
+          "rmse": 37.48727741507745,
+          "sse_window": 212199.69116724137,
+          "share_of_sse": 0.2167559456572152
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 178.53423529377963,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -89.88523061783161,
+          "max_dI": 178.53423529377963,
+          "rmse": 45.39128187056011,
+          "sse_window": 208097.21545511647,
+          "share_of_sse": 0.21256538346729878
+        }
+      }
+    },
+    {
+      "name": "E7_mixing_fixed_0_65",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "mixing": "0.65",
+        "refine_mixing": "0"
+      },
+      "rwp_engine": 0.14349109099214552,
+      "rwp_recomputed": 0.14349109099214544,
+      "SSE": 949112.1540420866,
+      "n_iterations": 18.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894838496132467,
+        "34_SrCo2Fe16O27_W.cell.b": 10.2162762612061,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75346273758355,
+        "34_SrCo2Fe16O27_W.mixing": 0.65,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.16377924252779585,
+        "COD-1526955.cell.a": 5.922529453019115,
+        "COD-1526955.cell.c": 14.545342902760359,
+        "COD-1526955.mixing": 0.65,
+        "COD-1526955.fwhm_deg": 0.16868628828301543
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894838496132467,
+          "b": 10.2162762612061,
+          "c": 32.75346273758355,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.16377924252779585,
+          "mixing": 0.65,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.922529453019115,
+          "b": 5.922529453019115,
+          "c": 14.545342902760359,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.16868628828301543,
+          "mixing": 0.65,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 123.12133533745191,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -123.12133533745191,
+          "max_dI": 97.48310279579403,
+          "rmse": 32.60738621688018,
+          "sse_window": 213711.56881525432,
+          "share_of_sse": 0.22516998429015764
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 115.08974715243437,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -115.08974715243437,
+          "max_dI": 99.59399001898149,
+          "rmse": 36.027886639466814,
+          "sse_window": 195999.300971647,
+          "share_of_sse": 0.20650805085249788
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 186.83312310168986,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -76.16934407288221,
+          "max_dI": 186.83312310168986,
+          "rmse": 45.12419330920586,
+          "sse_window": 205655.47500246443,
+          "share_of_sse": 0.21668195284047015
+        }
+      }
+    },
+    {
+      "name": "E7_mixing_fixed_0_8",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "mixing": "0.8",
+        "refine_mixing": "0"
+      },
+      "rwp_engine": 0.14460585523592295,
+      "rwp_recomputed": 0.14460585523592284,
+      "SSE": 963916.5040651901,
+      "n_iterations": 20.0,
+      "n_independent_parameters": 7.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894845910891103,
+        "34_SrCo2Fe16O27_W.cell.b": 10.217289180478897,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75428350434321,
+        "34_SrCo2Fe16O27_W.mixing": 0.8,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.15570749569847794,
+        "COD-1526955.cell.a": 5.92291631478237,
+        "COD-1526955.cell.c": 14.543360592615105,
+        "COD-1526955.mixing": 0.8,
+        "COD-1526955.fwhm_deg": 0.161972045034614
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894845910891103,
+          "b": 10.217289180478897,
+          "c": 32.75428350434321,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.15570749569847794,
+          "mixing": 0.8,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.92291631478237,
+          "b": 5.92291631478237,
+          "c": 14.543360592615105,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.161972045034614,
+          "mixing": 0.8,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 118.8046641454967,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -118.8046641454967,
+          "max_dI": 101.43131084963113,
+          "rmse": 34.08062625494034,
+          "sse_window": 233459.30627171468,
+          "share_of_sse": 0.24219868140770595
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 105.007737940011,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -105.007737940011,
+          "max_dI": 103.44186894723825,
+          "rmse": 35.40712461603556,
+          "sse_window": 189303.33550989616,
+          "share_of_sse": 0.19638976478930947
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 186.45793409735447,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -70.10061728209376,
+          "max_dI": 186.45793409735447,
+          "rmse": 44.761364171517926,
+          "sse_window": 202361.5519720201,
+          "share_of_sse": 0.20993680585256821
+        }
+      }
+    },
+    {
+      "name": "E8_fwhm_fixed_0_10",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "fwhm_deg": "0.10",
+        "refine_fwhm": "0"
+      },
+      "rwp_engine": 0.2358674860342806,
+      "rwp_recomputed": 0.23586748603428018,
+      "SSE": 2564506.569844867,
+      "n_iterations": 31.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.895532794517692,
+        "34_SrCo2Fe16O27_W.cell.b": 10.19621611108711,
+        "34_SrCo2Fe16O27_W.cell.c": 32.76014324177582,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.1,
+        "COD-1526955.cell.a": 5.925155931745551,
+        "COD-1526955.cell.c": 14.549757747425694,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.1
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.895532794517692,
+          "b": 10.19621611108711,
+          "c": 32.76014324177582,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.1,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 195.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.925155931745551,
+          "b": 5.925155931745551,
+          "c": 14.549757747425694,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.1,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 331.71527639336364,
+          "max_abs_dI_at_deg": 34.68,
+          "min_dI": -198.63398699750064,
+          "max_dI": 331.71527639336364,
+          "rmse": 81.69695884466002,
+          "sse_window": 1341553.0099776809,
+          "share_of_sse": 0.5231232494205833
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 128.68879795563885,
+          "max_abs_dI_at_deg": 57.84,
+          "min_dI": -75.61981809755758,
+          "max_dI": 128.68879795563885,
+          "rmse": 50.103213214807916,
+          "sse_window": 379060.12814172386,
+          "share_of_sse": 0.14781016067533573
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 155.47338848332254,
+          "max_abs_dI_at_deg": 62.82,
+          "min_dI": -72.97718099036473,
+          "max_dI": 155.47338848332254,
+          "rmse": 38.679430962576916,
+          "sse_window": 151105.93633846412,
+          "share_of_sse": 0.05892203128479599
+        }
+      }
+    },
+    {
+      "name": "E8_fwhm_fixed_0_13",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "fwhm_deg": "0.13",
+        "refine_fwhm": "0"
+      },
+      "rwp_engine": 0.17780149200617276,
+      "rwp_recomputed": 0.17780149200617276,
+      "SSE": 1457264.7559870875,
+      "n_iterations": 17.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894656609611612,
+        "34_SrCo2Fe16O27_W.cell.b": 10.214347984932186,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75675239217124,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.13,
+        "COD-1526955.cell.a": 5.927283587129398,
+        "COD-1526955.cell.c": 14.55150590610824,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.13
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894656609611612,
+          "b": 10.214347984932186,
+          "c": 32.75675239217124,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.13,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 195.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.927283587129398,
+          "b": 5.927283587129398,
+          "c": 14.55150590610824,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.13,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 191.0834507058372,
+          "max_abs_dI_at_deg": 34.68,
+          "min_dI": -119.45262387572393,
+          "max_dI": 191.0834507058372,
+          "rmse": 50.02501134168984,
+          "sse_window": 503002.8537069756,
+          "share_of_sse": 0.34516916136235204
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 113.7126380247645,
+          "max_abs_dI_at_deg": 57.2,
+          "min_dI": -90.33536171821225,
+          "max_dI": 113.7126380247645,
+          "rmse": 42.33191626741001,
+          "sse_window": 270590.66136552277,
+          "share_of_sse": 0.185683939897549
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 222.65135229576396,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -69.52041354642364,
+          "max_dI": 222.65135229576396,
+          "rmse": 55.2674777681008,
+          "sse_window": 308503.9039835991,
+          "share_of_sse": 0.21170065543418157
+        }
+      }
+    },
+    {
+      "name": "E8_fwhm_fixed_0_15",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "fwhm_deg": "0.15",
+        "refine_fwhm": "0"
+      },
+      "rwp_engine": 0.15408914002868293,
+      "rwp_recomputed": 0.15408914002868274,
+      "SSE": 1094489.8095791948,
+      "n_iterations": 29.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.89483439642714,
+        "34_SrCo2Fe16O27_W.cell.b": 10.209342785576123,
+        "34_SrCo2Fe16O27_W.cell.c": 32.755055713244865,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.15,
+        "COD-1526955.cell.a": 5.92341442808473,
+        "COD-1526955.cell.c": 14.551225636938826,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.15
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.89483439642714,
+          "b": 10.209342785576123,
+          "c": 32.755055713244865,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.15,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.92341442808473,
+          "b": 5.92341442808473,
+          "c": 14.551225636938826,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.15,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 126.11730656194928,
+          "max_abs_dI_at_deg": 32.92,
+          "min_dI": -122.18998084336141,
+          "max_dI": 126.11730656194928,
+          "rmse": 38.24767088682035,
+          "sse_window": 294039.7499815715,
+          "share_of_sse": 0.26865462556898795
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 107.44312036697477,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -107.44312036697477,
+          "max_dI": 90.66555738164774,
+          "rmse": 38.77033215909608,
+          "sse_window": 226973.93701472256,
+          "share_of_sse": 0.20737875768983963
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 203.36415527618172,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -68.23639449573386,
+          "max_dI": 203.36415527618172,
+          "rmse": 50.906607700645374,
+          "sse_window": 261739.75346632808,
+          "share_of_sse": 0.23914316165900237
+        }
+      }
+    },
+    {
+      "name": "E8_fwhm_fixed_0_20",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "fwhm_deg": "0.20",
+        "refine_fwhm": "0"
+      },
+      "rwp_engine": 0.15486318961422202,
+      "rwp_recomputed": 0.1548631896142219,
+      "SSE": 1105513.523047236,
+      "n_iterations": 12.0,
+      "n_independent_parameters": 5.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894780535585139,
+        "34_SrCo2Fe16O27_W.cell.b": 10.223196495679021,
+        "34_SrCo2Fe16O27_W.cell.c": 32.74920266030269,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.2,
+        "COD-1526955.cell.a": 5.922973077483396,
+        "COD-1526955.cell.c": 14.536993738562819,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.2
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894780535585139,
+          "b": 10.223196495679021,
+          "c": 32.74920266030269,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.2,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.922973077483396,
+          "b": 5.922973077483396,
+          "c": 14.536993738562819,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.2,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 138.5290556403802,
+          "max_abs_dI_at_deg": 35.5,
+          "min_dI": -129.49498739755597,
+          "max_dI": 138.5290556403802,
+          "rmse": 41.20852146077275,
+          "sse_window": 341326.59043757664,
+          "share_of_sse": 0.30874935794249214
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 131.6887009913808,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -131.6887009913808,
+          "max_dI": 108.5434488931669,
+          "rmse": 35.32382614760287,
+          "sse_window": 188413.67674961692,
+          "share_of_sse": 0.1704309109039876
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 168.599774588096,
+          "max_abs_dI_at_deg": 63.26,
+          "min_dI": -86.07555949299058,
+          "max_dI": 168.599774588096,
+          "rmse": 41.50002282916562,
+          "sse_window": 173947.44137694803,
+          "share_of_sse": 0.15734537637991033
+        }
+      }
+    },
+    {
+      "name": "E9_background_residual",
+      "config": {
+        "method": "le_bail",
+        "weights_scheme": "unit",
+        "refine_cell": "1",
+        "background_mode": "residual",
+        "residual_degree": "5"
+      },
+      "rwp_engine": 0.1459717284187297,
+      "rwp_recomputed": 0.1459717284187296,
+      "SSE": 982211.8297877655,
+      "n_iterations": 18.0,
+      "n_independent_parameters": 13.0,
+      "parameters": {
+        "zero_shift_deg": 0.0,
+        "34_SrCo2Fe16O27_W.cell.a": 5.894766791816416,
+        "34_SrCo2Fe16O27_W.cell.b": 10.216721609821292,
+        "34_SrCo2Fe16O27_W.cell.c": 32.75204785681513,
+        "34_SrCo2Fe16O27_W.mixing": 0.5,
+        "34_SrCo2Fe16O27_W.fwhm_deg": 0.17535645899388513,
+        "COD-1526955.cell.a": 5.9219405922564174,
+        "COD-1526955.cell.c": 14.548101124036908,
+        "COD-1526955.mixing": 0.5,
+        "COD-1526955.fwhm_deg": 0.17590223737929928,
+        "background.c0": 33.327632540086285,
+        "background.c1": -23.79173529612038,
+        "background.c2": 31.028134842508894,
+        "background.c3": -25.982432826727095,
+        "background.c4": 23.953115306431418,
+        "background.c5": -16.597682172396844
+      },
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "a": 5.894766791816416,
+          "b": 10.216721609821292,
+          "c": 32.75204785681513,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 90.0,
+          "fwhm": 0.17535645899388513,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 196.0
+        },
+        {
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "a": 5.9219405922564174,
+          "b": 5.9219405922564174,
+          "c": 14.548101124036908,
+          "alpha": 90.0,
+          "beta": 90.0,
+          "gamma": 120.0,
+          "fwhm": 0.17590223737929928,
+          "mixing": 0.5,
+          "size": 60.0,
+          "strain": 0.0,
+          "n_lines": 42.0
+        }
+      ],
+      "windows": {
+        "W32_36": {
+          "from_deg": 32.0,
+          "to_deg": 36.0,
+          "n_points": 201,
+          "max_abs_dI": 126.39771230615327,
+          "max_abs_dI_at_deg": 32.74,
+          "min_dI": -126.39771230615327,
+          "max_dI": 109.20989410847085,
+          "rmse": 32.29309559984666,
+          "sse_window": 209611.64870758794,
+          "share_of_sse": 0.21340778267034355
+        },
+        "W55_58": {
+          "from_deg": 55.0,
+          "to_deg": 58.0,
+          "n_points": 151,
+          "max_abs_dI": 125.91290126330216,
+          "max_abs_dI_at_deg": 56.22,
+          "min_dI": -125.91290126330216,
+          "max_dI": 98.8777407057006,
+          "rmse": 36.92163344401121,
+          "sse_window": 205844.25944226302,
+          "share_of_sse": 0.20957216478113633
+        },
+        "W62_64": {
+          "from_deg": 62.0,
+          "to_deg": 64.0,
+          "n_points": 101,
+          "max_abs_dI": 182.06592429062695,
+          "max_abs_dI_at_deg": 63.24,
+          "min_dI": -84.51278443682014,
+          "max_dI": 182.06592429062695,
+          "rmse": 44.9250929027177,
+          "sse_window": 203844.66120409945,
+          "share_of_sse": 0.20753635317968613
+        }
+      }
+    }
+  ]
+}
