@@ -221,6 +221,12 @@ if(BUILD_TESTING)
     target_include_directories(xrdcore_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     xrdcore_set_warnings(xrdcore_tests)
     add_dependencies(xrdcore_tests xrdcore_testdata)
+    # На Windows аргументы тестовой программы читаются через
+    # GetCommandLineW и CommandLineToArgvW (xrd::utf8Arguments): иначе путь
+    # к каталогу ресурсов с кириллицей теряется в ANSI-кодовой странице.
+    if(WIN32)
+        target_link_libraries(xrdcore_tests PRIVATE shell32)
+    endif()
 
     # CTest передаёт каталог ресурсов явно. Если каталог не передан, тест
     # ищет testdata рядом с исполняемым файлом — так он работает из
