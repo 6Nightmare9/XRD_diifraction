@@ -168,6 +168,9 @@ void DenoisePanel::buildUi() {
   series_removed_ = new QtCharts::QLineSeries();
   series_removed_->setName(QStringLiteral("удалено фильтром"));
   series_removed_->setPen(QPen(QColor(130, 80, 170), 1.0, Qt::DotLine));
+  // Ряд обязан быть в графике: без addSeries он подключается к осям, но не
+  // отображается, а Qt печатает предупреждение при старте окна.
+  chart_->addSeries(series_removed_);
   axis_removed_ = new QtCharts::QValueAxis();
   axis_removed_->setTitleText(QStringLiteral("удалено фильтром, counts"));
   chart_->addAxis(axis_removed_, Qt::AlignRight);

@@ -1,2 +1,0 @@
-/usr/bin/ar qc libxrdcore_engine.a CMakeFiles/xrdcore_engine.dir/__/src/engine.cpp.o CMakeFiles/xrdcore_engine.dir/__/src/ranking.cpp.o
-/usr/bin/ranlib libxrdcore_engine.a

@@ -1,2 +1,0 @@
-/usr/bin/ar qc libxrdcore_ref.a CMakeFiles/xrdcore_ref.dir/src/space_groups.cpp.o CMakeFiles/xrdcore_ref.dir/src/element_tables.cpp.o CMakeFiles/xrdcore_ref.dir/src/scattering.cpp.o CMakeFiles/xrdcore_ref.dir/src/crystal.cpp.o CMakeFiles/xrdcore_ref.dir/src/cif.cpp.o CMakeFiles/xrdcore_ref.dir/src/reference.cpp.o CMakeFiles/xrdcore_ref.dir/src/absorption.cpp.o CMakeFiles/xrdcore_ref.dir/src/quantify.cpp.o
-/usr/bin/ranlib libxrdcore_ref.a
