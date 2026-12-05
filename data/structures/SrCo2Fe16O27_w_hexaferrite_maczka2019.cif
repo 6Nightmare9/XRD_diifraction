@@ -1,0 +1,61 @@
+# -----------------------------------------------------------------------------
+# SrCo2Fe16O27 — W-гексаферрит, гексагональная P6(3)/mmc (№ 194)
+#
+# ВАЖНО: это НЕ пользовательский файл и НЕ запись COD.
+# Файл реконструирован из опубликованной структуры, встроенной в ядро проекта
+# (core/src/theory.cpp, шаблон "w_hexaferrite"):
+#   Mączka M. et al., IUCrJ 6 (2019) 1151 — «Structure and magnetic properties
+#   of W-type hexaferrites»: табл. S4 (ячейка и изотропные B) и табл. S5
+#   (координаты) для образца SrCo2Fe16O27.
+# Сеть COD (www.crystallography.net) из среды сборки недоступна, поэтому файл
+# пользователя не подменялся — состав и координаты взяты из публикации.
+#
+# Допущения (как в core/src/theory.cpp):
+#   Sr — позиция 2b (0, 0, 1/4);
+#   Co — позиция 6g oct(S–S), доля 2/3; остальная доля 6g — Fe;
+#   4f ½bi(R) занята наполовину (2 Fe на ячейку);
+#   Bизо: Sr 0,86 Å², Fe/Co 0,242 Å², O 0,368 Å².
+#
+# Операции симметрии НЕ приведены: ядро подставляет их из International Tables
+# по номеру группы (в отчёте импорта это фиксируется как предупреждение).
+# -----------------------------------------------------------------------------
+
+data_SrCo2Fe16O27_w_hexaferrite
+_chemical_name_common            'W-type hexaferrite SrCo2Fe16O27'
+_chemical_formula_sum            'Sr Co2 Fe16 O27'
+_chemical_formula_structural     'Sr Co2 Fe16 O27'
+_cell_length_a                    5.8946
+_cell_length_b                    5.8946
+_cell_length_c                    32.7411
+_cell_angle_alpha                 90.0
+_cell_angle_beta                  90.0
+_cell_angle_gamma                 120.0
+_cell_formula_units_Z             2
+_symmetry_space_group_name_H-M    'P 63/m m c'
+_symmetry_Int_Tables_number       194
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+_atom_site_B_iso_or_equiv
+_atom_site_symmetry_multiplicity
+Sr1  Sr  0.00000  0.00000  0.25000  1.000  0.860  2
+Fe1  Fe  0.33333  0.66667  0.74568  0.500  0.242  4
+Fe2  Fe  0.33333  0.66667 -0.07422  1.000  0.242  4
+Co1  Co  0.50000  0.00000  0.00000  0.667  0.242  6
+Fe3  Fe  0.50000  0.00000  0.00000  0.333  0.242  6
+Fe4  Fe  0.00000  0.00000  0.05608  1.000  0.242  4
+Fe5  Fe  0.33333  0.66667  0.09304  1.000  0.242  4
+Fe6  Fe  0.33333  0.66667  0.20840  1.000  0.242  4
+Fe7  Fe  0.83536  0.67068  0.15114  1.000  0.242 12
+O1   O   0.82515  0.65040  0.03663  1.000  0.368 12
+O2   O   0.33333  0.66667  0.03495  1.000  0.368  4
+O3   O   0.51082  0.02152  0.11088  1.000  0.368 12
+O4   O   0.00000  0.00000  0.11353  1.000  0.368  4
+O5   O   0.16317  0.32632  0.18000  1.000  0.368 12
+O6   O   0.33333  0.66667 -0.18080  1.000  0.368  4
+O7   O   0.48320  0.96651  0.25000  1.000  0.368  6

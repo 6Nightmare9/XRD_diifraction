@@ -36,3 +36,6 @@ core/build-windows/
 .b3_scratch/
 .b6tmp/
 *.log
+
+# Кэш загрузки зеркала COD (tools/fetch_cod_candidates.py)
+.cache/

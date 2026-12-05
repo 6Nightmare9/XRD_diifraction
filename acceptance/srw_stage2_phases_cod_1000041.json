@@ -1,0 +1,91 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "reference_phases",
+  "created_utc": "2026-12-05T15:14:55Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "phases": [
+    {
+      "phase_id": "COD-1000041",
+      "name": "Sodium chloride",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1000041.cif",
+      "system": "cubic",
+      "cell": {
+        "a": 5.62,
+        "b": 5.62,
+        "c": 5.62,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 90
+      },
+      "hkl": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          4,
+          2,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          1
+        ]
+      ],
+      "reference_intensities": [
+        100,
+        65.72130614858935,
+        24.79130440588001,
+        21.16984400798807,
+        18.4302644359926,
+        9.288541053088336,
+        8.124488561950061,
+        1.9814280631730372,
+        1.1687550257274986,
+        1.003292766121121
+      ],
+      "rir": {
+        "value": 325.65518559669346,
+        "source": "structure"
+      }
+    }
+  ]
+}

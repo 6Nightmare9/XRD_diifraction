@@ -419,14 +419,21 @@ PhaseScattering scatteringFromStructure(const CifStructure& structure, double wa
     if (has_counts) {
         for (const auto& item : counts) per_formula += item.second;
     }
-    const int atoms_per_cell = static_cast<int>(positions.size());
+    // Число атомов в ячейке считается с учётом занятостей: частично занятые
+    // позиции (упорядоченные замещения, например Co/Fe на одной позиции 6g в
+    // W-гексаферрите) дают меньше атомов, чем число симметричных эквивалентов.
+    // По числу позиций такие структуры ошибочно считались неполными.
+    double occupancy_sum = 0.0;
+    for (const AtomPosition& position : positions) occupancy_sum += position.occupancy;
+    const int atoms_per_cell = static_cast<int>(std::lround(occupancy_sum));
     double z_value = structure.has_z ? static_cast<double>(structure.z) : 0.0;
     if (structure.has_z && per_formula > 0) {
         const int expected = structure.z * per_formula;
         if (std::abs(atoms_per_cell - expected) > 0.5) {
             result.notes.push_back(
                 "в CIF указано Z = " + std::to_string(structure.z) + ", но в списке атомов " +
-                std::to_string(atoms_per_cell) + " позиций вместо " + std::to_string(expected) +
+                std::to_string(atoms_per_cell) + " атомов (с учётом занятостей) вместо " +
+                std::to_string(expected) +
                 ": структура неполна, интенсивности и коэффициент рассеяния для этой фазы "
                 "недостоверны");
         }

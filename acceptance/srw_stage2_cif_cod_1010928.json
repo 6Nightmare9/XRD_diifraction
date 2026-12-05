@@ -1,0 +1,677 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "reference",
+  "created_utc": "2026-12-05T15:14:55Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "phase_id": "COD-1010928",
+  "name": "Calcite",
+  "formula": "C Ca O3",
+  "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010928.cif",
+  "system": "rhombohedral",
+  "cell": {
+    "a": 6.36,
+    "b": 6.36,
+    "c": 6.36,
+    "alpha": 46.1,
+    "beta": 46.1,
+    "gamma": 46.1,
+    "volume_A3": 121.85665571214618
+  },
+  "space_group": {
+    "number": 167,
+    "symbol": "R -3 c RS"
+  },
+  "reflections": [
+    {
+      "hkl": [
+        2,
+        1,
+        1
+      ],
+      "two_theta_deg": 29.489995591053663,
+      "d_A": 3.0289466987176974,
+      "intensity": 100,
+      "intensity_abs": 404833.9987925857,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        3,
+        2,
+        1
+      ],
+      "two_theta_deg": 48.6565072020251,
+      "d_A": 1.8713297516977525,
+      "intensity": 24.76776904658358,
+      "intensity_abs": 100268.34984299658,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        1,
+        0
+      ],
+      "two_theta_deg": 39.522298666184774,
+      "d_A": 2.2801547619053126,
+      "intensity": 23.07341295734441,
+      "intensity_abs": 93409.02033314397,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        3,
+        2
+      ],
+      "two_theta_deg": 47.66574321285937,
+      "d_A": 1.9078864987642286,
+      "intensity": 21.529435930364013,
+      "intensity_abs": 87158.47639438036,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        0
+      ],
+      "two_theta_deg": 43.280972544599486,
+      "d_A": 2.090452171065364,
+      "intensity": 16.172761665260797,
+      "intensity_abs": 65472.83776466966,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        -1
+      ],
+      "two_theta_deg": 36.068660049405835,
+      "d_A": 2.4901579675770256,
+      "intensity": 13.857952590743174,
+      "intensity_abs": 56101.70362388632,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        1,
+        -1
+      ],
+      "two_theta_deg": 57.56703306965377,
+      "d_A": 1.6010748082491923,
+      "intensity": 11.241640020438421,
+      "intensity_abs": 45509.98082460851,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        1,
+        1,
+        0
+      ],
+      "two_theta_deg": 23.119425432336193,
+      "d_A": 3.847115680317651,
+      "intensity": 10.201153117549625,
+      "intensity_abs": 41297.736088730664,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        -1
+      ],
+      "two_theta_deg": 64.85337900974056,
+      "d_A": 1.437693372905287,
+      "intensity": 9.448379855855384,
+      "intensity_abs": 38250.25399157249,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        0
+      ],
+      "two_theta_deg": 47.25366989805527,
+      "d_A": 1.9235578401588256,
+      "intensity": 7.159448641559683,
+      "intensity_abs": 28983.88222712752,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        3,
+        2,
+        -1
+      ],
+      "two_theta_deg": 84.04831189199766,
+      "d_A": 1.1515827526997822,
+      "intensity": 7.03410345809468,
+      "intensity_abs": 28476.442308612248,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        1,
+        0
+      ],
+      "two_theta_deg": 60.85209611892029,
+      "d_A": 1.5222762188181835,
+      "intensity": 7.025698104830166,
+      "intensity_abs": 28442.41458087887,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        6,
+        3,
+        3
+      ],
+      "two_theta_deg": 99.55678500502717,
+      "d_A": 1.0096488995725659,
+      "intensity": 5.960025170844188,
+      "intensity_abs": 24128.20822817316,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        5,
+        2,
+        1
+      ],
+      "two_theta_deg": 95.35332165158958,
+      "d_A": 1.0426899587878526,
+      "intensity": 5.4462377816626635,
+      "intensity_abs": 22048.22219525757,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        4,
+        4
+      ],
+      "two_theta_deg": 65.85552898187719,
+      "d_A": 1.4182240448448384,
+      "intensity": 4.954082516774546,
+      "intensity_abs": 20055.810356142767,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        4,
+        0,
+        0
+      ],
+      "two_theta_deg": 95.04845033120824,
+      "d_A": 1.045226085532682,
+      "intensity": 4.882670231623171,
+      "intensity_abs": 19766.70914653529,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        3,
+        2
+      ],
+      "two_theta_deg": 61.582269615170944,
+      "d_A": 1.505967979386422,
+      "intensity": 4.112887398940831,
+      "intensity_abs": 16650.366522968536,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        -1
+      ],
+      "two_theta_deg": 56.727321031779645,
+      "d_A": 1.6227633051448624,
+      "intensity": 3.9728932359111147,
+      "intensity_abs": 16083.622554699119,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        3,
+        1
+      ],
+      "two_theta_deg": 73.13733205444416,
+      "d_A": 1.2939551049467912,
+      "intensity": 3.920378038706459,
+      "intensity_abs": 15871.0231818817,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        2,
+        0
+      ],
+      "two_theta_deg": 85.09476878339852,
+      "d_A": 1.1400773809526563,
+      "intensity": 3.543795630321936,
+      "intensity_abs": 14346.48955926921,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        5,
+        3,
+        2
+      ],
+      "two_theta_deg": 81.81681704926011,
+      "d_A": 1.1772435821958065,
+      "intensity": 3.4959749581734014,
+      "intensity_abs": 14152.895219960807,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        6,
+        5,
+        5
+      ],
+      "two_theta_deg": 96.57441689991161,
+      "d_A": 1.0327269804331571,
+      "intensity": 3.2886640907368925,
+      "intensity_abs": 13313.63034538599,
+      "multiplicity": 18
+    },
+    {
+      "hkl": [
+        4,
+        2,
+        2
+      ],
+      "two_theta_deg": 61.19915101784754,
+      "d_A": 1.5144733493588487,
+      "intensity": 3.076880711884111,
+      "intensity_abs": 12456.259223998224,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        4,
+        2
+      ],
+      "two_theta_deg": 70.48665706873628,
+      "d_A": 1.3359671955469792,
+      "intensity": 3.0418008117016933,
+      "intensity_abs": 12314.243861317294,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        5,
+        4,
+        3
+      ],
+      "two_theta_deg": 77.44651434116471,
+      "d_A": 1.232368995039921,
+      "intensity": 2.6412655688223006,
+      "intensity_abs": 10692.741020995054,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        2,
+        0
+      ],
+      "two_theta_deg": 63.24793130550706,
+      "d_A": 1.4702614390083684,
+      "intensity": 2.5423468946405587,
+      "intensity_abs": 10292.284596752499,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        2
+      ],
+      "two_theta_deg": 31.541694626706008,
+      "d_A": 2.836448089689677,
+      "intensity": 2.3642236628138287,
+      "intensity_abs": 9571.181194569761,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        4,
+        2,
+        1
+      ],
+      "two_theta_deg": 69.41251632036041,
+      "d_A": 1.3539893599804333,
+      "intensity": 1.7436093122460836,
+      "intensity_abs": 7058.723302085722,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        -2
+      ],
+      "two_theta_deg": 76.5116186032878,
+      "d_A": 1.2450789837885128,
+      "intensity": 1.4939822532504772,
+      "intensity_abs": 6048.148097085481,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        6,
+        4,
+        4
+      ],
+      "two_theta_deg": 93.43681255607186,
+      "d_A": 1.0589661690810448,
+      "intensity": 1.4067943243627896,
+      "intensity_abs": 5695.181718105019,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        3,
+        3
+      ],
+      "two_theta_deg": 58.283656217739896,
+      "d_A": 1.5830852669709554,
+      "intensity": 1.1994404089287827,
+      "intensity_abs": 4855.742570600533,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        5,
+        4,
+        2
+      ],
+      "two_theta_deg": 86.78077140750331,
+      "d_A": 1.1222105171305872,
+      "intensity": 0.789727897418502,
+      "intensity_abs": 3197.087026699931,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        0,
+        -1
+      ],
+      "two_theta_deg": 81.20285425012545,
+      "d_A": 1.1845853399896888,
+      "intensity": 0.6892995377864094,
+      "intensity_abs": 2790.5188824795314,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        6,
+        4,
+        3
+      ],
+      "two_theta_deg": 98.0959047991775,
+      "d_A": 1.0207367580314834,
+      "intensity": 0.5955017641112125,
+      "intensity_abs": 2410.7936045318124,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        5,
+        5,
+        4
+      ],
+      "two_theta_deg": 82.42983517700799,
+      "d_A": 1.1700366609164872,
+      "intensity": 0.4678146951269056,
+      "intensity_abs": 1893.8729372215953,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        1,
+        1
+      ],
+      "two_theta_deg": 73.90708489492982,
+      "d_A": 1.282371893439217,
+      "intensity": 0.4473737348068333,
+      "intensity_abs": 1811.120980166241,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        1,
+        -1
+      ],
+      "two_theta_deg": 78.67855813389282,
+      "d_A": 1.2161324244321965,
+      "intensity": 0.15130923541233346,
+      "intensity_abs": 612.5512282622367,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        5,
+        3,
+        1
+      ],
+      "two_theta_deg": 95.69123166735747,
+      "d_A": 1.0399019134261331,
+      "intensity": 0.08692252205696761,
+      "intensity_abs": 351.8919218945893,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        1,
+        -2
+      ],
+      "two_theta_deg": 80.48834114804498,
+      "d_A": 1.1932890453408262,
+      "intensity": 0.028780029285407228,
+      "intensity_abs": 116.5113434097913,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        1,
+        0
+      ],
+      "two_theta_deg": 86.17238695016492,
+      "d_A": 1.1285645949132095,
+      "intensity": 0.023159314861379985,
+      "intensity_abs": 93.75678044629016,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        3,
+        0
+      ],
+      "two_theta_deg": 91.81880207613375,
+      "d_A": 1.073345250198209,
+      "intensity": 0.01955992890591824,
+      "intensity_abs": 79.18524235081567,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        -2
+      ],
+      "two_theta_deg": 92.22084480054237,
+      "d_A": 1.0697160455907215,
+      "intensity": 0.0022213457590538614,
+      "intensity_abs": 8.992762863387263,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        1,
+        1,
+        1
+      ],
+      "two_theta_deg": 15.620789315102217,
+      "d_A": 5.672896179379354,
+      "intensity": 4.052824283331065e-07,
+      "intensity_abs": 0.0016407210610246104,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        3,
+        3,
+        3
+      ],
+      "two_theta_deg": 48.119103409931455,
+      "d_A": 1.890965393126451,
+      "intensity": 1.2677366604803442e-07,
+      "intensity_abs": 0.0005132229016782163,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        1
+      ],
+      "two_theta_deg": 33.53934684481776,
+      "d_A": 2.6719343910939584,
+      "intensity": 5.174956729180997e-08,
+      "intensity_abs": 0.0002094998426252943,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        5,
+        5,
+        5
+      ],
+      "two_theta_deg": 85.60550676734738,
+      "d_A": 1.1345792358758704,
+      "intensity": 3.775502512842166e-08,
+      "intensity_abs": 0.00015284517797253493,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        3,
+        1,
+        1
+      ],
+      "two_theta_deg": 50.072435226407826,
+      "d_A": 1.8216830543613451,
+      "intensity": 3.479363120561904e-08,
+      "intensity_abs": 0.0001408564485348525,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        5,
+        2,
+        2
+      ],
+      "two_theta_deg": 84.69137449482592,
+      "d_A": 1.144473907362407,
+      "intensity": 2.174622017704729e-08,
+      "intensity_abs": 8.803609272898064e-05,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        5,
+        3,
+        3
+      ],
+      "two_theta_deg": 75.65000048950088,
+      "d_A": 1.2571019590588834,
+      "intensity": 1.8270518228227777e-08,
+      "intensity_abs": 7.396526954346279e-05,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        4,
+        3
+      ],
+      "two_theta_deg": 63.92594395092979,
+      "d_A": 1.4562941003655219,
+      "intensity": 1.729818348021287e-08,
+      "intensity_abs": 7.002892790142424e-05,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        3,
+        3,
+        -1
+      ],
+      "two_theta_deg": 97.17689722865197,
+      "d_A": 1.0279238592576194,
+      "intensity": 8.848101411889211e-09,
+      "intensity_abs": 3.5820122762974326e-05,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        5,
+        4,
+        4
+      ],
+      "two_theta_deg": 75.96317683484163,
+      "d_A": 1.252696945583057,
+      "intensity": 7.901264705463823e-09,
+      "intensity_abs": 3.1987005862316414e-05,
+      "multiplicity": 6
+    }
+  ],
+  "rir": {
+    "value": 148.36337226314143,
+    "source": "structure",
+    "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+  },
+  "scattering": {
+    "z": 2,
+    "molar_mass": 100.0864,
+    "volume_A3": 121.85665571214618,
+    "density": 2.7277521497945165,
+    "zmv": 24392.387972536293,
+    "scattering": 2022.4226208185412,
+    "peak_intensity": 404833.9987925857,
+    "peak_d_A": 3.0289466987176974,
+    "peak_two_theta_deg": 29.489995591053663,
+    "peak_multiplicity": 6,
+    "wavelength_A": 1.54184,
+    "mu_over_rho": 74.17548593331162,
+    "absorption_correction": 0.013302208659975976
+  },
+  "notes": [],
+  "config": {
+    "wavelength_A": 1.54184,
+    "d_min": 1,
+    "max_index": 24
+  }
+}

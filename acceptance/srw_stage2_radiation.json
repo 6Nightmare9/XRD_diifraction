@@ -1,0 +1,274 @@
+{
+  "radiation_models": {
+    "settings": {
+      "same": [
+        "сетка 2θ (4501 точек, 5–95°, шаг 0,02°)",
+        "маска (весь измеренный диапазон)",
+        "фон (полином 8-й степени)",
+        "веса (единичные — в файле нет σ)",
+        "набор фаз (идентичен)"
+      ],
+      "mono": {
+        "model": "монохроматический Kα из заголовка файла",
+        "wavelength_A": 1.54184,
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail"
+      },
+      "doublet": {
+        "model": "дублет Cu Kα1/Kα2 (пресет ядра)",
+        "wavelength_A": [
+          1.5406,
+          1.5444
+        ],
+        "ratio": 0.5,
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5"
+      }
+    },
+    "metrics": {
+      "mono": {
+        "Rp": 0.14939120990008645,
+        "Rwp": 0.18045496393952787,
+        "SSE": 1501085.140417341,
+        "RMSE": 18.261992346296626,
+        "weighted_SSE": 1501085.140417341,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "n_observations": 4501,
+        "n_independent_parameters": 2,
+        "n_degrees_of_freedom": 4499,
+        "weights_scheme": "unit",
+        "weights_scheme_label": "единичные веса (wᵢ = 1)"
+      },
+      "doublet": {
+        "Rp": 0.14243809089348836,
+        "Rwp": 0.1860319423460718,
+        "SSE": 1595301.2322808092,
+        "RMSE": 18.82638101564848,
+        "weighted_SSE": 1595301.2322808092,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "n_observations": 4501,
+        "n_independent_parameters": 2,
+        "n_degrees_of_freedom": 4499,
+        "weights_scheme": "unit",
+        "weights_scheme_label": "единичные веса (wᵢ = 1)"
+      },
+      "delta_Rwp": 0.00557697840654392,
+      "delta_Rp": -0.006953119006598091,
+      "delta_SSE": 94216.09186346829,
+      "delta_RMSE": 0.5643886693518532
+    },
+    "optimizer": {
+      "mono": {
+        "status": "converged",
+        "n_iterations": 5,
+        "n_function_evals": 16,
+        "stop_reason": "ftol",
+        "message": "выполнено условие сходимости по изменению целевой функции (ftol)",
+        "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+        "label_matches_message": true,
+        "stop_criterion": "|ΔF| = 0.000175857 < ftol·F = 0.00750543",
+        "stop_value": 0.0001758573343977332,
+        "stop_threshold": 0.007505425702086704,
+        "tolerances": {
+          "xtol": 1e-08,
+          "ftol": 1e-08,
+          "gtol": 1e-08
+        },
+        "parameters_at_bounds": []
+      },
+      "doublet": {
+        "status": "converged",
+        "n_iterations": 8,
+        "n_function_evals": 29,
+        "stop_reason": "ftol",
+        "message": "выполнено условие сходимости по изменению целевой функции (ftol)",
+        "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+        "label_matches_message": true,
+        "stop_criterion": "|ΔF| = 0.00376093 < ftol·F = 0.00797651",
+        "stop_value": 0.0037609318969771266,
+        "stop_threshold": 0.007976506161404046,
+        "tolerances": {
+          "xtol": 1e-08,
+          "ftol": 1e-08,
+          "gtol": 1e-08
+        },
+        "parameters_at_bounds": []
+      }
+    },
+    "cells": [
+      {
+        "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+        "mono": {
+          "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+          "a": 5.8946,
+          "b": 5.8946,
+          "c": 32.7411,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 120,
+          "status": "fixed",
+          "n_refined": 196
+        },
+        "doublet": {
+          "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+          "a": 5.8946,
+          "b": 5.8946,
+          "c": 32.7411,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 120,
+          "status": "fixed",
+          "n_refined": 195
+        },
+        "delta_a": 0.0,
+        "delta_c": 0.0
+      },
+      {
+        "phase_id": "COD-2101535",
+        "mono": {
+          "phase_id": "COD-2101535",
+          "a": 8.392200469970703,
+          "b": 8.392200469970703,
+          "c": 8.392200469970703,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 90,
+          "status": "fixed",
+          "n_refined": 19
+        },
+        "doublet": {
+          "phase_id": "COD-2101535",
+          "a": 8.392200469970703,
+          "b": 8.392200469970703,
+          "c": 8.392200469970703,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 90,
+          "status": "fixed",
+          "n_refined": 19
+        },
+        "delta_a": 0.0,
+        "delta_c": 0.0
+      }
+    ],
+    "residual_difference": {
+      "definition": "остаток (монохроматический) − остаток (дублет)",
+      "all": {
+        "n": 4501,
+        "mean_abs": 5.081122672959874,
+        "max_abs": 220.1090621443749,
+        "rms": 15.086026007570439
+      },
+      "high_angle_60_95": {
+        "n": 1751,
+        "mean_abs": 5.78964338534825,
+        "max_abs": 220.1090621443749,
+        "rms": 15.93547870192943
+      },
+      "worst_point": {
+        "index": 2905,
+        "two_theta_deg": 63.1,
+        "residual_mono": -5.8982775382325485,
+        "residual_doublet": 214.21078460614234,
+        "delta": -220.1090621443749
+      }
+    },
+    "phases": {
+      "mono": [
+        {
+          "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+          "rir": 854.4841382902562,
+          "rir_source": "structure",
+          "w_percent": 100,
+          "quant_method": "rir",
+          "quant_status": "ok",
+          "quant_reason": null,
+          "scale": 2.124725183713666
+        },
+        {
+          "phase_id": "COD-2101535",
+          "rir": null,
+          "rir_source": null,
+          "w_percent": null,
+          "quant_method": "rir",
+          "quant_status": "unavailable",
+          "quant_reason": "RIR записи COD задан в шкале COD (RIR COD), она несопоставима со шкалой I/Ic (корунд = 100), в которой работает ядро: коэффициент рассеяния не подставлен, массовая доля фазы не вычисляется",
+          "scale": null
+        }
+      ],
+      "doublet": [
+        {
+          "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+          "rir": 854.4841382902562,
+          "rir_source": "structure",
+          "w_percent": 100,
+          "quant_method": "rir",
+          "quant_status": "ok",
+          "quant_reason": null,
+          "scale": 2.078749496353968
+        },
+        {
+          "phase_id": "COD-2101535",
+          "rir": null,
+          "rir_source": null,
+          "w_percent": null,
+          "quant_method": "rir",
+          "quant_status": "unavailable",
+          "quant_reason": "RIR записи COD задан в шкале COD (RIR COD), она несопоставима со шкалой I/Ic (корунд = 100), в которой работает ядро: коэффициент рассеяния не подставлен, массовая доля фазы не вычисляется",
+          "scale": null
+        }
+      ]
+    },
+    "interpretation": "Заголовок измерения содержит «Monochromator: ON», поэтому физически ожидается монохроматический спектр Kα; это согласуется с результатом: монохроматическая модель даёт Rwp = 0.18045496393952787 против 0.1860319423460718 у пресета дублета (1,5406/1,5444 Å, I2/I1 = 0,5). В модели дублета каждая линия дублируется второй компонентой, и остаток растёт — прежде всего вблизи сильных линий (максимум расхождения при 2θ = 63.1°)."
+  },
+  "metrics_availability": {
+    "computed": {
+      "Rp": 0.14939120990008645,
+      "Rwp": 0.18045496393952787,
+      "SSE": 1501085.140417341,
+      "RMSE": 18.261992346296626,
+      "weighted_SSE": 1501085.140417341,
+      "optimizer_status": "converged",
+      "optimizer_stop_reason": "ftol",
+      "weights_scheme": "unit",
+      "n_observations": 4501
+    },
+    "not_available": {
+      "chi2": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)",
+      "chi2_red": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)",
+      "GOF": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
+      "Rexp": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
+      "reason_common": "в файле .mdi нет столбца σ, поэтому статистические метрики (χ², χ²red, GOF, Rexp) не вычисляются; использованы единичные веса"
+    },
+    "mass_fractions": [
+      {
+        "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+        "rir": 854.4841382902562,
+        "rir_source": "structure",
+        "w_percent": 100,
+        "quant_status": "ok",
+        "quant_reason": null,
+        "scale": 2.124725183713666
+      },
+      {
+        "phase_id": "COD-2101535",
+        "rir": null,
+        "rir_source": null,
+        "w_percent": null,
+        "quant_status": "unavailable",
+        "quant_reason": "RIR записи COD задан в шкале COD (RIR COD), она несопоставима со шкалой I/Ic (корунд = 100), в которой работает ядро: коэффициент рассеяния не подставлен, массовая доля фазы не вычисляется",
+        "scale": null
+      }
+    ],
+    "mass_fractions_note": "Массовая доля выводится только при совместимой калибровке (RIR в шкале I/Ic, корунд = 100) и разделимости вкладов. Для фаз из записей COD коэффициент рассеяния задан в шкале COD, несопоставимой с I/Ic, поэтому их доли не вычисляются (статус unavailable с причиной). У целевой фазы RIR рассчитан по структуре, поэтому её доля посчитана, но нормировка выполнена только на фазы с известным RIR — в финальном наборе такая фаза одна, и 100 % означает нормировку на гексаферрит, а не массовую долю в пробе. Доли обеих фаз в пробе не определены."
+  },
+  "plots": {
+    "header": "acceptance/srw_stage2_profile_header.png",
+    "doublet": "acceptance/srw_stage2_profile_doublet.png",
+    "compare": "acceptance/srw_stage2_residual_compare.png"
+  }
+}
