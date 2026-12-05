@@ -356,10 +356,10 @@ int main(int argc, char** argv) {
     std::cout << "\n=== 10. Режим «из заголовка» ===\n";
     xrdqt::Bridge header_bridge;
     header_bridge.sample.loaded = true;
-    header_bridge.sample.radiation.mode = xrdqt::Radiation::Mode::FromHeader;
+    header_bridge.sample.radiation.mode = xrd::RadiationMode::FromHeader;
     header_bridge.sample.radiation.has_header_lambda = true;
     header_bridge.sample.radiation.header_lambda_A = 1.54184;
-    header_bridge.sample.radiation.header_lambda_source = "заголовок файла";
+    header_bridge.sample.radiation.header_source = "заголовок файла";
     header_bridge.updateSpectrum();
     check(header_bridge.sample.spectrum.size() == 1,
           "в режиме «из заголовка» спектр из одной компоненты");
@@ -373,9 +373,9 @@ int main(int argc, char** argv) {
     }
     xrdqt::Bridge no_header;
     no_header.sample.loaded = true;
-    no_header.sample.radiation.mode = xrdqt::Radiation::Mode::FromHeader;
+    no_header.sample.radiation.mode = xrd::RadiationMode::FromHeader;
     no_header.sample.radiation.has_header_lambda = false;
-    no_header.sample.radiation.header_lambda_reason =
+    no_header.sample.radiation.header_reason =
         "в заголовке файла нет длины волны";
     no_header.updateSpectrum();
     check(no_header.sample.radiation.describe().find("недоступна") != std::string::npos,

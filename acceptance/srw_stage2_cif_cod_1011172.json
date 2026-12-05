@@ -1,0 +1,473 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "reference",
+  "created_utc": "2026-12-05T16:17:27Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "phase_id": "COD-1011172",
+  "name": "Quartz low",
+  "formula": "O2 Si",
+  "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1011172.cif",
+  "system": "trigonal",
+  "cell": {
+    "a": 4.913,
+    "b": 4.913,
+    "c": 5.405,
+    "alpha": 90,
+    "beta": 90,
+    "gamma": 120,
+    "volume_A3": 112.98475761353666
+  },
+  "space_group": {
+    "number": 152,
+    "symbol": "P 31 2 1"
+  },
+  "reflections": [
+    {
+      "hkl": [
+        1,
+        0,
+        1
+      ],
+      "two_theta_deg": 26.66394988109852,
+      "d_A": 3.3432093092439055,
+      "intensity": 100,
+      "intensity_abs": 462335.42465007806,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        0
+      ],
+      "two_theta_deg": 20.878051013868454,
+      "d_A": 4.254782808792947,
+      "intensity": 20.074619026311836,
+      "intensity_abs": 92812.0751221842,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        2
+      ],
+      "two_theta_deg": 50.18770016632764,
+      "d_A": 1.81776931085602,
+      "intensity": 12.975155803301705,
+      "intensity_abs": 59988.741682204185,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        -1,
+        1
+      ],
+      "two_theta_deg": 60.01982507441062,
+      "d_A": 1.5413781400243745,
+      "intensity": 9.904839844525485,
+      "intensity_abs": 45793.583356097035,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        2
+      ],
+      "two_theta_deg": 39.50289142893341,
+      "d_A": 2.2812302086829606,
+      "intensity": 7.672747519991,
+      "intensity_abs": 35473.82982887872,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        0
+      ],
+      "two_theta_deg": 36.58022602257678,
+      "d_A": 2.4565,
+      "intensity": 7.501492829147785,
+      "intensity_abs": 34682.058726735566,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        3
+      ],
+      "two_theta_deg": 68.2115936579709,
+      "d_A": 1.3748683693745787,
+      "intensity": 7.421671786653267,
+      "intensity_abs": 34313.01777095842,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        -1,
+        2
+      ],
+      "two_theta_deg": 67.81249426012977,
+      "d_A": 1.3819842153158444,
+      "intensity": 6.477574255728419,
+      "intensity_abs": 29948.12044224612,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        0
+      ],
+      "two_theta_deg": 42.4926274202142,
+      "d_A": 2.1273914043964735,
+      "intensity": 5.5460939128442766,
+      "intensity_abs": 25641.556843440714,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        3,
+        0,
+        1
+      ],
+      "two_theta_deg": 68.38410694759341,
+      "d_A": 1.371820266790245,
+      "intensity": 5.4077671271334875,
+      "intensity_abs": 25002.023111319937,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        2
+      ],
+      "two_theta_deg": 54.92727753732303,
+      "d_A": 1.6716046546219527,
+      "intensity": 5.102250137000939,
+      "intensity_abs": 23589.509837612484,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        -1,
+        3
+      ],
+      "two_theta_deg": 79.96771039352602,
+      "d_A": 1.1997415481913045,
+      "intensity": 3.9282019579541396,
+      "intensity_abs": 18161.46920341995,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        4,
+        -1,
+        0
+      ],
+      "two_theta_deg": 81.5796806695402,
+      "d_A": 1.1800644294665896,
+      "intensity": 3.9009197000944997,
+      "intensity_abs": 18035.333660690456,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        -1,
+        2
+      ],
+      "two_theta_deg": 90.93480657809258,
+      "d_A": 1.0814593524713931,
+      "intensity": 3.8902637984863797,
+      "intensity_abs": 17986.06765274026,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        1
+      ],
+      "two_theta_deg": 40.329425918973236,
+      "d_A": 2.2363648435693686,
+      "intensity": 3.6671386412435747,
+      "intensity_abs": 16954.48100950058,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        1
+      ],
+      "two_theta_deg": 45.83898712077701,
+      "d_A": 1.9795739176395475,
+      "intensity": 3.278428919827351,
+      "intensity_abs": 15157.338268334752,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        0,
+        2
+      ],
+      "two_theta_deg": 75.74008534270473,
+      "d_A": 1.2558307291932702,
+      "intensity": 3.2022436759892976,
+      "intensity_abs": 14805.106897715388,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        4
+      ],
+      "two_theta_deg": 81.25547938091063,
+      "d_A": 1.1839511292490923,
+      "intensity": 3.0909116965611725,
+      "intensity_abs": 14290.37971785503,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        4
+      ],
+      "two_theta_deg": 73.5399497679821,
+      "d_A": 1.287863302817866,
+      "intensity": 2.570862994911875,
+      "intensity_abs": 11886.010344697532,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        2,
+        -1,
+        3
+      ],
+      "two_theta_deg": 64.09763714132208,
+      "d_A": 1.4528071905270872,
+      "intensity": 2.404296786114026,
+      "intensity_abs": 11115.91575592846,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        5
+      ],
+      "two_theta_deg": 94.75168859358418,
+      "d_A": 1.0477137684854163,
+      "intensity": 2.107867252747468,
+      "intensity_abs": 9745.417014049941,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        -1,
+        4
+      ],
+      "two_theta_deg": 96.35030024679126,
+      "d_A": 1.0345324850941044,
+      "intensity": 2.093114298386879,
+      "intensity_abs": 9677.20887985848,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        4,
+        -1,
+        1
+      ],
+      "two_theta_deg": 83.92981067990017,
+      "d_A": 1.152906365028492,
+      "intensity": 1.7568599766526756,
+      "intensity_abs": 8122.58603356441,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        4,
+        -2,
+        3
+      ],
+      "two_theta_deg": 98.8641113903092,
+      "d_A": 1.0148554422111007,
+      "intensity": 1.7333396084076775,
+      "intensity_abs": 8013.843039159635,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        1,
+        0,
+        3
+      ],
+      "two_theta_deg": 55.37820962775855,
+      "d_A": 1.6590567611897544,
+      "intensity": 1.7325256808994636,
+      "intensity_abs": 8010.079963958191,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        0,
+        1
+      ],
+      "two_theta_deg": 95.23437746817156,
+      "d_A": 1.0436770730730016,
+      "intensity": 1.6576203427190266,
+      "intensity_abs": 7663.766050596091,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        -2,
+        0
+      ],
+      "two_theta_deg": 77.75497674831027,
+      "d_A": 1.22825,
+      "intensity": 1.5105010068588234,
+      "intensity_abs": 6983.581244404446,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        4,
+        -2,
+        1
+      ],
+      "two_theta_deg": 80.13044385069446,
+      "d_A": 1.1977145483044689,
+      "intensity": 1.2273481131863997,
+      "intensity_abs": 5674.465111035061,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        0,
+        0
+      ],
+      "two_theta_deg": 92.8971320391201,
+      "d_A": 1.0636957021982367,
+      "intensity": 0.5109744897149713,
+      "intensity_abs": 2362.416076877282,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        0,
+        4
+      ],
+      "two_theta_deg": 85.04519412592626,
+      "d_A": 1.1406151043414803,
+      "intensity": 0.4659063465658902,
+      "intensity_abs": 2154.0500858670725,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        0,
+        0
+      ],
+      "two_theta_deg": 65.85359862562369,
+      "d_A": 1.4182609362643157,
+      "intensity": 0.3612347189546258,
+      "intensity_abs": 1670.116071862385,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        3,
+        -1,
+        0
+      ],
+      "two_theta_deg": 57.289981183311966,
+      "d_A": 1.6081567420941458,
+      "intensity": 0.326830827437128,
+      "intensity_abs": 1511.0546939188096,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        3,
+        0,
+        3
+      ],
+      "two_theta_deg": 87.54210067208693,
+      "d_A": 1.1144031030813017,
+      "intensity": 0.3110907195369232,
+      "intensity_abs": 1438.2825992180171,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        0,
+        0,
+        3
+      ],
+      "two_theta_deg": 50.66779847037515,
+      "d_A": 1.8016666666666667,
+      "intensity": 0.26738880590749275,
+      "intensity_abs": 1236.2331712591797,
+      "multiplicity": 2
+    },
+    {
+      "hkl": [
+        4,
+        -2,
+        2
+      ],
+      "two_theta_deg": 87.17163671627644,
+      "d_A": 1.1181824217846843,
+      "intensity": 0.017750298619893412,
+      "intensity_abs": 82.06591850094114,
+      "multiplicity": 12
+    }
+  ],
+  "rir": {
+    "value": 188.16510571826603,
+    "source": "structure",
+    "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+  },
+  "scattering": {
+    "z": 3,
+    "molar_mass": 60.083,
+    "volume_A3": 112.98475761353666,
+    "density": 2.649122878528514,
+    "zmv": 20365.38957508237,
+    "scattering": 2564.9819119666577,
+    "peak_intensity": 462335.42465007806,
+    "peak_d_A": 3.3432093092439055,
+    "peak_two_theta_deg": 26.66394988109852,
+    "peak_multiplicity": 12,
+    "wavelength_A": 1.54184,
+    "mu_over_rho": 35.88474931716579,
+    "absorption_correction": 0.027111476111743832
+  },
+  "notes": [],
+  "config": {
+    "wavelength_A": 1.54184,
+    "d_min": 1,
+    "max_index": 24
+  }
+}

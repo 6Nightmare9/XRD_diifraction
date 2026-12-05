@@ -1,0 +1,575 @@
+Дата прогона: 2026-12-05T14:56:59Z
+Ревизия: 91b0314a7316
+Ветка: feature/release-windows
+Wine: wine-8.0 (Debian 8.0~repack-4)
+Файл измерения: /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi
+
+== Шаг 1. Сборка Windows-поставки ==
+команда: env QT_WIN=/workspace/qt_win/root/mingw64 python3 /workspace/wt_release/tools/package_windows.py --zip --out /workspace/wt_release/dist/windows
+Поставка:    /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/windows
+Проект:      xrdtoolkit 2.0.0 (git:91b0314a7316)
+Архитектура: x86-64
+Компилятор:  wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/qt_win/root/mingw64/bin/g++.exe — g++.exe (Rev7, Built by MSYS2 project) 16.2.0
+Qt5:         5.15.19
+Файлов:      31 + ресурсов тестов 3
+
+== Проверка символов импорта в поставке ==
+Проверка символов: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/windows — расхождений нет
+Архив: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/windows.zip
+
+Готово.
+код возврата: 0
+
+== Шаг 2. Распаковка в новый каталог ==
+каталог: /workspace/wt_release/dist/Приёмка Windows ° 2026
+файлов: 36
+
+== Шаг 3. Строгая проверка распакованной поставки (прямой путь) ==
+команда: sh -c cd /tmp && python3 '/workspace/wt_release/tools/verify_distribution.py'            --dist-dir '/workspace/wt_release/dist/Приёмка Windows ° 2026' --runner wine '/workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi' --out '/workspace/wt_release/dist/verify_reports'
+Проверка распакованной поставки xrdtoolkit
+
+Дата:              2026-12-05T14:59:57+00:00
+Платформа:         Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36
+Каталог поставки:  /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026
+Каталог-алиас:     не задан
+Префикс запуска:   wine
+Файл пользователя: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi
+Ядро:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrd-core.exe
+SHA-256:           fa5a5ae376801a451a640b996b2a021d6e0e4e66cc94da7dc888de3b880b1f26
+Окно:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdtoolkit-qt.exe
+SHA-256:           74e7d88c26921d8b7bba938a088f8411ba5d5d7e187ff699a3be392d17b1cb11
+Тесты:             /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdcore_tests.exe
+SHA-256:           fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae0685218d2
+Итог:              ЕСТЬ ПРОВАЛЫ
+
+[PASS] Раскладка и манифест
+    - xrd-core.exe [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - manifest.json [ok]
+    - manifest.txt [ok]
+    - platforms/qwindows.dll [ok]
+    - testdata/ [ok]
+    - манифест: ревизия исходников [ok]
+    - манифест: архитектура [ok]
+    - манифест: дата сборки [ok]
+    - манифест: компилятор qt_window [ok]
+    - манифест: компилятор core [ok]
+    - манифест: версия Qt5 [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - Qt5Charts.dll [ok]
+    - Qt5Core.dll [ok]
+    - Qt5Gui.dll [ok]
+    - Qt5Widgets.dll [ok]
+    - libbrotlicommon.dll [ok]
+    - libbrotlidec.dll [ok]
+    - libbz2-1.dll [ok]
+    - libdouble-conversion.dll [ok]
+    - libfreetype-6.dll [ok]
+    - libgcc_s_seh-1.dll [ok]
+    - libglib-2.0-0.dll [ok]
+    - libgraphite2.dll [ok]
+    - libharfbuzz-0.dll [ok]
+    - libiconv-2.dll [ok]
+    - libicudt78.dll [ok]
+    - libicuin78.dll [ok]
+    - libicuuc78.dll [ok]
+    - libintl-8.dll [ok]
+    - libmd4c.dll [ok]
+    - libpcre2-16-0.dll [ok]
+    - libpcre2-8-0.dll [ok]
+    - libpng16-16.dll [ok]
+    - libstdc++-6.dll [ok]
+    - libwinpthread-1.dll [ok]
+    - libz-1.dll [ok]
+    - libzstd.dll [ok]
+    - zlib1.dll [ok]
+    - platforms/qwindows.dll [ok]
+    - xrd-core.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - testdata/legacy_mdi/examples/SrW_N5_synthetic.mdi [ok]
+    - testdata/examples/data/demo_mix_70_30.xy [ok]
+    - testdata/examples/models/model_mix.json [ok]
+[PASS] Unicode-пути
+    - ASCII: 4501 точек [ok]
+    - кириллица: 4501 точек [ok]
+    - знак °: 4501 точек [ok]
+    - кириллица и °: 4501 точек [ok]
+    - экспорт в каталог с кириллицей [ok]
+[PASS] Угловые сетки
+    - 0,02°: получено 4501, ожидалось 4501 [ok]
+    - 0,01°: получено 9001, ожидалось 9001 [ok]
+[PASS] Метрики (численный эталон)
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrd-core.exe metrics --observed /tmp/xrd_verify_0gm0vgfj/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_0gm0vgfj/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_0gm0vgfj/metrics.json
+    код возврата: 0
+    - SSE: получено 20, ожидалось 20.0 [ok]
+    - chi2: получено 8, ожидалось 8.0 [ok]
+    - chi2_red: получено 4, ожидалось 4.0 [ok]
+    - GOF: получено 2, ожидалось 2.0 [ok]
+    - Rexp: получено 0.04264014327112209, ожидалось 0.04264 [ok]
+    - Rexp = sqrt(2/1100): получено 0.04264014327112209, ожидалось 0.04264014327112209 [ok]
+[PASS] Смесь 70/30
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_0gm0vgfj/смесь (фазы).json --out /tmp/xrd_verify_0gm0vgfj/mixture_refine.json
+    код возврата: 0
+    - SYN-NACL: 70.27977018708637 % (ожидалось 70.28 %) [ok]
+    - SYN-QZ: 29.72022981291364 % (ожидалось 29.72 %) [ok]
+[PASS] Окно Qt (--self-test)
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_0gm0vgfj/qt_report.json --model /tmp/xrd_verify_0gm0vgfj/смесь (фазы).json
+    код возврата: 0
+[FAIL] Комплектные тесты ядра
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdcore_tests.exe
+    код возврата: 1
+    причина: код возврата 1
+    тестов: 166, провалов: 4
+[FAIL] Автономность тестов (любой рабочий каталог)
+    - корень архива [провал]
+      тестов: 166, провалов: 4
+      рабочий каталог: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026
+      причина: тестов 166, провалов 4
+    - временный каталог [провал]
+      тестов: 166, провалов: 4
+      рабочий каталог: /tmp/xrd_verify_0gm0vgfj/временный каталог
+      причина: тестов 166, провалов 4
+    - каталог с кириллицей и ° [провал]
+      тестов: 166, провалов: 4
+      рабочий каталог: /tmp/xrd_verify_0gm0vgfj/каталог ° кириллица
+      причина: тестов 166, провалов 4
+
+Отчёты: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/verify_reports/verify_report.txt, /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/verify_reports/verify_report.json
+ПРОВАЛ: не все шаги имеют статус PASS.
+код возврата: 1
+
+== Шаг 3a. Строгая проверка через ASCII-алиас каталога поставки ==
+команда: sh -c cd /tmp && python3 '/workspace/wt_release/tools/verify_distribution.py'            --dist-dir '/workspace/wt_release/dist/Приёмка Windows ° 2026' --alias-dir '/workspace/wt_release/dist/alias_ascii' --runner wine '/workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi'            --out '/workspace/wt_release/dist/verify_reports_alias'
+Проверка распакованной поставки xrdtoolkit
+
+Дата:              2026-12-05T15:00:16+00:00
+Платформа:         Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36
+Каталог поставки:  /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026
+Каталог-алиас:     /workspace/wt_release/dist/alias_ascii
+Префикс запуска:   wine
+Файл пользователя: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi
+Ядро:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrd-core.exe
+SHA-256:           fa5a5ae376801a451a640b996b2a021d6e0e4e66cc94da7dc888de3b880b1f26
+Окно:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdtoolkit-qt.exe
+SHA-256:           74e7d88c26921d8b7bba938a088f8411ba5d5d7e187ff699a3be392d17b1cb11
+Тесты:             /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/xrdcore_tests.exe
+SHA-256:           fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae0685218d2
+Итог:              ПРОЙДЕНО
+
+[PASS] Раскладка и манифест
+    - xrd-core.exe [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - manifest.json [ok]
+    - manifest.txt [ok]
+    - platforms/qwindows.dll [ok]
+    - testdata/ [ok]
+    - манифест: ревизия исходников [ok]
+    - манифест: архитектура [ok]
+    - манифест: дата сборки [ok]
+    - манифест: компилятор qt_window [ok]
+    - манифест: компилятор core [ok]
+    - манифест: версия Qt5 [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - Qt5Charts.dll [ok]
+    - Qt5Core.dll [ok]
+    - Qt5Gui.dll [ok]
+    - Qt5Widgets.dll [ok]
+    - libbrotlicommon.dll [ok]
+    - libbrotlidec.dll [ok]
+    - libbz2-1.dll [ok]
+    - libdouble-conversion.dll [ok]
+    - libfreetype-6.dll [ok]
+    - libgcc_s_seh-1.dll [ok]
+    - libglib-2.0-0.dll [ok]
+    - libgraphite2.dll [ok]
+    - libharfbuzz-0.dll [ok]
+    - libiconv-2.dll [ok]
+    - libicudt78.dll [ok]
+    - libicuin78.dll [ok]
+    - libicuuc78.dll [ok]
+    - libintl-8.dll [ok]
+    - libmd4c.dll [ok]
+    - libpcre2-16-0.dll [ok]
+    - libpcre2-8-0.dll [ok]
+    - libpng16-16.dll [ok]
+    - libstdc++-6.dll [ok]
+    - libwinpthread-1.dll [ok]
+    - libz-1.dll [ok]
+    - libzstd.dll [ok]
+    - zlib1.dll [ok]
+    - platforms/qwindows.dll [ok]
+    - xrd-core.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - testdata/legacy_mdi/examples/SrW_N5_synthetic.mdi [ok]
+    - testdata/examples/data/demo_mix_70_30.xy [ok]
+    - testdata/examples/models/model_mix.json [ok]
+[PASS] Unicode-пути
+    - ASCII: 4501 точек [ok]
+    - кириллица: 4501 точек [ok]
+    - знак °: 4501 точек [ok]
+    - кириллица и °: 4501 точек [ok]
+    - экспорт в каталог с кириллицей [ok]
+[PASS] Угловые сетки
+    - 0,02°: получено 4501, ожидалось 4501 [ok]
+    - 0,01°: получено 9001, ожидалось 9001 [ok]
+[PASS] Метрики (численный эталон)
+    команда: wine /workspace/wt_release/dist/alias_ascii/xrd-core.exe metrics --observed /tmp/xrd_verify_jde74qu6/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_jde74qu6/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_jde74qu6/metrics.json
+    код возврата: 0
+    - SSE: получено 20, ожидалось 20.0 [ok]
+    - chi2: получено 8, ожидалось 8.0 [ok]
+    - chi2_red: получено 4, ожидалось 4.0 [ok]
+    - GOF: получено 2, ожидалось 2.0 [ok]
+    - Rexp: получено 0.04264014327112209, ожидалось 0.04264 [ok]
+    - Rexp = sqrt(2/1100): получено 0.04264014327112209, ожидалось 0.04264014327112209 [ok]
+[PASS] Смесь 70/30
+    команда: wine /workspace/wt_release/dist/alias_ascii/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_jde74qu6/смесь (фазы).json --out /tmp/xrd_verify_jde74qu6/mixture_refine.json
+    код возврата: 0
+    - SYN-NACL: 70.27977018708637 % (ожидалось 70.28 %) [ok]
+    - SYN-QZ: 29.72022981291364 % (ожидалось 29.72 %) [ok]
+[PASS] Окно Qt (--self-test)
+    команда: wine /workspace/wt_release/dist/alias_ascii/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_jde74qu6/qt_report.json --model /tmp/xrd_verify_jde74qu6/смесь (фазы).json
+    код возврата: 0
+[PASS] Комплектные тесты ядра
+    команда: wine /workspace/wt_release/dist/alias_ascii/xrdcore_tests.exe
+    код возврата: 0
+    тестов: 166, провалов: 0
+[PASS] Автономность тестов (любой рабочий каталог)
+    - корень архива [ok]
+      тестов: 166, провалов: 0
+      рабочий каталог: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/Приёмка Windows ° 2026
+    - временный каталог [ok]
+      тестов: 166, провалов: 0
+      рабочий каталог: /tmp/xrd_verify_jde74qu6/временный каталог
+    - каталог с кириллицей и ° [ok]
+      тестов: 166, провалов: 0
+      рабочий каталог: /tmp/xrd_verify_jde74qu6/каталог ° кириллица
+
+Отчёты: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/verify_reports_alias/verify_report.txt, /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_release/dist/verify_reports_alias/verify_report.json
+код возврата: 0
+
+== Шаг 4. Обычный запуск окна (Wine + Xvfb) ==
+DISPLAY=:99
+окно найдено: 10485764
+геометрия: WINDOW=10485764 X=0 Y=0 WIDTH=1900 HEIGHT=2500 SCREEN=0 
+снимок окна: /workspace/wt_release/acceptance/windows_gui_screenshot.png
+код возврата шага 4: 0
+
+== Шаг 5. Сборка полного архива поставки ==
+команда: python3 /workspace/wt_release/tools/build_release.py --out /workspace/wt_release/dist
+Проверены окончания строк в репозитории: 310 файлов.
+Проверены окончания строк в архиве: 228 записей.
+Архив: /workspace/wt_release/dist/xrdtoolkit-2.0.0-gui.zip
+Размер: 68.62 МБ
+Файлов: 298
+SHA-256: 21890c8fb917198cf465e4d26e73dcdd89e47364496d11348c816ac259f55c31
+
+Состав архива:
+       3085  xrdtoolkit-2.0.0-gui/CMakeLists.txt
+      90128  xrdtoolkit-2.0.0-gui/README.md
+       6643  xrdtoolkit-2.0.0-gui/acceptance/mixture_70_30.json
+     125227  xrdtoolkit-2.0.0-gui/acceptance/mixture_70_30.png
+        893  xrdtoolkit-2.0.0-gui/acceptance/mixture_active.json
+        830  xrdtoolkit-2.0.0-gui/acceptance/mixture_candidates.json
+       1705  xrdtoolkit-2.0.0-gui/acceptance/mixture_phases.json
+     140584  xrdtoolkit-2.0.0-gui/acceptance/mixture_profile.json
+       1013  xrdtoolkit-2.0.0-gui/acceptance/mixture_rank.json
+     409892  xrdtoolkit-2.0.0-gui/acceptance/mixture_refine.json
+       5879  xrdtoolkit-2.0.0-gui/acceptance/srw_active.json
+      15834  xrdtoolkit-2.0.0-gui/acceptance/srw_candidates.json
+      94261  xrdtoolkit-2.0.0-gui/acceptance/srw_n5.json
+     139763  xrdtoolkit-2.0.0-gui/acceptance/srw_n5.png
+     275048  xrdtoolkit-2.0.0-gui/acceptance/srw_n5_window.png
+      94906  xrdtoolkit-2.0.0-gui/acceptance/srw_profile.json
+      86722  xrdtoolkit-2.0.0-gui/acceptance/srw_rank.json
+     274692  xrdtoolkit-2.0.0-gui/acceptance/srw_refine_doublet.json
+     274617  xrdtoolkit-2.0.0-gui/acceptance/srw_refine_header.json
+      11929  xrdtoolkit-2.0.0-gui/acceptance/verify_report.json
+       3795  xrdtoolkit-2.0.0-gui/acceptance/verify_report.txt
+      55001  xrdtoolkit-2.0.0-gui/acceptance/windows_gui_screen.png
+      54035  xrdtoolkit-2.0.0-gui/acceptance/windows_gui_screenshot.png
+      16055  xrdtoolkit-2.0.0-gui/acceptance/windows_release_run.log
+      21123  xrdtoolkit-2.0.0-gui/baseline/BASELINE.md
+      16449  xrdtoolkit-2.0.0-gui/baseline/BASELINE_MANIFEST.md
+      25635  xrdtoolkit-2.0.0-gui/baseline/known_issues.md
+      12469  xrdtoolkit-2.0.0-gui/baseline/timings.json
+      11239  xrdtoolkit-2.0.0-gui/core/CMakeLists.txt
+       7148  xrdtoolkit-2.0.0-gui/core/README.md
+    1118552  xrdtoolkit-2.0.0-gui/core/bin/xrd-core
+    3891686  xrdtoolkit-2.0.0-gui/core/bin/xrd-core.exe
+    2490424  xrdtoolkit-2.0.0-gui/core/bin/xrdcore_tests
+    5202036  xrdtoolkit-2.0.0-gui/core/bin/xrdcore_tests.exe
+       1757  xrdtoolkit-2.0.0-gui/core/engine/CMakeLists.txt
+       5164  xrdtoolkit-2.0.0-gui/core/engine_tests/engine_smoke.cpp
+       3037  xrdtoolkit-2.0.0-gui/core/include/xrd/absorption.hpp
+       5882  xrdtoolkit-2.0.0-gui/core/include/xrd/analysis_service.hpp
+      15065  xrdtoolkit-2.0.0-gui/core/include/xrd/analysis_types.hpp
+       4130  xrdtoolkit-2.0.0-gui/core/include/xrd/args.hpp
+       2894  xrdtoolkit-2.0.0-gui/core/include/xrd/background.hpp
+       4997  xrdtoolkit-2.0.0-gui/core/include/xrd/cif.hpp
+        424  xrdtoolkit-2.0.0-gui/core/include/xrd/cli.hpp
+       2609  xrdtoolkit-2.0.0-gui/core/include/xrd/crystal.hpp
+       2594  xrdtoolkit-2.0.0-gui/core/include/xrd/csv.hpp
+       6445  xrdtoolkit-2.0.0-gui/core/include/xrd/denoise.hpp
+      17808  xrdtoolkit-2.0.0-gui/core/include/xrd/engine.hpp
+       7831  xrdtoolkit-2.0.0-gui/core/include/xrd/json.hpp
+       1252  xrdtoolkit-2.0.0-gui/core/include/xrd/linalg.hpp
+      18211  xrdtoolkit-2.0.0-gui/core/include/xrd/metrics.hpp
+       4413  xrdtoolkit-2.0.0-gui/core/include/xrd/model_io.hpp
+       2693  xrdtoolkit-2.0.0-gui/core/include/xrd/peaks.hpp
+       6286  xrdtoolkit-2.0.0-gui/core/include/xrd/profile.hpp
+       4149  xrdtoolkit-2.0.0-gui/core/include/xrd/quantify.hpp
+      13377  xrdtoolkit-2.0.0-gui/core/include/xrd/ranking.hpp
+       8590  xrdtoolkit-2.0.0-gui/core/include/xrd/reference.hpp
+       1896  xrdtoolkit-2.0.0-gui/core/include/xrd/scattering.hpp
+       3462  xrdtoolkit-2.0.0-gui/core/include/xrd/space_groups.hpp
+       1122  xrdtoolkit-2.0.0-gui/core/include/xrd/spectrum.hpp
+       7497  xrdtoolkit-2.0.0-gui/core/include/xrd/theory.hpp
+       1057  xrdtoolkit-2.0.0-gui/core/include/xrd/version.hpp
+     104305  xrdtoolkit-2.0.0-gui/core/src/absorption.cpp
+      18038  xrdtoolkit-2.0.0-gui/core/src/analysis_service.cpp
+      14492  xrdtoolkit-2.0.0-gui/core/src/background.cpp
+      23242  xrdtoolkit-2.0.0-gui/core/src/cif.cpp
+      74815  xrdtoolkit-2.0.0-gui/core/src/cli.cpp
+       6399  xrdtoolkit-2.0.0-gui/core/src/crystal.cpp
+       4195  xrdtoolkit-2.0.0-gui/core/src/csv.cpp
+       7317  xrdtoolkit-2.0.0-gui/core/src/denoise.cpp
+      11497  xrdtoolkit-2.0.0-gui/core/src/element_tables.cpp
+      89890  xrdtoolkit-2.0.0-gui/core/src/engine.cpp
+      24126  xrdtoolkit-2.0.0-gui/core/src/json.cpp
+       2928  xrdtoolkit-2.0.0-gui/core/src/linalg.cpp
+       4258  xrdtoolkit-2.0.0-gui/core/src/main.cpp
+       1667  xrdtoolkit-2.0.0-gui/core/src/metrics.cpp
+       5619  xrdtoolkit-2.0.0-gui/core/src/model_io.cpp
+      13491  xrdtoolkit-2.0.0-gui/core/src/peaks.cpp
+      59369  xrdtoolkit-2.0.0-gui/core/src/profile.cpp
+       5636  xrdtoolkit-2.0.0-gui/core/src/quantify.cpp
+      29989  xrdtoolkit-2.0.0-gui/core/src/ranking.cpp
+      22053  xrdtoolkit-2.0.0-gui/core/src/reference.cpp
+       1595  xrdtoolkit-2.0.0-gui/core/src/scattering.cpp
+     147303  xrdtoolkit-2.0.0-gui/core/src/space_groups.cpp
+      57973  xrdtoolkit-2.0.0-gui/core/src/theory.cpp
+     154276  xrdtoolkit-2.0.0-gui/core/testdata/examples/data/demo_mix_70_30.xy
+       1381  xrdtoolkit-2.0.0-gui/core/testdata/examples/models/model_mix.json
+      49789  xrdtoolkit-2.0.0-gui/core/testdata/legacy_mdi/examples/SrW_N5_synthetic.mdi
+       7211  xrdtoolkit-2.0.0-gui/core/tests/test_analysis_service.cpp
+       3465  xrdtoolkit-2.0.0-gui/core/tests/test_background.cpp
+      11636  xrdtoolkit-2.0.0-gui/core/tests/test_cif.cpp
+       7693  xrdtoolkit-2.0.0-gui/core/tests/test_csv.cpp
+       7630  xrdtoolkit-2.0.0-gui/core/tests/test_denoise.cpp
+      10979  xrdtoolkit-2.0.0-gui/core/tests/test_engine.cpp
+      10058  xrdtoolkit-2.0.0-gui/core/tests/test_json.cpp
+       7092  xrdtoolkit-2.0.0-gui/core/tests/test_main.cpp
+      10166  xrdtoolkit-2.0.0-gui/core/tests/test_main.hpp
+      20195  xrdtoolkit-2.0.0-gui/core/tests/test_mdi_import.cpp
+       3080  xrdtoolkit-2.0.0-gui/core/tests/test_metrics.cpp
+      14211  xrdtoolkit-2.0.0-gui/core/tests/test_metrics_contract.cpp
+       9213  xrdtoolkit-2.0.0-gui/core/tests/test_model_io.cpp
+      18067  xrdtoolkit-2.0.0-gui/core/tests/test_multiphase_ranking.cpp
+       2694  xrdtoolkit-2.0.0-gui/core/tests/test_paths.hpp
+       4177  xrdtoolkit-2.0.0-gui/core/tests/test_peaks.cpp
+       5592  xrdtoolkit-2.0.0-gui/core/tests/test_profile.cpp
+      13177  xrdtoolkit-2.0.0-gui/core/tests/test_quantify.cpp
+      14125  xrdtoolkit-2.0.0-gui/core/tests/test_refine_engine.cpp
+      19785  xrdtoolkit-2.0.0-gui/core/tests/test_sampling_and_denoise.cpp
+      18958  xrdtoolkit-2.0.0-gui/core/tests/test_theory_and_doublet.cpp
+      27250  xrdtoolkit-2.0.0-gui/core/tests/test_unicode_paths.cpp
+       1269  xrdtoolkit-2.0.0-gui/core/tests/testdata.txt
+       5353  xrdtoolkit-2.0.0-gui/core/tools/bench_core.cpp
+      35664  xrdtoolkit-2.0.0-gui/core/tools/compare_refine.py
+      20705  xrdtoolkit-2.0.0-gui/core/tools/denoise_effect.cpp
+      22834  xrdtoolkit-2.0.0-gui/core/tools/refine_cli.cpp
+       1260  xrdtoolkit-2.0.0-gui/core/tools/run_tests.sh
+      19124  xrdtoolkit-2.0.0-gui/data/reference_db.csv
+     102383  xrdtoolkit-2.0.0-gui/data/reference_db_cod_sample.csv
+     121614  xrdtoolkit-2.0.0-gui/data/reference_db_local.csv
+      15634  xrdtoolkit-2.0.0-gui/docs/ACCEPTANCE_RU.md
+      23755  xrdtoolkit-2.0.0-gui/docs/ARCHITECTURE.md
+      17189  xrdtoolkit-2.0.0-gui/docs/CONTRACTS_RU.md
+      17566  xrdtoolkit-2.0.0-gui/docs/CORE_ENGINE_RU.md
+      34507  xrdtoolkit-2.0.0-gui/docs/DATABASES_RU.md
+      22589  xrdtoolkit-2.0.0-gui/docs/DEFECTS_RU.md
+       6362  xrdtoolkit-2.0.0-gui/docs/INPUTS_INVENTORY_RU.md
+      26547  xrdtoolkit-2.0.0-gui/docs/MIGRATION_RU.md
+      18041  xrdtoolkit-2.0.0-gui/docs/SPACE_GROUP_CONDITIONS_RU.md
+     119204  xrdtoolkit-2.0.0-gui/docs/USER_GUIDE_RU.md
+      22393  xrdtoolkit-2.0.0-gui/docs/WINDOWS_CHECK_RU.md
+      74935  xrdtoolkit-2.0.0-gui/docs/images/desktop_main.png
+     164630  xrdtoolkit-2.0.0-gui/docs/images/desktop_qt_final.png
+     151745  xrdtoolkit-2.0.0-gui/docs/images/desktop_qt_main.png
+     152245  xrdtoolkit-2.0.0-gui/docs/images/desktop_qt_quantification.png
+     207967  xrdtoolkit-2.0.0-gui/docs/images/desktop_qt_state_candidates.png
+     145619  xrdtoolkit-2.0.0-gui/docs/images/desktop_result.png
+     128834  xrdtoolkit-2.0.0-gui/docs/images/desktop_theory.png
+     195425  xrdtoolkit-2.0.0-gui/docs/images/gui_jana.png
+     190215  xrdtoolkit-2.0.0-gui/docs/images/gui_queue.png
+     130922  xrdtoolkit-2.0.0-gui/docs/images/gui_result.png
+      18808  xrdtoolkit-2.0.0-gui/docs/reports/01_etap1_sborka_i_testy.md
+      27567  xrdtoolkit-2.0.0-gui/docs/reports/02_etap3_metriki_i_vesa.md
+      30894  xrdtoolkit-2.0.0-gui/docs/reports/03_etap4_sostoyanie_i_kandidaty.md
+      36139  xrdtoolkit-2.0.0-gui/docs/reports/04_etap5_nastolnyy_scenariy.md
+      30374  xrdtoolkit-2.0.0-gui/docs/reports/05_svedenie_okna.md
+       3067  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1000017.cif
+       4597  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1000041.cif
+       2488  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1010928.cif
+       2711  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1010942.cif
+       2556  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1010981.cif
+       2254  xrdtoolkit-2.0.0-gui/examples/cod_cif/cod_1011172.cif
+       2738  xrdtoolkit-2.0.0-gui/examples/config_example.json
+     154262  xrdtoolkit-2.0.0-gui/examples/data/demo_broken.xy
+     154276  xrdtoolkit-2.0.0-gui/examples/data/demo_mix_70_30.xy
+     154212  xrdtoolkit-2.0.0-gui/examples/data/demo_mixed_amorphous.xy
+     154265  xrdtoolkit-2.0.0-gui/examples/data/demo_single_nacl.xy
+      14509  xrdtoolkit-2.0.0-gui/examples/data/truth.json
+       1381  xrdtoolkit-2.0.0-gui/examples/models/model_mix.json
+        673  xrdtoolkit-2.0.0-gui/examples/models/model_nacl.json
+        802  xrdtoolkit-2.0.0-gui/legacy_mdi/__init__.py
+      49789  xrdtoolkit-2.0.0-gui/legacy_mdi/examples/SrW_N5_synthetic.mdi
+     109018  xrdtoolkit-2.0.0-gui/legacy_mdi/examples/SrW_N5_synthetic_truth.json
+      11494  xrdtoolkit-2.0.0-gui/legacy_mdi/make_mdi.py
+      38519  xrdtoolkit-2.0.0-gui/legacy_mdi/mdi_format.md
+      44075  xrdtoolkit-2.0.0-gui/legacy_mdi/mdi_reference.py
+      12459  xrdtoolkit-2.0.0-gui/legacy_mdi/test_mdi.py
+       1021  xrdtoolkit-2.0.0-gui/pyproject.toml
+       5720  xrdtoolkit-2.0.0-gui/qt/CMakeLists.txt
+    1610312  xrdtoolkit-2.0.0-gui/qt/bin/xrdtoolkit-qt
+      91848  xrdtoolkit-2.0.0-gui/qt/src/core_bridge.cpp
+      19914  xrdtoolkit-2.0.0-gui/qt/src/core_bridge.hpp
+      10047  xrdtoolkit-2.0.0-gui/qt/src/dragdrop.cpp
+       6092  xrdtoolkit-2.0.0-gui/qt/src/dragdrop.hpp
+       8654  xrdtoolkit-2.0.0-gui/qt/src/main.cpp
+      86903  xrdtoolkit-2.0.0-gui/qt/src/mainwindow.cpp
+      10939  xrdtoolkit-2.0.0-gui/qt/src/mainwindow.hpp
+      15558  xrdtoolkit-2.0.0-gui/qt/src/panels/denoise_panel.cpp
+       6347  xrdtoolkit-2.0.0-gui/qt/src/panels/denoise_panel.hpp
+       6814  xrdtoolkit-2.0.0-gui/qt/src/panels/phases_panel.cpp
+       2806  xrdtoolkit-2.0.0-gui/qt/src/panels/phases_panel.hpp
+      17415  xrdtoolkit-2.0.0-gui/qt/src/panels/theory_panel.cpp
+       3341  xrdtoolkit-2.0.0-gui/qt/src/panels/theory_panel.hpp
+      20156  xrdtoolkit-2.0.0-gui/qt/src/plotpanel.cpp
+       6278  xrdtoolkit-2.0.0-gui/qt/src/plotpanel.hpp
+       3746  xrdtoolkit-2.0.0-gui/qt/src/worker.cpp
+       4276  xrdtoolkit-2.0.0-gui/qt/src/worker.hpp
+        227  xrdtoolkit-2.0.0-gui/requirements.txt
+        836  xrdtoolkit-2.0.0-gui/start_desktop.bat
+        540  xrdtoolkit-2.0.0-gui/start_desktop.sh
+       1053  xrdtoolkit-2.0.0-gui/start_gui.bat
+        547  xrdtoolkit-2.0.0-gui/start_gui.sh
+        653  xrdtoolkit-2.0.0-gui/start_qt.bat
+       6554  xrdtoolkit-2.0.0-gui/tools/bench_core.py
+       6318  xrdtoolkit-2.0.0-gui/tools/build_attenuation_table.py
+       5159  xrdtoolkit-2.0.0-gui/tools/build_core_binaries.sh
+       6432  xrdtoolkit-2.0.0-gui/tools/build_local_reference_db.py
+      11423  xrdtoolkit-2.0.0-gui/tools/build_qt_windows.sh
+       7608  xrdtoolkit-2.0.0-gui/tools/build_reference_db.py
+      30212  xrdtoolkit-2.0.0-gui/tools/build_reference_db_from_cod.py
+      31555  xrdtoolkit-2.0.0-gui/tools/build_release.py
+      17039  xrdtoolkit-2.0.0-gui/tools/build_rir_table_from_powcod.py
+       9693  xrdtoolkit-2.0.0-gui/tools/check_line_endings.py
+       9383  xrdtoolkit-2.0.0-gui/tools/check_pe_symbols.py
+       8372  xrdtoolkit-2.0.0-gui/tools/compare_cif.py
+      13241  xrdtoolkit-2.0.0-gui/tools/compare_core.py
+      15629  xrdtoolkit-2.0.0-gui/tools/compare_engine.py
+      16769  xrdtoolkit-2.0.0-gui/tools/compare_quantify.py
+       4041  xrdtoolkit-2.0.0-gui/tools/dump_space_group_ops.cpp
+       6352  xrdtoolkit-2.0.0-gui/tools/fetch_qt5_windows.sh
+      25948  xrdtoolkit-2.0.0-gui/tools/gen_core_tables.py
+      10223  xrdtoolkit-2.0.0-gui/tools/generate_synthetic.py
+      23055  xrdtoolkit-2.0.0-gui/tools/make_acceptance_reports.py
+       5878  xrdtoolkit-2.0.0-gui/tools/make_desktop_screenshot.py
+       4158  xrdtoolkit-2.0.0-gui/tools/make_screenshots.py
+       9313  xrdtoolkit-2.0.0-gui/tools/measure_fps.py
+      24856  xrdtoolkit-2.0.0-gui/tools/package_windows.py
+       1103  xrdtoolkit-2.0.0-gui/tools/run_windows_check.bat
+      10698  xrdtoolkit-2.0.0-gui/tools/scenario_core.py
+      47526  xrdtoolkit-2.0.0-gui/tools/verify_distribution.py
+      26375  xrdtoolkit-2.0.0-gui/tools/windows_check.py
+       7685  xrdtoolkit-2.0.0-gui/tools/windows_release_acceptance.sh
+   33227015  xrdtoolkit-2.0.0-gui/windows.zip
+    1575993  xrdtoolkit-2.0.0-gui/windows_build/Qt5Charts.dll
+    5529912  xrdtoolkit-2.0.0-gui/windows_build/Qt5Core.dll
+    7277198  xrdtoolkit-2.0.0-gui/windows_build/Qt5Gui.dll
+    6351037  xrdtoolkit-2.0.0-gui/windows_build/Qt5Widgets.dll
+     140068  xrdtoolkit-2.0.0-gui/windows_build/libbrotlicommon.dll
+      60092  xrdtoolkit-2.0.0-gui/windows_build/libbrotlidec.dll
+     108633  xrdtoolkit-2.0.0-gui/windows_build/libbz2-1.dll
+      77810  xrdtoolkit-2.0.0-gui/windows_build/libdouble-conversion.dll
+     807389  xrdtoolkit-2.0.0-gui/windows_build/libfreetype-6.dll
+     149364  xrdtoolkit-2.0.0-gui/windows_build/libgcc_s_seh-1.dll
+    1570247  xrdtoolkit-2.0.0-gui/windows_build/libglib-2.0-0.dll
+     167155  xrdtoolkit-2.0.0-gui/windows_build/libgraphite2.dll
+    1952250  xrdtoolkit-2.0.0-gui/windows_build/libharfbuzz-0.dll
+    1141004  xrdtoolkit-2.0.0-gui/windows_build/libiconv-2.dll
+   33120806  xrdtoolkit-2.0.0-gui/windows_build/libicudt78.dll
+    3186867  xrdtoolkit-2.0.0-gui/windows_build/libicuin78.dll
+    1999466  xrdtoolkit-2.0.0-gui/windows_build/libicuuc78.dll
+     298731  xrdtoolkit-2.0.0-gui/windows_build/libintl-8.dll
+      94424  xrdtoolkit-2.0.0-gui/windows_build/libmd4c.dll
+     646468  xrdtoolkit-2.0.0-gui/windows_build/libpcre2-16-0.dll
+     706403  xrdtoolkit-2.0.0-gui/windows_build/libpcre2-8-0.dll
+     260070  xrdtoolkit-2.0.0-gui/windows_build/libpng16-16.dll
+    2658711  xrdtoolkit-2.0.0-gui/windows_build/libstdc++-6.dll
+      64409  xrdtoolkit-2.0.0-gui/windows_build/libwinpthread-1.dll
+     148872  xrdtoolkit-2.0.0-gui/windows_build/libz-1.dll
+     915073  xrdtoolkit-2.0.0-gui/windows_build/libzstd.dll
+      11078  xrdtoolkit-2.0.0-gui/windows_build/manifest.json
+       8229  xrdtoolkit-2.0.0-gui/windows_build/manifest.txt
+    1242283  xrdtoolkit-2.0.0-gui/windows_build/platforms/qwindows.dll
+    2330959  xrdtoolkit-2.0.0-gui/windows_build/xrdtoolkit-qt.exe
+     191257  xrdtoolkit-2.0.0-gui/windows_build/zlib1.dll
+       1096  xrdtoolkit-2.0.0-gui/xrdtoolkit/__init__.py
+       8538  xrdtoolkit-2.0.0-gui/xrdtoolkit/absorption.py
+      34170  xrdtoolkit-2.0.0-gui/xrdtoolkit/analyze.py
+      12896  xrdtoolkit-2.0.0-gui/xrdtoolkit/background.py
+       7527  xrdtoolkit-2.0.0-gui/xrdtoolkit/chemistry.py
+      26035  xrdtoolkit-2.0.0-gui/xrdtoolkit/cif.py
+       5150  xrdtoolkit-2.0.0-gui/xrdtoolkit/cli_analyze.py
+       9275  xrdtoolkit-2.0.0-gui/xrdtoolkit/cli_common.py
+       3406  xrdtoolkit-2.0.0-gui/xrdtoolkit/cli_preprocess.py
+       3620  xrdtoolkit-2.0.0-gui/xrdtoolkit/cli_refine.py
+       9972  xrdtoolkit-2.0.0-gui/xrdtoolkit/config.py
+      18877  xrdtoolkit-2.0.0-gui/xrdtoolkit/crystal.py
+     338384  xrdtoolkit-2.0.0-gui/xrdtoolkit/data/attenuation.json
+     198905  xrdtoolkit-2.0.0-gui/xrdtoolkit/data/space_groups.json
+       8476  xrdtoolkit-2.0.0-gui/xrdtoolkit/database.py
+       2620  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/__init__.py
+        195  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/__main__.py
+      71902  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/app.py
+      41893  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/editors.py
+      16108  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/match_data.py
+      49261  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/match_panel.py
+      30064  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/match_view.py
+      26230  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/theory_tab.py
+       1986  xrdtoolkit-2.0.0-gui/xrdtoolkit/desktop/widgets.py
+        260  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/__init__.py
+        141  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/__main__.py
+      11888  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/server.py
+      55010  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/session.py
+      25548  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/static/app.js
+      10762  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/static/index.html
+       9654  xrdtoolkit-2.0.0-gui/xrdtoolkit/gui/static/style.css
+      35306  xrdtoolkit-2.0.0-gui/xrdtoolkit/io_profiles.py
+      40707  xrdtoolkit-2.0.0-gui/xrdtoolkit/pipeline.py
+      16742  xrdtoolkit-2.0.0-gui/xrdtoolkit/plots.py
+      24380  xrdtoolkit-2.0.0-gui/xrdtoolkit/ranking.py
+      61432  xrdtoolkit-2.0.0-gui/xrdtoolkit/refine.py
+      11297  xrdtoolkit-2.0.0-gui/xrdtoolkit/report.py
+      12975  xrdtoolkit-2.0.0-gui/xrdtoolkit/scattering.py
+      16845  xrdtoolkit-2.0.0-gui/xrdtoolkit/scattering_factor.py
+      16914  xrdtoolkit-2.0.0-gui/xrdtoolkit/signal.py
+       9677  xrdtoolkit-2.0.0-gui/xrdtoolkit/spectrum.py
+      62226  xrdtoolkit-2.0.0-gui/xrdtoolkit/symmetry.py
+      24078  xrdtoolkit-2.0.0-gui/xrdtoolkit/theory.py
+       6998  xrdtoolkit-2.0.0-gui/xrdtoolkit/utils.py
+       1974  xrdtoolkit-2.0.0-gui/ЗАВИСИМОСТИ.md
+       8428  xrdtoolkit-2.0.0-gui/ИНСТРУКЦИЯ.md
+код возврата: 0
+
+== Итог ==
+Шаг 1 (сборка поставки): 0
+Шаг 3 (строгая проверка, прямой путь): 1
+Шаг 3a (строгая проверка, ASCII-алиас): 0
+Шаг 4 (окно под Wine): 0
+Шаг 5 (полный архив): 0
+Журнал: /workspace/wt_release/acceptance/windows_release_run.log

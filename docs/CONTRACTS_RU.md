@@ -138,13 +138,30 @@
 ```json
 {"kind": "refinement",
  "method": "le_bail|pawley",
- "input": {"kind": "smoothed|corrected", "column": "intensity_detection"},
- "weights_scheme": "unit|poisson|counts",
+ "input": {"kind": "raw|background_subtracted|smoothed|corrected",
+           "column": "intensity|intensity_corrected",
+           "background_in_calculated": true,
+           "background_method": "polynomial", "background_degree": 8,
+           "note": "…"},
+ "point_set": {"n_total": 4501, "n_selected": 4501,
+               "mask_from_deg": null, "mask_to_deg": null, "note": "…"},
+ "weights_scheme": "unit|poisson_from_sigma|poisson_from_counts",
  "n_observations": 4501, "n_independent_parameters": 7,
  "metrics": {"Rp": 0.0157, "Rwp": 0.0203, "Rexp": null, "GOF": null,
-             "chi2": null, "chi2_red": null, "SSE": 49387.67, "RMSE": 3.31},
- "metrics_reasons": {"Rexp": "Недоступно: в файле отсутствуют σ и подтверждённая модель неопределённостей",
-                     "GOF": "Недоступно: …", "chi2": "Недоступно: …"},
+             "chi2": null, "chi2_red": null, "SSE": 49387.67, "RMSE": 3.31,
+             "weighted_SSE": 49387.67,
+             "n_observations": 4501, "n_independent_parameters": 7,
+             "n_degrees_of_freedom": 4494,
+             "weights_scheme": "unit",
+             "weights_scheme_label": "равные веса (wᵢ = 1)",
+             "r_factor_scale": "шкала измеренного профиля (фон включён в модель, то есть входит в Iрасч)",
+             "weights_match_sigma": false},
+ "metrics_reasons": {"Rexp": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+                     "GOF": "Недоступно: …", "chi2": "Недоступно: …",
+                     "chi2_red": "Недоступно: …"},
+ "objective": {"name": "Σwᵢ·ΔIᵢ² (значение целевой функции уточнения)",
+               "value": 49387.67, "weights_scheme": "unit", "note": "…"},
+ "uncertainty": {"has_sigma": false, "sigma_reason": "файл не содержит σ", "note": "…"},
  "optimizer": {"status": "converged|limit|failed", "n_iterations": 7,
                "n_function_evals": 8, "stop_reason": "xtol",
                "message": "…", "parameters_at_bounds": []},
@@ -162,10 +179,68 @@
 }
 ```
 
+### 5.1. Единый набор точек
+
+Остаток и **все** метрики считаются по одному и тому же набору точек `S` —
+это точки профиля, переданные в уточнение (после маски и окна 2θ):
+
+```
+ΔIᵢ = Iнабл,i − Iрасч,i,   Iнабл,i = Iсигнал,i + Δфона,i,
+                               Iрасч,i = Iмодель,i + Δфона,i
+```
+
+* `Δфона,i` — фон, вычтенный на этапе предобработки; в режиме «фон в модели»
+  он равен нулю, и фон **входит в `Iрасч`** аддитивно (к `Iмодель,i`), а из
+  `Iрасч` не вычитается. В режиме «фон вычтен» фон вынесен из обеих сторон
+  остатка, поэтому в остаток не попадает.
+* `SSE`, `RMSE` и `Rp` считаются по этому же набору точек; в экспорте
+  (`profile.observed`, `profile.calculated`, `profile.residual`) точки вне
+  `S` помечены `null`.
+* `point_set.n_selected` — число точек набора `S`; `point_set.n_total` —
+  число точек полного профиля.
+
+### 5.2. Шкала R-факторов
+
+`Rp` и `Rwp` считаются в шкале R-факторов: `Iнабл,i = Iсигнал,i + Δфона,i`
+(исходная шкала измерения). Остаток от этого не меняется — вычитание фона из
+обеих сторон сокращается. В отчёте шкала названа явно: `metrics.r_factor_scale`.
+
+### 5.3. Определения метрик
+
+```
+SSE          = Σ ΔIᵢ²                     — без весов
+RMSE         = √(SSE / N)
+weighted_SSE = Σ wᵢ ΔIᵢ²                 — с весами фактического уточнения
+Rp           = Σ|ΔIᵢ| / Σ|Iнабл,i|
+Rwp          = √(weighted_SSE / Σ wᵢ Iнабл,i²)
+χ²           = Σ wᵢ ΔIᵢ² = weighted_SSE   — при wᵢ = 1/σᵢ²
+χ²red        = χ² / (N − P)
+Rexp         = √((N − P) / Σ wᵢ Iнабл,i²)
+GOF          = Rwp / Rexp
+```
+
+При `wᵢ = 1/σᵢ²` выполняется тождество `GOF² = χ²red` (и `GOF = Rwp/Rexp`),
+поэтому `χ²`, `χ²red`, `Rexp` и `GOF` определены **только** при
+подтверждённой модели неопределённостей (столбец `σ` или пуассоновская модель
+счётчиков) **и** при весах уточнения `1/σᵢ²`. Иначе эти величины —
+`null` с причиной, а рядом показывается значение целевой функции
+(`objective.value`).
+
+`N` — число точек набора `S`; `P` — число независимых уточняемых
+параметров (`n_independent_parameters`); степени свободы `N − P`
+(`n_degrees_of_freedom`). При `N ≤ P` приведённые величины недоступны с
+причиной, а `χ²` как сумма остаётся доступной.
+
 Правила:
 
-* `weights_scheme` для `.mdi` — **`unit`** (`wᵢ = 1`); тогда `Rwp` и
-  `ΣwΔI²` считаются, а `χ²`, `χ²red`, `Rexp`, `GOF` — `null` с причиной.
+* `weights_scheme` для `.mdi` — **`unit`** (`wᵢ = 1`, подпись «равные
+  веса (wᵢ = 1)»); тогда `Rwp`, `SSE`, `RMSE`, `Rp` и значение целевой
+  функции `weighted_SSE` считаются, а `χ²`, `χ²red`, `Rexp`, `GOF` —
+  `null` с причиной.
+* Пуассоновская модель счётчиков (`poisson_from_counts`) включается **только
+  по явному выбору пользователя** и только для исходных целых счётов:
+  сглаживание, нормировка и вычитание оценённого фона разрушают пуассоновскую
+  статистику. Оговорка приводится в `objective.note` и `uncertainty.note`.
 * `stop_reason` — машинное имя (`xtol`, `ftol`, `gtol`, `max_iter`,
   `no_improvement`), `message` — исходный текст оптимизатора. Подпись в
   отчёте **не должна** подменять исходную причину: если локализованная причина

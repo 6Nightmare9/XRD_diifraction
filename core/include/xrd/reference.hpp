@@ -142,4 +142,21 @@ ReferencePhase referencePhaseFromStructure(const CifStructure& structure,
                                             const std::vector<PowderLine>& lines,
                                             double wavelength = 1.5406);
 
+/// Готовит эталонную фазу из файла CIF по заданной длине волны.
+///
+/// Функция общая для командной строки и окна: длина волны передаётся
+/// ЯВНО, значение по умолчанию не подставляется — иначе расчёт по CIF
+/// разошёлся бы с уточнением, где излучение выбрано пользователем.
+///
+/// @param path      путь к файлу CIF
+/// @param wavelength длина волны, Å
+/// @param d_min     минимальное межплоскостное расстояние, Å
+/// @param max_index максимальный индекс отражения по каждой оси
+/// @param out       эталонная фаза
+/// @param error     сообщение об ошибке (пусто — успех)
+/// @return true при успехе
+bool referencePhaseFromCif(const std::string& path, double wavelength,
+                           double d_min, int max_index, ReferencePhase& out,
+                           std::string& error);
+
 }  // namespace xrd

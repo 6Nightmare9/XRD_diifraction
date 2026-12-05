@@ -268,6 +268,10 @@ public:
 private:
     void buildParams();
     void buildWeights();
+    /// Примечание к схеме весов для отчёта: фактическая схема, название и
+    /// значение целевой функции, оговорки о применимости пуассоновской
+    /// модели счётчиков.
+    std::string weightsNoteForReport() const;
     std::vector<ReflUnit> computeReflections(const std::vector<double>& full) const;
     std::vector<double> backgroundModel(const std::vector<double>& full) const;
     std::vector<double> modelFromIntensities(const std::vector<ReflUnit>& refs,
@@ -335,10 +339,21 @@ Engine::Engine(std::vector<double> x,
         spectrum_.push_back(SpectrumComponent());
     }
     if (sigma != nullptr) sigma_ = *sigma;
+    // Фон и вычтенный фон приводятся к длине сигнала: их размер может
+    // отличаться (фон по полиному покрывает не все точки), а дальше по ним
+    // идут индексы по сигналу — без приведения был выход за границы.
     fixed_background_.assign(x_.size(), 0.0);
-    if (background != nullptr) fixed_background_ = *background;
+    if (background != nullptr) {
+        for (std::size_t i = 0; i < x_.size() && i < background->size(); ++i) {
+            fixed_background_[i] = (*background)[i];
+        }
+    }
     background_offset_.assign(x_.size(), 0.0);
-    if (background_offset != nullptr) background_offset_ = *background_offset;
+    if (background_offset != nullptr) {
+        for (std::size_t i = 0; i < x_.size() && i < background_offset->size(); ++i) {
+            background_offset_[i] = (*background_offset)[i];
+        }
+    }
     weights_source_ = y_;
     if (weights_source != nullptr) weights_source_ = *weights_source;
     if (noise_gain <= 0.0) noise_gain = 1.0;
@@ -528,9 +543,47 @@ void Engine::buildWeights() {
         } else {
             weights_note_ = "запрошенная схема весов «" + weights_requested_ +
                             "» не применена: в данных нет столбца σ и данные не "
-                            "помечены как счётчики, применены единичные веса (wᵢ = 1)";
+                            "помечены как счётчики, применены равные веса (wᵢ = 1)";
         }
     }
+    // Обоснование фактической схемы весов: пуассоновская модель счётчиков
+    // применима только к исходным целым счётам и только по явному выбору
+    // пользователя; сглаживание, нормировка и вычитание оценённого фона её
+    // разрушают, поэтому это оговаривается в отчёте.
+    if (weights_scheme_ == kWeightsFromCounts) {
+        std::size_t fractional = 0;
+        for (std::size_t i = 0; i < weights_source_.size(); ++i) {
+            const double value = weights_source_[i] + background_offset_[i];
+            if (!std::isfinite(value)) continue;
+            if (std::fabs(value - std::floor(value + 0.5)) > 1e-6) ++fractional;
+        }
+        std::string basis =
+            "пуассоновская модель счётчиков (веса 1/Var(Iᵢ)) применена по "
+            "явному выбору пользователя";
+        if (fractional == 0) {
+            basis += ": исходные интенсивности — целые счёты";
+        } else {
+            basis += ": исходные интенсивности не выглядят целыми счётами (" +
+                     std::to_string(fractional) +
+                     " значений с дробной частью) — пуассоновская статистика к "
+                     "ним неприменима";
+        }
+        weights_note_ += (weights_note_.empty() ? "" : "; ") + basis;
+    }
+}
+
+std::string Engine::weightsNoteForReport() const {
+    std::string note = weights_note_;
+    const std::string objective =
+        (weights_scheme_ == kWeightsUnit)
+            ? "равные веса (wᵢ = 1): оптимизатор минимизирует ΣΔIᵢ² (значение "
+              "целевой функции = weighted_SSE = SSE); пуассоновская модель "
+              "счётчиков не применяется"
+            : "веса модели неопределённостей: оптимизатор минимизирует "
+              "Σwᵢ·ΔIᵢ² (значение целевой функции = weighted_SSE)";
+    if (!note.empty()) note += "; ";
+    note += objective;
+    return note;
 }
 
 std::vector<double> Engine::unpack(const std::vector<double>& x_free) const {
@@ -550,10 +603,18 @@ double Engine::zeroShift(const std::vector<double>& full) const {
 }
 
 Cell Engine::phaseCell(int phase_index, const std::vector<double>& full) const {
-    Cell cell = phases_[static_cast<std::size_t>(phase_index)].cell;
+    const ReferencePhase& phase = phases_[static_cast<std::size_t>(phase_index)];
+    Cell cell = phase.cell;
     for (std::size_t i = 0; i < params_.size(); ++i) {
         if (params_[i].kind != "cell" || params_[i].phase_index != phase_index) continue;
         setCellValue(&cell, params_[i].key, full[i]);
+    }
+    // В гексагональной и ромбоэдрической установке b = a по определению, а
+    // уточняются только a и c. Значение b из файла при этом оставалось
+    // прежним, и ячейка выглядела несогласованной (a ≠ b).
+    if (phase.system == CrystalSystem::Hexagonal ||
+        phase.system == CrystalSystem::Rhombohedral) {
+        cell.b = cell.a;
     }
     return cell;
 }
@@ -1409,6 +1470,33 @@ RefineResult Engine::run() {
             sigma_model[i] = std::sqrt(counts_variance_[i]);
         }
     }
+    // Фон в модели: остаточный полином (уточняемый фон) или заданный
+    // вычитаемый фон. В обоих случаях фон входит в Iрасч аддитивно.
+    bool background_in_model = residual_background_;
+    for (const double value : fixed_background_) {
+        if (value != 0.0) { background_in_model = true; break; }
+    }
+    // Фоновый сдвиг (фон, вычтенный на этапе предобработки) возвращает и
+    // наблюдаемый профиль, и модель к исходной шкале измерения: остаток при
+    // этом не меняется, а Rp и Rwp не зависят от режима «вычесть фон».
+    bool has_background_offset = false;
+    for (const double value : background_offset_) {
+        if (value != 0.0) { has_background_offset = true; break; }
+    }
+    std::string r_factor_scale;
+    if (has_background_offset) {
+        r_factor_scale = "исходная шкала измерения: фон, вычтенный на "
+                         "предобработке, возвращён в масштаб R-факторов";
+    } else if (background_in_model) {
+        r_factor_scale = "шкала измеренного профиля (фон включён в модель, "
+                         "то есть входит в Iрасч)";
+    } else {
+        r_factor_scale = "шкала сигнала без фона";
+    }
+    const std::string point_set_note =
+        "точки профиля, переданные в уточнение: N = " + std::to_string(n) +
+        " (маска и окно 2θ применяются вызывающим кодом до уточнения; "
+        "остаток и все метрики считаются по этому же набору точек)";
     MetricsInput metrics_input;
     metrics_input.observed = &y_obs;
     metrics_input.calculated = &y_calc;
@@ -1416,9 +1504,11 @@ RefineResult Engine::run() {
     metrics_input.sigma = sigma_model.empty() ? nullptr : &sigma_model;
     metrics_input.n_independent_parameters = n_params;
     metrics_input.weights_scheme = weights_scheme_;
+    metrics_input.r_factor_scale = r_factor_scale;
+    metrics_input.point_set_note = point_set_note;
+    metrics_input.weights_note = weightsNoteForReport();
     if (sigma_model.empty()) {
-        metrics_input.sigma_reason =
-            "в данных нет столбца σ и подтверждённой модели неопределённостей";
+        metrics_input.sigma_reason = "файл не содержит σ";
     }
     Metrics metrics;
     static_cast<QualityMetrics&>(metrics) = computeMetricsCore(metrics_input);
@@ -1604,12 +1694,30 @@ RefineResult Engine::run() {
     // --- фактическая схема весов уточнения ---------------------------------
     result.weights_scheme = weights_scheme_;
     result.weights_scheme_label = weightsSchemeLabel(weights_scheme_);
-    result.weights_scheme_note = weights_note_;
+    result.weights_scheme_note = weightsNoteForReport();
+    // --- согласованность остатка и метрик (этап 4) --------------------------
+    result.r_factor_scale = r_factor_scale;
+    result.point_set_note = point_set_note;
+    result.background_in_calculated = background_in_model;
+    if (has_background_offset) {
+        result.background_note =
+            "фон вычтен на этапе предобработки: в Iрасч он не входит, а "
+            "возвращается в масштаб R-факторов (Iнабл и Iрасч приводятся к "
+            "исходной шкале измерения)";
+    } else if (background_in_model) {
+        result.background_note =
+            "фон входит в модель: Iрасч = фон + сумма отражений, фон из Iрасч "
+            "не вычитается";
+    } else {
+        result.background_note =
+            "фон в модель не входит и из сигнала не вычитался";
+    }
 
     result.x = x_;
     result.observed = y_;
     result.calculated = model;
     result.background = backgroundModel(full);
+    result.background_offset = background_offset_;
     result.residual.assign(n, 0.0);
     for (std::size_t i = 0; i < n; ++i) result.residual[i] = y_[i] - model[i];
     result.metrics = metrics;
@@ -1815,6 +1923,10 @@ double backgroundOnlyRwp(const std::vector<double>& x,
 
 }  // namespace ranking
 
+std::vector<std::string> cellParameterNames(CrystalSystem system) {
+    return cellParamNames(system);
+}
+
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  const std::vector<double>& y,
                                                  const std::vector<ReferencePhase>& active,
@@ -1825,14 +1937,20 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  double min_delta_rwp_percent_points,
                                                  int min_exclusive_matches,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref,
-                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs) {
+                                                 std::vector<std::vector<UnmatchedObs>>* unmatched_obs,
+                                                 const TrialOptions& options,
+                                                 double ambiguity_delta_rwp_percent_points) {
     // Ранжирование перенесено в core/src/ranking.cpp: правило решения и его
     // формулировки существуют в единственном экземпляре. Здесь — только
     // переадресация, чтобы прежний публичный вызов xrd::rankCandidates
     // продолжал работать.
+    //
+    // Модель фона передаётся дальше: без неё команда rank считала Rwp в
+    // другой шкале, чем окно, и решения о расхождении не совпадали.
     return ranking::rankCandidates(x, y, active, candidates, spectrum, cfg, sigma,
                                    min_delta_rwp_percent_points, min_exclusive_matches,
-                                   unmatched_ref, unmatched_obs);
+                                   unmatched_ref, unmatched_obs, options,
+                                   ambiguity_delta_rwp_percent_points);
 }
 
 }  // namespace xrd

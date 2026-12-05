@@ -1,0 +1,539 @@
+{
+  "imports": [
+    {
+      "file": "data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
+      "source_class": "реконструированный (не пользовательский, не COD)",
+      "source_note": "координаты и ячейка — публикация Mączka et al., IUCrJ 6 (2019) 1151 (табл. S4/S5), встроенная в core/src/theory.cpp; пользовательский CIF в среде недоступен",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif --out acceptance/srw_stage2_cif_target.json --phases-out acceptance/srw_stage2_phases_target.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "W-type hexaferrite SrCo2Fe16O27",
+      "formula": "Sr Co2 Fe16 O27",
+      "space_group": {
+        "number": 194,
+        "symbol": "P 63/m m c"
+      },
+      "cell": {
+        "a": 5.8946,
+        "b": 5.8946,
+        "c": 32.7411,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120,
+        "volume_A3": 985.2185437059443
+      },
+      "system": "hexagonal",
+      "rir": {
+        "value": 854.4841382902562,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 207,
+      "import_warnings": [
+        "операции симметрии взяты из таблицы International Tables (группа 194)"
+      ],
+      "phase_file": "acceptance/srw_stage2_phases_target.json",
+      "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
+      "phase_cell": {
+        "a": 5.8946,
+        "b": 5.8946,
+        "c": 32.7411,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120
+      },
+      "phase_rir": {
+        "value": 854.4841382902562,
+        "source": "structure"
+      },
+      "n_lines": 207
+    },
+    {
+      "file": "tests/data/cod_1000017.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000017.cif --out acceptance/srw_stage2_cif_cod_1000017.json --phases-out acceptance/srw_stage2_phases_cod_1000017.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Corundum",
+      "formula": "Al2 O3",
+      "space_group": {
+        "number": 167,
+        "symbol": "R -3 c :H"
+      },
+      "cell": {
+        "a": 4.7606,
+        "b": 4.7606,
+        "c": 12.994,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120,
+        "volume_A3": 255.03329306417822
+      },
+      "system": "trigonal",
+      "rir": {
+        "value": 99.96610957976633,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 30,
+      "import_warnings": [],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1000017.json",
+      "phase_id": "COD-1000017",
+      "phase_cell": {
+        "a": 4.7606,
+        "b": 4.7606,
+        "c": 12.994,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120
+      },
+      "phase_rir": {
+        "value": 99.96610957976633,
+        "source": "structure"
+      },
+      "n_lines": 30
+    },
+    {
+      "file": "tests/data/cod_1000041.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000041.cif --out acceptance/srw_stage2_cif_cod_1000041.json --phases-out acceptance/srw_stage2_phases_cod_1000041.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Sodium chloride",
+      "formula": "Cl Na",
+      "space_group": {
+        "number": 225,
+        "symbol": "F m -3 m"
+      },
+      "cell": {
+        "a": 5.62,
+        "b": 5.62,
+        "c": 5.62,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 90,
+        "volume_A3": 177.50432800000002
+      },
+      "system": "cubic",
+      "rir": {
+        "value": 325.65518559669346,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 10,
+      "import_warnings": [],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1000041.json",
+      "phase_id": "COD-1000041",
+      "phase_cell": {
+        "a": 5.62,
+        "b": 5.62,
+        "c": 5.62,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 90
+      },
+      "phase_rir": {
+        "value": 325.65518559669346,
+        "source": "structure"
+      },
+      "n_lines": 10
+    },
+    {
+      "file": "tests/data/cod_1010928.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010928.cif --out acceptance/srw_stage2_cif_cod_1010928.json --phases-out acceptance/srw_stage2_phases_cod_1010928.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Calcite",
+      "formula": "C Ca O3",
+      "space_group": {
+        "number": 167,
+        "symbol": "R -3 c RS"
+      },
+      "cell": {
+        "a": 6.36,
+        "b": 6.36,
+        "c": 6.36,
+        "alpha": 46.1,
+        "beta": 46.1,
+        "gamma": 46.1,
+        "volume_A3": 121.85665571214618
+      },
+      "system": "rhombohedral",
+      "rir": {
+        "value": 148.36337226314143,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 52,
+      "import_warnings": [],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010928.json",
+      "phase_id": "COD-1010928",
+      "phase_cell": {
+        "a": 6.36,
+        "b": 6.36,
+        "c": 6.36,
+        "alpha": 46.1,
+        "beta": 46.1,
+        "gamma": 46.1
+      },
+      "phase_rir": {
+        "value": 148.36337226314143,
+        "source": "structure"
+      },
+      "n_lines": 52
+    },
+    {
+      "file": "tests/data/cod_1010942.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010942.cif --out acceptance/srw_stage2_cif_cod_1010942.json --phases-out acceptance/srw_stage2_phases_cod_1010942.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Anatase",
+      "formula": "O2 Ti",
+      "space_group": {
+        "number": 141,
+        "symbol": "I 41/a m d :1"
+      },
+      "cell": {
+        "a": 3.73,
+        "b": 3.73,
+        "c": 9.37,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 90,
+        "volume_A3": 130.36387299999998
+      },
+      "system": "tetragonal",
+      "rir": {
+        "value": 264.3660551647615,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 22,
+      "import_warnings": [],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010942.json",
+      "phase_id": "COD-1010942",
+      "phase_cell": {
+        "a": 3.73,
+        "b": 3.73,
+        "c": 9.37,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 90
+      },
+      "phase_rir": {
+        "value": 264.3660551647615,
+        "source": "structure"
+      },
+      "n_lines": 22
+    },
+    {
+      "file": "tests/data/cod_1010981.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010981.cif --out acceptance/srw_stage2_cif_cod_1010981.json --phases-out acceptance/srw_stage2_phases_cod_1010981.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Gypsum",
+      "formula": "Ca H4 O6 S",
+      "space_group": {
+        "number": 15,
+        "symbol": "C 1 2/c 1"
+      },
+      "cell": {
+        "a": 10.47,
+        "b": 15.15,
+        "c": 6.51,
+        "alpha": 90,
+        "beta": 151.55,
+        "gamma": 90,
+        "volume_A3": 491.9313025748964
+      },
+      "system": "monoclinic",
+      "rir": {
+        "value": 350.66483058813185,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 189,
+      "import_warnings": [
+        "в CIF указано Z = 4, но в списке атомов 32 атомов (с учётом занятостей) вместо 48: структура неполна, интенсивности и коэффициент рассеяния для этой фазы недостоверны"
+      ],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010981.json",
+      "phase_id": "COD-1010981",
+      "phase_cell": {
+        "a": 10.47,
+        "b": 15.15,
+        "c": 6.51,
+        "alpha": 90,
+        "beta": 151.55,
+        "gamma": 90
+      },
+      "phase_rir": {
+        "value": 350.66483058813185,
+        "source": "structure"
+      },
+      "n_lines": 189
+    },
+    {
+      "file": "tests/data/cod_1011172.cif",
+      "source_class": "репозиторий (COD)",
+      "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
+      "command": {
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1011172.cif --out acceptance/srw_stage2_cif_cod_1011172.json --phases-out acceptance/srw_stage2_phases_cod_1011172.json --wavelength 1.54184",
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "name": "Quartz low",
+      "formula": "O2 Si",
+      "space_group": {
+        "number": 152,
+        "symbol": "P 31 2 1"
+      },
+      "cell": {
+        "a": 4.913,
+        "b": 4.913,
+        "c": 5.405,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120,
+        "volume_A3": 112.98475761353666
+      },
+      "system": "trigonal",
+      "rir": {
+        "value": 188.16510571826603,
+        "source": "structure",
+        "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+      },
+      "n_reflections": 35,
+      "import_warnings": [],
+      "phase_file": "acceptance/srw_stage2_phases_cod_1011172.json",
+      "phase_id": "COD-1011172",
+      "phase_cell": {
+        "a": 4.913,
+        "b": 4.913,
+        "c": 5.405,
+        "alpha": 90,
+        "beta": 90,
+        "gamma": 120
+      },
+      "phase_rir": {
+        "value": 188.16510571826603,
+        "source": "structure"
+      },
+      "n_lines": 35
+    },
+    {
+      "file": "COD 2013050 (запись COD в зеркале на Zenodo; локального CIF-файла нет — в зеркале COD хранятся d, I, RIR, ячейка и группа, но не координаты атомов)",
+      "source_class": "COD (открытая база, зеркало QualX на Zenodo)",
+      "source_note": "W-гексаферрит с Sr в ячейке (P6(3)/mmc) — ближайший родственник целевого SrCo2Fe16O27 среди доступных записей COD: состав Co Fe16 O27 Sr Zn, гексагональная ячейка гексаферритового типа",
+      "status": "PASS",
+      "name": "Co Fe16 O27 Sr Zn (COD 2013050)",
+      "formula": "Co Fe16 O27 Sr Zn",
+      "space_group": "P 63/m m c",
+      "cell": {
+        "a": 5.9019999504089355,
+        "b": 5.9019999504089355,
+        "c": 32.779998779296875,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 120.0
+      },
+      "system": "hexagonal",
+      "rir_cod": 2.5062484741210938,
+      "rir_scale": "RIR в шкале COD (не I/Ic): несопоставим с I/Ic ядра",
+      "n_reflections": 463,
+      "import_warnings": [
+        "CIF не восстановлен: в зеркале COD нет координат атомов, поэтому фаза задана списком hkl и экспериментальных интенсивностей COD",
+        "коэффициент рассеяния COD не подставлен как I/Ic — шкалы несопоставимы"
+      ],
+      "phase_id": "COD-2013050"
+    },
+    {
+      "file": "COD 9005887 (запись COD в зеркале на Zenodo; локального CIF-файла нет — в зеркале COD хранятся d, I, RIR, ячейка и группа, но не координаты атомов)",
+      "source_class": "COD (открытая база, зеркало QualX на Zenodo)",
+      "source_note": "Co3O4 (шпинель, Fd-3m) — фаза, названная в имени измерения SrW_relax_Co3O4_X=2; ячейка a = 8,0821 Å ближе всего к справочной a = 8,0847 Å среди записей Co3O4 в зеркале",
+      "status": "PASS",
+      "name": "Co3 O4 (COD 9005887)",
+      "formula": "Co3 O4",
+      "space_group": "F d -3 m :2",
+      "cell": {
+        "a": 8.082099914550781,
+        "b": 8.082099914550781,
+        "c": 8.082099914550781,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "system": "cubic",
+      "rir_cod": 6.130280017852783,
+      "rir_scale": "RIR в шкале COD (не I/Ic): несопоставим с I/Ic ядра",
+      "n_reflections": 39,
+      "import_warnings": [
+        "CIF не восстановлен: в зеркале COD нет координат атомов, поэтому фаза задана списком hkl и экспериментальных интенсивностей COD",
+        "коэффициент рассеяния COD не подставлен как I/Ic — шкалы несопоставимы"
+      ],
+      "phase_id": "COD-9005887"
+    },
+    {
+      "file": "COD 2101169 (запись COD в зеркале на Zenodo; локального CIF-файла нет — в зеркале COD хранятся d, I, RIR, ячейка и группа, но не координаты атомов)",
+      "source_class": "COD (открытая база, зеркало QualX на Zenodo)",
+      "source_note": "Fe2O3 (гематрит, R-3c) — типичная железооксидная примесь в порошковой пробе гексаферрита",
+      "status": "PASS",
+      "name": "Fe2 O3 (COD 2101169)",
+      "formula": "Fe2 O3",
+      "space_group": "R -3 c :H",
+      "cell": {
+        "a": 5.0355000495910645,
+        "b": 5.0355000495910645,
+        "c": 13.747099876403809,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 120.0
+      },
+      "system": "trigonal",
+      "rir_cod": 3.7635245323181152,
+      "rir_scale": "RIR в шкале COD (не I/Ic): несопоставим с I/Ic ядра",
+      "n_reflections": 73,
+      "import_warnings": [
+        "CIF не восстановлен: в зеркале COD нет координат атомов, поэтому фаза задана списком hkl и экспериментальных интенсивностей COD",
+        "коэффициент рассеяния COD не подставлен как I/Ic — шкалы несопоставимы"
+      ],
+      "phase_id": "COD-2101169"
+    },
+    {
+      "file": "COD 2101535 (запись COD в зеркале на Zenodo; локального CIF-файла нет — в зеркале COD хранятся d, I, RIR, ячейка и группа, но не координаты атомов)",
+      "source_class": "COD (открытая база, зеркало QualX на Zenodo)",
+      "source_note": "Fe3O4 (магнетит, Fd-3m) — фаза восстановления при синтезе и возможный побочный продукт",
+      "status": "PASS",
+      "name": "Fe3 O4 (COD 2101535)",
+      "formula": "Fe3 O4",
+      "space_group": "F d -3 m :2",
+      "cell": {
+        "a": 8.392200469970703,
+        "b": 8.392200469970703,
+        "c": 8.392200469970703,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "system": "cubic",
+      "rir_cod": 5.959028720855713,
+      "rir_scale": "RIR в шкале COD (не I/Ic): несопоставим с I/Ic ядра",
+      "n_reflections": 45,
+      "import_warnings": [
+        "CIF не восстановлен: в зеркале COD нет координат атомов, поэтому фаза задана списком hkl и экспериментальных интенсивностей COD",
+        "коэффициент рассеяния COD не подставлен как I/Ic — шкалы несопоставимы"
+      ],
+      "phase_id": "COD-2101535"
+    },
+    {
+      "file": "COD 5000093 (запись COD в зеркале на Zenodo; локального CIF-файла нет — в зеркале COD хранятся d, I, RIR, ячейка и группа, но не координаты атомов)",
+      "source_class": "COD (открытая база, зеркало QualX на Zenodo)",
+      "source_note": "SrCO3 (арагонит, Pmcn) — карбонат стронция, обычная примесь при синтезе ферритов из SrCO3",
+      "status": "PASS",
+      "name": "C O3 Sr (COD 5000093)",
+      "formula": "C O3 Sr",
+      "space_group": "P m c n",
+      "cell": {
+        "a": 5.090000152587891,
+        "b": 8.357999801635742,
+        "c": 5.997000217437744,
+        "alpha": 90.0,
+        "beta": 90.0,
+        "gamma": 90.0
+      },
+      "system": "orthorhombic",
+      "rir_cod": 4.303950309753418,
+      "rir_scale": "RIR в шкале COD (не I/Ic): несопоставим с I/Ic ядра",
+      "n_reflections": 295,
+      "import_warnings": [
+        "CIF не восстановлен: в зеркале COD нет координат атомов, поэтому фаза задана списком hkl и экспериментальных интенсивностей COD",
+        "коэффициент рассеяния COD не подставлен как I/Ic — шкалы несопоставимы"
+      ],
+      "phase_id": "COD-5000093"
+    }
+  ],
+  "cod_provenance": {
+    "database": "Crystallography Open Database (COD)",
+    "cod_license": "CC0 1.0 (записи COD)",
+    "mirror": "Zenodo record 23297507, файл cod_inorg.zip",
+    "mirror_license": "CC-BY-4.0 (набор QualX reference databases from COD)",
+    "mirror_url": "https://zenodo.org/api/records/23297507/files/cod_inorg.zip/content",
+    "cod_home": "https://www.crystallography.net/cod/",
+    "note": "Сайт COD из среды сборки недоступен (TLS-сброс шлюза); записи взяты из открытого зеркала COD на Zenodo.",
+    "retrieval_tool": "tools/fetch_cod_candidates.py"
+  },
+  "network": {
+    "cod_site": {
+      "reachable": false,
+      "error": "SSLZeroReturnError: TLS/SSL connection has been closed (EOF) (_ssl.c:992)"
+    },
+    "cod_home": "https://www.crystallography.net/cod/",
+    "zenodo_mirror": {
+      "reachable": true,
+      "http_status": 206,
+      "record": "23297507",
+      "file": "cod_inorg.zip",
+      "license": "CC-BY-4.0 (записи COD — CC0)"
+    },
+    "notes": [
+      "сайт COD недоступен из среды сборки: соединение устанавливается, но TLS-рукопожатие сбрасывается шлюзом"
+    ]
+  },
+  "measurement": {
+    "n_points": 4501,
+    "two_theta_range_deg": [
+      5,
+      95
+    ],
+    "step_deg": 0.02,
+    "uniform": true,
+    "sigma": null,
+    "sigma_reason": "в файле .mdi отсутствуют неопределённости интенсивностей (σ)",
+    "tail": {
+      "present": true,
+      "raw": "-1. 0. 0.",
+      "meaning": "хвост файла, не данные"
+    },
+    "header_lines": [
+      "24/11/26 DIF  XRD SSC 40KV/30mA Slit:1deg&1deg&0.2mm Monochromator: ON Ts-Td 100",
+      "005.000  0.0200  1 cu 1.54184 095.000     4501"
+    ],
+    "wavelength_header_A": 1.54184,
+    "import_warnings": [
+      "Monochromator: ON — признак монохроматора включён; он НЕ означает, что в спектре единственная линия: состав спектра из файла не следует"
+    ]
+  }
+}

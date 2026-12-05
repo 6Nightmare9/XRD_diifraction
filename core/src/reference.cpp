@@ -419,14 +419,21 @@ PhaseScattering scatteringFromStructure(const CifStructure& structure, double wa
     if (has_counts) {
         for (const auto& item : counts) per_formula += item.second;
     }
-    const int atoms_per_cell = static_cast<int>(positions.size());
+    // Число атомов в ячейке считается с учётом занятостей: частично занятые
+    // позиции (упорядоченные замещения, например Co/Fe на одной позиции 6g в
+    // W-гексаферрите) дают меньше атомов, чем число симметричных эквивалентов.
+    // По числу позиций такие структуры ошибочно считались неполными.
+    double occupancy_sum = 0.0;
+    for (const AtomPosition& position : positions) occupancy_sum += position.occupancy;
+    const int atoms_per_cell = static_cast<int>(std::lround(occupancy_sum));
     double z_value = structure.has_z ? static_cast<double>(structure.z) : 0.0;
     if (structure.has_z && per_formula > 0) {
         const int expected = structure.z * per_formula;
         if (std::abs(atoms_per_cell - expected) > 0.5) {
             result.notes.push_back(
                 "в CIF указано Z = " + std::to_string(structure.z) + ", но в списке атомов " +
-                std::to_string(atoms_per_cell) + " позиций вместо " + std::to_string(expected) +
+                std::to_string(atoms_per_cell) + " атомов (с учётом занятостей) вместо " +
+                std::to_string(expected) +
                 ": структура неполна, интенсивности и коэффициент рассеяния для этой фазы "
                 "недостоверны");
         }
@@ -495,6 +502,58 @@ PhaseScattering corundumReference(double wavelength, double d_min, int max_index
     structure.atoms.push_back(oxygen);
     structure.symops = operationsFor(167, 0);
     return scatteringFromStructure(structure, wavelength, d_min, max_index);
+}
+
+bool referencePhaseFromCif(const std::string& path, double wavelength,
+                           double d_min, int max_index, ReferencePhase& out,
+                           std::string& error) {
+    error.clear();
+    if (!(wavelength > 0.0)) {
+        error = "длина волны должна быть больше нуля";
+        return false;
+    }
+    CifBlock block;
+    if (!readCif(path, block, error)) return false;
+    const CifStructure structure = structureFromCif(block, path);
+    if (!(structure.cell.a > 0.0)) {
+        error = "в CIF нет параметров ячейки (нужны _cell_length_a, _cell_length_b, "
+                "_cell_length_c)";
+        return false;
+    }
+    const std::vector<PowderLine> lines =
+        powderLines(structure, wavelength, d_min, max_index);
+    if (lines.empty()) {
+        error = "в диапазоне d ≥ " + std::to_string(d_min) +
+                " Å не найдено ни одной линии";
+        return false;
+    }
+    ReferencePhase phase;
+    phase.phase_id = structure.source;
+    phase.name = structure.name.empty() ? (structure.formula.empty()
+                                               ? structure.source
+                                               : structure.formula)
+                                         : structure.name;
+    phase.source = "cif:" + path;
+    phase.system = structure.geometry;
+    phase.cell = structure.cell;
+    for (const PowderLine& line : lines) {
+        phase.hkl.push_back(line.hkl);
+        phase.reference_intensities.push_back(line.intensity);
+    }
+    const PhaseScattering scattering =
+        scatteringFromStructure(structure, wavelength, d_min, max_index);
+    const PhaseScattering reference = corundumReference(wavelength, d_min, max_index);
+    if (scattering.scattering > 0.0 && reference.scattering > 0.0) {
+        phase.rir = 100.0 * scattering.scattering / reference.scattering;
+        phase.has_rir = true;
+        phase.rir_source = "structure";
+    } else {
+        phase.rir_reason =
+            "недоступно: не определены число формульных единиц Z или молярная "
+            "масса фазы";
+    }
+    out = phase;
+    return true;
 }
 
 ReferencePhase referencePhaseFromStructure(const CifStructure& structure,

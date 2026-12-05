@@ -22,6 +22,16 @@ QString number(double value, int precision) {
     return text;
 }
 
+/// Склеивает список строк ядра в одну строку для показа.
+QString joinStrings(const std::vector<std::string>& items,
+                    const QString& separator = QStringLiteral(", ")) {
+    QStringList result;
+    for (const std::string& item : items) {
+        result << QString::fromStdString(item);
+    }
+    return result.join(separator);
+}
+
 /// Ячейка фазы одной строкой: a, b, c и углы.
 QString cellText(const xrd::Cell& cell) {
     return QObject::tr("a = %1, b = %2, c = %3 Å; α = %4°, β = %5°, γ = %6°")
@@ -66,7 +76,19 @@ PhasesPanel::PhasesPanel(QWidget* parent) : QWidget(parent) {
     add_layout->addRow(hint_);
     layout->addWidget(add_box);
 
+    // Снятие фазы из активного набора: оставшиеся фазы уточняются совместно,
+    // а кандидаты оцениваются заново — список пересчитывается.
+    QGroupBox* remove_box = new QGroupBox(tr("Снять фазу из уточнения"), this);
+    QFormLayout* remove_layout = new QFormLayout(remove_box);
+    remove_button_ = new QPushButton(tr("Снять выбранную активную фазу"), remove_box);
+    remove_button_->setToolTip(
+        tr("Фаза убирается из активного набора, остальные уточняются совместно, "
+           "а кандидаты оцениваются заново: список и показатели пересчитываются."));
+    remove_layout->addRow(remove_button_);
+    layout->addWidget(remove_box);
+
     connect(add_button_, &QPushButton::clicked, this, &PhasesPanel::onAddClicked);
+    connect(remove_button_, &QPushButton::clicked, this, &PhasesPanel::onRemoveClicked);
     connect(table_, &QTreeWidget::itemSelectionChanged, this, [this]() {
         QTreeWidgetItem* item = table_->currentItem();
         if (item == nullptr) return;
@@ -82,6 +104,23 @@ void PhasesPanel::setPhases(const std::vector<xrd::PhaseProperties>& phases) {
         item->setText(0, QString::fromStdString(phase.phase_id));
         item->setToolTip(0, QString::fromStdString(phase.name));
         item->setText(1, cellText(phase.cell));
+        if (!phase.cell_parameters.empty()) {
+            item->setToolTip(1, tr("Независимые параметры решётки фазы: %1. "
+                                   "Ограничения симметрии: %2. "
+                                   "Уточнено в этом прогоне: %3. "
+                                   "Источник начальных значений: %4.")
+                                 .arg(joinStrings(phase.cell_parameters))
+                                 .arg(joinStrings(phase.symmetry_constraints, "; "))
+                                 .arg(phase.cell_refined
+                                          ? tr("да")
+                                          : tr("нет (ячейка зафиксирована)"))
+                                 .arg(QString::fromStdString(phase.initial_values_source)));
+        }
+        if (!phase.unstable_parameters.empty()) {
+            item->setToolTip(2, tr("Данные не позволяют устойчиво уточнить: %1 — %2")
+                                 .arg(joinStrings(phase.unstable_parameters))
+                                 .arg(QString::fromStdString(phase.unstable_reason)));
+        }
         item->setText(2, phase.cell_volume_A3 > 0.0
                               ? number(phase.cell_volume_A3, 1)
                               : tr("—"));
@@ -139,12 +178,19 @@ std::string PhasesPanel::selectedCandidate() const {
 void PhasesPanel::setBusy(bool busy) {
     candidates_->setEnabled(!busy && candidates_->count() > 0);
     add_button_->setEnabled(!busy && candidates_->count() > 0);
+    remove_button_->setEnabled(!busy && table_->topLevelItemCount() > 0);
 }
 
 void PhasesPanel::onAddClicked() {
     const std::string id = selectedCandidate();
     if (id.empty()) return;
     emit phaseAddRequested(QString::fromStdString(id));
+}
+
+void PhasesPanel::onRemoveClicked() {
+    QTreeWidgetItem* item = table_->currentItem();
+    if (item == nullptr) return;
+    emit phaseRemoveRequested(item->text(0));
 }
 
 }  // namespace xrdqt

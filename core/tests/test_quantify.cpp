@@ -127,8 +127,15 @@ TEST(quantify_missing_rir_is_unavailable) {
     const xrd::Quantification quant = xrd::quantifyPhases(phases, fits);
     CHECK_EQ(quant.phases.size(), static_cast<std::size_t>(2));
     if (quant.phases.size() == 2) {
-        CHECK(quant.phases[0].has_w);
-        CHECK_NEAR(quant.phases[0].w_percent, 100.0, 1e-12);
+        // Калибрована только одна фаза: её доля в ОБРАЗЦЕ не определена —
+        // нормировка шла бы только по калиброванным фазам. Поэтому 100 %
+        // массы образца фаза A не получает (требование ТЗ, этап 6).
+        CHECK(!quant.phases[0].has_w);
+        CHECK_STR_EQ(quant.phases[0].status, "unavailable");
+        CHECK(quant.phases[0].reason.find("не определена") != std::string::npos);
+        // Показана только доля среди фаз с известным коэффициентом.
+        CHECK(quant.phases[0].has_w_known_only);
+        CHECK_NEAR(quant.phases[0].w_percent_known_only, 100.0, 1e-12);
         // у фазы без коэффициента рассеяния доля не определяется
         CHECK(!quant.phases[1].has_w);
         CHECK_STR_EQ(quant.phases[1].status, "unavailable");

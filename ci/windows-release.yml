@@ -1,0 +1,146 @@
+name: Windows-сборка и проверка
+
+# Собирает ТЕКУЩИЙ коммит и проверяет поставку.
+#
+#   linux-distribution  — полная пересборка (ядро, окно на Qt5 через MSYS2 под
+#                         Wine), упаковка Windows-архива и строгая проверка
+#                         распакованного архива (verify_distribution.py
+#                         --dist-dir --runner wine);
+#   windows-native      — нативная сборка ядра и тестов MinGW-w64 на Windows и
+#                         запуск 166 тестов и строгой проверки поставки.
+#
+# Нативный Windows-прогон в песочнице недоступен — его делает этот CI.
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/**'
+  pull_request:
+    branches:
+      - main
+      - 'release/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-distribution:
+    name: Пересборка и проверка дистрибутива (Linux + Wine)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить зависимости
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake qtbase5-dev qttools5-dev-tools \
+            libqt5charts5-dev qtbase5-dev-tools xvfb x11-apps \
+            g++-mingw-w64-x86-64 python3-pip python3-scipy python3-tk \
+            wine64 zstd imagemagick
+
+      - name: Собрать ядро и окно
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j 2
+
+      - name: Тесты ядра и CTest
+        run: |
+          ./build/core/xrdcore_tests
+          ctest --test-dir build --output-on-failure --no-tests=error
+
+      - name: Собрать Windows-бинарники ядра и тестов
+        run: sh tools/build_core_binaries.sh
+
+      - name: Скачать Qt5 и компилятор MSYS2 и собрать окно
+        run: |
+          sh tools/fetch_qt5_windows.sh "$PWD/qt_win"
+          QT_WIN="$PWD/qt_win/root/mingw64" WINEPREFIX="$PWD/.wine" \
+            sh tools/build_qt_windows.sh
+
+      - name: Упаковать Windows-поставку
+        run: |
+          QT_WIN="$PWD/qt_win/root/mingw64" WINEPREFIX="$PWD/.wine" \
+            python3 tools/package_windows.py --out dist/windows --zip \
+              --extra core/bin/xrd-core.exe --extra core/bin/xrdcore_tests.exe
+
+      - name: Собрать полный архив поставки
+        run: PYTHONPATH=. python3 tools/build_release.py --out dist
+
+      - name: Строгая проверка распакованного архива
+        run: |
+          mkdir -p "проверка (2.0) °"
+          cd "проверка (2.0) °"
+          unzip -q "$GITHUB_WORKSPACE/dist/windows.zip"
+          cd ..
+          WINEPREFIX="$PWD/.wine" xvfb-run -a \
+            python3 tools/verify_distribution.py \
+              --dist-dir "проверка (2.0) °" --runner wine --out acceptance \
+              "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi"
+
+      - name: Контрольные суммы
+        run: |
+          cd dist
+          sha256sum xrdtoolkit-2.0.0-gui.zip windows.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-distribution
+          path: |
+            dist/windows.zip
+            dist/xrdtoolkit-2.0.0-gui.zip
+            dist/SHA256SUMS.txt
+            acceptance/verify_report.txt
+            acceptance/verify_report.json
+
+  windows-native:
+    name: Тесты и проверка поставки на Windows
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Подготовить MSYS2 (MinGW-w64 GCC)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Собрать ядро и тесты (MinGW-w64, MSYS2 UCRT64)
+        shell: msys2 {0}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          cmake -S core -B build-windows -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build-windows
+
+      - name: Тесты ядра (нативно)
+        shell: msys2 {0}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          ./build-windows/xrdcore_tests.exe
+
+      - name: Строгая проверка поставки (нативно)
+        shell: msys2 {0}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          rm -rf "проверка (2.0) °"
+          mkdir -p "проверка (2.0) °"
+          cd "проверка (2.0) °"
+          unzip -q "$GITHUB_WORKSPACE/dist/windows.zip" 2>/dev/null || \
+            unzip -q "$GITHUB_WORKSPACE/windows.zip"
+          cd ..
+          python tools/verify_distribution.py \
+            --dist-dir "проверка (2.0) °" --out acceptance \
+            "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-report
+          path: acceptance/verify_report.*

@@ -50,6 +50,15 @@ public:
     EditMode editMode() const { return mode_; }
     /// Включает показ разностной кривой.
     void setDifferenceVisible(bool visible);
+    /// Вертикальный масштаб разностной кривой (только для показа).
+    void setDifferenceScale(double scale);
+    double differenceScale() const;
+    /// Вертикальное смещение разностной кривой (только для показа).
+    ///
+    /// Смещение и масштаб применяются к отрисовке: экспортируемые остатки и
+    /// метрики от них не зависят.
+    void setDifferenceOffset(double offset);
+    double differenceOffset() const;
     /// Показать или скрыть кривую остатка ΔI = Iнабл − Iрасч на графике.
     ///
     /// Кривая рисуется на собственной оси справа; на расчёт и экспорт не влияет.
@@ -78,6 +87,13 @@ public:
     /// Выделяет пик по индексу в списке пиков.
     void selectPeak(int index);
 
+    /// Показать теоретическую дифрактограмму на графике.
+    ///
+    /// Профиль берётся из панели «Теоретическая дифрактограмма» и умножается
+    /// на коэффициент наложения; пустой список точек убирает ряд с графика.
+    void setTheoryProfile(const std::vector<double>& two_theta_deg,
+                          const std::vector<double>& intensity, double scale);
+
 signals:
     void anchorsChanged();
     void peaksChanged();
@@ -98,10 +114,19 @@ private:
     void updateAntialiasing();
     /// Сколько точек оставлять на экране при прореживании.
     std::size_t targetPointCount() const;
+    /// Допуск попадания мышью, ° 2θ: не меньше 0,25° и не меньше трёх
+    /// пикселей графика (на узком графике 0,25° меньше одного пикселя).
+    double hitToleranceDeg() const;
     /// Индекс ближайшего якоря к точке (или -1).
     int nearestAnchor(const QPointF& value) const;
     /// Индекс ближайшего пика к точке (или -1).
     int nearestPeak(const QPointF& value) const;
+    /// Ближайший пик с указанием массива: ручной (manual = true) или найденный.
+    ///
+    /// Ручные пики и найденные лежат в разных массивах, а курсор мыши
+    /// должен знать, в каком из них лежит выбранный пик: раньше индекс
+    /// ручного пика применялся к списку найденных.
+    bool peakAt(const QPointF& value, bool& manual, int& index) const;
 
     QChartView* view_ = nullptr;
     QChart* chart_ = nullptr;
@@ -110,6 +135,7 @@ private:
     QLineSeries* measured_ = nullptr;
     QLineSeries* background_ = nullptr;
     QLineSeries* calculated_ = nullptr;
+    QLineSeries* theory_ = nullptr;
     QLineSeries* residual_ = nullptr;
     QValueAxis* residual_axis_ = nullptr;
     QScatterSeries* peaks_ = nullptr;
@@ -118,11 +144,22 @@ private:
     QChartView* difference_view_ = nullptr;
     QChart* difference_chart_ = nullptr;
     QLineSeries* difference_ = nullptr;
+    QLineSeries* difference_zero_ = nullptr;   ///< нулевая линия разностной кривой
+    QValueAxis* difference_axis_x_ = nullptr;
+    QValueAxis* difference_axis_y_ = nullptr;
+    double difference_scale_ = 1.0;    ///< масштаб показа разностной кривой
+    double difference_offset_ = 0.0;   ///< смещение показа разностной кривой
 
     EditMode mode_ = EditMode::None;
     int drag_anchor_ = -1;
     int drag_peak_ = -1;
+    /// Перетаскивается ручной пик (true) или найденный (false).
+    bool drag_peak_manual_ = false;
     bool pressed_ = false;
+    /// Идёт панорамирование графика перетаскиванием (вне режимов правки).
+    bool panning_ = false;
+    /// Последняя позиция мыши при панорамировании.
+    QPoint pan_last_;
     bool residual_visible_ = false;   ///< показывать ли кривую остатка ΔI
     bool decimation_enabled_ = false; ///< прореживать ли экранную кривую
     bool antialiasing_manual_ = false; ///< сглаживание задано вручную

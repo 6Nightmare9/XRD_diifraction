@@ -76,6 +76,24 @@ TEST(background_manual_passes_through_anchors) {
   }
 }
 
+TEST(background_manual_with_single_anchor_does_not_crash) {
+    // Одна опорная точка: наклоны интерполяции не определены. Раньше здесь
+    // читались элементы вне пустых векторов, и окно падало при первом
+    // щелчке «Править опорные точки».
+    const Curve curve = makeCurve();
+    std::vector<xrd::BackgroundAnchor> anchors;
+    anchors.push_back({30.0, 100.0});
+    for (const std::string& interpolation : {"pchip", "cubic", "linear"}) {
+        const std::vector<double> bg =
+            xrd::backgroundManual(curve.x, anchors, interpolation, "clamp");
+        CHECK_EQ(bg.size(), curve.x.size());
+    }
+    // Без опорных точек фон тоже должен считаться, а не падать.
+    const std::vector<double> empty =
+        xrd::backgroundManual(curve.x, {}, "pchip", "clamp");
+    CHECK_EQ(empty.size(), curve.x.size());
+}
+
 TEST(background_snip_below_signal) {
   const Curve curve = makeCurve();
   std::vector<double> weights;
