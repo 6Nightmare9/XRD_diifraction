@@ -1,0 +1,2 @@
+/usr/bin/ar qc libxrdcore.a CMakeFiles/xrdcore.dir/src/json.cpp.o CMakeFiles/xrdcore.dir/src/csv.cpp.o CMakeFiles/xrdcore.dir/src/linalg.cpp.o CMakeFiles/xrdcore.dir/src/profile.cpp.o CMakeFiles/xrdcore.dir/src/background.cpp.o CMakeFiles/xrdcore.dir/src/peaks.cpp.o CMakeFiles/xrdcore.dir/src/denoise.cpp.o CMakeFiles/xrdcore.dir/src/metrics.cpp.o CMakeFiles/xrdcore.dir/src/cli.cpp.o CMakeFiles/xrdcore.dir/src/analysis_service.cpp.o CMakeFiles/xrdcore.dir/src/model_io.cpp.o CMakeFiles/xrdcore.dir/src/theory.cpp.o
+/usr/bin/ranlib libxrdcore.a

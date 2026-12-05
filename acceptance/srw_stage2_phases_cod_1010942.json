@@ -1,14 +1,14 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "reference_phases",
-  "created_utc": "2026-12-05T15:14:55Z",
+  "created_utc": "2026-12-05T16:17:27Z",
   "program": "xrd-core",
   "program_version": "0.1.0",
   "phases": [
     {
       "phase_id": "COD-1010942",
       "name": "Anatase",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010942.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010942.cif",
       "system": "tetragonal",
       "cell": {
         "a": 3.73,

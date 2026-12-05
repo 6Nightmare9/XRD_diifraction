@@ -142,6 +142,8 @@ void printCommandUsage(const std::string& command) {
         "  --active ФАЙЛ       JSON с уже подтверждёнными фазами\n"
         "  --min-delta-rwp X   минимальное улучшение Rwp, п.п. (1.0)\n"
         "  --min-exclusive N   минимальное число уникальных совпадений (2)\n"
+        "  --mask-from X        нижняя граница диапазона 2θ, ° (без маски)\n"
+        "  --mask-to X          верхняя граница диапазона 2θ, ° (без маски)\n"
         "  --background-mode M  режим фона при пробной подгонке:\n"
         "                       subtract (по умолчанию) — фон вычитается из сигнала;\n"
         "                       model — фон остаётся в модели (та же шкала Rwp,\n"
@@ -1524,16 +1526,64 @@ int commandRank(const Options& opts) {
   const std::string background_mode = optString(opts, "background-mode", "subtract");
   const std::vector<double>* observed = &corrected;
   xrd::TrialOptions trial_options;
+  // Фон для модели приводится к длине сигнала: фон по полиному может быть
+  // короче сигнала, а подгонка обращается к нему по индексам сигнала.
+  // Найденные пики живут до конца вызова: указатель на них передаётся в
+  // ядро, и локальный вектор внутри блока дал бы висячий указатель.
+  std::vector<xrd::Peak> detected;
+  std::vector<double> background_model(profile.intensity.size(), 0.0);
+  for (std::size_t i = 0; i < background_model.size() && i < background.size(); ++i) {
+    background_model[i] = background[i];
+  }
   if (background_mode == "model") {
     observed = &profile.intensity;
-    trial_options.background = &background;
+    trial_options.background = &background_model;
+    // Найденные пики — те же, что и в окне: без них совпадения линий
+    // считаются иначе, и решение о расхождении расходится с окном.
+    const xrd::PeakConfig peak_cfg = peakConfig(opts);
+    const std::vector<double> detection = xrd::savgolSmooth(
+        profile.intensity, peak_cfg.smoothing_window_points,
+        peak_cfg.smoothing_polyorder);
+    detected = xrd::detectPeaks(
+        profile.two_theta_deg, profile.intensity, corrected, detection, background,
+        peak_cfg, primaryWavelength(profile, opts));
+    if (!detected.empty()) {
+      trial_options.observed_peaks = &detected;
+    }
   } else if (background_mode != "subtract") {
     reportError("неизвестный режим фона", background_mode);
     return 2;
   }
 
+  // Маска диапазона 2θ — как в окне: точки вне диапазона не участвуют
+  // ни в подгонке, ни в оценке совпадений.
+  std::vector<double> rank_x = profile.two_theta_deg;
+  std::vector<double> rank_y = *observed;
+  std::vector<double> rank_background = background_model;
+  if (has(opts, "mask-from") || has(opts, "mask-to")) {
+    const double mask_from = optDouble(opts, "mask-from", -1e30);
+    const double mask_to = optDouble(opts, "mask-to", 1e30);
+    std::vector<double> mx;
+    std::vector<double> my;
+    std::vector<double> mb;
+    for (std::size_t i = 0; i < rank_x.size(); ++i) {
+      if (rank_x[i] < mask_from || rank_x[i] > mask_to) continue;
+      mx.push_back(rank_x[i]);
+      my.push_back(rank_y[i]);
+      if (i < rank_background.size()) mb.push_back(rank_background[i]);
+    }
+    rank_x = mx;
+    rank_y = my;
+    rank_background = mb;
+    rank_background.resize(rank_y.size(), 0.0);
+  }
+  // Фон в модели — тот же, что и в отмаскированном сигнале.
+  if (background_mode == "model") {
+    trial_options.background = &rank_background;
+  }
+
   const std::vector<xrd::CandidateEvaluation> evaluations = xrd::rankCandidates(
-      profile.two_theta_deg, *observed, active, candidates,
+      rank_x, rank_y, active, candidates,
       engineSpectrum(profile, opts), cfg, nullptr,
       optDouble(opts, "min-delta-rwp", 1.0), optInt(opts, "min-exclusive", 2),
       &unmatched_ref, &unmatched_obs, trial_options);

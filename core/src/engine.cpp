@@ -335,10 +335,21 @@ Engine::Engine(std::vector<double> x,
         spectrum_.push_back(SpectrumComponent());
     }
     if (sigma != nullptr) sigma_ = *sigma;
+    // Фон и вычтенный фон приводятся к длине сигнала: их размер может
+    // отличаться (фон по полиному покрывает не все точки), а дальше по ним
+    // идут индексы по сигналу — без приведения был выход за границы.
     fixed_background_.assign(x_.size(), 0.0);
-    if (background != nullptr) fixed_background_ = *background;
+    if (background != nullptr) {
+        for (std::size_t i = 0; i < x_.size() && i < background->size(); ++i) {
+            fixed_background_[i] = (*background)[i];
+        }
+    }
     background_offset_.assign(x_.size(), 0.0);
-    if (background_offset != nullptr) background_offset_ = *background_offset;
+    if (background_offset != nullptr) {
+        for (std::size_t i = 0; i < x_.size() && i < background_offset->size(); ++i) {
+            background_offset_[i] = (*background_offset)[i];
+        }
+    }
     weights_source_ = y_;
     if (weights_source != nullptr) weights_source_ = *weights_source;
     if (noise_gain <= 0.0) noise_gain = 1.0;
@@ -550,10 +561,18 @@ double Engine::zeroShift(const std::vector<double>& full) const {
 }
 
 Cell Engine::phaseCell(int phase_index, const std::vector<double>& full) const {
-    Cell cell = phases_[static_cast<std::size_t>(phase_index)].cell;
+    const ReferencePhase& phase = phases_[static_cast<std::size_t>(phase_index)];
+    Cell cell = phase.cell;
     for (std::size_t i = 0; i < params_.size(); ++i) {
         if (params_[i].kind != "cell" || params_[i].phase_index != phase_index) continue;
         setCellValue(&cell, params_[i].key, full[i]);
+    }
+    // В гексагональной и ромбоэдрической установке b = a по определению, а
+    // уточняются только a и c. Значение b из файла при этом оставалось
+    // прежним, и ячейка выглядела несогласованной (a ≠ b).
+    if (phase.system == CrystalSystem::Hexagonal ||
+        phase.system == CrystalSystem::Rhombohedral) {
+        cell.b = cell.a;
     }
     return cell;
 }

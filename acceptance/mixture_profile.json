@@ -1,12 +1,12 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "profile",
-  "created_utc": "2026-12-05T15:14:42Z",
+  "created_utc": "2026-12-05T16:17:14Z",
   "program": "xrd-core",
   "program_version": "0.1.0",
-  "sample_id": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/examples/data/demo_mix_70_30.xy",
+  "sample_id": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/examples/data/demo_mix_70_30.xy",
   "source": {
-    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/examples/data/demo_mix_70_30.xy",
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/examples/data/demo_mix_70_30.xy",
     "kind": "text",
     "header_lines": [
       "# xrdtoolkit synthetic diffraction profile",

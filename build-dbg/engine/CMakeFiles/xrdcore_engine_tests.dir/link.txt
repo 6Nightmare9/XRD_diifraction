@@ -1,0 +1,1 @@
+/usr/bin/c++ -O2 -g -DNDEBUG CMakeFiles/xrdcore_engine_tests.dir/__/engine_tests/engine_smoke.cpp.o -o xrdcore_engine_tests  libxrdcore_engine.a ../libxrdcore_ref.a 

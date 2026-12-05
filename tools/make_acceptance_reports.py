@@ -176,13 +176,25 @@ def plot_profile(x, observed, calculated, residual, title: str, path: Path) -> b
 # --- отчёт по смеси 70/30 ------------------------------------------------------
 
 
+def _rel(path: Path) -> str:
+    """Путь относительно корня репозитория (или как есть, если он вне репозитория).
+
+    Каталог результатов может быть задан относительным путём — тогда
+    relative_to(ROOT) падал бы с ValueError.
+    """
+    try:
+        return str(Path(path).resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return str(path)
+
+
 def report_mixture(binary: Path, out_dir: Path) -> dict:
     profile = ROOT / "examples/data/demo_mix_70_30.xy"
     phases_path = out_dir / "mixture_phases.json"
     out_dir.mkdir(parents=True, exist_ok=True)
     phases_path.write_text(json.dumps(mixture_phases_payload(), ensure_ascii=False, indent=1),
                            encoding="utf-8")
-    result = {"profile": str(profile.relative_to(ROOT)),
+    result = {"profile": _rel(profile),
               "model": "examples/models/model_mix.json",
               "phases": json.loads(phases_path.read_text(encoding="utf-8"))["phases"],
               "truth_percent": TRUTH_MIXTURE}
@@ -234,7 +246,7 @@ def report_mixture(binary: Path, out_dir: Path) -> dict:
     if len(observed) != len(x):
         observed = [c + r for c, r in zip(calculated, residual)]
     plot_path = out_dir / "mixture_70_30.png"
-    result["plot"] = str(plot_path.relative_to(ROOT)) if plot_profile(
+    result["plot"] = _rel(plot_path) if plot_profile(
         x, observed, calculated, residual, "Смесь 70/30: измерение и расчёт", plot_path) else None
     (out_dir / "mixture_70_30.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -264,7 +276,7 @@ def report_srw(binary: Path, out_dir: Path, mdi) -> dict:
     if not database.exists():
         database = ROOT / "data/reference_db.csv"
     phases = load_reference_db(database)
-    result["database"] = str(database.relative_to(ROOT))
+    result["database"] = _rel(database)
     result["database_phases"] = sorted(phases)
     candidates_path = out_dir / "srw_candidates.json"
     candidates_path.write_text(json.dumps({"phases": list(phases.values())},
@@ -309,7 +321,7 @@ def report_srw(binary: Path, out_dir: Path, mdi) -> dict:
             residual = data.get("residual") or []
             if len(observed) != len(x_grid):
                 observed = [c + r for c, r in zip(calculated, residual)]
-            result["plot"] = str(plot_path.relative_to(ROOT)) if plot_profile(
+            result["plot"] = _rel(plot_path) if plot_profile(
                 x_grid, observed, calculated, residual,
                 "SrW N5: измерение и расчёт (режим из заголовка)", plot_path) else None
     result["modes"] = modes
@@ -658,7 +670,7 @@ def import_cif(binary: Path, cif_path: Path, out_dir: Path, tag: str,
                source_class: str, source_note: str) -> dict:
     """Импортирует CIF через ядро и собирает карточку записи."""
     try:
-        shown = str(cif_path.relative_to(ROOT))
+        shown = _rel(cif_path)
     except ValueError:
         shown = str(cif_path)
     card = {"file": shown, "source_class": source_class, "source_note": source_note}
@@ -1379,7 +1391,7 @@ def plot_stage2(mono_data: dict, dbl_data: dict, out_dir: Path) -> dict:
         figure.tight_layout()
         figure.savefig(path, dpi=140)
         plt.close(figure)
-        plots[tag] = str(path.relative_to(ROOT))
+        plots[tag] = _rel(path)
     # сравнение остатков двух моделей
     mono_grid = mono_data.get("two_theta_deg") or []
     mono_res = mono_data.get("residual") or []
@@ -1407,7 +1419,7 @@ def plot_stage2(mono_data: dict, dbl_data: dict, out_dir: Path) -> dict:
         figure.tight_layout()
         figure.savefig(path, dpi=140)
         plt.close(figure)
-        plots["compare"] = str(path.relative_to(ROOT))
+        plots["compare"] = _rel(path)
     return plots
 
 

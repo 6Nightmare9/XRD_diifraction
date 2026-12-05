@@ -1,0 +1,1 @@
+/usr/bin/c++ -O2 -g -DNDEBUG CMakeFiles/xrd_refine_cli.dir/__/tools/refine_cli.cpp.o -o xrd_refine_cli  libxrdcore_engine.a ../libxrdcore_ref.a 

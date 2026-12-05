@@ -173,7 +173,7 @@ python3 tools/verify_distribution.py --dist-dir <распакованный ка
 <!-- xrdtoolkit:acceptance:generated:start -->
 ## Приложение A. Сводка автоматических прогонов
 
-Сформировано: 2026-12-05 15:14:44
+Сформировано: 2026-12-05 16:17:16
 
 ## Версии окружения
 
@@ -181,8 +181,8 @@ python3 tools/verify_distribution.py --dist-dir <распакованный ка
 |---|---|
 | platform | Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36 |
 | python | 3.11.2 |
-| numpy | 1.24.2 |
-| scipy | 1.10.1 |
+| numpy | 2.4.6 |
+| scipy | 1.17.1 |
 | matplotlib | 3.10.9 |
 | cmake | cmake version 3.25.1 |
 | g++ | g++ (Debian 12.2.0-14+deb12u1) 12.2.0 |

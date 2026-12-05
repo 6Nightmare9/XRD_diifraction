@@ -1,14 +1,14 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "reference_phases",
-  "created_utc": "2026-12-05T15:14:55Z",
+  "created_utc": "2026-12-05T16:17:27Z",
   "program": "xrd-core",
   "program_version": "0.1.0",
   "phases": [
     {
       "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
       "name": "W-type hexaferrite SrCo2Fe16O27",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
       "system": "hexagonal",
       "cell": {
         "a": 5.8946,

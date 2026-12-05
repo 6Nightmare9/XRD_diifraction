@@ -3049,7 +3049,7 @@
     {
       "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
       "name": "W-type hexaferrite SrCo2Fe16O27",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
       "cell": {
         "a": 5.8946,
         "b": 5.8946,

@@ -1706,6 +1706,32 @@ bool exportReport(const Sample& sample, const std::string& json_path,
     background_json.set("anchors", anchors);
     root.set("background", background_json);
 
+    // Профиль и разностная кривая: те же массивы, что пишет команда refine
+    // CLI, — по ним проверяется совпадение окна и командной строки.
+    xrd::Json profile_json = xrd::Json::object();
+    xrd::Json two_theta_json = xrd::Json::array();
+    xrd::Json observed_json = xrd::Json::array();
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        two_theta_json.push(xrd::Json::number(sample.x[i]));
+        observed_json.push(xrd::Json::number(
+            i < sample.raw.size() ? sample.raw[i] : 0.0));
+    }
+    profile_json.set("two_theta_deg", two_theta_json);
+    profile_json.set("observed", observed_json);
+    if (sample.has_refinement) {
+        xrd::Json calculated_json = xrd::Json::array();
+        for (const double value : sample.refinement.calculated) {
+            calculated_json.push(xrd::Json::number(value));
+        }
+        xrd::Json residual_json = xrd::Json::array();
+        for (const double value : sample.refinement.residual) {
+            residual_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("calculated", calculated_json);
+        profile_json.set("residual", residual_json);
+    }
+    root.set("profile", profile_json);
+
     xrd::Json analysis_json = xrd::Json::object();
     analysis_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
     analysis_json.set("has_sigma", xrd::Json::boolean(sample.has_sigma));

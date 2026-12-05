@@ -3,7 +3,7 @@
   {
    "phase_id": "COD-1000017",
    "name": "Corundum",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1000017.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000017.cif",
    "system": "trigonal",
    "cell": {
     "a": 4.7606,
@@ -205,7 +205,7 @@
   {
    "phase_id": "COD-1000041",
    "name": "Sodium chloride",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1000041.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000041.cif",
    "system": "cubic",
    "cell": {
     "a": 5.62,
@@ -287,7 +287,7 @@
   {
    "phase_id": "COD-1010928",
    "name": "Calcite",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010928.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010928.cif",
    "system": "rhombohedral",
    "cell": {
     "a": 6.36,
@@ -621,7 +621,7 @@
   {
    "phase_id": "COD-1010942",
    "name": "Anatase",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010942.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010942.cif",
    "system": "tetragonal",
    "cell": {
     "a": 3.73,
@@ -775,7 +775,7 @@
   {
    "phase_id": "COD-1010981",
    "name": "Gypsum",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010981.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010981.cif",
    "system": "monoclinic",
    "cell": {
     "a": 10.47,
@@ -1931,7 +1931,7 @@
   {
    "phase_id": "COD-1011172",
    "name": "Quartz low",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1011172.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1011172.cif",
    "system": "trigonal",
    "cell": {
     "a": 4.913,

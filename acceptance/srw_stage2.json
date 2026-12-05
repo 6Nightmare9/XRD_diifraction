@@ -20,7 +20,7 @@
     ]
   },
   "profile_command": {
-    "command": "build/core/xrd-core profile --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_profile.json",
+    "command": "build/core/xrd-core profile --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --out acceptance/srw_stage2_profile.json",
     "returncode": 0,
     "stdout": "",
     "stderr": ""
@@ -214,7 +214,7 @@
       "source_class": "реконструированный (не пользовательский, не COD)",
       "source_note": "координаты и ячейка — публикация Mączka et al., IUCrJ 6 (2019) 1151 (табл. S4/S5), встроенная в core/src/theory.cpp; пользовательский CIF в среде недоступен",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_target.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_target.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif --out acceptance/srw_stage2_cif_target.json --phases-out acceptance/srw_stage2_phases_target.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -245,7 +245,7 @@
       "import_warnings": [
         "операции симметрии взяты из таблицы International Tables (группа 194)"
       ],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_target.json",
+      "phase_file": "acceptance/srw_stage2_phases_target.json",
       "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
       "phase_cell": {
         "a": 5.8946,
@@ -266,7 +266,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1000017.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1000017.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1000017.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000017.cif --out acceptance/srw_stage2_cif_cod_1000017.json --phases-out acceptance/srw_stage2_phases_cod_1000017.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -295,7 +295,7 @@
       },
       "n_reflections": 30,
       "import_warnings": [],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1000017.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1000017.json",
       "phase_id": "COD-1000017",
       "phase_cell": {
         "a": 4.7606,
@@ -316,7 +316,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1000041.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1000041.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1000041.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000041.cif --out acceptance/srw_stage2_cif_cod_1000041.json --phases-out acceptance/srw_stage2_phases_cod_1000041.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -345,7 +345,7 @@
       },
       "n_reflections": 10,
       "import_warnings": [],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1000041.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1000041.json",
       "phase_id": "COD-1000041",
       "phase_cell": {
         "a": 5.62,
@@ -366,7 +366,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010928.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1010928.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010928.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010928.cif --out acceptance/srw_stage2_cif_cod_1010928.json --phases-out acceptance/srw_stage2_phases_cod_1010928.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -395,7 +395,7 @@
       },
       "n_reflections": 52,
       "import_warnings": [],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010928.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010928.json",
       "phase_id": "COD-1010928",
       "phase_cell": {
         "a": 6.36,
@@ -416,7 +416,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010942.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1010942.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010942.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010942.cif --out acceptance/srw_stage2_cif_cod_1010942.json --phases-out acceptance/srw_stage2_phases_cod_1010942.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -445,7 +445,7 @@
       },
       "n_reflections": 22,
       "import_warnings": [],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010942.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010942.json",
       "phase_id": "COD-1010942",
       "phase_cell": {
         "a": 3.73,
@@ -466,7 +466,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010981.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1010981.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010981.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010981.cif --out acceptance/srw_stage2_cif_cod_1010981.json --phases-out acceptance/srw_stage2_phases_cod_1010981.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -497,7 +497,7 @@
       "import_warnings": [
         "в CIF указано Z = 4, но в списке атомов 32 атомов (с учётом занятостей) вместо 48: структура неполна, интенсивности и коэффициент рассеяния для этой фазы недостоверны"
       ],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1010981.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1010981.json",
       "phase_id": "COD-1010981",
       "phase_cell": {
         "a": 10.47,
@@ -518,7 +518,7 @@
       "source_class": "репозиторий (COD)",
       "source_note": "файл из tests/data — контрольный набор, к составу SrW отношения не имеет",
       "command": {
-        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1011172.cif --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_cif_cod_1011172.json --phases-out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1011172.json --wavelength 1.54184",
+        "command": "build/core/xrd-core cif --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1011172.cif --out acceptance/srw_stage2_cif_cod_1011172.json --phases-out acceptance/srw_stage2_phases_cod_1011172.json --wavelength 1.54184",
         "returncode": 0,
         "stdout": "",
         "stderr": ""
@@ -547,7 +547,7 @@
       },
       "n_reflections": 35,
       "import_warnings": [],
-      "phase_file": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_phases_cod_1011172.json",
+      "phase_file": "acceptance/srw_stage2_phases_cod_1011172.json",
       "phase_id": "COD-1011172",
       "phase_cell": {
         "a": 4.913,
@@ -3754,7 +3754,7 @@
     {
       "phase_id": "SrCo2Fe16O27_w_hexaferrite_maczka2019",
       "name": "W-type hexaferrite SrCo2Fe16O27",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/data/structures/SrCo2Fe16O27_w_hexaferrite_maczka2019.cif",
       "cell": {
         "a": 5.8946,
         "b": 5.8946,
@@ -4252,7 +4252,7 @@
       "mono": {
         "model": "монохроматический Kα из заголовка файла",
         "wavelength_A": 1.54184,
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail"
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases acceptance/srw_stage2_refine_header.phases.json --out acceptance/srw_stage2_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail"
       },
       "doublet": {
         "model": "дублет Cu Kα1/Kα2 (пресет ядра)",
@@ -4261,7 +4261,7 @@
           1.5444
         ],
         "ratio": 0.5,
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5"
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases acceptance/srw_stage2_refine_doublet.phases.json --out acceptance/srw_stage2_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5"
       }
     },
     "metrics": {
@@ -4468,7 +4468,7 @@
   },
   "cell_refinement": {
     "note": "дополнительный прогон с уточнением ячеек и нуля; основные два прогона (монохроматический и дублет) выполнены с одинаковыми настройками и без уточнения ячеек",
-    "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_cell.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_cell.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --refine-cell --refine-zero",
+    "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases acceptance/srw_stage2_refine_cell.phases.json --out acceptance/srw_stage2_refine_cell.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --refine-cell --refine-zero",
     "metrics": {
       "Rp": 0.14543467197909435,
       "Rwp": 0.17253684315287868,

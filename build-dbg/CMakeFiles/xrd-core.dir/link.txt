@@ -1,0 +1,1 @@
+/usr/bin/c++ -O2 -g -DNDEBUG "CMakeFiles/xrd-core.dir/src/main.cpp.o" -o xrd-core  libxrdcore.a engine/libxrdcore_engine.a libxrdcore_ref.a 

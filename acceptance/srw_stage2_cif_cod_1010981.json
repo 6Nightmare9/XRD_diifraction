@@ -1,13 +1,13 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "reference",
-  "created_utc": "2026-12-05T15:14:55Z",
+  "created_utc": "2026-12-05T16:17:27Z",
   "program": "xrd-core",
   "program_version": "0.1.0",
   "phase_id": "COD-1010981",
   "name": "Gypsum",
   "formula": "Ca H4 O6 S",
-  "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/tests/data/cod_1010981.cif",
+  "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1010981.cif",
   "system": "monoclinic",
   "cell": {
     "a": 10.47,

@@ -11,7 +11,7 @@
       "mono": {
         "model": "монохроматический Kα из заголовка файла",
         "wavelength_A": 1.54184,
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail"
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases acceptance/srw_stage2_refine_header.phases.json --out acceptance/srw_stage2_refine_header.json --background-method polynomial --background-degree 8 --weights unit --method le_bail"
       },
       "doublet": {
         "model": "дублет Cu Kα1/Kα2 (пресет ядра)",
@@ -20,7 +20,7 @@
           1.5444
         ],
         "ratio": 0.5,
-        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_science/acceptance/srw_stage2_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5"
+        "command": "build/core/xrd-core refine --input /workspace/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases acceptance/srw_stage2_refine_doublet.phases.json --out acceptance/srw_stage2_refine_doublet.json --background-method polynomial --background-degree 8 --weights unit --method le_bail --doublet --ratio 0.5"
       }
     },
     "metrics": {
