@@ -306,7 +306,19 @@ Rwp пробы и Rwp уточнения совпадают.
 | Массовые доли для фаз SrW не определены | Нет данных (Z, молярная масса, RIR) — данных не хватает, а не кода. Причина названа в отчёте и в интерфейсе |
 | Полное раздвоение линий в измерении не проверялось независимой обработкой | Требует исходных «сырых» данных прибора (поточечный счёт), в .mdi хранится уже свёрнутая интенсивность |
 
-## 7. Воспроизведение
+## 7. О слиянии с release/2.1-srw
+
+Ветка отпочкована от `release/2.1-srw` на коммите 197ccfd. Пока велась работа,
+`release/2.1-srw` продвинулся до 9156ee5 (этап 4: метрики и разностная кривая,
+импорт .mdi, правки интерфейса). Изменения там затрагивают
+`qt/src/core_bridge.cpp`, `qt/src/mainwindow.cpp`, `qt/src/plotpanel.cpp` — те
+же файлы, что и здесь, поэтому при слиянии ожидаются конфликты в этих файлах;
+`core/` у обеих сторон менялся в разных местах (здесь — излучение, ранжирование
+и количественный анализ; там — метрики, импорт и разностная кривая).
+Ядро и окно разошлись по содержанию, а не по именам: оба используют общий
+`xrd::RadiationSpec` и общий `xrd::ranking::stopRule()`.
+
+## 8. Воспроизведение
 
 ```
 cd /workspace/wt_radiation
@@ -314,12 +326,12 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j2
 ./build/core/xrdcore_tests            # 176 тестов ядра
 ctest --test-dir build --output-on-failure   # 3/3
 
-# пул кандидатов из data/cif (58 файлов; 37 и 38 не читаются — нет параметров ячейки)
+# пул кандидатов из data/cif (59 файлов; 37 и 38 не читаются — нет параметров ячейки)
 for f in data/cif/*.cif; do n=$(basename "$f" .cif);
   ./build/core/xrd-core cif --input "$f" --phases-out "work/pool/$n.json" --wavelength 1.54184;
 done
 
-# последовательный подбор фаз (моно и дублет)
+# последовательный подбор фаз (моно и дублет); режим фона model — как в окне
 python3 tools/run_sequential_search.py --binary build/core/xrd-core \
     --input "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi" \
     --candidates work/srw/pool.json --out-dir work/srw/seq_mono --max-steps 4
@@ -340,7 +352,7 @@ python3 tools/run_sequential_search.py --binary build/core/xrd-core \
 `sequential_search_doublet.json`, `refine_mono.json`, `refine_doublet.json`,
 `refine_wl_*.json`, `rank_step0.json`).
 
-## 8. Изменённые файлы
+## 9. Изменённые файлы
 
 ```
 core/CMakeLists.txt                       — новые модули и тесты в сборку
