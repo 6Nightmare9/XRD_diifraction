@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
 """Проверка окончаний строк в репозитории xrdtoolkit и в готовом архиве.
 
-Правила репозитория:
+Правила репозитория (они в точности совпадают с правилами .gitattributes):
 
 * файлы Windows-сценариев (*.bat, *.cmd) обязаны храниться с окончаниями
   строк CRLF: с LF cmd.exe спотыкается о метки и goto, а сборка
   Windows-поставки падает;
-* остальные текстовые файлы (исходники, скрипты, документация) обязаны
-  храниться с окончаниями строк LF.
+* остальные текстовые файлы (исходники, скрипты, документация, данные
+  в текстовом виде) обязаны храниться с окончаниями строк LF — в том числе
+  файлы без расширения (.gitignore);
+* двоичные файлы (PNG, DLL, EXE, ZIP, SQLite *.sq) и файлы измерений
+  (*.mdi) не проверяются: их содержимое не переписывается и не должно
+  меняться при сборке поставки.
+
+Правила .gitattributes, которым соответствует эта проверка:
+
+    * text=auto eol=lf     — все текстовые файлы, LF;
+    *.bat, *.cmd           — text eol=crlf, CRLF;
+    *.mdi, *.png, *.dll …  — binary / -text, без нормализации.
 
 Запуск:
 
     python tools/check_line_endings.py
-    python tools/check_line_endings.py --archive dist/xrdtoolkit-2.0.0-gui.zip
+    python tools/check_line_endings.py --archive dist/xrdtoolkit-2.1.0-gui.zip
 
 Коды возврата:
 
@@ -40,7 +50,12 @@ LF_ONLY_SUFFIXES = frozenset({
     ".sh", ".py", ".cpp", ".cxx", ".cc", ".c", ".hpp", ".hh", ".hxx", ".h",
     ".txt", ".md", ".json", ".yaml", ".yml", ".toml", ".cmake", ".in", ".cfg",
     ".ini", ".sql", ".mm", ".m",
+    ".csv", ".cif", ".xy", ".js", ".html", ".css", ".xrdproj", ".rst", ".tsv",
 })
+
+#: Файлы без расширения (.gitignore и подобные) — тоже текстовые:
+#: правило `* text=auto eol=lf` в .gitattributes требует от них LF.
+NO_SUFFIX_IS_LF = True
 
 #: Каталоги, которые не проверяются (сборка, копии виртуального окружения).
 SKIP_DIRS = frozenset({
@@ -99,33 +114,53 @@ def find_lone_cr_offsets(data: bytes) -> list[int]:
 
 
 def scan_crlf(data: bytes) -> list[tuple[int, str]]:
-    """Находит строки, где перевод строки не CRLF."""
+    """Находит строки, где перевод строки не CRLF.
+
+    В сообщении названы и ожидаемое, и фактическое окончание строки —
+    по нему видно, что именно нужно исправить.
+    """
     problems: list[tuple[int, str]] = []
     lines = data.split(b"\n")
     for number, line in enumerate(lines[:-1], start=1):
         if not line.endswith(b"\r"):
-            problems.append((number, "перевод строки LF вместо CRLF"))
+            problems.append((number, "ожидается окончание строки CRLF, найдено LF"))
     for offset in find_lone_cr_offsets(data):
-        problems.append((_line_of(data, offset), "одиночный CR вместо CRLF"))
+        problems.append((_line_of(data, offset),
+                         "ожидается окончание строки CRLF, найден одиночный CR"))
     return problems
 
 
 def scan_lf_only(data: bytes) -> list[tuple[int, str]]:
-    """Находит CRLF и одиночные CR в файле, который должен быть в формате LF."""
+    """Находит CRLF и одиночные CR в файле, который должен быть в формате LF.
+
+    В сообщении названы и ожидаемое, и фактическое окончание строки.
+    """
     problems: list[tuple[int, str]] = []
     for offset in find_crlf_offsets(data):
-        problems.append((_line_of(data, offset), "перевод строки CRLF вместо LF"))
+        problems.append((_line_of(data, offset),
+                         "ожидается окончание строки LF, найдено CRLF"))
     for offset in find_lone_cr_offsets(data):
-        problems.append((_line_of(data, offset), "одиночный CR вместо LF"))
+        problems.append((_line_of(data, offset),
+                         "ожидается окончание строки LF, найден одиночный CR"))
     return problems
 
 
 def check_bytes(label: str, data: bytes) -> list[Problem]:
-    """Проверяет содержимое файла по правилу, соответствующего расширению."""
+    """Проверяет содержимое файла по правилу, соответствующего расширению.
+
+    Расширение определяет ожидаемое окончание строки:
+
+    * .bat/.cmd — CRLF;
+    * текстовые расширения и файлы без расширения — LF;
+    * остальное (PNG, DLL, EXE, ZIP, SQLite, .mdi) — не проверяется.
+    """
     suffix = PurePosixPath(label).suffix.lower()
     if suffix in CRLF_REQUIRED_SUFFIXES:
         return [Problem(label, line, text) for line, text in scan_crlf(data)]
     if suffix in LF_ONLY_SUFFIXES:
+        return [Problem(label, line, text) for line, text in scan_lf_only(data)]
+    if not suffix and NO_SUFFIX_IS_LF:
+        # Файл без расширения: правило .gitattributes требует LF.
         return [Problem(label, line, text) for line, text in scan_lf_only(data)]
     return []
 
@@ -148,7 +183,10 @@ def iter_repo_files(root: Path):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):
             path = Path(dirpath) / name
-            if path.suffix.lower() in CRLF_REQUIRED_SUFFIXES | LF_ONLY_SUFFIXES:
+            suffix = path.suffix.lower()
+            if suffix in CRLF_REQUIRED_SUFFIXES | LF_ONLY_SUFFIXES:
+                yield path
+            elif not suffix and NO_SUFFIX_IS_LF:
                 yield path
 
 

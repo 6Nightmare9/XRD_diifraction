@@ -1,12 +1,12 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "profile",
-  "created_utc": "2026-12-05T18:41:16Z",
+  "created_utc": "2026-12-05T21:23:31Z",
   "program": "xrd-core",
-  "program_version": "0.1.0",
-  "sample_id": "/workspace/wt_rel/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+  "program_version": "2.1.0",
+  "sample_id": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_fix2/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
   "source": {
-    "path": "/workspace/wt_rel/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_fix2/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
     "kind": "mdi",
     "header_lines": [
       "24/11/26 DIF  XRD SSC 40KV/30mA Slit:1deg&1deg&0.2mm Monochromator: ON Ts-Td 100",

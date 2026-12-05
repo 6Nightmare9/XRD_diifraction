@@ -94,6 +94,15 @@ class PackagingError(RuntimeError):
 # --- вспомогательные функции --------------------------------------------------
 
 
+def windows_archive_path(out_dir: Path, version: str) -> Path:
+    """Путь к архиву Windows-поставки: xrdtoolkit-<версия>-windows.zip.
+
+    Версия в имени совпадает с версией в манифесте и с версией полного
+    архива (tools/build_release.py).
+    """
+    return out_dir.parent / f"xrdtoolkit-{version}-windows.zip"
+
+
 def sha256_of(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -159,19 +168,38 @@ def project_version(root: Path, override: str | None) -> str:
     return "unknown"
 
 
-def source_revision(root: Path, override: str | None) -> str:
-    """Ревизия исходников: git-коммит либо хеш дерева исходников.
+def source_revision(root: Path, override: str | None) -> dict:
+    """Ревизия исходников: полный SHA коммита, короткий SHA, «грязное» дерево.
+
+    Полный SHA обязателен: он попадает в поле revision манифеста, и по нему
+    исходники поставки опознаются однозначно. Короткий SHA и признак
+    «грязного» дерева — справочные: они показывают, совпадают ли исходники
+    поставки с зафиксированным коммитом.
 
     Репозиторий может быть не под git, поэтому ревизия всегда вычисляется и
     по содержимому: этого достаточно, чтобы две поставки можно было сравнить.
     """
     if override:
-        return override
+        sha = override.strip()
+        return {"sha": sha, "short": sha[:12], "dirty": None,
+                "source": "задана вручную"}
     try:
-        proc = subprocess.run(["git", "-C", str(root), "rev-parse", "--short=12", "HEAD"],
+        full = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                               capture_output=True, text=True, timeout=30)
-        if proc.returncode == 0 and proc.stdout.strip():
-            return f"git:{proc.stdout.strip()}"
+        if full.returncode == 0 and full.stdout.strip():
+            sha = full.stdout.strip()
+            short = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "--short=12", "HEAD"],
+                capture_output=True, text=True, timeout=30)
+            status = subprocess.run(
+                ["git", "-C", str(root), "status", "--porcelain"],
+                capture_output=True, text=True, timeout=60)
+            return {
+                "sha": sha,
+                "short": short.stdout.strip() if short.returncode == 0 else sha[:12],
+                "dirty": bool(status.stdout.strip()) if status.returncode == 0 else None,
+                "source": "git",
+            }
     except (OSError, subprocess.SubprocessError):
         pass
     digest = hashlib.sha256()
@@ -185,7 +213,8 @@ def source_revision(root: Path, override: str | None) -> str:
         digest.update(b"\0")
         digest.update(path.read_bytes())
         digest.update(b"\0")
-    return f"tree:{digest.hexdigest()[:12]}"
+    return {"sha": f"tree:{digest.hexdigest()}", "short": digest.hexdigest()[:12],
+            "dirty": None, "source": "хеш дерева исходников"}
 
 
 def qt_version(qt_win: Path | None) -> str:
@@ -259,7 +288,16 @@ def manifest_text(manifest: dict) -> str:
     lines.append("Поставка xrdtoolkit — манифест сборки")
     lines.append("")
     lines.append(f"Проект:         {project['name']} {project['version']}")
-    lines.append(f"Ревизия:        {manifest['revision']}")
+    lines.append(f"Ревизия (SHA): {manifest['revision']}")
+    lines.append(f"Ревизия (короткая): {manifest.get('revision_short', '')}")
+    dirty = manifest.get("revision_dirty")
+    if dirty is True:
+        state = "есть незафиксированные изменения"
+    elif dirty is False:
+        state = "чистое"
+    else:
+        state = "неизвестно"
+    lines.append(f"Рабочее дерево: {state}")
     lines.append(f"Архитектура:    {manifest['architecture']}")
     lines.append(f"Дата сборки:    {manifest['build_date']}")
     lines.append(f"Компилятор:     {manifest['compiler'].get('command', 'не задан')}")
@@ -425,7 +463,11 @@ def main(argv=None) -> int:
         "schema": MANIFEST_SCHEMA,
         "expected_tests": count_expected_tests(ROOT),
         "project": {"name": "xrdtoolkit", "version": version},
-        "revision": revision,
+        # Полный SHA исходников (40 знаков) — по нему поставка опознаётся.
+        "revision": revision["sha"],
+        "revision_short": revision["short"],
+        "revision_dirty": revision["dirty"],
+        "revision_source": revision["source"],
         "architecture": read_machine(exe),
         "build_date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "compiler": {"command": compiler_command, "version": compiler_version},
@@ -454,7 +496,7 @@ def main(argv=None) -> int:
     }
 
     print(f"Поставка:    {out_dir}")
-    print(f"Проект:      xrdtoolkit {version} ({revision})")
+    print(f"Проект:      xrdtoolkit {version} ({revision['sha']})")
     print(f"Архитектура: {manifest['architecture']}")
     print(f"Компилятор:  {compiler_command} — {compiler_version}")
     print(f"Qt5:         {manifest['qt']['version']}")
@@ -497,7 +539,9 @@ def main(argv=None) -> int:
     (out_dir / MANIFEST_TEXT).write_text(manifest_text(manifest), encoding="utf-8")
 
     if args.zip:
-        archive = out_dir.with_suffix(".zip")
+        # Имя архива Windows-поставки содержит ту же версию, что и полный
+        # архив (tools/build_release.py) и манифест внутри.
+        archive = windows_archive_path(out_dir, version)
         if archive.exists():
             archive.unlink()
         # Корень архива — корень раскладки: файлы кладутся без

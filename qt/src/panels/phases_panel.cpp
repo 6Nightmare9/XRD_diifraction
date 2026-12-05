@@ -105,16 +105,38 @@ void PhasesPanel::setPhases(const std::vector<xrd::PhaseProperties>& phases) {
         item->setToolTip(0, QString::fromStdString(phase.name));
         item->setText(1, cellText(phase.cell));
         if (!phase.cell_parameters.empty()) {
+            // Подробности по параметрам решётки: начало → конец и статус.
+            QString details;
+            for (const xrd::CellParameterResult& parameter : phase.cell_parameter_details) {
+                const bool angle = (parameter.name == "alpha" || parameter.name == "beta" ||
+                                    parameter.name == "gamma");
+                const int digits = angle ? 3 : 5;
+                QString status = tr("зафиксирован");
+                if (parameter.status == "refined") {
+                    status = tr("уточнён");
+                } else if (parameter.status == "unstable") {
+                    status = tr("не определён устойчиво");
+                }
+                details += tr("\n%1: %2 → %3 (%4)")
+                               .arg(QString::fromStdString(parameter.name))
+                               .arg(number(parameter.initial, digits))
+                               .arg(number(parameter.final_value, digits))
+                               .arg(status);
+            }
             item->setToolTip(1, tr("Независимые параметры решётки фазы: %1. "
                                    "Ограничения симметрии: %2. "
                                    "Уточнено в этом прогоне: %3. "
-                                   "Источник начальных значений: %4.")
+                                   "Источник начальных значений: %4. "
+                                   "Отражений фазы: %5; уточнено параметров решётки: %6.%7")
                                  .arg(joinStrings(phase.cell_parameters))
                                  .arg(joinStrings(phase.symmetry_constraints, "; "))
                                  .arg(phase.cell_refined
                                           ? tr("да")
                                           : tr("нет (ячейка зафиксирована)"))
-                                 .arg(QString::fromStdString(phase.initial_values_source)));
+                                 .arg(QString::fromStdString(phase.initial_values_source))
+                                 .arg(phase.n_reflections)
+                                 .arg(phase.n_refined_parameters)
+                                 .arg(details));
         }
         if (!phase.unstable_parameters.empty()) {
             item->setToolTip(2, tr("Данные не позволяют устойчиво уточнить: %1 — %2")

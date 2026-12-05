@@ -7,6 +7,8 @@ import math
 import numpy as np
 import pytest
 
+from xrdtoolkit.utils import trapezoid
+
 from xrdtoolkit.crystal import (
     cell_parameters,
     cell_volume,
@@ -88,7 +90,7 @@ def test_multiplicity():
 def test_pseudo_voigt_unit_area_and_fwhm():
     x = np.linspace(-200, 200, 400001)
     p = pseudo_voigt(x, 0.0, 0.4, 0.5)
-    area = np.trapz(p, x)
+    area = trapezoid(p, x)
     assert area == pytest.approx(1.0, rel=1e-3)
     half = 0.5 * p.max()
     above = x[p >= half]
@@ -99,7 +101,7 @@ def test_tch_unit_area_fwhm_and_difference():
     x = np.linspace(-200, 200, 400001)
     pv = pseudo_voigt(x, 0.0, 0.4, 0.5)
     tch = thompson_cox_hastings(x, 0.0, 0.4, 0.5)
-    assert np.trapz(tch, x) == pytest.approx(1.0, rel=1e-3)
+    assert trapezoid(tch, x) == pytest.approx(1.0, rel=1e-3)
     half = 0.5 * tch.max()
     above = x[tch >= half]
     assert (above[-1] - above[0]) == pytest.approx(0.4, rel=0.03)

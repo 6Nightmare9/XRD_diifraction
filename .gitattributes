@@ -1,9 +1,48 @@
-# Правила окончаний строк: лаунчеры Windows — только CRLF, остальное — LF.
+# Правила окончаний строк в репозитории xrdtoolkit.
+#
+# Требования проверки tools/check_line_endings.py (её вызывает упаковщик
+# tools/build_release.py перед сборкой архива поставки):
+#
+#   * текстовые файлы — только LF, в том числе файлы без расширения
+#     (CMakeLists.txt, .gitignore, README);
+#   * Windows-сценарии *.bat и *.cmd — только CRLF: cmd.exe спотыкается
+#     о метки и goto, записанные с LF;
+#   * двоичные файлы (PNG, DLL, EXE, ZIP) и файлы данных пользователя
+#     (*.mdi) — не нормализуются, содержимое обязано совпадать
+#     с пользовательским байт в байт.
+#
+# Правило «* text=auto eol=lf» переводит все текстовые файлы в LF и при
+# core.autocrlf=true в Windows: без него Git переписывал, например,
+# CMakeLists.txt в CRLF, и сборка архива падала до запуска приложения.
+
+# Все текстовые файлы — LF (Git сам определяет текстовые по содержимому).
+* text=auto eol=lf
+
+# Лаунчеры Windows — CRLF (обязательное требование упаковщика).
 *.bat text eol=crlf
 *.cmd text eol=crlf
-*.sh text eol=lf
-*.py text eol=lf
-*.cpp text eol=lf
-*.hpp text eol=lf
-*.md text eol=lf
-*.json text eol=lf
+
+# Данные измерений — без нормализации: файл пользователя не переписывается.
+*.mdi -text
+
+# Двоичные файлы — без нормализации и без текстового diff.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.sq binary
+*.7z binary
+*.tar binary
+*.dll binary
+*.exe binary
+*.obj binary
+*.lib binary
+*.a binary
+*.so binary
+*.dylib binary
+*.pdb binary
+*.ico binary

@@ -121,6 +121,8 @@ struct Sample {
     std::vector<char> mask;           ///< маска точек: 1 — точка входит в анализ
     std::vector<double> weights;      ///< веса точек по выбранной схеме
     std::string weights_scheme = "unit";  ///< unit | poisson_from_sigma
+    /// Уточнять ли параметры решётки (ячейки) активных фаз.
+    bool refine_cell = true;
     std::vector<double> smoothed;     ///< сглаженный сигнал детекции
     std::vector<double> background;   ///< вычтенный фон (всегда считается от raw)
     std::vector<double> corrected;    ///< сигнал за вычетом фона (raw − фон)
