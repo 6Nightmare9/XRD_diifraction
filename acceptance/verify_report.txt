@@ -1,6 +1,6 @@
 Проверка распакованной поставки xrdtoolkit
 
-Дата:              2026-12-05T16:37:50+00:00
+Дата:              2026-12-05T16:58:56+00:00
 Платформа:         Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36
 Каталог поставки:  /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °
 Каталог-алиас:     не задан
@@ -9,7 +9,7 @@
 Ядро:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe
 SHA-256:           5b37645da7e9b407e0cd87ea52db0492d2cd342b0b3f2aa4fb76ea03d000c379
 Окно:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdtoolkit-qt.exe
-SHA-256:           b35bf4af322493e76d56960707e0f3a0b96603e44ea83eb207523bc9c8c6cc78
+SHA-256:           c0cfa6343ae1576dcf0a6d8fbc48d8f92beda3076505932247cc23a83976cd21
 Тесты:             /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdcore_tests.exe
 SHA-256:           15a3df95b1a25e1c6b55176ff853e8f7a1e67fd6e0e65213c10f9fc52691fb61
 Итог:              ПРОЙДЕНО
@@ -72,7 +72,7 @@ SHA-256:           15a3df95b1a25e1c6b55176ff853e8f7a1e67fd6e0e65213c10f9fc52691f
     - 0,02°: получено 4501, ожидалось 4501 [ok]
     - 0,01°: получено 9001, ожидалось 9001 [ok]
 [PASS] Метрики (численный эталон)
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe metrics --observed /tmp/xrd_verify_ihcrx18n/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_ihcrx18n/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_ihcrx18n/metrics.json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe metrics --observed /tmp/xrd_verify_o7ffdmmq/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_o7ffdmmq/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_o7ffdmmq/metrics.json
     код возврата: 0
     - SSE: получено 20, ожидалось 20.0 [ok]
     - chi2: получено 8, ожидалось 8.0 [ok]
@@ -81,12 +81,12 @@ SHA-256:           15a3df95b1a25e1c6b55176ff853e8f7a1e67fd6e0e65213c10f9fc52691f
     - Rexp: получено 0.04264014327112209, ожидалось 0.04264 [ok]
     - Rexp = sqrt(2/1100): получено 0.04264014327112209, ожидалось 0.04264014327112209 [ok]
 [PASS] Смесь 70/30
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_ihcrx18n/смесь (фазы).json --out /tmp/xrd_verify_ihcrx18n/mixture_refine.json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_o7ffdmmq/смесь (фазы).json --out /tmp/xrd_verify_o7ffdmmq/mixture_refine.json
     код возврата: 0
     - SYN-NACL: 70.27977018708637 % (ожидалось 70.28 %) [ok]
     - SYN-QZ: 29.72022981291364 % (ожидалось 29.72 %) [ok]
 [PASS] Окно Qt (--self-test)
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_ihcrx18n/qt_report.json --model /tmp/xrd_verify_ihcrx18n/смесь (фазы).json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_o7ffdmmq/qt_report.json --model /tmp/xrd_verify_o7ffdmmq/смесь (фазы).json
     код возврата: 0
 [PASS] Комплектные тесты ядра
     команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdcore_tests.exe
@@ -98,7 +98,7 @@ SHA-256:           15a3df95b1a25e1c6b55176ff853e8f7a1e67fd6e0e65213c10f9fc52691f
       рабочий каталог: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °
     - временный каталог [ok]
       тестов: 166, провалов: 0
-      рабочий каталог: /tmp/xrd_verify_ihcrx18n/временный каталог
+      рабочий каталог: /tmp/xrd_verify_o7ffdmmq/временный каталог
     - каталог с кириллицей и ° [ok]
       тестов: 166, провалов: 0
-      рабочий каталог: /tmp/xrd_verify_ihcrx18n/каталог ° кириллица
+      рабочий каталог: /tmp/xrd_verify_o7ffdmmq/каталог ° кириллица
