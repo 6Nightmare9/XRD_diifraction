@@ -147,9 +147,19 @@ struct PhaseProperties {
     std::vector<std::string> cell_parameters;
     /// Уточнялась ли ячейка в этом прогоне.
     bool cell_refined = false;
-    /// Параметры решётки, которые уточняются для этой фазы (пусто — ячейка
-    /// зафиксирована).
+    /// Параметры решётки, которые уточнялись в этом прогоне (пусто —
+    /// ячейка зафиксирована). Это НЕ то же самое, что cell_parameters:
+    /// cell_parameters — что уточняется при включённом уточнении, а здесь
+    /// только то, что действительно уточнялось.
     std::vector<std::string> refined_cell_parameters;
+    /// Параметры решётки, зафиксированные симметрией (заданы соотношением
+    /// симметрии системы).
+    std::vector<std::string> symmetry_fixed_cell_parameters;
+    /// Параметры решётки, зафиксированные пользователем (уточнение ячейки
+    /// выключено).
+    std::vector<std::string> user_fixed_cell_parameters;
+    /// Параметры решётки, зафиксированные спецификацией фазы в модели.
+    std::vector<std::string> phase_spec_fixed_cell_parameters;
     /// Ограничения симметрии, приложенные к ячейке фазы.
     std::vector<std::string> symmetry_constraints;
     /// Откуда взяты начальные значения параметров (CIF, эталон, ручной ввод).

@@ -1,0 +1,483 @@
+{
+ "single_with_twin": {
+  "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_cases/single_with_twin.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/pool_single_with_twin.json --out-dir /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_with_twin --max-steps 4",
+  "returncode": 0,
+  "stdout": "Шаги последовательного подбора:\n  шаг 1: +COD-1533163  ΔRwp = 94.809 п.п.  Rwp после = 0.05191  уникальных линий = 12\n  шаг 2: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: COD-1533163\nВремя ранжирования: первое 0.1 с, повторное 0.2 с с\nОтчёт: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_with_twin/sequential_search.json\n",
+  "stderr": "",
+  "timings": {
+   "first_rank_s": 0.0796270969995021,
+   "repeat_rank_s": 0.1970228740001403
+  },
+  "active_phase_ids": [
+   "COD-1533163"
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": null,
+    "alternatives": null,
+    "rank_duration_s": 0.0796270969995021,
+    "refine_duration_s": null
+   },
+   {
+    "step": 1,
+    "title": "Шаг 1: добавление фазы COD-1533163",
+    "chosen_phase": "COD-1533163",
+    "decision": "recommended",
+    "decision_reason": "улучшение 94,81 п.п. выше порога 1,00 п.п.; уникальных совпадений 12, вновь объяснённых пиков 12",
+    "delta_rwp_percent_points": 94.80864632939857,
+    "n_exclusive": 12,
+    "rwp_after": 0.05191353670601425,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-1533163_TWIN",
+      "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4 (копия, a + 0.0008 Å)",
+      "decision": "recommended",
+      "decision_reason": "улучшение 94,33 п.п. выше порога 1,00 п.п.; уникальных совпадений 12, вновь объяснённых пиков 12",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.056702890831948086,
+      "delta_rwp_percent_points": 94.32971091680518,
+      "n_exclusive": 12,
+      "n_matched": 12,
+      "n_expected_lines": 15,
+      "n_expected_strong_lines": 5,
+      "n_unmatched_ref": 0,
+      "n_unmatched_obs": 0
+     },
+     {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,84 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.421555268881471,
+      "delta_rwp_percent_points": 57.8444731118529,
+      "n_exclusive": 0,
+      "n_matched": 0,
+      "n_expected_lines": 5,
+      "n_expected_strong_lines": 2,
+      "n_unmatched_ref": 2,
+      "n_unmatched_obs": 12
+     },
+     {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,51 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.4249219638021973,
+      "delta_rwp_percent_points": 57.507803619780276,
+      "n_exclusive": 1,
+      "n_matched": 1,
+      "n_expected_lines": 14,
+      "n_expected_strong_lines": 4,
+      "n_unmatched_ref": 4,
+      "n_unmatched_obs": 11
+     }
+    ],
+    "rank_duration_s": 0.0796270969995021,
+    "refine_duration_s": 0.1363177369994446
+   },
+   {
+    "step": 2,
+    "title": "Шаг 2: подбор остановлен",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "alternatives": null,
+    "rank_duration_s": 0.1970228740001403,
+    "refine_duration_s": null
+   }
+  ]
+ },
+ "single_with_twin_near": {
+  "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_cases/single_with_twin.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/pool_single_with_twin_near.json --out-dir /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_with_twin_near --max-steps 4",
+  "returncode": 0,
+  "stdout": "Шаги последовательного подбора:\n  шаг 1: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: \nВремя ранжирования: первое 0.1 с, повторное 0.1 с с\nОтчёт: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_with_twin_near/sequential_search.json\n",
+  "stderr": "",
+  "timings": {
+   "first_rank_s": 0.10290095600066707,
+   "repeat_rank_s": 0.10290095600066707
+  },
+  "active_phase_ids": [],
+  "steps": [
+   {
+    "step": 0,
+    "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": null,
+    "alternatives": null,
+    "rank_duration_s": 0.10290095600066707,
+    "refine_duration_s": null
+   },
+   {
+    "step": 1,
+    "title": "Шаг 1: подбор остановлен",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "alternatives": null,
+    "rank_duration_s": 0.10290095600066707,
+    "refine_duration_s": null
+   }
+  ]
+ },
+ "single_clean": {
+  "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_cases/single_clean.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/pool_single_clean.json --out-dir /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_clean --max-steps 4",
+  "returncode": 0,
+  "stdout": "Шаги последовательного подбора:\n  шаг 1: +COD-1533163  ΔRwp = 94.790 п.п.  Rwp после = 0.05210  уникальных линий = 11\n  шаг 2: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: COD-1533163\nВремя ранжирования: первое 0.1 с, повторное 0.1 с с\nОтчёт: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/single_clean/sequential_search.json\n",
+  "stderr": "",
+  "timings": {
+   "first_rank_s": 0.05530209999960789,
+   "repeat_rank_s": 0.11352437999994436
+  },
+  "active_phase_ids": [
+   "COD-1533163"
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": null,
+    "alternatives": null,
+    "rank_duration_s": 0.05530209999960789,
+    "refine_duration_s": null
+   },
+   {
+    "step": 1,
+    "title": "Шаг 1: добавление фазы COD-1533163",
+    "chosen_phase": "COD-1533163",
+    "decision": "recommended",
+    "decision_reason": "улучшение 94,79 п.п. выше порога 1,00 п.п.; уникальных совпадений 11, вновь объяснённых пиков 11",
+    "delta_rwp_percent_points": 94.79031429569224,
+    "n_exclusive": 11,
+    "rwp_after": 0.052096857043077566,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,55 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.4245474415043893,
+      "delta_rwp_percent_points": 57.54525584956107,
+      "n_exclusive": 0,
+      "n_matched": 0,
+      "n_expected_lines": 5,
+      "n_expected_strong_lines": 2,
+      "n_unmatched_ref": 2,
+      "n_unmatched_obs": 11
+     },
+     {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,23 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.42765812254383273,
+      "delta_rwp_percent_points": 57.23418774561673,
+      "n_exclusive": 1,
+      "n_matched": 1,
+      "n_expected_lines": 14,
+      "n_expected_strong_lines": 4,
+      "n_unmatched_ref": 4,
+      "n_unmatched_obs": 10
+     }
+    ],
+    "rank_duration_s": 0.05530209999960789,
+    "refine_duration_s": 0.1456593860002613
+   },
+   {
+    "step": 2,
+    "title": "Шаг 2: подбор остановлен",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "alternatives": null,
+    "rank_duration_s": 0.11352437999994436,
+    "refine_duration_s": null
+   }
+  ]
+ },
+ "mix_known_second": {
+  "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_cases/mix_known_second.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/pool_mix_known_second.json --out-dir /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/mix_known_second --max-steps 4",
+  "returncode": 0,
+  "stdout": "Шаги последовательного подбора:\n  шаг 1: +COD-1533163  ΔRwp = 82.108 п.п.  Rwp после = 0.17892  уникальных линий = 11\n  шаг 2: +COD-1000053  ΔRwp = 12.743 п.п.  Rwp после = 0.05150  уникальных линий = 3\n  шаг 3: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: COD-1533163, COD-1000053\nВремя ранжирования: первое 0.1 с, повторное 0.1 с с\nОтчёт: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/mix_known_second/sequential_search.json\n",
+  "stderr": "",
+  "timings": {
+   "first_rank_s": 0.06434859299952222,
+   "repeat_rank_s": 0.08229706900056044
+  },
+  "active_phase_ids": [
+   "COD-1533163",
+   "COD-1000053"
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": null,
+    "alternatives": null,
+    "rank_duration_s": 0.06434859299952222,
+    "refine_duration_s": null
+   },
+   {
+    "step": 1,
+    "title": "Шаг 1: добавление фазы COD-1533163",
+    "chosen_phase": "COD-1533163",
+    "decision": "recommended",
+    "decision_reason": "улучшение 82,11 п.п. выше порога 1,00 п.п.; уникальных совпадений 11, вновь объяснённых пиков 11",
+    "delta_rwp_percent_points": 82.10756778368253,
+    "n_exclusive": 11,
+    "rwp_after": 0.17892432216317466,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "decision": "recommended",
+      "decision_reason": "улучшение 58,47 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.41533319964084436,
+      "delta_rwp_percent_points": 58.466680035915566,
+      "n_exclusive": 3,
+      "n_matched": 3,
+      "n_expected_lines": 5,
+      "n_expected_strong_lines": 2,
+      "n_unmatched_ref": 0,
+      "n_unmatched_obs": 11
+     },
+     {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 55,01 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.4498731787189189,
+      "delta_rwp_percent_points": 55.0126821281081,
+      "n_exclusive": 1,
+      "n_matched": 1,
+      "n_expected_lines": 14,
+      "n_expected_strong_lines": 4,
+      "n_unmatched_ref": 4,
+      "n_unmatched_obs": 13
+     }
+    ],
+    "rank_duration_s": 0.06434859299952222,
+    "refine_duration_s": 0.11897280900029727
+   },
+   {
+    "step": 2,
+    "title": "Шаг 2: добавление фазы COD-1000053",
+    "chosen_phase": "COD-1000053",
+    "decision": "recommended",
+    "decision_reason": "улучшение 12,74 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+    "delta_rwp_percent_points": 12.742801323264752,
+    "n_exclusive": 3,
+    "rwp_after": 0.05149630893052716,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 0,12 п.п. ниже порога 1,00 п.п.",
+      "ambiguous_with": null,
+      "rwp_before": 0.17892432216317466,
+      "rwp_after": 0.17767660748525274,
+      "delta_rwp_percent_points": 0.12477146779219239,
+      "n_exclusive": 0,
+      "n_matched": 1,
+      "n_expected_lines": 14,
+      "n_expected_strong_lines": 4,
+      "n_unmatched_ref": 4,
+      "n_unmatched_obs": 3
+     }
+    ],
+    "rank_duration_s": 0.0767046829996616,
+    "refine_duration_s": 0.12145192099978885
+   },
+   {
+    "step": 3,
+    "title": "Шаг 3: подбор остановлен",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "alternatives": null,
+    "rank_duration_s": 0.08229706900056044,
+    "refine_duration_s": null
+   }
+  ]
+ },
+ "mix_weak_overlap": {
+  "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_cases/mix_weak_overlap.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/pool_mix_weak_overlap.json --out-dir /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/mix_weak_overlap --max-steps 4",
+  "returncode": 0,
+  "stdout": "Шаги последовательного подбора:\n  шаг 1: +COD-1533163  ΔRwp = 93.575 п.п.  Rwp после = 0.06425  уникальных линий = 9\n  шаг 2: +COD-9005887  ΔRwp = 1.170 п.п.  Rwp после = 0.05255  уникальных линий = 2\n  шаг 3: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: COD-1533163, COD-9005887\nВремя ранжирования: первое 0.1 с, повторное 0.1 с с\nОтчёт: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/control_runs/mix_weak_overlap/sequential_search.json\n",
+  "stderr": "",
+  "timings": {
+   "first_rank_s": 0.06871112499993615,
+   "repeat_rank_s": 0.08705909700074699
+  },
+  "active_phase_ids": [
+   "COD-1533163",
+   "COD-9005887"
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": null,
+    "alternatives": null,
+    "rank_duration_s": 0.06871112499993615,
+    "refine_duration_s": null
+   },
+   {
+    "step": 1,
+    "title": "Шаг 1: добавление фазы COD-1533163",
+    "chosen_phase": "COD-1533163",
+    "decision": "recommended",
+    "decision_reason": "улучшение 93,57 п.п. выше порога 1,00 п.п.; уникальных совпадений 9, вновь объяснённых пиков 9",
+    "delta_rwp_percent_points": 93.57466929967656,
+    "n_exclusive": 9,
+    "rwp_after": 0.06425330700323438,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,67 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.42334850117497846,
+      "delta_rwp_percent_points": 57.665149882502156,
+      "n_exclusive": 1,
+      "n_matched": 1,
+      "n_expected_lines": 5,
+      "n_expected_strong_lines": 2,
+      "n_unmatched_ref": 2,
+      "n_unmatched_obs": 10
+     },
+     {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "decision": "recommended",
+      "decision_reason": "улучшение 57,42 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+      "ambiguous_with": null,
+      "rwp_before": 1,
+      "rwp_after": 0.42575128885790386,
+      "delta_rwp_percent_points": 57.42487111420962,
+      "n_exclusive": 3,
+      "n_matched": 3,
+      "n_expected_lines": 14,
+      "n_expected_strong_lines": 4,
+      "n_unmatched_ref": 2,
+      "n_unmatched_obs": 8
+     }
+    ],
+    "rank_duration_s": 0.06871112499993615,
+    "refine_duration_s": 0.128416140999434
+   },
+   {
+    "step": 2,
+    "title": "Шаг 2: добавление фазы COD-9005887",
+    "chosen_phase": "COD-9005887",
+    "decision": "recommended",
+    "decision_reason": "улучшение 1,17 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 2",
+    "delta_rwp_percent_points": 1.1703188608824375,
+    "n_exclusive": 2,
+    "rwp_after": 0.052550118394410004,
+    "stop_reason": null,
+    "alternatives": [
+     {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 0,72 п.п. ниже порога 1,00 п.п.",
+      "ambiguous_with": null,
+      "rwp_before": 0.06425330700323438,
+      "rwp_after": 0.05705194674838741,
+      "delta_rwp_percent_points": 0.7201360254846974,
+      "n_exclusive": 1,
+      "n_matched": 1,
+      "n_expected_lines": 5,
+      "n_expected_strong_lines": 2,
+      "n_unmatched_ref": 2,
+      "n_unmatched_obs": 1
+     }
+    ],
+    "rank_duration_s": 0.10006289899956755,
+    "refine_duration_s": 0.12462141700052598
+   },
+   {
+    "step": 3,
+    "title": "Шаг 3: подбор остановлен",
+    "chosen_phase": null,
+    "decision": null,
+    "decision_reason": null,
+    "delta_rwp_percent_points": null,
+    "n_exclusive": null,
+    "rwp_after": null,
+    "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "alternatives": null,
+    "rank_duration_s": 0.08705909700074699,
+    "refine_duration_s": null
+   }
+  ]
+ }
+}

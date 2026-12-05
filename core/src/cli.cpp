@@ -1286,9 +1286,41 @@ xrd::Json cellParameterDetailsJson(const std::vector<xrd::CellParameterResult>& 
         entry.set("independent", xrd::Json::boolean(item.independent));
         entry.set("lower", xrd::Json::number(item.lower));
         entry.set("upper", xrd::Json::number(item.upper));
+        // --- происхождение параметра (каждое поле отвечает на свой вопрос) ---
+        entry.set("unit", xrd::Json::string(item.unit));
+        entry.set("initial_source", xrd::Json::string(item.initial_source));
+        entry.set("initial_source_label",
+                  xrd::Json::string(xrd::cellSourceLabel(item.initial_source)));
+        // Причина фиксации отделена от самого статуса: «задан симметрией»,
+        // «зафиксирован пользователем» и «зафиксирован спецификацией фазы» —
+        // разные причины, а не одно «fixed».
+        entry.set("fix_cause", item.fix_cause.empty() ? xrd::Json::null()
+                                                       : xrd::Json::string(item.fix_cause));
+        entry.set("fix_cause_label", xrd::Json::string(
+            xrd::cellFixCauseLabel(item.fix_cause)));
+        entry.set("linked_to", item.linked_to.empty() ? xrd::Json::null()
+                                                      : xrd::Json::string(item.linked_to));
+        entry.set("refined", xrd::Json::boolean(item.refined));
         array.push(entry);
     }
     return array;
+}
+
+/// Сводка по статусам параметров решётки фазы: четыре НЕПЕРЕСЕКАЮЩИЕСЯ группы.
+/// Нужна, чтобы по отчёту было видно, что именно уточнялось, что задано
+/// симметрией, а что зафиксировано пользователем.
+xrd::Json cellParameterStatusJson(const xrd::PhaseFit& fit) {
+    xrd::Json item = xrd::Json::object();
+    const auto names = [](const std::vector<std::string>& list) {
+        xrd::Json array = xrd::Json::array();
+        for (const std::string& name : list) array.push(xrd::Json::string(name));
+        return array;
+    };
+    item.set("refined", names(fit.refined_parameters));
+    item.set("fixed_by_symmetry", names(fit.symmetry_fixed_parameters));
+    item.set("fixed_by_user", names(fit.user_fixed_parameters));
+    item.set("fixed_by_phase_spec", names(fit.phase_spec_fixed_parameters));
+    return item;
 }
 
 /// Команда refine: полнопрофильное уточнение по набору эталонных фаз.
@@ -1545,10 +1577,45 @@ int commandRefine(const Options& opts) {
     // Прежнее поле сохранено для совместимости: это число отражений фазы.
     item.set("n_refined", xrd::Json::integer(fit.n_refined_lines));
     item.set("cell_parameter_details", cellParameterDetailsJson(fit.cell_parameters));
+    item.set("cell_parameter_status", cellParameterStatusJson(fit));
     root.set("cells", cells);
     cells.push(item);
   }
   root.set("cells", cells);
+  // Список отражений модели: hkl, d, положение 2θ и интенсивность.
+  // Он нужен, чтобы проверить, какое именно отражение пересекает границу
+  // измеряемого диапазона 2θ (число отражений меняется при смещении ячейки).
+  xrd::Json reflections_json = xrd::Json::array();
+  for (const xrd::Reflection& refl : result.reflections) {
+    xrd::Json entry = xrd::Json::object();
+    entry.set("phase_id", xrd::Json::string(refl.phase_id));
+    entry.set("reflection_id", xrd::Json::string(refl.reflection_id));
+    xrd::Json hkl = xrd::Json::array();
+    hkl.push(xrd::Json::integer(refl.hkl.h));
+    hkl.push(xrd::Json::integer(refl.hkl.k));
+    hkl.push(xrd::Json::integer(refl.hkl.l));
+    entry.set("hkl", hkl);
+    entry.set("d_A", xrd::Json::number(refl.d_A));
+    entry.set("two_theta_deg", xrd::Json::number(refl.two_theta_deg));
+    entry.set("two_theta_no_shift_deg", xrd::Json::number(refl.two_theta_no_shift_deg));
+    entry.set("fwhm_deg", xrd::Json::number(refl.fwhm_deg));
+    entry.set("relative_intensity", xrd::Json::number(refl.relative_intensity));
+    entry.set("intensity", xrd::Json::number(refl.intensity));
+    entry.set("below_output_threshold", xrd::Json::boolean(refl.below_output_threshold));
+    reflections_json.push(entry);
+  }
+  root.set("reflections", reflections_json);
+  // Все параметры уточнения с найденными значениями (включая сдвиг нуля,
+  // ширину линий и долю гауссовой составляющей): без них нельзя проверить,
+  // насколько устойчиво уточнение при сдвиге начальной ячейки.
+  xrd::Json parameters_json = xrd::Json::array();
+  for (const auto& parameter : result.parameters) {
+    xrd::Json entry = xrd::Json::object();
+    entry.set("name", xrd::Json::string(parameter.first));
+    entry.set("value", xrd::Json::number(parameter.second));
+    parameters_json.push(entry);
+  }
+  root.set("parameters", parameters_json);
   // Количественный анализ по Хиллу–Хоуарду: массовые доли по
   // коэффициенту рассеяния (I/Ic) и масштабному коэффициенту фазы.
   const xrd::Quantification quant = xrd::quantifyPhases(phases, result.phases);
@@ -1671,6 +1738,19 @@ int commandRefine(const Options& opts) {
         refined.push(xrd::Json::string(name));
       }
       entry.set("refined_cell_parameters", refined);
+      // Группы статусов параметров решётки — по одной на каждую причину
+      // фиксации (взаимно не пересекаются).
+      const auto names_json = [](const std::vector<std::string>& list) {
+        xrd::Json array = xrd::Json::array();
+        for (const std::string& name : list) array.push(xrd::Json::string(name));
+        return array;
+      };
+      entry.set("symmetry_fixed_cell_parameters",
+                names_json(props.symmetry_fixed_cell_parameters));
+      entry.set("user_fixed_cell_parameters",
+                names_json(props.user_fixed_cell_parameters));
+      entry.set("phase_spec_fixed_cell_parameters",
+                names_json(props.phase_spec_fixed_cell_parameters));
       xrd::Json constraints = xrd::Json::array();
       for (const std::string& rule : props.symmetry_constraints) {
         constraints.push(xrd::Json::string(rule));

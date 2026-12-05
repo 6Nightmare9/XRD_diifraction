@@ -1,0 +1,819 @@
+{
+ "measurement": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+ "n_candidates": 58,
+ "candidates_not_read": [],
+ "command": "/usr/bin/python3 /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/tools/run_sequential_search.py --binary build/core/xrd-core --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates acceptance/lattice/srw_search/pool_all_cif.json --out-dir acceptance/lattice/srw_search/steps --max-steps 5",
+ "returncode": 0,
+ "stdout": "Шаги последовательного подбора:\n  шаг 1: +34_SrCo2Fe16O27_W  ΔRwp = 75.009 п.п.  Rwp после = 0.24991  уникальных линий = 44\n  шаг 2: +COD-1526955  ΔRwp = 9.607 п.п.  Rwp после = 0.15385  уникальных линий = 2\n  шаг 3: подбор остановлен — ни один кандидат не проходит условия одновременно — подбор остановлен\nАктивный набор: 34_SrCo2Fe16O27_W, COD-1526955\nВремя ранжирования: первое 82.8 с, повторное 165.1 с с\nОтчёт: acceptance/lattice/srw_search/steps/sequential_search.json\n",
+ "timings": {
+  "first_rank_s": 82.79168655300009,
+  "repeat_rank_s": 165.14318922799976
+ },
+ "active_phase_ids": [
+  "34_SrCo2Fe16O27_W",
+  "COD-1526955"
+ ],
+ "steps": [
+  {
+   "step": 0,
+   "chosen_phase": null,
+   "decision": null,
+   "delta_rwp_percent_points": null,
+   "n_exclusive": null,
+   "n_unmatched_ref": null,
+   "n_unmatched_obs": null,
+   "rwp_after": null,
+   "stop_reason": null,
+   "alternatives": null,
+   "rank_duration_s": 82.79168655300009,
+   "refine_duration_s": null
+  },
+  {
+   "step": 1,
+   "chosen_phase": "34_SrCo2Fe16O27_W",
+   "decision": "recommended",
+   "delta_rwp_percent_points": 75.00853907431174,
+   "n_exclusive": 44,
+   "n_unmatched_ref": 2,
+   "n_unmatched_obs": 2,
+   "rwp_after": 0.24991460925688258,
+   "stop_reason": null,
+   "alternatives": [
+    {
+     "phase_id": "38_SrMg2Fe16O27_W",
+     "name": "SrMg2Fe16O27",
+     "decision": "ambiguous",
+     "decision_reason": "неразличим с кандидатом COD-8104373: улучшения 74,54 и 74,37 п.п. различаются на 0,16 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+     "ambiguous_with": "COD-8104373",
+     "rwp_before": 1,
+     "rwp_after": 0.25461683040890115,
+     "delta_rwp_percent_points": 74.53831695910989,
+     "n_exclusive": 44,
+     "n_matched": 44,
+     "n_expected_lines": 196,
+     "n_expected_strong_lines": 11,
+     "n_unmatched_ref": 2,
+     "n_unmatched_obs": 2
+    },
+    {
+     "phase_id": "COD-8104373",
+     "name": "Sr Zn2 Fe16 O27",
+     "decision": "ambiguous",
+     "decision_reason": "неразличим с кандидатом 57_SrWCo2: улучшения 74,37 и 74,28 п.п. различаются на 0,09 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+     "ambiguous_with": "57_SrWCo2",
+     "rwp_before": 1,
+     "rwp_after": 0.2562521374205573,
+     "delta_rwp_percent_points": 74.37478625794427,
+     "n_exclusive": 39,
+     "n_matched": 39,
+     "n_expected_lines": 201,
+     "n_expected_strong_lines": 10,
+     "n_unmatched_ref": 3,
+     "n_unmatched_obs": 5
+    },
+    {
+     "phase_id": "57_SrWCo2",
+     "name": "SrCo2Fe16O27",
+     "decision": "ambiguous",
+     "decision_reason": "неразличим с кандидатом 35_SrCoZnFe16O27_W: улучшения 74,28 и 74,04 п.п. различаются на 0,24 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+     "ambiguous_with": "35_SrCoZnFe16O27_W",
+     "rwp_before": 1,
+     "rwp_after": 0.257167915237453,
+     "delta_rwp_percent_points": 74.28320847625469,
+     "n_exclusive": 42,
+     "n_matched": 42,
+     "n_expected_lines": 194,
+     "n_expected_strong_lines": 12,
+     "n_unmatched_ref": 4,
+     "n_unmatched_obs": 2
+    }
+   ],
+   "rank_duration_s": 82.79168655300009,
+   "refine_duration_s": 1.834695247000127
+  },
+  {
+   "step": 2,
+   "chosen_phase": "COD-1526955",
+   "decision": "recommended",
+   "delta_rwp_percent_points": 9.606723422151935,
+   "n_exclusive": 2,
+   "n_unmatched_ref": 2,
+   "n_unmatched_obs": 1,
+   "rwp_after": 0.15384737503536322,
+   "stop_reason": null,
+   "alternatives": [
+    {
+     "phase_id": "COD-1011082",
+     "name": "Magnetoplumbite 5H",
+     "decision": "ambiguous",
+     "decision_reason": "улучшение 10,23 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+     "ambiguous_with": null,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.14763231788603723,
+     "delta_rwp_percent_points": 10.228229137084535,
+     "n_exclusive": 1,
+     "n_matched": 14,
+     "n_expected_lines": 162,
+     "n_expected_strong_lines": 10,
+     "n_unmatched_ref": 7,
+     "n_unmatched_obs": 1
+    },
+    {
+     "phase_id": "COD-1533163",
+     "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4",
+     "decision": "ambiguous",
+     "decision_reason": "улучшение 10,05 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+     "ambiguous_with": null,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.14937600340979573,
+     "delta_rwp_percent_points": 10.053860584708685,
+     "n_exclusive": 0,
+     "n_matched": 6,
+     "n_expected_lines": 19,
+     "n_expected_strong_lines": 5,
+     "n_unmatched_ref": 1,
+     "n_unmatched_obs": 2
+    },
+    {
+     "phase_id": "COD-7212242",
+     "name": "Tenorite",
+     "decision": "ambiguous",
+     "decision_reason": "улучшение 9,25 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+     "ambiguous_with": null,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.15737749612655755,
+     "delta_rwp_percent_points": 9.253711313032504,
+     "n_exclusive": 0,
+     "n_matched": 6,
+     "n_expected_lines": 35,
+     "n_expected_strong_lines": 6,
+     "n_unmatched_ref": 3,
+     "n_unmatched_obs": 2
+    }
+   ],
+   "rank_duration_s": 194.30992455700016,
+   "refine_duration_s": 1.9720905220001441
+  },
+  {
+   "step": 3,
+   "chosen_phase": null,
+   "decision": null,
+   "delta_rwp_percent_points": null,
+   "n_exclusive": null,
+   "n_unmatched_ref": null,
+   "n_unmatched_obs": null,
+   "rwp_after": null,
+   "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен",
+   "alternatives": null,
+   "rank_duration_s": 165.14318922799976,
+   "refine_duration_s": null
+  }
+ ],
+ "remaining_unexplained_peaks": [
+  {
+   "two_theta_deg": 5.04,
+   "residual": 24.7841656934456
+  },
+  {
+   "two_theta_deg": 5.48,
+   "residual": -18.639654595473814
+  },
+  {
+   "two_theta_deg": 5.98,
+   "residual": -19.54778448724028
+  },
+  {
+   "two_theta_deg": 6.32,
+   "residual": -21.38635745911236
+  },
+  {
+   "two_theta_deg": 6.66,
+   "residual": -23.649633628678828
+  },
+  {
+   "two_theta_deg": 7.12,
+   "residual": -17.090172382107454
+  },
+  {
+   "two_theta_deg": 7.58,
+   "residual": -12.104039157288511
+  },
+  {
+   "two_theta_deg": 8.280000000000001,
+   "residual": 17.96791304942535
+  },
+  {
+   "two_theta_deg": 8.84,
+   "residual": 25.96683931982095
+  },
+  {
+   "two_theta_deg": 9.14,
+   "residual": -19.041222089144767
+  },
+  {
+   "two_theta_deg": 9.66,
+   "residual": 20.412230939817718
+  },
+  {
+   "two_theta_deg": 10.24,
+   "residual": 14.915394176936019
+  },
+  {
+   "two_theta_deg": 10.56,
+   "residual": 14.969329110049003
+  },
+  {
+   "two_theta_deg": 11.24,
+   "residual": -13.311101703617709
+  },
+  {
+   "two_theta_deg": 11.84,
+   "residual": 15.852470121763105
+  },
+  {
+   "two_theta_deg": 12.26,
+   "residual": 15.075795631693012
+  },
+  {
+   "two_theta_deg": 12.58,
+   "residual": -9.64720402947981
+  },
+  {
+   "two_theta_deg": 13.22,
+   "residual": -7.517439627631148
+  },
+  {
+   "two_theta_deg": 13.86,
+   "residual": -10.918852769790703
+  },
+  {
+   "two_theta_deg": 14.64,
+   "residual": -14.244953095695848
+  },
+  {
+   "two_theta_deg": 15.6,
+   "residual": -11.871207492496346
+  },
+  {
+   "two_theta_deg": 16.259999999999998,
+   "residual": 30.346498447419464
+  },
+  {
+   "two_theta_deg": 16.62,
+   "residual": -10.572852775771814
+  },
+  {
+   "two_theta_deg": 17.08,
+   "residual": -9.74075310517501
+  },
+  {
+   "two_theta_deg": 17.4,
+   "residual": 7.97903128288398
+  },
+  {
+   "two_theta_deg": 17.880000000000003,
+   "residual": 11.07022444798924
+  },
+  {
+   "two_theta_deg": 18.259999999999998,
+   "residual": -13.22097032346933
+  },
+  {
+   "two_theta_deg": 18.64,
+   "residual": -6.906120909151575
+  },
+  {
+   "two_theta_deg": 19.200000000000003,
+   "residual": 13.739099957109346
+  },
+  {
+   "two_theta_deg": 20.12,
+   "residual": -11.009186517794873
+  },
+  {
+   "two_theta_deg": 20.560000000000002,
+   "residual": -7.721458501525035
+  },
+  {
+   "two_theta_deg": 21.06,
+   "residual": -8.03607823273785
+  },
+  {
+   "two_theta_deg": 21.740000000000002,
+   "residual": 38.28486059594178
+  },
+  {
+   "two_theta_deg": 22.3,
+   "residual": -12.216379142311851
+  },
+  {
+   "two_theta_deg": 22.62,
+   "residual": -8.909343120620647
+  },
+  {
+   "two_theta_deg": 23.3,
+   "residual": -10.339015257622748
+  },
+  {
+   "two_theta_deg": 23.64,
+   "residual": -12.288335335593686
+  },
+  {
+   "two_theta_deg": 23.98,
+   "residual": -7.490982836906333
+  },
+  {
+   "two_theta_deg": 24.62,
+   "residual": 11.007285531612155
+  },
+  {
+   "two_theta_deg": 24.94,
+   "residual": -11.975390336980468
+  },
+  {
+   "two_theta_deg": 25.240000000000002,
+   "residual": -10.18586334798605
+  },
+  {
+   "two_theta_deg": 26.02,
+   "residual": -13.935926545049114
+  },
+  {
+   "two_theta_deg": 26.7,
+   "residual": -10.708204970272334
+  },
+  {
+   "two_theta_deg": 27.16,
+   "residual": -66.07973400150959
+  },
+  {
+   "two_theta_deg": 27.76,
+   "residual": -12.703655203856364
+  },
+  {
+   "two_theta_deg": 28.14,
+   "residual": 7.139559394450956
+  },
+  {
+   "two_theta_deg": 28.66,
+   "residual": -12.931642074052512
+  },
+  {
+   "two_theta_deg": 29.02,
+   "residual": -15.345690165639397
+  },
+  {
+   "two_theta_deg": 29.400000000000002,
+   "residual": -11.759041879041575
+  },
+  {
+   "two_theta_deg": 30.080000000000002,
+   "residual": -49.95772664144778
+  },
+  {
+   "two_theta_deg": 30.44,
+   "residual": -23.013773021066214
+  },
+  {
+   "two_theta_deg": 31.28,
+   "residual": 17.82762692572328
+  },
+  {
+   "two_theta_deg": 31.94,
+   "residual": 31.15174665076534
+  },
+  {
+   "two_theta_deg": 32.44,
+   "residual": 61.351342910767016
+  },
+  {
+   "two_theta_deg": 32.74,
+   "residual": -131.2186173595677
+  },
+  {
+   "two_theta_deg": 33.3,
+   "residual": -17.934643611829117
+  },
+  {
+   "two_theta_deg": 33.7,
+   "residual": -16.49575958606561
+  },
+  {
+   "two_theta_deg": 34.5,
+   "residual": -76.28438482964515
+  },
+  {
+   "two_theta_deg": 34.900000000000006,
+   "residual": -47.23117718727161
+  },
+  {
+   "two_theta_deg": 35.42,
+   "residual": -130.2679318472674
+  },
+  {
+   "two_theta_deg": 36.019999999999996,
+   "residual": -26.456743442664333
+  },
+  {
+   "two_theta_deg": 37.04,
+   "residual": -23.97080091187125
+  },
+  {
+   "two_theta_deg": 37.56,
+   "residual": 15.495673842045107
+  },
+  {
+   "two_theta_deg": 38.04,
+   "residual": -14.43554735173727
+  },
+  {
+   "two_theta_deg": 39.06,
+   "residual": 11.974563930480429
+  },
+  {
+   "two_theta_deg": 39.78,
+   "residual": -13.601651299403397
+  },
+  {
+   "two_theta_deg": 41.02,
+   "residual": -11.770161636083639
+  },
+  {
+   "two_theta_deg": 41.800000000000004,
+   "residual": 46.37609387721457
+  },
+  {
+   "two_theta_deg": 42.18,
+   "residual": -14.740575256145359
+  },
+  {
+   "two_theta_deg": 42.64,
+   "residual": 11.236442294608807
+  },
+  {
+   "two_theta_deg": 43.2,
+   "residual": 70.15968340315325
+  },
+  {
+   "two_theta_deg": 43.9,
+   "residual": -10.31315705406709
+  },
+  {
+   "two_theta_deg": 44.6,
+   "residual": -10.722361267799712
+  },
+  {
+   "two_theta_deg": 45.160000000000004,
+   "residual": 8.617425806841233
+  },
+  {
+   "two_theta_deg": 45.78,
+   "residual": -12.480330811544686
+  },
+  {
+   "two_theta_deg": 46.14,
+   "residual": -9.273898922332254
+  },
+  {
+   "two_theta_deg": 46.54,
+   "residual": -12.174564008151478
+  },
+  {
+   "two_theta_deg": 46.94,
+   "residual": -8.73110084755675
+  },
+  {
+   "two_theta_deg": 47.6,
+   "residual": -12.319938146293673
+  },
+  {
+   "two_theta_deg": 48.46,
+   "residual": -10.634736497527939
+  },
+  {
+   "two_theta_deg": 49.26,
+   "residual": -9.155885234862275
+  },
+  {
+   "two_theta_deg": 49.56,
+   "residual": -8.598669885397513
+  },
+  {
+   "two_theta_deg": 50.06,
+   "residual": -8.697269225865796
+  },
+  {
+   "two_theta_deg": 50.64,
+   "residual": -9.562074400578332
+  },
+  {
+   "two_theta_deg": 50.96,
+   "residual": -6.597989073949762
+  },
+  {
+   "two_theta_deg": 51.54,
+   "residual": -11.499505881493015
+  },
+  {
+   "two_theta_deg": 51.94,
+   "residual": -10.54029676389468
+  },
+  {
+   "two_theta_deg": 52.26,
+   "residual": -10.633946201106724
+  },
+  {
+   "two_theta_deg": 52.660000000000004,
+   "residual": -10.018264745459291
+  },
+  {
+   "two_theta_deg": 53.800000000000004,
+   "residual": -24.143309553579968
+  },
+  {
+   "two_theta_deg": 54.5,
+   "residual": -7.8802784220785895
+  },
+  {
+   "two_theta_deg": 54.92,
+   "residual": 28.496713377065788
+  },
+  {
+   "two_theta_deg": 55.5,
+   "residual": 56.22466124025863
+  },
+  {
+   "two_theta_deg": 56.22,
+   "residual": -117.099905548565
+  },
+  {
+   "two_theta_deg": 57.2,
+   "residual": 116.0638517910887
+  },
+  {
+   "two_theta_deg": 57.84,
+   "residual": 75.36943418920922
+  },
+  {
+   "two_theta_deg": 58.4,
+   "residual": -10.429500392081238
+  },
+  {
+   "two_theta_deg": 58.9,
+   "residual": 9.829526806961972
+  },
+  {
+   "two_theta_deg": 59.300000000000004,
+   "residual": -7.460486949631203
+  },
+  {
+   "two_theta_deg": 60.2,
+   "residual": -39.20285073580848
+  },
+  {
+   "two_theta_deg": 60.800000000000004,
+   "residual": -9.686615942465174
+  },
+  {
+   "two_theta_deg": 61.120000000000005,
+   "residual": -11.978590508503423
+  },
+  {
+   "two_theta_deg": 61.64,
+   "residual": -13.868090946589238
+  },
+  {
+   "two_theta_deg": 61.980000000000004,
+   "residual": -9.984208103211444
+  },
+  {
+   "two_theta_deg": 62.84,
+   "residual": 141.01504835277524
+  },
+  {
+   "two_theta_deg": 63.24,
+   "residual": 184.51248573505512
+  },
+  {
+   "two_theta_deg": 63.96,
+   "residual": -9.689321510428726
+  },
+  {
+   "two_theta_deg": 64.75999999999999,
+   "residual": -13.534262269691904
+  },
+  {
+   "two_theta_deg": 65.32,
+   "residual": -38.72170536163375
+  },
+  {
+   "two_theta_deg": 65.7,
+   "residual": -13.95075128980254
+  },
+  {
+   "two_theta_deg": 66.28,
+   "residual": -12.433550498119093
+  },
+  {
+   "two_theta_deg": 66.9,
+   "residual": -12.296087766076337
+  },
+  {
+   "two_theta_deg": 67.24000000000001,
+   "residual": -12.277458138414783
+  },
+  {
+   "two_theta_deg": 67.94,
+   "residual": 10.90123837288774
+  },
+  {
+   "two_theta_deg": 68.42,
+   "residual": -9.027085937456572
+  },
+  {
+   "two_theta_deg": 68.78,
+   "residual": 11.084442681283818
+  },
+  {
+   "two_theta_deg": 69.16,
+   "residual": -13.570675627707526
+  },
+  {
+   "two_theta_deg": 69.56,
+   "residual": -12.22874941479434
+  },
+  {
+   "two_theta_deg": 70.04,
+   "residual": -8.718303500442907
+  },
+  {
+   "two_theta_deg": 70.36,
+   "residual": -9.452091159967068
+  },
+  {
+   "two_theta_deg": 71.04,
+   "residual": 13.339693342739729
+  },
+  {
+   "two_theta_deg": 72.02,
+   "residual": -14.552169895995696
+  },
+  {
+   "two_theta_deg": 72.84,
+   "residual": -30.33427362822067
+  },
+  {
+   "two_theta_deg": 73.42,
+   "residual": -13.780973310081755
+  },
+  {
+   "two_theta_deg": 74.3,
+   "residual": 25.52546485637621
+  },
+  {
+   "two_theta_deg": 74.78,
+   "residual": 42.15953103149527
+  },
+  {
+   "two_theta_deg": 75.58,
+   "residual": 14.299688272411473
+  },
+  {
+   "two_theta_deg": 76.06,
+   "residual": -8.534625741286206
+  },
+  {
+   "two_theta_deg": 76.56,
+   "residual": -5.886565967531638
+  },
+  {
+   "two_theta_deg": 76.92,
+   "residual": 15.639846486904077
+  },
+  {
+   "two_theta_deg": 77.32000000000001,
+   "residual": -11.085693511771769
+  },
+  {
+   "two_theta_deg": 77.86,
+   "residual": -11.678530570816356
+  },
+  {
+   "two_theta_deg": 78.44,
+   "residual": 11.337815027377513
+  },
+  {
+   "two_theta_deg": 79.58,
+   "residual": 9.697354884669686
+  },
+  {
+   "two_theta_deg": 80.2,
+   "residual": -13.05533015634942
+  },
+  {
+   "two_theta_deg": 80.66,
+   "residual": -13.077083697523193
+  },
+  {
+   "two_theta_deg": 81.24,
+   "residual": -9.092730066310093
+  },
+  {
+   "two_theta_deg": 81.7,
+   "residual": -8.501014829501948
+  },
+  {
+   "two_theta_deg": 82.38,
+   "residual": 40.94911496994746
+  },
+  {
+   "two_theta_deg": 82.7,
+   "residual": 11.93095107997739
+  },
+  {
+   "two_theta_deg": 83.38,
+   "residual": 15.599655084159728
+  },
+  {
+   "two_theta_deg": 83.96000000000001,
+   "residual": -12.824485683908144
+  },
+  {
+   "two_theta_deg": 84.62,
+   "residual": -8.754918575382469
+  },
+  {
+   "two_theta_deg": 85.34,
+   "residual": -10.912061691049697
+  },
+  {
+   "two_theta_deg": 86.3,
+   "residual": -12.061573045375912
+  },
+  {
+   "two_theta_deg": 86.76,
+   "residual": -10.130695883342899
+  },
+  {
+   "two_theta_deg": 87.5,
+   "residual": 25.434378682297027
+  },
+  {
+   "two_theta_deg": 87.98,
+   "residual": -10.203693901207306
+  },
+  {
+   "two_theta_deg": 88.94,
+   "residual": 34.18420486178333
+  },
+  {
+   "two_theta_deg": 89.38,
+   "residual": 24.888262235604117
+  },
+  {
+   "two_theta_deg": 89.8,
+   "residual": 57.69455293434868
+  },
+  {
+   "two_theta_deg": 90.16,
+   "residual": 43.013854929393474
+  },
+  {
+   "two_theta_deg": 90.54,
+   "residual": 20.011771084507743
+  },
+  {
+   "two_theta_deg": 90.88,
+   "residual": 15.464552135277337
+  },
+  {
+   "two_theta_deg": 91.38,
+   "residual": -10.178799762913265
+  },
+  {
+   "two_theta_deg": 92,
+   "residual": -11.459398953968996
+  },
+  {
+   "two_theta_deg": 92.4,
+   "residual": 9.905983491947143
+  },
+  {
+   "two_theta_deg": 93.08,
+   "residual": 11.82424903098363
+  },
+  {
+   "two_theta_deg": 93.54,
+   "residual": -14.552340992199841
+  },
+  {
+   "two_theta_deg": 94.04,
+   "residual": -13.302927019648244
+  },
+  {
+   "two_theta_deg": 94.68,
+   "residual": 7.541996345924538
+  }
+ ],
+ "final_refine_file": "acceptance/lattice/srw_search/steps/refine_step2.json"
+}
