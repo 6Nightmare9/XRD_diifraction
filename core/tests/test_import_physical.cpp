@@ -37,7 +37,7 @@ std::filesystem::path realMeasurement() {
 
 /// Пишет текст в файл (путь — UTF-8, на Windows он переводится в UTF-16).
 bool writeText(const std::filesystem::path& path, const std::string& text) {
-    std::ofstream stream(xrd::existingPath(path.string()),
+    std::ofstream stream(xrd::pathFromUtf8(path.u8string()),
                          std::ios::binary | std::ios::trunc);
     if (!stream) return false;
     stream << text;
@@ -46,7 +46,7 @@ bool writeText(const std::filesystem::path& path, const std::string& text) {
 
 /// Читает файл целиком.
 bool readText(const std::filesystem::path& path, std::string& out) {
-    std::ifstream stream(xrd::existingPath(path.string()), std::ios::binary);
+    std::ifstream stream(xrd::pathFromUtf8(path.u8string()), std::ios::binary);
     if (!stream) return false;
     std::ostringstream buffer;
     buffer << stream.rdbuf();
@@ -140,7 +140,7 @@ std::string buildMdi(const MdiParts& parts, std::size_t per_line) {
 TEST(import_real_mdi_has_expected_physical_scale) {
     const std::filesystem::path path = realMeasurement();
     REQUIRE(!path.empty());
-    const xrd::ProfileRead read = xrd::readProfileFile(path.string());
+    const xrd::ProfileRead read = xrd::readProfileFile(path.u8string());
     REQUIRE(read.error.empty());
     const xrd::Profile& profile = read.profile;
     REQUIRE(profile.size() == 4501);
@@ -165,14 +165,17 @@ TEST(import_real_mdi_reads_from_path_with_cyrillic_spaces_and_degree) {
     std::string text;
     REQUIRE(readText(source, text));
 
-    const std::filesystem::path directory =
-        xrdtest::tempDirectory() / "папка с пробелами °";
+    // Путь строится из UTF-8: литерал с кириллицей в узкой строке на
+    // Windows трактуется в ANSI-кодовой странице, и имя файла исказилось бы.
+    const std::filesystem::path directory = xrd::pathFromUtf8(
+        xrdtest::tempDirectory().u8string() + "/папка с пробелами °");
     std::error_code code;
     std::filesystem::create_directories(directory, code);
-    const std::filesystem::path copy = directory / "образец °C.mdi";
+    const std::filesystem::path copy = xrd::pathFromUtf8(
+        directory.u8string() + "/образец °C.mdi");
     REQUIRE(writeText(copy, text));
 
-    const xrd::ProfileRead read = xrd::readProfileFile(copy.string());
+    const xrd::ProfileRead read = xrd::readProfileFile(copy.u8string());
     REQUIRE(read.error.empty());
     REQUIRE(read.profile.size() == 4501);
     // Имя файла сохраняется в отчёте как есть — путь не должен искажаться.
@@ -194,7 +197,7 @@ TEST(import_mdi_does_not_depend_on_values_per_line) {
         const std::filesystem::path path = directory /
             ("перекладка " + std::to_string(per_line) + ".mdi");
         REQUIRE(writeText(path, buildMdi(parts, per_line)));
-        const xrd::ProfileRead read = xrd::readProfileFile(path.string());
+        const xrd::ProfileRead read = xrd::readProfileFile(path.u8string());
         REQUIRE(read.error.empty());
         REQUIRE(read.profile.size() == 4501);
         REQUIRE(std::fabs(read.profile.two_theta_min() - 5.0) < 1e-6);
@@ -225,7 +228,7 @@ TEST(import_synthetic_mdi_step_0_01_gives_exactly_9001_points) {
 
     const std::filesystem::path path = xrdtest::tempDirectory() / "сетка 0.01°.mdi";
     REQUIRE(writeText(path, text.str()));
-    const xrd::ProfileRead read = xrd::readProfileFile(path.string());
+    const xrd::ProfileRead read = xrd::readProfileFile(path.u8string());
     REQUIRE(read.error.empty());
     REQUIRE(read.profile.size() == 9001);
     REQUIRE(std::fabs(read.profile.two_theta_min() - 5.0) < 1e-9);
@@ -250,7 +253,7 @@ TEST(import_truncated_mdi_reports_expected_and_actual_points) {
     const std::filesystem::path path = xrdtest::tempDirectory() / "обрезанный.mdi";
     REQUIRE(writeText(path, buildMdi(cut, 8)));
 
-    const xrd::ProfileRead read = xrd::readProfileFile(path.string());
+    const xrd::ProfileRead read = xrd::readProfileFile(path.u8string());
     REQUIRE(!read.error.empty());
     REQUIRE(read.profile.size() == 0);
     // В сообщении — и ожидаемое, и фактическое число точек.

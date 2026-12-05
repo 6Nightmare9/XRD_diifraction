@@ -104,7 +104,9 @@ if not exist "windows_build\\xrdtoolkit-qt.exe" (
   exit /b 1
 )
 
-start "xrdtoolkit" "windows_build\\xrdtoolkit-qt.exe" %*
+rem Путь указывается целиком: лаунчер работает и при запуске из другой
+rem директории, и в каталоге с пробелами и кириллицей.
+start "xrdtoolkit" "%~dp0windows_build\\xrdtoolkit-qt.exe" %*
 endlocal
 """
 

@@ -204,6 +204,26 @@ def qt_version(qt_win: Path | None) -> str:
     return "не найдена в " + str(qt_win / "lib" / "cmake")
 
 
+def count_expected_tests(root: Path) -> int | None:
+    """Число тестов ядра в дереве исходников (по макросам TEST).
+
+    Значение попадает в манифест, чтобы проверка поставки знала, сколько
+    тестов должно пройти, и не зависела от зашитой константы.
+    """
+    total = 0
+    tests_dir = root / "core" / "tests"
+    if not tests_dir.is_dir():
+        return None
+    pattern = re.compile(r"(?m)^TEST\(")
+    for path in sorted(tests_dir.glob("*.cpp")):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        total += len(pattern.findall(text))
+    return total or None
+
+
 def read_testdata_list(path: Path) -> list[tuple[str, str]]:
     """Читает core/tests/testdata.txt: [(путь в репозитории, путь в testdata)]."""
     if not path.is_file():
@@ -403,6 +423,7 @@ def main(argv=None) -> int:
 
     manifest = {
         "schema": MANIFEST_SCHEMA,
+        "expected_tests": count_expected_tests(ROOT),
         "project": {"name": "xrdtoolkit", "version": version},
         "revision": revision,
         "architecture": read_machine(exe),

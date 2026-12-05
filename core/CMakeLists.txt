@@ -225,6 +225,10 @@ if(BUILD_TESTING)
     target_include_directories(xrdcore_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     xrdcore_set_warnings(xrdcore_tests)
     add_dependencies(xrdcore_tests xrdcore_testdata)
+    # Модуль шумоподавления всегда входит в состав ядра, поэтому и тесты на
+    # него должны собираться: макрос нигде не был задан, и проверка
+    # шумоподавления молча выпадала из прогона.
+    target_compile_definitions(xrdcore_tests PRIVATE XRD_HAVE_DENOISE)
     # На Windows аргументы тестовой программы читаются через
     # GetCommandLineW и CommandLineToArgvW (xrd::utf8Arguments): иначе путь
     # к каталогу ресурсов с кириллицей теряется в ANSI-кодовой странице.

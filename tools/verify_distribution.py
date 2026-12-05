@@ -118,7 +118,11 @@ REQUIRED_PLUGIN = "platforms/qwindows.dll"
 REQUIRED_TESTDATA = "testdata"
 
 #: Сколько тестов должно быть в комплекте ядра.
-EXPECTED_TEST_COUNT = 166
+#: Ожидаемое число тестов берётся из манифеста поставки (поле
+#: expected_tests): константа здесь была бы устаревшей при каждом
+#: добавлении теста. Если манифеста нет, проверяется только, что все
+#: тесты прошли.
+EXPECTED_TEST_COUNT = None
 
 #: Префикс запуска (--runner). Пустой — запуск напрямую.
 RUNNER: list[str] = []
@@ -631,6 +635,7 @@ def step_layout(dist_dir: Path) -> dict:
 
 
 def step_tests(binary: Path, testdata: Path | None, strict: bool = False,
+               expected_total: int | None = None,
                work: Path | None = None) -> dict:
     """Комплектные тесты ядра из поставки.
 
@@ -663,10 +668,17 @@ def step_tests(binary: Path, testdata: Path | None, strict: bool = False,
     return step("Комплектные тесты ядра", PASS if ok else FAIL, ok=ok,
                 command=record["command"], returncode=record["returncode"],
                 cwd=record.get("cwd"), total=total, failed=failed,
-                expected_total=EXPECTED_TEST_COUNT,
+                expected_total=expected_total,
                 testdata=(str(testdata) if testdata is not None
                           else "автоматически (каталог testdata рядом с exe)"),
                 reason=reason, tail=output[-1500:])
+
+
+def expected_tests(dist_dir: Path) -> int | None:
+    """Ожидаемое число тестов из манифеста поставки (если манифест есть)."""
+    manifest = read_json(dist_dir / "manifest.json")
+    value = manifest.get("expected_tests")
+    return int(value) if isinstance(value, int) and value > 0 else None
 
 
 def step_autonomy(binary: Path, dist_dir: Path, work: Path) -> dict:
@@ -691,8 +703,9 @@ def step_autonomy(binary: Path, dist_dir: Path, work: Path) -> dict:
         match = re.search(r"(\d+)\s+тестов,\s+(\d+)\s+провалов", output)
         total = int(match.group(1)) if match else None
         failed = int(match.group(2)) if match else None
-        good = (record["returncode"] == 0 and total == EXPECTED_TEST_COUNT
-                and failed == 0)
+        expected = expected_tests(dist_dir)
+        good = (record["returncode"] == 0 and failed == 0
+                and (expected is None or total == expected))
         ok = ok and good
         results.append({
             "variant": label, "cwd": str(directory),
@@ -882,8 +895,9 @@ def main(argv=None) -> int:
             steps.append(step("Комплектные тесты ядра", NOT_RUN, ok=False,
                               reason="исполняемый файл тестов не найден в поставке"))
         else:
-            steps.append(step_tests(tests, testdata,
-                                    strict=dist_dir is not None, work=work))
+            steps.append(step_tests(
+                tests, testdata, strict=dist_dir is not None, work=work,
+                expected_total=(expected_tests(dist_dir) if dist_dir else None)))
             if dist_dir is not None:
                 steps.append(step_autonomy(tests, dist_dir, work))
     finally:
