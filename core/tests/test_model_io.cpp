@@ -180,9 +180,12 @@ TEST(quantify_reports_specific_reason_for_malformed_rir) {
     CHECK(!quant.phases[0].has_w);
     CHECK_STR_EQ(quant.phases[0].status, "unavailable");
     CHECK(quant.phases[0].reason.find("rir.value") != std::string::npos);
-    // у второй фазы доля считается и нормируется только по известным
-    CHECK(quant.phases[1].has_w);
-    CHECK_NEAR(quant.phases[1].w_percent, 100.0, 1e-9);
+    // у второй фазы доля в образце не определяется: коэффициент рассеяния
+    // есть не у всех фаз (требование ТЗ, этап 6). Показана только доля
+    // среди фаз с известным коэффициентом.
+    CHECK(!quant.phases[1].has_w);
+    CHECK(quant.phases[1].has_w_known_only);
+    CHECK_NEAR(quant.phases[1].w_percent_known_only, 100.0, 1e-9);
     CHECK(std::isfinite(quant.denominator));
     CHECK(!quant.complete);
 }

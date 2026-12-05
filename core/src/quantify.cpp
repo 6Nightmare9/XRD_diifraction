@@ -77,14 +77,28 @@ Quantification quantifyPhases(const std::vector<ReferencePhase>& phases,
         denominator += row.scale / row.rir;
     }
     result.denominator = denominator;
+    // Полнота калибровки: массовая доля в образце определяется только если
+    // коэффициент рассеяния известен у ВСЕХ включённых фаз. Иначе доля
+    // одной калиброванной фазы выдавалась бы за 100 % образца, что неверно.
+    const bool complete = missing_rir.empty();
 
     for (std::size_t i = 0; i < result.phases.size(); ++i) {
         PhaseQuantity& row = result.phases[i];
         if (row.status != "pending") continue;
         if (denominator > 0.0) {
-            row.w_percent = 100.0 * (row.scale / row.rir) / denominator;
-            row.has_w = true;
-            row.status = "ok";
+            row.w_percent_known_only = 100.0 * (row.scale / row.rir) / denominator;
+            row.has_w_known_only = true;
+            if (complete) {
+                row.w_percent = row.w_percent_known_only;
+                row.has_w = true;
+                row.status = "ok";
+            } else {
+                row.status = "unavailable";
+                row.reason =
+                    "доля в образце не определена: коэффициент рассеяния "
+                    "(I/Ic) известен не у всех фаз, нормировка по образцу "
+                    "невозможна; показана только доля среди калиброванных фаз";
+            }
         } else {
             row.status = "unavailable";
             row.reason = "нулевой знаменатель нормировки — доли не определены";
@@ -93,14 +107,23 @@ Quantification quantifyPhases(const std::vector<ReferencePhase>& phases,
 
     if (!missing_rir.empty()) {
         std::string note =
-            "доли нормированы на сумму фаз с известным коэффициентом рассеяния; для фаз ";
+            "массовые доли в образце не определены: коэффициент рассеяния "
+            "(I/Ic) отсутствует у фаз ";
         for (std::size_t i = 0; i < missing_rir.size(); ++i) {
             if (i > 0) note += ", ";
             note += missing_rir[i];
         }
-        note += " коэффициент отсутствует, их массовая доля не определена";
+        note +=
+            ". Для калиброванных фаз показана только доля среди фаз с "
+            "известным коэффициентом (w_percent_known_only) — это НЕ доля в "
+            "образце. Чтобы получить доли в образце, нужен коэффициент "
+            "рассеяния каждой включённой фазы (например, из POW COD) или "
+            "валидная модель количественного анализа";
         result.notes.push_back(note);
         result.complete = false;
+        result.denominator_definition =
+            "сумма фаз с известным коэффициентом рассеяния (доли в образце "
+            "не нормированы)";
     }
     std::sort(rir_sources.begin(), rir_sources.end());
     rir_sources.erase(std::unique(rir_sources.begin(), rir_sources.end()), rir_sources.end());

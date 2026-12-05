@@ -1834,6 +1834,10 @@ double backgroundOnlyRwp(const std::vector<double>& x,
 
 }  // namespace ranking
 
+std::vector<std::string> cellParameterNames(CrystalSystem system) {
+    return cellParamNames(system);
+}
+
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  const std::vector<double>& y,
                                                  const std::vector<ReferencePhase>& active,
@@ -1845,7 +1849,8 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  int min_exclusive_matches,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref,
                                                  std::vector<std::vector<UnmatchedObs>>* unmatched_obs,
-                                                 const TrialOptions& options) {
+                                                 const TrialOptions& options,
+                                                 double ambiguity_delta_rwp_percent_points) {
     // Ранжирование перенесено в core/src/ranking.cpp: правило решения и его
     // формулировки существуют в единственном экземпляре. Здесь — только
     // переадресация, чтобы прежний публичный вызов xrd::rankCandidates
@@ -1855,7 +1860,8 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
     // другой шкале, чем окно, и решения о расхождении не совпадали.
     return ranking::rankCandidates(x, y, active, candidates, spectrum, cfg, sigma,
                                    min_delta_rwp_percent_points, min_exclusive_matches,
-                                   unmatched_ref, unmatched_obs, options);
+                                   unmatched_ref, unmatched_obs, options,
+                                   ambiguity_delta_rwp_percent_points);
 }
 
 }  // namespace xrd

@@ -37,6 +37,12 @@ public:
 
     /// Задаёт профиль, для которого рассчитывается дифрактограмма.
     void setProfile(const xrd::Profile& profile);
+    /// Задаёт спектр излучения образца.
+    ///
+    /// Панель считает теорию по ТОМУ ЖЕ излучению, что выбрано для поиска
+    /// фаз и уточнения: одного источника излучения на весь расчёт.
+    void setSpectrum(const std::vector<xrd::SpectrumComponent>& spectrum,
+                     const std::string& description);
     /// Добавляет рассчитанную фазу в пул кандидатов окна.
     void addToCandidates();
 
@@ -72,6 +78,10 @@ private:
 
     xrd::Profile profile_;
     xrd::TheoryResult result_;
+    /// Спектр излучения образца (пусто — считаем по полям панели).
+    std::vector<xrd::SpectrumComponent> spectrum_;
+    /// Описание спектра для интерфейса.
+    QString spectrum_text_;
     double overlay_scale_ = 0.0;
 
     QLineEdit* formula_ = nullptr;
@@ -88,6 +98,8 @@ private:
     QCheckBox* doublet_ = nullptr;
     QDoubleSpinBox* doublet_ratio_ = nullptr;
     QLabel* status_ = nullptr;
+    /// Строка с выбранным излучением (единый источник для всего расчёта).
+    QLabel* radiation_label_ = nullptr;
     QTableWidget* hkl_table_ = nullptr;
     /// Штриховая диаграмма отражений теоретической дифрактограммы.
     ReflectionStickView* stick_view_ = nullptr;

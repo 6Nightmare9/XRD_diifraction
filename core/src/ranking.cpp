@@ -22,6 +22,8 @@ namespace {
 constexpr double kMatchToleranceDeg = 0.06;
 /// Минимальная дистанция между соседними пиками (°).
 constexpr double kMinPeakDistanceDeg = 0.3;
+/// Окно поиска ближайшего пика для линии эталона без совпадения (°).
+constexpr double kNearPeakWindowDeg = 0.5;
 /// Окно скользящей медианы для оценки фона (°).
 constexpr double kBaselineWindowDeg = 0.5;
 
@@ -152,9 +154,14 @@ std::vector<PhaseLine> phaseLines(const ReferencePhase& phase,
 /// Допуск не меньше половины ширины пика: широкий пик (в том числе заданный
 /// вручную) сопоставляется с линией шире. Для пиков, найденных по сигналу,
 /// ширина неизвестна (0) — допуск остаётся постоянным.
-int matchPeak(const std::vector<ObservedPeak>& peaks, const PhaseLine& line) {
+int matchPeak(const std::vector<ObservedPeak>& peaks, const PhaseLine& line,
+                  double* observed_two_theta = nullptr,
+                  double* theoretical_two_theta = nullptr,
+                  double* deviation_deg = nullptr) {
     int best = -1;
     double best_distance = 0.0;
+    double best_observed = 0.0;
+    double best_theoretical = 0.0;
     for (double tt : line.two_thetas) {
         for (std::size_t i = 0; i < peaks.size(); ++i) {
             const double distance = std::abs(peaks[i].two_theta - tt);
@@ -162,7 +169,30 @@ int matchPeak(const std::vector<ObservedPeak>& peaks, const PhaseLine& line) {
             if (distance <= tolerance && (best < 0 || distance < best_distance)) {
                 best = static_cast<int>(i);
                 best_distance = distance;
+                best_observed = peaks[i].two_theta;
+                best_theoretical = tt;
             }
+        }
+    }
+    if (observed_two_theta != nullptr) *observed_two_theta = best_observed;
+    if (theoretical_two_theta != nullptr) *theoretical_two_theta = best_theoretical;
+    if (deviation_deg != nullptr) *deviation_deg = best_distance;
+    return best;
+}
+
+/// Расстояние от линии эталона до ближайшего наблюдаемого пика, °.
+///
+/// Отрицательное значение — рядом (в пределах kNearPeakWindowDeg) пиков нет.
+/// Используется в карточке кандидата: для линии без совпадения показывается,
+/// насколько далеко от неё ближайший пик.
+double nearestPeakDistance(const std::vector<ObservedPeak>& peaks,
+                           const std::vector<double>& two_thetas) {
+    double best = -1.0;
+    for (double tt : two_thetas) {
+        for (const ObservedPeak& peak : peaks) {
+            const double distance = std::abs(peak.two_theta - tt);
+            if (distance > kNearPeakWindowDeg) continue;
+            if (best < 0.0 || distance < best) best = distance;
         }
     }
     return best;
@@ -226,6 +256,39 @@ bool isStrongLine(double rel_intensity, double max_rel, double threshold) {
     return max_rel > 0.0 && rel_intensity / max_rel >= threshold;
 }
 
+/// Ограничения симметрии, приложенные к ячейке фазы.
+///
+/// Тот же смысл, что и в движке уточнения: уточняются только независимые
+/// параметры системы, остальные связаны симметрией.
+std::vector<std::string> symmetryConstraints(CrystalSystem system) {
+    switch (system) {
+        case CrystalSystem::Triclinic:
+            return {"нет: a, b, c, α, β, γ независимы"};
+        case CrystalSystem::Monoclinic:
+            return {"α = γ = 90°"};
+        case CrystalSystem::Orthorhombic:
+            return {"α = β = γ = 90°"};
+        case CrystalSystem::Tetragonal:
+            return {"a = b", "α = β = γ = 90°"};
+        case CrystalSystem::Hexagonal:
+            return {"b = a", "γ = 120°", "α = β = 90°"};
+        case CrystalSystem::Rhombohedral:
+            return {"α = β = γ"};
+        case CrystalSystem::Cubic:
+            return {"a = b = c", "α = β = γ = 90°"};
+    }
+    return {};
+}
+
+/// Источник начальных значений параметров фазы.
+std::string initialValuesSource(const ReferencePhase& phase) {
+    if (phase.source.rfind("cif:", 0) == 0) {
+        return "файл CIF: " + phase.source.substr(4);
+    }
+    if (!phase.source.empty()) return phase.source;
+    return "не указан";
+}
+
 }  // namespace
 
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
@@ -239,7 +302,8 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  int min_exclusive_matches,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref,
                                                  std::vector<std::vector<UnmatchedObs>>* unmatched_obs,
-                                                 const TrialOptions& options) {
+                                                 const TrialOptions& options,
+                                                 double ambiguity_delta_rwp_percent_points) {
     std::vector<CandidateEvaluation> evaluations;
     std::vector<std::size_t> order;
     std::vector<std::vector<UnmatchedRef>> all_refs;
@@ -350,17 +414,37 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
         ev.delta_rwp_percent_points = 100.0 * ev.delta_rwp;
 
         // --- сопоставление с наблюдаемыми пиками ---
+        //
+        // Счётчики карточки кандидата РАЗНЫЕ и по определению не сводятся
+        // друг к другу:
+        //   n_expected_lines        — линии эталона в измеренном диапазоне;
+        //   n_expected_strong_lines — из них сильные (интенсивность выше
+        //                             порога output_threshold);
+        //   n_matched               — совпавшие с пиками линии эталона;
+        //   n_unmatched_ref         — сильные линии эталона без пика;
+        //   n_unmatched_obs         — пики образца, которые никто не объяснил.
         std::vector<bool> candidate_explains(peaks.size(), false);
         double max_rel = 0.0;
         for (const PhaseLine& line : visible) max_rel = std::max(max_rel, line.rel_intensity);
+        ev.n_expected_lines = static_cast<int>(visible.size());
         for (const PhaseLine& line : visible) {
-            const int index = matchPeak(peaks, line);
+            if (isStrongLine(line.rel_intensity, max_rel, cfg.output_threshold)) {
+                ++ev.n_expected_strong_lines;
+            }
+        }
+        std::vector<MatchedRef> matched_local;
+        for (const PhaseLine& line : visible) {
+            double observed = 0.0;
+            double theoretical = 0.0;
+            double deviation = 0.0;
+            const int index = matchPeak(peaks, line, &observed, &theoretical, &deviation);
             if (index < 0) {
                 if (isStrongLine(line.rel_intensity, max_rel, cfg.output_threshold)) {
                     UnmatchedRef ref;
                     ref.hkl = line.hkl;
                     ref.two_theta_deg = line.two_thetas.front();
                     ref.intensity = line.rel_intensity;
+                    ref.deviation_deg = nearestPeakDistance(peaks, line.two_thetas);
                     refs_local.push_back(ref);
                 }
                 continue;
@@ -368,7 +452,16 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
             ++ev.n_matched;
             candidate_explains[static_cast<std::size_t>(index)] = true;
             if (!active_explains[static_cast<std::size_t>(index)]) ++ev.n_exclusive;
+            MatchedRef matched;
+            matched.hkl = line.hkl;
+            matched.two_theta_deg = theoretical;
+            matched.observed_two_theta_deg = observed;
+            matched.deviation_deg = deviation;
+            matched.intensity = line.rel_intensity;
+            matched_local.push_back(matched);
         }
+        ev.matched_ref = matched_local;
+        ev.n_unmatched_ref = static_cast<int>(refs_local.size());
         for (std::size_t i = 0; i < peaks.size(); ++i) {
             if (candidate_explains[i] && !active_explains[i]) ++ev.n_newly_explained;
             if (!candidate_explains[i] && !active_explains[i]) {
@@ -378,6 +471,9 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                 obs_local.push_back(obs);
             }
         }
+        ev.n_unmatched_obs = static_cast<int>(obs_local.size());
+        ev.name = candidate.name;
+        ev.source = candidate.source;
 
         // --- решение ---
         const std::string improvement = formatNumber(ev.delta_rwp_percent_points, 2);
@@ -415,6 +511,42 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
         order.push_back(evaluations.size() - 1);
         all_refs.push_back(refs_local);
         all_obs.push_back(obs_local);
+    }
+
+    // --- неоднозначность: неразличимые кандидаты ---
+    //
+    // Если два кандидата проходят пороги, но их улучшения Rwp различаются
+    // меньше порога неразличимости, данные НЕ позволяют выбрать один из
+    // них. Тогда оба получают решение «ambiguous» с указанием партнёра:
+    // «recommended» наугад не выдаётся.
+    std::vector<std::size_t> recommended;
+    for (std::size_t i = 0; i < evaluations.size(); ++i) {
+        if (evaluations[i].decision == "recommended") recommended.push_back(i);
+    }
+    for (std::size_t a = 0; a < recommended.size(); ++a) {
+        for (std::size_t b = a + 1; b < recommended.size(); ++b) {
+            const std::size_t i = recommended[a];
+            const std::size_t j = recommended[b];
+            const double difference = std::abs(evaluations[i].delta_rwp_percent_points -
+                                               evaluations[j].delta_rwp_percent_points);
+            if (difference > ambiguity_delta_rwp_percent_points) continue;
+            for (const std::size_t pair_index : {i, j}) {
+                const std::size_t other = (pair_index == i) ? j : i;
+                CandidateEvaluation& item = evaluations[pair_index];
+                item.decision = "ambiguous";
+                item.ambiguous_with = evaluations[other].phase_id;
+                std::ostringstream reason;
+                reason << "неразличим с кандидатом " << evaluations[other].phase_id
+                       << ": улучшения " << formatNumber(item.delta_rwp_percent_points, 2)
+                       << " и "
+                       << formatNumber(evaluations[other].delta_rwp_percent_points, 2)
+                       << " п.п. различаются на " << formatNumber(difference, 2)
+                       << " п.п. (порог неразличимости "
+                       << formatNumber(ambiguity_delta_rwp_percent_points, 2)
+                       << " п.п.) — данные не позволяют выбрать один из них";
+                item.decision_reason = reason.str();
+            }
+        }
     }
 
     // --- сортировка: сначала приоритет решения, затем улучшение Rwp ---
@@ -494,7 +626,7 @@ RankingSession rankWithFitInput(const FitInput& input,
     const std::vector<CandidateEvaluation> evaluations = ranking::rankCandidates(
         input.x, input.y, active, candidates, input.spectrum, input.config, sigma,
         policy.min_delta_rwp_percent_points, policy.min_exclusive_matches, &refs, &obs,
-        options);
+        options, policy.ambiguity_delta_rwp_percent_points);
 
     if (active_fit != nullptr) {
         session.has_active_fit = true;
@@ -512,6 +644,7 @@ RankingSession rankWithFitInput(const FitInput& input,
         for (const ReferencePhase& candidate : candidates) {
             if (candidate.phase_id == ev.phase_id) {
                 suggestion.name = candidate.name;
+                suggestion.source = candidate.source;
                 break;
             }
         }
@@ -526,11 +659,58 @@ RankingSession rankWithFitInput(const FitInput& input,
         suggestion.n_matched = ev.n_matched;
         suggestion.n_exclusive = ev.n_exclusive;
         suggestion.n_newly_explained = ev.n_newly_explained;
+        suggestion.n_expected_lines = ev.n_expected_lines;
+        suggestion.n_expected_strong_lines = ev.n_expected_strong_lines;
+        suggestion.n_unmatched_ref = ev.n_unmatched_ref;
+        suggestion.n_unmatched_obs = ev.n_unmatched_obs;
+        suggestion.matched_ref = ev.matched_ref;
+        suggestion.ambiguous_with = ev.ambiguous_with;
         if (i < refs.size()) suggestion.unmatched_ref = refs[i];
         if (i < obs.size()) suggestion.unmatched_obs = obs[i];
         session.suggestions.push_back(suggestion);
     }
+
+    // --- правило остановки ---
+    {
+        std::vector<CandidateEvaluation> evaluations;
+        evaluations.reserve(session.suggestions.size());
+        for (const PhaseSuggestion& suggestion : session.suggestions) {
+            CandidateEvaluation ev;
+            ev.phase_id = suggestion.phase_id;
+            ev.decision = suggestion.decision;
+            ev.delta_rwp_percent_points = suggestion.delta_rwp_percent_points;
+            evaluations.push_back(ev);
+        }
+        const StopRule rule = stopRule(evaluations, policy);
+        session.stop_rule = rule.text;
+        session.has_recommended = rule.has_recommended;
+    }
     return session;
+}
+
+StopRule stopRule(const std::vector<CandidateEvaluation>& evaluations,
+                  const RankingPolicy& policy) {
+    StopRule rule;
+    std::ostringstream text;
+    text << "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ "
+         << formatNumber(policy.min_delta_rwp_percent_points, 2)
+         << " п.п., (2) улучшение положительно, (3) уникальных линий ≥ "
+         << policy.min_exclusive_matches
+         << ", (4) кандидат не неразличим с другим (порог "
+         << formatNumber(policy.ambiguity_delta_rwp_percent_points, 2) << " п.п.)";
+    for (const CandidateEvaluation& ev : evaluations) {
+        if (ev.decision == "recommended") {
+            rule.has_recommended = true;
+            break;
+        }
+    }
+    if (!rule.has_recommended) {
+        rule.reason =
+            "ни один кандидат не проходит условия одновременно — подбор остановлен";
+        text << "; " << rule.reason;
+    }
+    rule.text = text.str();
+    return rule;
 }
 
 std::vector<PhaseProperties> phaseProperties(const FitInput& input,
@@ -602,6 +782,66 @@ std::vector<PhaseProperties> phaseProperties(const FitInput& input,
             props.mass_percent = mass.w_percent;
             props.mass_status = mass.status;
             props.mass_reason = mass.reason;
+        }
+
+        // --- уточняемые параметры решётки, ограничения симметрии, начальные
+        //     значения и устойчивость параметров ---
+        props.symmetry_constraints = symmetryConstraints(phase.system);
+        props.initial_values_source = initialValuesSource(phase);
+        props.cell_parameters = cellParameterNames(phase.system);
+        bool cell_refined = false;
+        for (const PhaseFit& fit : refinement.phases) {
+            if (fit.phase_id != phase.phase_id) continue;
+            cell_refined = (fit.cell_status == "refined");
+            break;
+        }
+        props.cell_refined = cell_refined;
+        if (cell_refined) {
+            props.refined_cell_parameters = props.cell_parameters;
+        }
+        // Устойчивость: параметр ячейки определяется, только если у фазы есть
+        // не менее двух независимых сильных линий в измеренном диапазоне.
+        // Иначе подгонка ячейки неоднозначна, и такой параметр помечается.
+        if (cell_refined && !props.refined_cell_parameters.empty()) {
+            int n_strong_observed = 0;
+            std::vector<double> observed_positions;
+            for (const PhaseLine& line : lines) {
+                if (!isStrongLine(line.rel_intensity, max_rel, input.config.output_threshold)) {
+                    continue;
+                }
+                if (matchPeak(peaks, line) < 0) continue;
+                ++n_strong_observed;
+                for (double tt : line.two_thetas) observed_positions.push_back(tt);
+            }
+            if (n_strong_observed < 2) {
+                props.unstable_parameters = props.refined_cell_parameters;
+                props.unstable_reason =
+                    "в измеренном диапазоне " + std::to_string(n_strong_observed) +
+                    " сильных линий фазы (нужно не менее 2) — параметры ячейки "
+                    "определяются неоднозначно";
+            }
+            // Параметр, упёршийся в границу оптимизатора, тоже неустойчив.
+            for (const std::string& parameter : props.refined_cell_parameters) {
+                const std::string suffix = ".cell." + parameter;
+                bool at_bound = false;
+                for (const std::string& bound : refinement.optimizer.parameters_at_bounds) {
+                    if (bound.size() > suffix.size() &&
+                        bound.compare(bound.size() - suffix.size(), suffix.size(), suffix) == 0) {
+                        at_bound = true;
+                        break;
+                    }
+                }
+                if (!at_bound) continue;
+                if (std::find(props.unstable_parameters.begin(),
+                              props.unstable_parameters.end(),
+                              parameter) == props.unstable_parameters.end()) {
+                    props.unstable_parameters.push_back(parameter);
+                }
+                if (props.unstable_reason.empty()) {
+                    props.unstable_reason = "параметр " + parameter +
+                                            " упёрся в границу оптимизатора";
+                }
+            }
         }
         properties.push_back(props);
     }

@@ -148,101 +148,10 @@ int decisionPriority(const std::string& decision) {
 }  // namespace
 
 // --- Спектр излучения --------------------------------------------------------
-
-std::vector<xrd::SpectrumComponent> Radiation::components() const {
-    std::vector<xrd::SpectrumComponent> out;
-    xrd::SpectrumComponent primary;
-    primary.intensity_ratio = 1.0;
-    primary.role = "primary";
-    switch (mode) {
-        case Mode::FromHeader:
-            if (has_header_lambda && header_lambda_A > 0.0) {
-                primary.wavelength_A = header_lambda_A;
-                primary.source = "header";
-            } else {
-                // В заголовке длины волны нет — считаем её неизвестной и
-                // работаем на заданном вручную значении (причина — в описании).
-                primary.wavelength_A = lambda1_A;
-                primary.source = "user";
-            }
-            out.push_back(primary);
-            break;
-        case Mode::Single:
-            primary.wavelength_A = lambda1_A;
-            primary.source = "user";
-            out.push_back(primary);
-            break;
-        case Mode::Doublet: {
-            // Дублет: два положения одного отражения при общей площади.
-            primary.wavelength_A = lambda1_A;
-            primary.source = "preset";
-            out.push_back(primary);
-            xrd::SpectrumComponent secondary = primary;
-            secondary.wavelength_A = lambda2_A;
-            secondary.intensity_ratio = ratio;
-            secondary.role = "secondary";
-            out.push_back(secondary);
-            break;
-        }
-        case Mode::Custom:
-            for (const std::string& item : custom) {
-                const std::size_t colon = item.find(':');
-                xrd::SpectrumComponent component = primary;
-                if (colon == std::string::npos) {
-                    component.wavelength_A = toDouble(item, 1.5406);
-                } else {
-                    component.wavelength_A = toDouble(item.substr(0, colon), 1.5406);
-                    component.intensity_ratio = toDouble(item.substr(colon + 1), 1.0);
-                }
-                out.push_back(component);
-            }
-            if (out.empty()) out.push_back(primary);
-            break;
-    }
-    return out;
-}
-
-double Radiation::primaryWavelength() const {
-    const std::vector<xrd::SpectrumComponent> list = components();
-    return list.empty() ? 1.5406 : list.front().wavelength_A;
-}
-
-std::string Radiation::describe() const {
-    std::ostringstream out;
-    switch (mode) {
-        case Mode::FromHeader:
-            if (has_header_lambda && header_lambda_A > 0.0) {
-                out << "из заголовка: λ = " << header_lambda_A << " Å";
-                if (!header_lambda_source.empty()) {
-                    out << " (" << header_lambda_source << ")";
-                }
-            } else {
-                out << "из заголовка: λ недоступна";
-                if (!header_lambda_reason.empty()) out << " — " << header_lambda_reason;
-                out << "; в расчёте используется заданная вручную λ = "
-                    << lambda1_A << " Å";
-            }
-            break;
-        case Mode::Single:
-            out << "одночастотное, λ = " << lambda1_A << " Å";
-            break;
-        case Mode::Doublet:
-            out << "дублет Cu Kα1/Kα2: " << lambda1_A << " Å и " << lambda2_A
-                << " Å, I(Kα2)/I(Kα1) = " << ratio
-                << " (два положения одного отражения, общая площадь)";
-            break;
-        case Mode::Custom: {
-            out << "свой набор: ";
-            const std::vector<xrd::SpectrumComponent> list = components();
-            for (std::size_t i = 0; i < list.size(); ++i) {
-                if (i) out << ", ";
-                out << list[i].wavelength_A << " Å × " << list[i].intensity_ratio;
-            }
-            break;
-        }
-    }
-    return out.str();
-}
+//
+// Модель излучения живёт в ядре (core/src/radiation.hpp): окно и командная
+// строка выбирают источник одним и тем же кодом. Здесь только заполняются
+// поля спецификации по данным измерения.
 
 // --- Загрузка профиля --------------------------------------------------------
 
@@ -268,16 +177,16 @@ bool Bridge::loadProfile(const std::string& path, std::string& error) {
     fresh.sigma_reason = read.profile.sigma_reason;
     fresh.mask.assign(fresh.x.size(), 1);
     // Излучение: по умолчанию — из заголовка файла.
-    fresh.radiation.mode = Radiation::Mode::FromHeader;
+    fresh.radiation.mode = xrd::RadiationMode::FromHeader;
     if (!read.profile.spectrum.empty()) {
         const xrd::SpectrumComponent& first = read.profile.spectrum.front();
         fresh.radiation.header_lambda_A = first.wavelength_A;
         fresh.radiation.has_header_lambda = first.wavelength_A > 0.0;
-        fresh.radiation.header_lambda_source = "заголовок файла";
+        fresh.radiation.header_source = "заголовок файла";
         fresh.radiation.lambda1_A = first.wavelength_A;
     } else {
         fresh.radiation.has_header_lambda = false;
-        fresh.radiation.header_lambda_reason =
+        fresh.radiation.header_reason =
             read.profile.wavelength_reason.empty()
                 ? "в заголовке файла нет длины волны"
                 : read.profile.wavelength_reason;
@@ -998,6 +907,77 @@ bool Bridge::rankSubset(const std::vector<std::size_t>& subset, std::string& err
     return true;
 }
 
+bool Bridge::removePhase(const std::string& phase_id, std::string& error) {
+    bool found = false;
+    for (const PhaseModel& active : sample.active) {
+        if (active.phase.phase_id == phase_id) found = true;
+    }
+    if (!found) {
+        error = "фаза не найдена в активном наборе";
+        return false;
+    }
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+    // Фаза снимается из активного набора: после этого все оставшиеся фазы
+    // уточняются совместно, а кандидаты оцениваются заново — список
+    // пересчитывается под новый набор.
+    std::vector<PhaseModel> kept;
+    for (const PhaseModel& active : sample.active) {
+        if (active.phase.phase_id == phase_id) continue;
+        kept.push_back(active);
+    }
+    sample.active = kept;
+    markStale("снята активная фаза");
+
+    const xrd::FitInput input = fitInput();
+    if (input.y.size() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
+    if (!phases.empty()) {
+        xrd::RefineResult result = xrd::ranking::fit(input, phases);
+        expandToFullGrid(result, sample.x, input.source_index);
+        sample.refinement = result;
+        sample.has_refinement = true;
+        sample.refinement_stale = false;
+        sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
+        sample.has_quantification = true;
+    } else {
+        sample.has_refinement = false;
+        sample.has_quantification = false;
+    }
+
+    // Переоценка кандидатов под новым активным набором.
+    std::vector<std::size_t> remaining;
+    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+        const std::string& id = sample.candidates_pool[i].phase.phase_id;
+        if (id == phase_id) continue;
+        bool was_evaluated = false;
+        for (const xrd::CandidateEvaluation& evaluation : sample.candidates) {
+            if (evaluation.phase_id == id) was_evaluated = true;
+        }
+        if (was_evaluated) remaining.push_back(i);
+    }
+    if (!remaining.empty()) {
+        std::string rank_error;
+        if (!rankSubset(remaining, rank_error)) {
+            error = "фаза снята, но повторная оценка кандидатов не выполнена: " +
+                    rank_error;
+            return false;
+        }
+    }
+    sample.properties = phaseProperties();
+    if (!sample.candidates_stale) sample.stale_reasons.clear();
+    return true;
+}
+
 bool Bridge::addPhaseAndRerank(const std::string& phase_id, std::string& error) {
     const PhaseModel* found = nullptr;
     for (const PhaseModel& model : sample.candidates_pool) {
@@ -1346,9 +1326,10 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
 
     xrd::Json radiation_json = xrd::Json::object();
     radiation_json.set("mode", xrd::Json::string(
-        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
-        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
-        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+        sample.radiation.mode == xrd::RadiationMode::FromHeader ? "from_header"
+        : sample.radiation.mode == xrd::RadiationMode::Single    ? "single"
+        : sample.radiation.mode == xrd::RadiationMode::CuKa1     ? "cu_ka1"
+        : sample.radiation.mode == xrd::RadiationMode::CuDoublet ? "cu_doublet"
                                                                : "custom"));
     radiation_json.set("lambda1_A", xrd::Json::number(sample.radiation.lambda1_A));
     radiation_json.set("lambda2_A", xrd::Json::number(sample.radiation.lambda2_A));
@@ -1508,13 +1489,13 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
     const xrd::Json& radiation = root["radiation"];
     const std::string mode = radiation["mode"].asString("from_header");
     if (mode == "from_header") {
-        sample.radiation.mode = Radiation::Mode::FromHeader;
+        sample.radiation.mode = xrd::RadiationMode::FromHeader;
     } else if (mode == "single") {
-        sample.radiation.mode = Radiation::Mode::Single;
+        sample.radiation.mode = xrd::RadiationMode::Single;
     } else if (mode == "doublet") {
-        sample.radiation.mode = Radiation::Mode::Doublet;
+        sample.radiation.mode = xrd::RadiationMode::CuDoublet;
     } else {
-        sample.radiation.mode = Radiation::Mode::Custom;
+        sample.radiation.mode = xrd::RadiationMode::Custom;
     }
     sample.radiation.lambda1_A = radiation["lambda1_A"].asNumber(sample.radiation.lambda1_A);
     sample.radiation.lambda2_A = radiation["lambda2_A"].asNumber(sample.radiation.lambda2_A);
@@ -1679,9 +1660,10 @@ bool exportReport(const Sample& sample, const std::string& json_path,
     radiation_json.set("components", components);
     radiation_json.set("note", xrd::Json::string(sample.radiation.describe()));
     radiation_json.set("mode", xrd::Json::string(
-        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
-        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
-        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+        sample.radiation.mode == xrd::RadiationMode::FromHeader ? "from_header"
+        : sample.radiation.mode == xrd::RadiationMode::Single    ? "single"
+        : sample.radiation.mode == xrd::RadiationMode::CuKa1     ? "cu_ka1"
+        : sample.radiation.mode == xrd::RadiationMode::CuDoublet ? "cu_doublet"
                                                                : "custom"));
     radiation_json.set("header_lambda_A", sample.radiation.has_header_lambda
                                              ? xrd::Json::number(sample.radiation.header_lambda_A)

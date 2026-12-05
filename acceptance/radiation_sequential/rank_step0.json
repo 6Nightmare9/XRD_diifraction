@@ -1,0 +1,3052 @@
+{
+ "schema": "xrdtoolkit/2",
+ "kind": "candidates",
+ "created_utc": "2026-12-05T18:29:02Z",
+ "program": "xrd-core",
+ "program_version": "0.1.0",
+ "candidates": [
+  {
+   "phase_id": "34_SrCo2Fe16O27_W",
+   "name": "?SrCo2Fe16O27_Nuclear?",
+   "source": "cif:data/cif/34_SrCo2Fe16O27_W.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 75,01 п.п. выше порога 1,00 п.п.; уникальных совпадений 44, вновь объяснённых пиков 36",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.24991460925688258,
+    "delta_rwp": 0.7500853907431174,
+    "delta_rwp_percent_points": 75.00853907431174,
+    "n_newly_explained": 36,
+    "n_matched": 44,
+    "n_exclusive": 44,
+    "n_expected_lines": 194,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 2
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 30.32489997218656,
+     "intensity": 40.596479553070836,
+     "deviation_deg": 0.16489997218656072
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      11
+     ],
+     "two_theta_deg": 34.881975406112886,
+     "intensity": 31.90484626590252,
+     "deviation_deg": 0.30197540611288787
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 57.04,
+     "intensity": 284.6100350822746
+    },
+    {
+     "two_theta_deg": 74.76,
+     "intensity": 47.37601624064729
+    }
+   ]
+  },
+  {
+   "phase_id": "57_SrWCo2_Match",
+   "name": "SrCo2Fe16O27_W",
+   "source": "cif:data/cif/57_SrWCo2_Match.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 72,98 п.п. выше порога 1,00 п.п.; уникальных совпадений 41, вновь объяснённых пиков 36",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.27019411872331256,
+    "delta_rwp": 0.7298058812766874,
+    "delta_rwp_percent_points": 72.98058812766874,
+    "n_newly_explained": 36,
+    "n_matched": 41,
+    "n_exclusive": 41,
+    "n_expected_lines": 178,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 2
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      0
+     ],
+     "two_theta_deg": 30.326058942904133,
+     "intensity": 40.77149261641731,
+     "deviation_deg": 0.16605894290413303
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 20.504038489449393,
+     "intensity": 30.759702718614612,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 57.04,
+     "intensity": 284.6100350822746
+    },
+    {
+     "two_theta_deg": 74.76,
+     "intensity": 47.37601624064729
+    }
+   ]
+  },
+  {
+   "phase_id": "36_SrMn2Fe16O27_W",
+   "name": "SrMn2Fe16O27",
+   "source": "cif:data/cif/36_SrMn2Fe16O27_W.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 62,61 п.п. выше порога 1,00 п.п.; уникальных совпадений 34, вновь объяснённых пиков 29",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.3738567745994174,
+    "delta_rwp": 0.6261432254005825,
+    "delta_rwp_percent_points": 62.614322540058254,
+    "n_newly_explained": 29,
+    "n_matched": 34,
+    "n_exclusive": 34,
+    "n_expected_lines": 201,
+    "n_expected_strong_lines": 11,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 9
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      -2,
+      0
+     ],
+     "two_theta_deg": 63.2005245217796,
+     "intensity": 53.491837841083544,
+     "deviation_deg": 0.12052452177960049
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      0
+     ],
+     "two_theta_deg": 30.376931149946603,
+     "intensity": 40.44017701635481,
+     "deviation_deg": 0.21693114994660334
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 32.84,
+     "intensity": 554.6836120288975
+    },
+    {
+     "two_theta_deg": 35.519999999999996,
+     "intensity": 1008.1755298323802
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1528229",
+   "name": "Ba2 Zn2 Fe12 O22",
+   "source": "cif:data/cif/31_Ba2Zn2Fe12O22_Y.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 53,11 п.п. выше порога 1,00 п.п.; уникальных совпадений 26, вновь объяснённых пиков 21",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.46893203133023587,
+    "delta_rwp": 0.5310679686697641,
+    "delta_rwp_percent_points": 53.10679686697641,
+    "n_newly_explained": 21,
+    "n_matched": 26,
+    "n_exclusive": 26,
+    "n_expected_lines": 218,
+    "n_expected_strong_lines": 12,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 17
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      9
+     ],
+     "two_theta_deg": 35.655788914974636,
+     "intensity": 82.27652965503387,
+     "deviation_deg": 0.13578891497463985
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      13
+     ],
+     "two_theta_deg": 31.971400505581308,
+     "intensity": 77.38277522785833,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 21.72,
+     "intensity": 183.41712174250284
+    },
+    {
+     "two_theta_deg": 22.04,
+     "intensity": 14.5410294969315
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1540240",
+   "name": "Sr2 Zn2 Fe28 O46",
+   "source": "cif:data/cif/30_Sr2Zn2Fe28O46_X.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 52,45 п.п. выше порога 1,00 п.п.; уникальных совпадений 23, вновь объяснённых пиков 21",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.47549135192990644,
+    "delta_rwp": 0.5245086480700936,
+    "delta_rwp_percent_points": 52.45086480700935,
+    "n_newly_explained": 21,
+    "n_matched": 23,
+    "n_exclusive": 23,
+    "n_expected_lines": 244,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 17
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      15
+     ],
+     "two_theta_deg": 34.464649376286324,
+     "intensity": 100,
+     "deviation_deg": 0.11535062371367388
+    },
+    {
+     "hkl": [
+      4,
+      -2,
+      0
+     ],
+     "two_theta_deg": 63.21250619889668,
+     "intensity": 53.92427641970102,
+     "deviation_deg": 0.13250619889668513
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1533460",
+   "name": "1533460",
+   "source": "cif:data/cif/32_Ba3Co2Fe24O41_Z.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 45,49 п.п. выше порога 1,00 п.п.; уникальных совпадений 18, вновь объяснённых пиков 15",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5451297781161317,
+    "delta_rwp": 0.4548702218838683,
+    "delta_rwp_percent_points": 45.48702218838683,
+    "n_newly_explained": 15,
+    "n_matched": 18,
+    "n_exclusive": 18,
+    "n_expected_lines": 216,
+    "n_expected_strong_lines": 11,
+    "n_unmatched_ref": 10,
+    "n_unmatched_obs": 23
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      16
+     ],
+     "two_theta_deg": 32.57377418070616,
+     "intensity": 100,
+     "deviation_deg": 0.09377418070615562
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      0
+     ],
+     "two_theta_deg": 30.404444402595807,
+     "intensity": 83.73538155719164,
+     "deviation_deg": 0.24444440259580702
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1011082",
+   "name": "Magnetoplumbite 5H",
+   "source": "cif:data/cif/29_PbFe12O19_M.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 45,14 п.п. выше порога 1,00 п.п.; уникальных совпадений 14, вновь объяснённых пиков 14",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5486162675692352,
+    "delta_rwp": 0.4513837324307648,
+    "delta_rwp_percent_points": 45.13837324307648,
+    "n_newly_explained": 14,
+    "n_matched": 14,
+    "n_exclusive": 14,
+    "n_expected_lines": 162,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 24
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      4
+     ],
+     "two_theta_deg": 34.26375749729939,
+     "intensity": 100,
+     "deviation_deg": 0.31624250270061083
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      3
+     ],
+     "two_theta_deg": 20.944516085376463,
+     "intensity": 87.46805815983011,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1006000",
+   "name": "Strontium dodecairon(III) oxide",
+   "source": "cif:data/cif/26_SrFe12O19_M_alt.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 43,80 п.п. выше порога 1,00 п.п.; уникальных совпадений 12, вновь объяснённых пиков 9",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5620383616771004,
+    "delta_rwp": 0.4379616383228996,
+    "delta_rwp_percent_points": 43.796163832289956,
+    "n_newly_explained": 9,
+    "n_matched": 12,
+    "n_exclusive": 12,
+    "n_expected_lines": 161,
+    "n_expected_strong_lines": 9,
+    "n_unmatched_ref": 6,
+    "n_unmatched_obs": 29
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      4
+     ],
+     "two_theta_deg": 34.21901535455027,
+     "intensity": 100,
+     "deviation_deg": 0.36098464544972586
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      7
+     ],
+     "two_theta_deg": 32.37020106567208,
+     "intensity": 86.53096441356881,
+     "deviation_deg": 0.10979893432792664
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1008326",
+   "name": "Barium dodecairon(III) oxide",
+   "source": "cif:data/cif/28_BaFe12O19_M_neutron.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 40,72 п.п. выше порога 1,00 п.п.; уникальных совпадений 15, вновь объяснённых пиков 14",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5927831503460368,
+    "delta_rwp": 0.4072168496539632,
+    "delta_rwp_percent_points": 40.72168496539632,
+    "n_newly_explained": 14,
+    "n_matched": 15,
+    "n_exclusive": 15,
+    "n_expected_lines": 153,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 6,
+    "n_unmatched_obs": 24
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      4
+     ],
+     "two_theta_deg": 33.89577980963597,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      7
+     ],
+     "two_theta_deg": 31.93319463561809,
+     "intensity": 89.74718141378784,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1000033",
+   "name": "Witherite",
+   "source": "cif:data/cif/49_BaCO3_witherite.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 39,20 п.п. выше порога 1,00 п.п.; уникальных совпадений 9, вновь объяснённых пиков 9",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6079668346772358,
+    "delta_rwp": 0.3920331653227642,
+    "delta_rwp_percent_points": 39.203316532276425,
+    "n_newly_explained": 9,
+    "n_matched": 9,
+    "n_exclusive": 9,
+    "n_expected_lines": 135,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 6,
+    "n_unmatched_obs": 29
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 23.921570868743828,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      0,
+      2,
+      1
+     ],
+     "two_theta_deg": 24.3345132211055,
+     "intensity": 51.073551287626174,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9012438",
+   "name": "Cuprospinel",
+   "source": "cif:data/cif/14_CuFe2O4_spinel_cubic.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 36,37 п.п. выше порога 1,00 п.п.; уникальных совпадений 5, вновь объяснённых пиков 5",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6362610306830391,
+    "delta_rwp": 0.3637389693169609,
+    "delta_rwp_percent_points": 36.373896931696095,
+    "n_newly_explained": 5,
+    "n_matched": 5,
+    "n_exclusive": 5,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 33
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      4,
+      0
+     ],
+     "two_theta_deg": 62.80210859055075,
+     "intensity": 44.76667775426834,
+     "deviation_deg": 0.1421085905507482
+    },
+    {
+     "hkl": [
+      5,
+      1,
+      1
+     ],
+     "two_theta_deg": 57.18701069777277,
+     "intensity": 33.15687094043799,
+     "deviation_deg": 0.14701069777277098
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2020756",
+   "name": "2020756",
+   "source": "cif:data/cif/43_V2O5.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 31,02 п.п. выше порога 1,00 п.п.; уникальных совпадений 9, вновь объяснённых пиков 9",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6898201207632322,
+    "delta_rwp": 0.3101798792367678,
+    "delta_rwp_percent_points": 31.01798792367678,
+    "n_newly_explained": 9,
+    "n_matched": 9,
+    "n_exclusive": 9,
+    "n_expected_lines": 98,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 8,
+    "n_unmatched_obs": 29
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      0,
+      0,
+      1
+     ],
+     "two_theta_deg": 20.331068442528736,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      0
+     ],
+     "two_theta_deg": 26.174724155997385,
+     "intensity": 78.7719911598161,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9011012",
+   "name": "Cuprospinel",
+   "source": "cif:data/cif/13_CuFe2O4_spinel_tetr.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 30,28 п.п. выше порога 1,00 п.п.; уникальных совпадений 4, вновь объяснённых пиков 4",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6971550390282566,
+    "delta_rwp": 0.3028449609717434,
+    "delta_rwp_percent_points": 30.28449609717434,
+    "n_newly_explained": 4,
+    "n_matched": 4,
+    "n_exclusive": 4,
+    "n_expected_lines": 40,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 6,
+    "n_unmatched_obs": 34
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      3
+     ],
+     "two_theta_deg": 34.482436005654485,
+     "intensity": 64.67100053709066,
+     "deviation_deg": 0.09756399434551355
+    },
+    {
+     "hkl": [
+      2,
+      2,
+      4
+     ],
+     "two_theta_deg": 62.10918440123014,
+     "intensity": 50.69327237518411,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2101167",
+   "name": "Hematite",
+   "source": "cif:data/cif/03_Fe2O3_alpha_hematite.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 29,89 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 2",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7010968080187076,
+    "delta_rwp": 0.29890319198129245,
+    "delta_rwp_percent_points": 29.890319198129244,
+    "n_newly_explained": 2,
+    "n_matched": 2,
+    "n_exclusive": 2,
+    "n_expected_lines": 31,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 36
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 33.18973259467377,
+     "intensity": 100,
+     "deviation_deg": 0.3497325946737675
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      0
+     ],
+     "two_theta_deg": 35.66002715861512,
+     "intensity": 74.31050630496397,
+     "deviation_deg": 0.14002715861512627
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2101057",
+   "name": "2101057",
+   "source": "cif:data/cif/51_MgCO3_magnesite.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 27,62 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7237600922061143,
+    "delta_rwp": 0.27623990779388574,
+    "delta_rwp_percent_points": 27.623990779388574,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 24,
+    "n_expected_strong_lines": 3,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 32.65210762850121,
+     "intensity": 100,
+     "deviation_deg": 0.17210762850120886
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      3
+     ],
+     "two_theta_deg": 43.005693027464176,
+     "intensity": 52.148367474064614,
+     "deviation_deg": 0.23430697253582622
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1514115",
+   "name": "Hausmannite",
+   "source": "cif:data/cif/16_Mn3O4_hausmannite.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 26,74 п.п. выше порога 1,00 п.п.; уникальных совпадений 6, вновь объяснённых пиков 6",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7326067621719498,
+    "delta_rwp": 0.26739323782805025,
+    "delta_rwp_percent_points": 26.739323782805023,
+    "n_newly_explained": 6,
+    "n_matched": 6,
+    "n_exclusive": 6,
+    "n_expected_lines": 43,
+    "n_expected_strong_lines": 9,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 32
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      2,
+      4
+     ],
+     "two_theta_deg": 59.96287863223591,
+     "intensity": 57.968491120259856,
+     "deviation_deg": 0.17712136776408727
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      2
+     ],
+     "two_theta_deg": 28.938421949825027,
+     "intensity": 36.27786218572911,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9000965",
+   "name": "Calcite",
+   "source": "cif:data/cif/50_CaCO3_calcite.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 25,75 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7425220881719099,
+    "delta_rwp": 0.2574779118280901,
+    "delta_rwp_percent_points": 25.74779118280901,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 37,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 29.42918309254025,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      6
+     ],
+     "two_theta_deg": 48.55553615932427,
+     "intensity": 22.69145953576894,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-4102355",
+   "name": "4102355",
+   "source": "cif:data/cif/41_TiO2_rutile.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 25,19 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7481202655153067,
+    "delta_rwp": 0.25187973448469325,
+    "delta_rwp_percent_points": 25.187973448469325,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 21,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      0
+     ],
+     "two_theta_deg": 27.488617544038824,
+     "intensity": 100,
+     "deviation_deg": 0.2486175440388223
+    },
+    {
+     "hkl": [
+      2,
+      1,
+      1
+     ],
+     "two_theta_deg": 54.41794723810092,
+     "intensity": 59.08126380703481,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9005887",
+   "name": "9005887",
+   "source": "cif:data/cif/15_Co3O4_spinel.cif",
+   "decision": "recommended",
+   "decision_reason": "улучшение 19,73 п.п. выше порога 1,00 п.п.; уникальных совпадений 3, вновь объяснённых пиков 3",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.8027134636253993,
+    "delta_rwp": 0.1972865363746007,
+    "delta_rwp_percent_points": 19.72865363746007,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 18,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      5,
+      1,
+      1
+     ],
+     "two_theta_deg": 59.42401742226946,
+     "intensity": 36.39792238409824,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      2,
+      0
+     ],
+     "two_theta_deg": 31.303855364425164,
+     "intensity": 30.14778305390564,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-8104373",
+   "name": "Sr Zn2 Fe16 O27",
+   "source": "cif:data/cif/33_SrZn2Fe16O27_W.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом 57_SrWCo2: улучшения 74,37 и 74,28 п.п. различаются на 0,09 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "57_SrWCo2",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.2562521374205573,
+    "delta_rwp": 0.7437478625794427,
+    "delta_rwp_percent_points": 74.37478625794427,
+    "n_newly_explained": 33,
+    "n_matched": 39,
+    "n_exclusive": 39,
+    "n_expected_lines": 201,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 5
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      -2,
+      0
+     ],
+     "two_theta_deg": 62.9262758908647,
+     "intensity": 52.86251650658734,
+     "deviation_deg": 0.15372410913529677
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      11
+     ],
+     "two_theta_deg": 34.86921872789191,
+     "intensity": 31.03899878053123,
+     "deviation_deg": 0.28921872789191383
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 36.16,
+     "intensity": 96.58855429930514
+    },
+    {
+     "two_theta_deg": 63.08,
+     "intensity": 480.5433122481518
+    }
+   ]
+  },
+  {
+   "phase_id": "57_SrWCo2",
+   "name": "SrCo2Fe16O27",
+   "source": "cif:data/cif/57_SrWCo2.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом 35_SrCoZnFe16O27_W: улучшения 74,28 и 74,04 п.п. различаются на 0,24 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "35_SrCoZnFe16O27_W",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.25716809493088844,
+    "delta_rwp": 0.7428319050691116,
+    "delta_rwp_percent_points": 74.28319050691115,
+    "n_newly_explained": 36,
+    "n_matched": 42,
+    "n_exclusive": 42,
+    "n_expected_lines": 193,
+    "n_expected_strong_lines": 12,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 2
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      11
+     ],
+     "two_theta_deg": 34.89306472215356,
+     "intensity": 47.76041170817652,
+     "deviation_deg": 0.3130647221535625
+    },
+    {
+     "hkl": [
+      2,
+      0,
+      5
+     ],
+     "two_theta_deg": 37.82999000928048,
+     "intensity": 46.78191335705008,
+     "deviation_deg": 0.22999000928047764
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 57.04,
+     "intensity": 284.6100350822746
+    },
+    {
+     "two_theta_deg": 74.76,
+     "intensity": 47.37601624064729
+    }
+   ]
+  },
+  {
+   "phase_id": "35_SrCoZnFe16O27_W",
+   "name": "?SrCoZnFe16O27_Nuclear?",
+   "source": "cif:data/cif/35_SrCoZnFe16O27_W.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом 57_SrWCo2: улучшения 74,04 и 74,28 п.п. различаются на 0,24 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "57_SrWCo2",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.2595528736464231,
+    "delta_rwp": 0.7404471263535769,
+    "delta_rwp_percent_points": 74.04471263535768,
+    "n_newly_explained": 35,
+    "n_matched": 41,
+    "n_exclusive": 41,
+    "n_expected_lines": 197,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 3
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 30.303896009713664,
+     "intensity": 41.555878942355626,
+     "deviation_deg": 0.14389600971366434
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      11
+     ],
+     "two_theta_deg": 34.84482483217632,
+     "intensity": 31.068646297468344,
+     "deviation_deg": 0.26482483217632335
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 74.76,
+     "intensity": 47.37601624064729
+    },
+    {
+     "two_theta_deg": 83.36,
+     "intensity": 49.11358846895875
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1008841",
+   "name": "Barium dodecairon(III) oxide",
+   "source": "cif:data/cif/27_BaFe12O19_M.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1008856: улучшения 44,77 и 44,59 п.п. различаются на 0,17 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1008856",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5523316758260969,
+    "delta_rwp": 0.4476683241739031,
+    "delta_rwp_percent_points": 44.76683241739031,
+    "n_newly_explained": 16,
+    "n_matched": 17,
+    "n_exclusive": 17,
+    "n_expected_lines": 156,
+    "n_expected_strong_lines": 9,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 22
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      4
+     ],
+     "two_theta_deg": 34.14114467174999,
+     "intensity": 100,
+     "deviation_deg": 0.43885532825000695
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      7
+     ],
+     "two_theta_deg": 32.22305336631549,
+     "intensity": 89.18841397193802,
+     "deviation_deg": 0.25694663368451387
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1008856",
+   "name": "Strontium dodecaferrate(III)",
+   "source": "cif:data/cif/25_SrFe12O19_M.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1008841: улучшения 44,59 и 44,77 п.п. различаются на 0,17 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1008841",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.5540660535310208,
+    "delta_rwp": 0.4459339464689792,
+    "delta_rwp_percent_points": 44.59339464689792,
+    "n_newly_explained": 14,
+    "n_matched": 16,
+    "n_exclusive": 16,
+    "n_expected_lines": 157,
+    "n_expected_strong_lines": 9,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 24
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      4
+     ],
+     "two_theta_deg": 34.23851535058394,
+     "intensity": 100,
+     "deviation_deg": 0.34148464941605994
+    },
+    {
+     "hkl": [
+      4,
+      -2,
+      0
+     ],
+     "two_theta_deg": 63.235284735119016,
+     "intensity": 52.471082560238166,
+     "deviation_deg": 0.15528473511901808
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9013802",
+   "name": "Strontianite",
+   "source": "cif:data/cif/48_SrCO3_strontianite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-2101535: улучшения 38,12 и 37,94 п.п. различаются на 0,18 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-2101535",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6188062926531855,
+    "delta_rwp": 0.38119370734681446,
+    "delta_rwp_percent_points": 38.119370734681446,
+    "n_newly_explained": 13,
+    "n_matched": 17,
+    "n_exclusive": 17,
+    "n_expected_lines": 125,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 25
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 25.18733077469963,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      0,
+      2,
+      1
+     ],
+     "two_theta_deg": 25.826823508506607,
+     "intensity": 51.51380001475415,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2101535",
+   "name": "2101535",
+   "source": "cif:data/cif/01_Fe3O4_magnetite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-9013802: улучшения 37,94 и 38,12 п.п. различаются на 0,18 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-9013802",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6206282561427059,
+    "delta_rwp": 0.3793717438572941,
+    "delta_rwp_percent_points": 37.93717438572941,
+    "n_newly_explained": 9,
+    "n_matched": 9,
+    "n_exclusive": 9,
+    "n_expected_lines": 54,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 29
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      0
+     ],
+     "two_theta_deg": 14.928987242459163,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      1,
+      0
+     ],
+     "two_theta_deg": 23.706830925607537,
+     "intensity": 39.92382523698287,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1533163",
+   "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4",
+   "source": "cif:data/cif/05_CoFe2O4_spinel.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1526955: улучшения 37,23 и 37,06 п.п. различаются на 0,17 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1526955",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6277004073143927,
+    "delta_rwp": 0.3722995926856073,
+    "delta_rwp_percent_points": 37.229959268560734,
+    "n_newly_explained": 6,
+    "n_matched": 6,
+    "n_exclusive": 6,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 1,
+    "n_unmatched_obs": 32
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      5,
+      1,
+      1
+     ],
+     "two_theta_deg": 57.10802387525544,
+     "intensity": 34.000042708186065,
+     "deviation_deg": 0.06802387525544162
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1526955",
+   "name": "1526955",
+   "source": "cif:data/cif/04_Fe2O3_gamma_maghemite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1533163: улучшения 37,06 и 37,23 п.п. различаются на 0,17 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1533163",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6294438056984488,
+    "delta_rwp": 0.3705561943015512,
+    "delta_rwp_percent_points": 37.05561943015512,
+    "n_newly_explained": 9,
+    "n_matched": 14,
+    "n_exclusive": 14,
+    "n_expected_lines": 42,
+    "n_expected_strong_lines": 10,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 29
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      -5
+     ],
+     "two_theta_deg": 35.42128942268846,
+     "intensity": 50.24564959888508,
+     "deviation_deg": 0.09871057731153599
+    },
+    {
+     "hkl": [
+      2,
+      0,
+      8
+     ],
+     "two_theta_deg": 62.53377901641754,
+     "intensity": 45.352736352178205,
+     "deviation_deg": 0.12622098358246348
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9000926",
+   "name": "Magnetite",
+   "source": "cif:data/cif/02_Fe3O4_magnetite_AmMin.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-9003582: улучшения 36,07 и 36,00 п.п. различаются на 0,06 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-9003582",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6393283494818045,
+    "delta_rwp": 0.3606716505181955,
+    "delta_rwp_percent_points": 36.06716505181955,
+    "n_newly_explained": 6,
+    "n_matched": 6,
+    "n_exclusive": 6,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 1,
+    "n_unmatched_obs": 32
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      0,
+      0
+     ],
+     "two_theta_deg": 43.09696631140554,
+     "intensity": 20.85798455613083,
+     "deviation_deg": 0.14303368859446408
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9003582",
+   "name": "Magnesioferrite",
+   "source": "cif:data/cif/11_MgFe2O4_spinel_cubic.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-9000926: улучшения 36,00 и 36,07 п.п. различаются на 0,06 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-9000926",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6399713049170593,
+    "delta_rwp": 0.36002869508294066,
+    "delta_rwp_percent_points": 36.00286950829407,
+    "n_newly_explained": 5,
+    "n_matched": 5,
+    "n_exclusive": 5,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 33
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      4,
+      0
+     ],
+     "two_theta_deg": 62.576992053812226,
+     "intensity": 49.2951008021061,
+     "deviation_deg": 0.08300794618777729
+    },
+    {
+     "hkl": [
+      4,
+      0,
+      0
+     ],
+     "two_theta_deg": 43.09028414404235,
+     "intensity": 20.464067032324053,
+     "deviation_deg": 0.1497158559576519
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2300289",
+   "name": " ?",
+   "source": "cif:data/cif/09_NiFe2O4_spinel_rietveld.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-7212242: улучшения 35,08 и 35,07 п.п. различаются на 0,01 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-7212242",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.649206813922351,
+    "delta_rwp": 0.350793186077649,
+    "delta_rwp_percent_points": 35.0793186077649,
+    "n_newly_explained": 4,
+    "n_matched": 4,
+    "n_exclusive": 4,
+    "n_expected_lines": 18,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 34
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      3,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.61934372927049,
+     "intensity": 92.93152896083112,
+     "deviation_deg": 0.09934372927049395
+    },
+    {
+     "hkl": [
+      4,
+      2,
+      2
+     ],
+     "two_theta_deg": 53.71579764232189,
+     "intensity": 28.044138404920695,
+     "deviation_deg": 0.12420235767811505
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-7212242",
+   "name": "Tenorite",
+   "source": "cif:data/cif/23_CuO_tenorite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-2300289: улучшения 35,07 и 35,08 п.п. различаются на 0,01 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-2300289",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.649327732591002,
+    "delta_rwp": 0.35067226740899804,
+    "delta_rwp_percent_points": 35.067226740899805,
+    "n_newly_explained": 5,
+    "n_matched": 6,
+    "n_exclusive": 6,
+    "n_expected_lines": 35,
+    "n_expected_strong_lines": 6,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 33
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 38.78634269516933,
+     "intensity": 100,
+     "deviation_deg": 0.15365730483066642
+    },
+    {
+     "hkl": [
+      2,
+      0,
+      -2
+     ],
+     "two_theta_deg": 48.79552274774107,
+     "intensity": 29.804610475134574,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1513087",
+   "name": "Zinc Diiron(III) Tetraoxide",
+   "source": "cif:data/cif/06_ZnFe2O4_spinel.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-9010293: улучшения 33,22 и 33,02 п.п. различаются на 0,20 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-9010293",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6678159443715523,
+    "delta_rwp": 0.33218405562844766,
+    "delta_rwp_percent_points": 33.218405562844765,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      3,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.306686465330486,
+     "intensity": 100,
+     "deviation_deg": 0.21331353466950986
+    },
+    {
+     "hkl": [
+      4,
+      4,
+      0
+     ],
+     "two_theta_deg": 62.294221430091824,
+     "intensity": 44.2360658097729,
+     "deviation_deg": 0.3657785699081799
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 19.18,
+     "intensity": 62.47637043601141
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9010293",
+   "name": "9010293",
+   "source": "cif:data/cif/12_MgFe2O4_spinel_tetr.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1513087: улучшения 33,02 и 33,22 п.п. различаются на 0,20 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1513087",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6697857628736771,
+    "delta_rwp": 0.3302142371263229,
+    "delta_rwp_percent_points": 33.02142371263229,
+    "n_newly_explained": 4,
+    "n_matched": 5,
+    "n_exclusive": 5,
+    "n_expected_lines": 82,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 34
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      2,
+      4
+     ],
+     "two_theta_deg": 63.96156411195749,
+     "intensity": 45.88943334862247,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      2
+     ],
+     "two_theta_deg": 30.712205043584955,
+     "intensity": 44.57515080684872,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2107059",
+   "name": "Zn O",
+   "source": "cif:data/cif/24_ZnO_zincite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1541589: улучшения 32,66 и 32,62 п.п. различаются на 0,04 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1541589",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6733687254262876,
+    "delta_rwp": 0.32663127457371244,
+    "delta_rwp_percent_points": 32.663127457371246,
+    "n_newly_explained": 3,
+    "n_matched": 3,
+    "n_exclusive": 3,
+    "n_expected_lines": 16,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 35
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      1
+     ],
+     "two_theta_deg": 36.38808602338189,
+     "intensity": 100,
+     "deviation_deg": 0.22808602338189132
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      0
+     ],
+     "two_theta_deg": 31.876757810491867,
+     "intensity": 51.473368556006804,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1541589",
+   "name": "Ni Fe1.95 Mn.05 O4",
+   "source": "cif:data/cif/10_NiFe2O4_Mn_doped.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-2107059: улучшения 32,62 и 32,66 п.п. различаются на 0,04 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-2107059",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6737735730796213,
+    "delta_rwp": 0.32622642692037873,
+    "delta_rwp_percent_points": 32.62264269203787,
+    "n_newly_explained": 2,
+    "n_matched": 2,
+    "n_exclusive": 2,
+    "n_expected_lines": 18,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 36
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      3,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.69949635669964,
+     "intensity": 100,
+     "deviation_deg": 0.17949635669964437
+    },
+    {
+     "hkl": [
+      5,
+      1,
+      1
+     ],
+     "two_theta_deg": 57.40052500599145,
+     "intensity": 35.217811111463504,
+     "deviation_deg": 0.2994749940085555
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-5910064",
+   "name": "NiFe2O4",
+   "source": "cif:data/cif/08_NiFe2O4_spinel.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-1541589: улучшения 32,39 и 32,62 п.п. различаются на 0,24 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-1541589",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6761396796345914,
+    "delta_rwp": 0.32386032036540857,
+    "delta_rwp_percent_points": 32.386032036540854,
+    "n_newly_explained": 2,
+    "n_matched": 2,
+    "n_exclusive": 2,
+    "n_expected_lines": 18,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 36
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      3,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.70613330851937,
+     "intensity": 100,
+     "deviation_deg": 0.18613330851937349
+    },
+    {
+     "hkl": [
+      2,
+      2,
+      0
+     ],
+     "two_theta_deg": 30.312206922902245,
+     "intensity": 54.044931946450745,
+     "deviation_deg": 0.1522069229022449
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9011068",
+   "name": "Manganese-alpha",
+   "source": "cif:data/cif/56_Mn_metal_alpha.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-2105791: улучшения 31,92 и 31,83 п.п. различаются на 0,08 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-2105791",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6808277264178524,
+    "delta_rwp": 0.3191722735821476,
+    "delta_rwp_percent_points": 31.91722735821476,
+    "n_newly_explained": 4,
+    "n_matched": 4,
+    "n_exclusive": 4,
+    "n_expected_lines": 34,
+    "n_expected_strong_lines": 3,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 34
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      4,
+      1,
+      1
+     ],
+     "two_theta_deg": 43.059349833644774,
+     "intensity": 100,
+     "deviation_deg": 0.18065016635522824
+    },
+    {
+     "hkl": [
+      7,
+      2,
+      1
+     ],
+     "two_theta_deg": 78.93394382286057,
+     "intensity": 22.119757605663754,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2105791",
+   "name": "Bixbyite C",
+   "source": "cif:data/cif/17_Mn2O3_bixbyite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-9011068: улучшения 31,83 и 31,92 п.п. различаются на 0,08 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-9011068",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.6816743411744034,
+    "delta_rwp": 0.3183256588255966,
+    "delta_rwp_percent_points": 31.83256588255966,
+    "n_newly_explained": 4,
+    "n_matched": 4,
+    "n_exclusive": 4,
+    "n_expected_lines": 35,
+    "n_expected_strong_lines": 3,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 34
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      2,
+      2
+     ],
+     "two_theta_deg": 32.95753118983254,
+     "intensity": 100,
+     "deviation_deg": 0.1175311898325333
+    },
+    {
+     "hkl": [
+      6,
+      2,
+      2
+     ],
+     "two_theta_deg": 65.7990517795064,
+     "intensity": 22.561276333553025,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9008727",
+   "name": "9008727",
+   "source": "cif:data/cif/46_SrO_rocksalt.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 29,57 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7043377211104271,
+    "delta_rwp": 0.29566227888957286,
+    "delta_rwp_percent_points": 29.566227888957286,
+    "n_newly_explained": 0,
+    "n_matched": 0,
+    "n_exclusive": 0,
+    "n_expected_lines": 9,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 38
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 34.770439227699484,
+     "intensity": 100,
+     "deviation_deg": 0.1904392276994855
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 29.993438010846894,
+     "intensity": 90.04037665973664,
+     "deviation_deg": 0.16656198915310583
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1528316",
+   "name": "Mn Fe2 O4",
+   "source": "cif:data/cif/07_MnFe2O4_spinel_cubic.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 29,31 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.706912822349504,
+    "delta_rwp": 0.29308717765049597,
+    "delta_rwp_percent_points": 29.308717765049597,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 19,
+    "n_expected_strong_lines": 5,
+    "n_unmatched_ref": 5,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      3,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.019289389420955,
+     "intensity": 100,
+     "deviation_deg": 0.4392893894209564
+    },
+    {
+     "hkl": [
+      4,
+      4,
+      0
+     ],
+     "two_theta_deg": 61.749004698787274,
+     "intensity": 45.93262243944988,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1000032",
+   "name": "Corundum",
+   "source": "cif:data/cif/39_Al2O3_corundum.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 28,62 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7138364434680778,
+    "delta_rwp": 0.28616355653192216,
+    "delta_rwp_percent_points": 28.616355653192215,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 28,
+    "n_expected_strong_lines": 8,
+    "n_unmatched_ref": 8,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      -1,
+      6
+     ],
+     "two_theta_deg": 57.53196036795003,
+     "intensity": 100,
+     "deviation_deg": 0.1680396320499753
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      3
+     ],
+     "two_theta_deg": 43.376368576075095,
+     "intensity": 98.38041073850661,
+     "deviation_deg": 0.13636857607509256
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-5000036",
+   "name": "Siderite",
+   "source": "cif:data/cif/52_FeCO3_siderite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 27,73 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.722695894649303,
+    "delta_rwp": 0.27730410535069705,
+    "delta_rwp_percent_points": 27.730410535069705,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 31,
+    "n_expected_strong_lines": 6,
+    "n_unmatched_ref": 6,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 32.04909648189071,
+     "intensity": 100,
+     "deviation_deg": 0.4309035181092966
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      -2
+     ],
+     "two_theta_deg": 24.783693306941323,
+     "intensity": 35.79448763898527,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1514099",
+   "name": "Manganosite",
+   "source": "cif:data/cif/19_MnO_manganosite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 26,44 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7355973458411559,
+    "delta_rwp": 0.2644026541588441,
+    "delta_rwp_percent_points": 26.44026541588441,
+    "n_newly_explained": 0,
+    "n_matched": 0,
+    "n_exclusive": 0,
+    "n_expected_lines": 6,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 38
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 40.582525166600085,
+     "intensity": 100,
+     "deviation_deg": 0.34252516660008325
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 34.954996208969064,
+     "intensity": 61.53716978206746,
+     "deviation_deg": 0.3749962089690655
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1011362",
+   "name": "Barium oxide",
+   "source": "cif:data/cif/47_BaO_rocksalt.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 23,73 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7627162433395057,
+    "delta_rwp": 0.23728375666049428,
+    "delta_rwp_percent_points": 23.728375666049427,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 10,
+    "n_expected_strong_lines": 7,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 28.12185197452216,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 32.58470215752247,
+     "intensity": 86.9071384258872,
+     "deviation_deg": 0.10470215752246759
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9008084",
+   "name": "Eskolaite",
+   "source": "cif:data/cif/42_Cr2O3_eskolaite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 22,49 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.775134386449178,
+    "delta_rwp": 0.22486561355082202,
+    "delta_rwp_percent_points": 22.486561355082202,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 28,
+    "n_expected_strong_lines": 8,
+    "n_unmatched_ref": 7,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      4
+     ],
+     "two_theta_deg": 33.61674771396401,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      -1,
+      6
+     ],
+     "two_theta_deg": 54.87185857802475,
+     "intensity": 92.51279507026833,
+     "deviation_deg": 0.42814142197525484
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1010093",
+   "name": "Nickel oxide",
+   "source": "cif:data/cif/22_NiO_rocksalt.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 21,29 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7870757939299435,
+    "delta_rwp": 0.21292420607005647,
+    "delta_rwp_percent_points": 21.292420607005646,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 5,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 43.4173865336587,
+     "intensity": 100,
+     "deviation_deg": 0.17738653365869794
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 37.36602834771382,
+     "intensity": 75.54370730897719,
+     "deviation_deg": 0.23397165228617922
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-2105790",
+   "name": "Pyrolusite",
+   "source": "cif:data/cif/18_MnO2_pyrolusite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-5000035: улучшения 21,20 и 20,99 п.п. различаются на 0,20 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-5000035",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7880484675508385,
+    "delta_rwp": 0.21195153244916154,
+    "delta_rwp_percent_points": 21.195153244916153,
+    "n_newly_explained": 2,
+    "n_matched": 2,
+    "n_exclusive": 2,
+    "n_expected_lines": 20,
+    "n_expected_strong_lines": 3,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 36
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      0
+     ],
+     "two_theta_deg": 28.704057051235754,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      1,
+      0,
+      1
+     ],
+     "two_theta_deg": 37.387119224360745,
+     "intensity": 53.46081626365496,
+     "deviation_deg": 0.21288077563925611
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-5000035",
+   "name": "Quartz",
+   "source": "cif:data/cif/40_SiO2_quartz.cif",
+   "decision": "ambiguous",
+   "decision_reason": "неразличим с кандидатом COD-2105790: улучшения 20,99 и 21,20 п.п. различаются на 0,20 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+   "status": "evaluated",
+   "ambiguous_with": "COD-2105790",
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7900851356058057,
+    "delta_rwp": 0.20991486439419427,
+    "delta_rwp_percent_points": 20.991486439419425,
+    "n_newly_explained": 2,
+    "n_matched": 2,
+    "n_exclusive": 2,
+    "n_expected_lines": 32,
+    "n_expected_strong_lines": 1,
+    "n_unmatched_ref": 1,
+    "n_unmatched_obs": 36
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      1
+     ],
+     "two_theta_deg": 26.66824290896631,
+     "intensity": 100,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-7200686",
+   "name": " ?",
+   "source": "cif:data/cif/45_CaO_lime.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 20,90 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7910014240199952,
+    "delta_rwp": 0.20899857598000482,
+    "delta_rwp_percent_points": 20.89985759800048,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 8,
+    "n_expected_strong_lines": 2,
+    "n_unmatched_ref": 1,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 37.386437527765196,
+     "intensity": 100,
+     "deviation_deg": 0.2135624722348055
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9009766",
+   "name": "Wuestite",
+   "source": "cif:data/cif/20_FeO_wustite.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 20,61 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.7939333754573428,
+    "delta_rwp": 0.20606662454265723,
+    "delta_rwp_percent_points": 20.606662454265724,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 6,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 35.95725196686995,
+     "intensity": 66.51185027463671,
+     "deviation_deg": 0.20274803313004952
+    },
+    {
+     "hkl": [
+      2,
+      2,
+      0
+     ],
+     "two_theta_deg": 60.53572162815691,
+     "intensity": 57.51286726080146,
+     "deviation_deg": 0.39572162815690604
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9010967",
+   "name": "Cobalt",
+   "source": "cif:data/cif/54_Co_metal_hcp.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 19,70 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.8030268711430604,
+    "delta_rwp": 0.19697312885693963,
+    "delta_rwp_percent_points": 19.69731288569396,
+    "n_newly_explained": 0,
+    "n_matched": 0,
+    "n_exclusive": 0,
+    "n_expected_lines": 9,
+    "n_expected_strong_lines": 3,
+    "n_unmatched_ref": 3,
+    "n_unmatched_obs": 38
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      0,
+      1
+     ],
+     "two_theta_deg": 47.45576554685011,
+     "intensity": 100,
+     "deviation_deg": 0.3842344531498938
+    },
+    {
+     "hkl": [
+      0,
+      0,
+      2
+     ],
+     "two_theta_deg": 44.52366830059532,
+     "intensity": 27.07821652112237,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1000053",
+   "name": "Periclase",
+   "source": "cif:data/cif/44_MgO_periclase.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 19,26 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.807356260523673,
+    "delta_rwp": 0.19264373947632696,
+    "delta_rwp_percent_points": 19.264373947632695,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 6,
+    "n_expected_strong_lines": 2,
+    "n_unmatched_ref": 2,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 42.892084409438674,
+     "intensity": 100,
+     "deviation_deg": 0.34791559056132826
+    },
+    {
+     "hkl": [
+      2,
+      2,
+      0
+     ],
+     "two_theta_deg": 62.27205205089673,
+     "intensity": 55.62913381281058,
+     "deviation_deg": 0.38794794910327113
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-1533087",
+   "name": "1533087",
+   "source": "cif:data/cif/21_CoO_rocksalt.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 18,46 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.815369557183365,
+    "delta_rwp": 0.184630442816635,
+    "delta_rwp_percent_points": 18.4630442816635,
+    "n_newly_explained": 0,
+    "n_matched": 0,
+    "n_exclusive": 0,
+    "n_expected_lines": 6,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 38
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 42.406759896823324,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 36.50722618692422,
+     "intensity": 70.93748202664909,
+     "deviation_deg": 0.3472261869242246
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9008536",
+   "name": "Iron-alpha",
+   "source": "cif:data/cif/53_Fe_metal_alpha.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 17,92 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.8207721347507951,
+    "delta_rwp": 0.17922786524920487,
+    "delta_rwp_percent_points": 17.922786524920486,
+    "n_newly_explained": 1,
+    "n_matched": 1,
+    "n_exclusive": 1,
+    "n_expected_lines": 3,
+    "n_expected_strong_lines": 2,
+    "n_unmatched_ref": 1,
+    "n_unmatched_obs": 37
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      0
+     ],
+     "two_theta_deg": 44.709528566207275,
+     "intensity": 100,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  },
+  {
+   "phase_id": "COD-9012427",
+   "name": "Nickel",
+   "source": "cif:data/cif/55_Ni_metal_fcc.cif",
+   "decision": "ambiguous",
+   "decision_reason": "улучшение 17,85 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+   "status": "evaluated",
+   "ambiguous_with": null,
+   "exclusion_reason": null,
+   "trial": {
+    "rwp_before": 1,
+    "rwp_after": 0.8214542263091623,
+    "delta_rwp": 0.17854577369083768,
+    "delta_rwp_percent_points": 17.854577369083767,
+    "n_newly_explained": 0,
+    "n_matched": 0,
+    "n_exclusive": 0,
+    "n_expected_lines": 4,
+    "n_expected_strong_lines": 4,
+    "n_unmatched_ref": 4,
+    "n_unmatched_obs": 38
+   },
+   "unmatched_ref": [
+    {
+     "hkl": [
+      1,
+      1,
+      1
+     ],
+     "two_theta_deg": 44.628217625102614,
+     "intensity": 100,
+     "deviation_deg": null
+    },
+    {
+     "hkl": [
+      2,
+      0,
+      0
+     ],
+     "two_theta_deg": 52.006393350846544,
+     "intensity": 46.51064078672996,
+     "deviation_deg": null
+    }
+   ],
+   "unmatched_obs": [
+    {
+     "two_theta_deg": 16.259999999999998,
+     "intensity": 90.6978358533558
+    },
+    {
+     "two_theta_deg": 18.28,
+     "intensity": 46.210379537023236
+    }
+   ]
+  }
+ ],
+ "stop_rule": {
+  "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+  "has_recommended": true,
+  "reason": null
+ },
+ "spectrum": [
+  {
+   "wavelength_A": 1.54184,
+   "intensity_ratio": 1,
+   "role": "primary",
+   "source": "header"
+  }
+ ]
+}

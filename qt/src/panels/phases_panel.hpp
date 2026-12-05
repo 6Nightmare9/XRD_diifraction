@@ -48,11 +48,18 @@ signals:
     /// и повторную оценку оставшихся кандидатов.
     void phaseAddRequested(const QString& phase_id);
 
+    /// Пользователь просит снять выбранную активную фазу.
+    ///
+    /// Окно запускает фоновую задачу: оставшиеся фазы уточняются совместно,
+    /// а кандидаты оцениваются заново — список пересчитывается.
+    void phaseRemoveRequested(const QString& phase_id);
+
     /// Выбрана активная фаза — окно показывает её свойства.
     void phaseSelected(const QString& phase_id);
 
 private slots:
     void onAddClicked();
+    void onRemoveClicked();
 
 private:
     /// Свойства фаз, показанные в таблице (нужно для подробностей).
@@ -60,6 +67,7 @@ private:
     QTreeWidget* table_ = nullptr;
     QComboBox* candidates_ = nullptr;
     QPushButton* add_button_ = nullptr;
+    QPushButton* remove_button_ = nullptr;
     QLabel* hint_ = nullptr;
 };
 

@@ -111,6 +111,13 @@ struct RefineConfig {
     std::vector<double> background_coefficients; ///< начальные коэффициенты остаточного фона (Лежандр)
 };
 
+/// Независимые параметры ячейки для кристаллической системы.
+///
+/// Тот же список, что использует движок уточнения: для гексагональной
+/// системы это «a» и «c», для кубической — «a», для тригональной (в
+/// ромбоэдрической установке) — «a» и «alpha».
+std::vector<std::string> cellParameterNames(CrystalSystem system);
+
 /// Отражение (одна линия в расчётном профиле).
 /// Для многокомпонентного спектра на одно hkl приходятся две записи
 /// (Kα1 и Kα2) с общим reflection_id и общей суммарной площадью.
@@ -190,18 +197,49 @@ struct RefineResult {
     std::string weights_scheme_note;
 };
 
+/// Эталонная линия фазы, совпавшая с пиком образца.
+struct MatchedRef {
+    Hkl hkl;
+    double two_theta_deg = 0;             ///< расчётное положение линии, ° 2θ
+    double observed_two_theta_deg = 0;    ///< положение наблюдаемого пика, ° 2θ
+    double deviation_deg = 0;             ///< |наблюдаемое − расчётное|, °
+    double intensity = 0;                 ///< относительная интенсивность эталона
+};
+
 /// Оценка кандидата при пробной подгонке.
 struct CandidateEvaluation {
     std::string phase_id, decision, decision_reason, status, exclusion_reason;
     double rwp_before = 0, rwp_after = 0, delta_rwp = 0, delta_rwp_percent_points = 0;
     int n_newly_explained = 0, n_matched = 0, n_exclusive = 0;
     double rwp_base = 0;   ///< Rwp базовой модели «только фон» (расширение контракта)
+    // --- карточка кандидата (этап 6) ---
+    /// Название фазы.
+    std::string name;
+    /// Источник структуры фазы (путь к CIF или иной источник).
+    std::string source;
+    /// Ожидаемые линии эталона в измеренном диапазоне 2θ (все линии).
+    int n_expected_lines = 0;
+    /// Из них — выше порога интенсивности (порог задаёт конфигурация
+    /// уточнения output_threshold).
+    int n_expected_strong_lines = 0;
+    /// Сильные линии эталона без наблюдаемого пика.
+    int n_unmatched_ref = 0;
+    /// Наблюдаемые пики, не объяснённые ни активной смесью, ни кандидатом.
+    int n_unmatched_obs = 0;
+    /// Совпавшие линии эталона: положение, отклонение, интенсивность.
+    std::vector<MatchedRef> matched_ref;
+    /// Идентификаторы кандидатов, неразличимых по улучшению Rwp
+    /// (пусто — кандидат различим).
+    std::string ambiguous_with;
 };
 
 /// Эталонная линия, не имеющая наблюдаемого соответствия.
 struct UnmatchedRef {
     Hkl hkl;
     double two_theta_deg = 0, intensity = 0;
+    /// Расстояние до ближайшего наблюдаемого пика, ° (отрицательное —
+    /// рядом пиков нет).
+    double deviation_deg = -1.0;
 };
 
 /// Наблюдаемый пик, не объяснённый ни активной смесью, ни кандидатом.
@@ -268,7 +306,8 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  int min_exclusive_matches = 2,
                                                  std::vector<std::vector<UnmatchedRef>>* unmatched_ref = nullptr,
                                                  std::vector<std::vector<UnmatchedObs>>* unmatched_obs = nullptr,
-                                                 const TrialOptions& options = TrialOptions());
+                                                 const TrialOptions& options = TrialOptions(),
+                                                 double ambiguity_delta_rwp_percent_points = 0.25);
 
 /// Межплоскостное расстояние d(hkl) в Å.
 double dSpacing(CrystalSystem sys, const Cell& cell, const Hkl& hkl);

@@ -44,6 +44,7 @@ target_sources(xrdcore_ref PRIVATE
     src/reference.cpp
     src/absorption.cpp
     src/quantify.cpp
+    src/radiation.cpp
 )
 target_include_directories(xrdcore_ref PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -135,7 +136,9 @@ if(BUILD_TESTING)
         tests/test_quantify_contract.cpp
         tests/test_denoise.cpp
         tests/test_theory_and_doublet.cpp
+        tests/test_radiation_doublet.cpp
         tests/test_multiphase_ranking.cpp
+        tests/test_sequential_search.cpp
         tests/test_sampling_and_denoise.cpp
         tests/test_unicode_paths.cpp
     )
