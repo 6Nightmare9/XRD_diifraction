@@ -1,8 +1,7 @@
 {
-  "schema": "xrdtoolkit/srw-n5-acceptance/1",
+  "schema": "xrdtoolkit/srw-n5-acceptance/2",
   "measurement": {
     "path": "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
-    "sha256": "b5406f2dfe57a0ab1fcda966ab350ea8677a0b85d803e582c779a2465592685c",
     "n_points": 4501,
     "two_theta_range_deg": [
       5,
@@ -18,8 +17,210 @@
       "meaning": "хвост файла, не данные"
     }
   },
-  "models": {
-    "monochromatic": {
+  "phase_selection": {
+    "active_phase_ids": [
+      "34_SrCo2Fe16O27_W",
+      "COD-1526955"
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
+        "active_before": [],
+        "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step0.json --out work/srw/seq_mono/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
+        "stop_rule": {
+          "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+          "has_recommended": true,
+          "reason": null
+        },
+        "spectrum": [
+          {
+            "wavelength_A": 1.54184,
+            "intensity_ratio": 1,
+            "role": "primary",
+            "source": "header"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "title": "Шаг 1: добавление фазы 34_SrCo2Fe16O27_W",
+        "active_before": [],
+        "active_after": [
+          "34_SrCo2Fe16O27_W"
+        ],
+        "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step0.json --out work/srw/seq_mono/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
+        "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_mono/active_step1.json --out work/srw/seq_mono/refine_step1.json --method le_bail --background-method polynomial --background-degree 8 --weights unit",
+        "chosen_phase": "34_SrCo2Fe16O27_W",
+        "chosen_name": "?SrCo2Fe16O27_Nuclear?",
+        "chosen_source": "cif:data/cif/34_SrCo2Fe16O27_W.cif",
+        "decision": "recommended",
+        "decision_reason": "улучшение 75,01 п.п. выше порога 1,00 п.п.; уникальных совпадений 44, вновь объяснённых пиков 36",
+        "ambiguous_with": [],
+        "trial": {
+          "rwp_before": 1,
+          "rwp_after": 0.24991460925688258,
+          "delta_rwp": 0.7500853907431174,
+          "delta_rwp_percent_points": 75.00853907431174,
+          "n_newly_explained": 36,
+          "n_matched": 44,
+          "n_exclusive": 44,
+          "n_expected_lines": 194,
+          "n_expected_strong_lines": 10,
+          "n_unmatched_ref": 2,
+          "n_unmatched_obs": 2
+        },
+        "counters": {
+          "n_expected_lines": 194,
+          "n_expected_strong_lines": 10,
+          "n_matched": 44,
+          "n_exclusive": 44,
+          "n_unmatched_ref": 2,
+          "n_unmatched_obs": 2
+        },
+        "rwp_after": 0.24991460925688258,
+        "metrics": {
+          "Rp": 0.16428233434757095,
+          "Rwp": 0.24991460925688258,
+          "SSE": 2879061.542744546,
+          "RMSE": 25.291289205024697,
+          "weighted_SSE": 2879061.542744546,
+          "Rexp": null,
+          "GOF": null,
+          "chi2": null,
+          "chi2_red": null,
+          "n_observations": 4501,
+          "n_independent_parameters": 1,
+          "n_degrees_of_freedom": 4500,
+          "weights_scheme": "unit",
+          "weights_scheme_label": "единичные веса (wᵢ = 1)"
+        },
+        "cells": [
+          {
+            "phase_id": "34_SrCo2Fe16O27_W",
+            "a": 5.89486,
+            "b": 10.20939,
+            "c": 32.75442,
+            "alpha": 90,
+            "beta": 90,
+            "gamma": 90,
+            "status": "fixed",
+            "n_refined": 196
+          }
+        ],
+        "stop_rule": {
+          "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+          "has_recommended": true,
+          "reason": null
+        }
+      },
+      {
+        "step": 2,
+        "title": "Шаг 2: добавление фазы COD-1526955",
+        "active_before": [
+          "34_SrCo2Fe16O27_W"
+        ],
+        "active_after": [
+          "34_SrCo2Fe16O27_W",
+          "COD-1526955"
+        ],
+        "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step1.json --out work/srw/seq_mono/rank_step1.json --active work/srw/seq_mono/active_set_step1.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
+        "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_mono/active_step2.json --out work/srw/seq_mono/refine_step2.json --method le_bail --background-method polynomial --background-degree 8 --weights unit",
+        "chosen_phase": "COD-1526955",
+        "chosen_name": "1526955",
+        "chosen_source": "cif:data/cif/04_Fe2O3_gamma_maghemite.cif",
+        "decision": "recommended",
+        "decision_reason": "улучшение 9,61 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 1",
+        "ambiguous_with": [],
+        "trial": {
+          "rwp_before": 0.24991460925688258,
+          "rwp_after": 0.15384737503536322,
+          "delta_rwp": 0.09606723422151936,
+          "delta_rwp_percent_points": 9.606723422151935,
+          "n_newly_explained": 1,
+          "n_matched": 14,
+          "n_exclusive": 2,
+          "n_expected_lines": 42,
+          "n_expected_strong_lines": 10,
+          "n_unmatched_ref": 2,
+          "n_unmatched_obs": 1
+        },
+        "counters": {
+          "n_expected_lines": 42,
+          "n_expected_strong_lines": 10,
+          "n_matched": 14,
+          "n_exclusive": 2,
+          "n_unmatched_ref": 2,
+          "n_unmatched_obs": 1
+        },
+        "rwp_after": 0.15384737503536322,
+        "metrics": {
+          "Rp": 0.13718221904325817,
+          "Rwp": 0.15384737503536322,
+          "SSE": 1091058.0072317482,
+          "RMSE": 15.569311722204214,
+          "weighted_SSE": 1091058.0072317482,
+          "Rexp": null,
+          "GOF": null,
+          "chi2": null,
+          "chi2_red": null,
+          "n_observations": 4501,
+          "n_independent_parameters": 2,
+          "n_degrees_of_freedom": 4499,
+          "weights_scheme": "unit",
+          "weights_scheme_label": "единичные веса (wᵢ = 1)"
+        },
+        "cells": [
+          {
+            "phase_id": "34_SrCo2Fe16O27_W",
+            "a": 5.89486,
+            "b": 10.20939,
+            "c": 32.75442,
+            "alpha": 90,
+            "beta": 90,
+            "gamma": 90,
+            "status": "fixed",
+            "n_refined": 196
+          },
+          {
+            "phase_id": "COD-1526955",
+            "a": 5.92767,
+            "b": 5.92767,
+            "c": 14.5699,
+            "alpha": 90,
+            "beta": 90,
+            "gamma": 120,
+            "status": "fixed",
+            "n_refined": 42
+          }
+        ],
+        "stop_rule": {
+          "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+          "has_recommended": true,
+          "reason": null
+        }
+      },
+      {
+        "step": 3,
+        "title": "Шаг 3: подбор остановлен",
+        "active_before": [
+          "34_SrCo2Fe16O27_W",
+          "COD-1526955"
+        ],
+        "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step2.json --out work/srw/seq_mono/rank_step2.json --active work/srw/seq_mono/active_set_step2.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
+        "stop_rule": {
+          "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
+          "has_recommended": false,
+          "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+        },
+        "chosen_phase": null,
+        "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+      }
+    ],
+    "note": "кандидат выбран по улучшению Rwp при совместной пробной подгонке, а не по имени файла"
+  },
+  "runs": {
+    "mono_fixed": {
       "spectrum": [
         {
           "wavelength_A": 1.54184,
@@ -28,6 +229,8 @@
           "source": "header"
         }
       ],
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
       "metrics": {
         "Rp": 0.13718221904325817,
         "Rwp": 0.15384737503536322,
@@ -42,13 +245,15 @@
         "n_independent_parameters": 2,
         "n_degrees_of_freedom": 4499,
         "weights_scheme": "unit",
-        "weights_scheme_label": "единичные веса (wᵢ = 1)"
+        "weights_scheme_label": "равные веса (wᵢ = 1)",
+        "r_factor_scale": "шкала измеренного профиля (фон включён в модель, то есть входит в Iрасч)",
+        "weights_match_sigma": false
       },
       "metrics_reasons": {
-        "Rexp": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
-        "GOF": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
-        "chi2": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)",
-        "chi2_red": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)"
+        "Rexp": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "GOF": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2_red": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков"
       },
       "optimizer": {
         "status": "converged",
@@ -68,323 +273,434 @@
         },
         "parameters_at_bounds": []
       },
-      "cells": [
+      "n_observations": 4501,
+      "n_independent_parameters": 2,
+      "phases": [
         {
           "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0,
+          "refined_parameters": [],
+          "fixed_parameters": [
+            "a",
+            "b",
+            "c",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
           "a": 5.89486,
           "b": 10.20939,
           "c": 32.75442,
           "alpha": 90,
           "beta": 90,
           "gamma": 90,
-          "status": "fixed",
-          "n_refined": 196
+          "parameters": [
+            {
+              "name": "a",
+              "initial": 5.89486,
+              "final": 5.89486,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 5.89486,
+              "upper": 5.89486
+            },
+            {
+              "name": "b",
+              "initial": 10.20939,
+              "final": 10.20939,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 10.20939,
+              "upper": 10.20939
+            },
+            {
+              "name": "c",
+              "initial": 32.75442,
+              "final": 32.75442,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 32.75442,
+              "upper": 32.75442
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            }
+          ]
         },
         {
           "phase_id": "COD-1526955",
+          "cell_status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0,
+          "refined_parameters": [],
+          "fixed_parameters": [
+            "a",
+            "b",
+            "c",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
           "a": 5.92767,
           "b": 5.92767,
           "c": 14.5699,
           "alpha": 90,
           "beta": 90,
           "gamma": 120,
-          "status": "fixed",
-          "n_refined": 42
-        }
-      ],
-      "phases": [
-        {
-          "phase_id": "34_SrCo2Fe16O27_W",
-          "rir": null,
-          "rir_source": null,
-          "w_percent_known_only": null,
-          "w_percent": null,
-          "quant_method": "rir",
-          "quant_status": "unavailable",
-          "quant_reason": "недоступно: не определены число формульных единиц Z или молярная масса фазы",
-          "scale": null
-        },
-        {
-          "phase_id": "COD-1526955",
-          "rir": 496.146590170075,
-          "rir_source": "structure",
-          "w_percent_known_only": 100,
-          "w_percent": null,
-          "quant_method": "rir",
-          "quant_status": "unavailable",
-          "quant_reason": "доля в образце не определена: коэффициент рассеяния (I/Ic) известен не у всех фаз, нормировка по образцу невозможна; показана только доля среди калиброванных фаз",
-          "scale": null
-        }
-      ],
-      "phase_properties": [
-        {
-          "phase_id": "34_SrCo2Fe16O27_W",
-          "name": "?SrCo2Fe16O27_Nuclear?",
-          "cell_volume_A3": 1971.2567936116811,
-          "quantifiable": 0.8,
-          "n_matched": 8,
-          "n_strong_lines": 10,
-          "contribution_percent": 80.6897394578804,
-          "cell_parameters": [
-            "a",
-            "b",
-            "c"
-          ],
-          "cell_refined": false,
-          "refined_cell_parameters": [],
-          "symmetry_constraints": [
-            "α = β = γ = 90°"
-          ],
-          "initial_values_source": "файл CIF: data/cif/34_SrCo2Fe16O27_W.cif",
-          "unstable_parameters": [],
-          "unstable_reason": null,
-          "mass_percent": null,
-          "mass_status": "unavailable",
-          "mass_reason": "недоступно: не определены число формульных единиц Z или молярная масса фазы"
-        },
-        {
-          "phase_id": "COD-1526955",
-          "name": "1526955",
-          "cell_volume_A3": 443.35870374190966,
-          "quantifiable": 0.8,
-          "n_matched": 8,
-          "n_strong_lines": 10,
-          "contribution_percent": 19.310260542119554,
-          "cell_parameters": [
-            "a",
-            "c"
-          ],
-          "cell_refined": false,
-          "refined_cell_parameters": [],
-          "symmetry_constraints": [
-            "b = a",
-            "γ = 120°",
-            "α = β = 90°"
-          ],
-          "initial_values_source": "файл CIF: data/cif/04_Fe2O3_gamma_maghemite.cif",
-          "unstable_parameters": [],
-          "unstable_reason": null,
-          "mass_percent": null,
-          "mass_status": "unavailable",
-          "mass_reason": "доля в образце не определена: коэффициент рассеяния (I/Ic) известен не у всех фаз, нормировка по образцу невозможна; показана только доля среди калиброванных фаз"
+          "parameters": [
+            {
+              "name": "a",
+              "initial": 5.92767,
+              "final": 5.92767,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 5.92767,
+              "upper": 5.92767
+            },
+            {
+              "name": "b",
+              "initial": 5.92767,
+              "final": 5.92767,
+              "status": "fixed",
+              "reason": "ограничение симметрии: b = a",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "c",
+              "initial": 14.5699,
+              "final": 14.5699,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 14.5699,
+              "upper": 14.5699
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 120,
+              "final": 120,
+              "status": "fixed",
+              "reason": "ограничение симметрии: γ = 120°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            }
+          ]
         }
       ],
       "quantification": {
         "mode": "rir",
         "measure": "area",
         "scale_fit": "least_squares",
-        "denominator": 0.0015064072717391234,
+        "denominator": 0,
         "denominator_definition": "сумма фаз с известным коэффициентом рассеяния (доли в образце не нормированы)",
         "basis": "Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)",
         "complete": false,
-        "rir_sources": [
-          "structure"
-        ],
+        "rir_sources": [],
         "notes": [
-          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
+          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W, COD-1526955. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
         ]
-      },
-      "sequential_steps": [
+      }
+    },
+    "mono_refined_cell": {
+      "spectrum": [
         {
-          "step": 0,
-          "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
-          "active_before": [],
-          "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step0.json --out work/srw/seq_mono/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          },
-          "spectrum": [
+          "wavelength_A": 1.54184,
+          "intensity_ratio": 1,
+          "role": "primary",
+          "source": "header"
+        }
+      ],
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
+      "metrics": {
+        "Rp": 0.13339939137564708,
+        "Rwp": 0.14381594526662747,
+        "SSE": 953414.4720410336,
+        "RMSE": 14.554133809334749,
+        "weighted_SSE": 953414.4720410336,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "n_observations": 4501,
+        "n_independent_parameters": 7,
+        "n_degrees_of_freedom": 4494,
+        "weights_scheme": "unit",
+        "weights_scheme_label": "равные веса (wᵢ = 1)",
+        "r_factor_scale": "шкала измеренного профиля (фон включён в модель, то есть входит в Iрасч)",
+        "weights_match_sigma": false
+      },
+      "metrics_reasons": {
+        "Rexp": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "GOF": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2_red": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков"
+      },
+      "optimizer": {
+        "status": "converged",
+        "n_iterations": 21,
+        "n_function_evals": 169,
+        "stop_reason": "ftol",
+        "message": "выполнено условие сходимости по изменению целевой функции (ftol)",
+        "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+        "label_matches_message": true,
+        "stop_criterion": "|ΔF| = 0.00331278 < ftol·F = 0.00471705",
+        "stop_value": 0.0033127819770015776,
+        "stop_threshold": 0.004717050163321149,
+        "tolerances": {
+          "xtol": 1e-08,
+          "ftol": 1e-08,
+          "gtol": 1e-08
+        },
+        "parameters_at_bounds": []
+      },
+      "n_observations": 4501,
+      "n_independent_parameters": 7,
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "n_reflections": 196,
+          "n_refined_parameters": 3,
+          "refined_parameters": [
+            "a",
+            "b",
+            "c"
+          ],
+          "fixed_parameters": [
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
+          "a": 5.894736647716815,
+          "b": 10.216116064028316,
+          "c": 32.75264862325695,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 90,
+          "parameters": [
             {
-              "wavelength_A": 1.54184,
-              "intensity_ratio": 1,
-              "role": "primary",
-              "source": "header"
+              "name": "a",
+              "initial": 5.89486,
+              "final": 5.894736647716815,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 5.600117,
+              "upper": 6.189603000000001
+            },
+            {
+              "name": "b",
+              "initial": 10.20939,
+              "final": 10.216116064028316,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 9.6989205,
+              "upper": 10.719859500000002
+            },
+            {
+              "name": "c",
+              "initial": 32.75442,
+              "final": 32.75264862325695,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 31.116699,
+              "upper": 34.392141
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
             }
           ]
         },
         {
-          "step": 1,
-          "title": "Шаг 1: добавление фазы 34_SrCo2Fe16O27_W",
-          "active_before": [],
-          "active_after": [
-            "34_SrCo2Fe16O27_W"
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2,
+          "refined_parameters": [
+            "a",
+            "c"
           ],
-          "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step0.json --out work/srw/seq_mono/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_mono/active_step1.json --out work/srw/seq_mono/refine_step1.json --method le_bail --background-method polynomial --background-degree 8 --weights unit",
-          "chosen_phase": "34_SrCo2Fe16O27_W",
-          "chosen_name": "?SrCo2Fe16O27_Nuclear?",
-          "chosen_source": "cif:data/cif/34_SrCo2Fe16O27_W.cif",
-          "decision": "recommended",
-          "decision_reason": "улучшение 75,01 п.п. выше порога 1,00 п.п.; уникальных совпадений 44, вновь объяснённых пиков 36",
-          "ambiguous_with": [],
-          "trial": {
-            "rwp_before": 1,
-            "rwp_after": 0.24991460925688258,
-            "delta_rwp": 0.7500853907431174,
-            "delta_rwp_percent_points": 75.00853907431174,
-            "n_newly_explained": 36,
-            "n_matched": 44,
-            "n_exclusive": 44,
-            "n_expected_lines": 194,
-            "n_expected_strong_lines": 10,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 2
-          },
-          "counters": {
-            "n_expected_lines": 194,
-            "n_expected_strong_lines": 10,
-            "n_matched": 44,
-            "n_exclusive": 44,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 2
-          },
-          "rwp_after": 0.24991460925688258,
-          "metrics": {
-            "Rp": 0.16428233434757095,
-            "Rwp": 0.24991460925688258,
-            "SSE": 2879061.542744546,
-            "RMSE": 25.291289205024697,
-            "weighted_SSE": 2879061.542744546,
-            "Rexp": null,
-            "GOF": null,
-            "chi2": null,
-            "chi2_red": null,
-            "n_observations": 4501,
-            "n_independent_parameters": 1,
-            "n_degrees_of_freedom": 4500,
-            "weights_scheme": "unit",
-            "weights_scheme_label": "единичные веса (wᵢ = 1)"
-          },
-          "cells": [
+          "fixed_parameters": [
+            "b",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
+          "a": 5.922129203459282,
+          "b": 5.922129203459282,
+          "c": 14.547725150896708,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 120,
+          "parameters": [
             {
-              "phase_id": "34_SrCo2Fe16O27_W",
-              "a": 5.89486,
-              "b": 10.20939,
-              "c": 32.75442,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 90,
-              "status": "fixed",
-              "n_refined": 196
-            }
-          ],
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          }
-        },
-        {
-          "step": 2,
-          "title": "Шаг 2: добавление фазы COD-1526955",
-          "active_before": [
-            "34_SrCo2Fe16O27_W"
-          ],
-          "active_after": [
-            "34_SrCo2Fe16O27_W",
-            "COD-1526955"
-          ],
-          "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step1.json --out work/srw/seq_mono/rank_step1.json --active work/srw/seq_mono/active_set_step1.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_mono/active_step2.json --out work/srw/seq_mono/refine_step2.json --method le_bail --background-method polynomial --background-degree 8 --weights unit",
-          "chosen_phase": "COD-1526955",
-          "chosen_name": "1526955",
-          "chosen_source": "cif:data/cif/04_Fe2O3_gamma_maghemite.cif",
-          "decision": "recommended",
-          "decision_reason": "улучшение 9,61 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 1",
-          "ambiguous_with": [],
-          "trial": {
-            "rwp_before": 0.24991460925688258,
-            "rwp_after": 0.15384737503536322,
-            "delta_rwp": 0.09606723422151936,
-            "delta_rwp_percent_points": 9.606723422151935,
-            "n_newly_explained": 1,
-            "n_matched": 14,
-            "n_exclusive": 2,
-            "n_expected_lines": 42,
-            "n_expected_strong_lines": 10,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 1
-          },
-          "counters": {
-            "n_expected_lines": 42,
-            "n_expected_strong_lines": 10,
-            "n_matched": 14,
-            "n_exclusive": 2,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 1
-          },
-          "rwp_after": 0.15384737503536322,
-          "metrics": {
-            "Rp": 0.13718221904325817,
-            "Rwp": 0.15384737503536322,
-            "SSE": 1091058.0072317482,
-            "RMSE": 15.569311722204214,
-            "weighted_SSE": 1091058.0072317482,
-            "Rexp": null,
-            "GOF": null,
-            "chi2": null,
-            "chi2_red": null,
-            "n_observations": 4501,
-            "n_independent_parameters": 2,
-            "n_degrees_of_freedom": 4499,
-            "weights_scheme": "unit",
-            "weights_scheme_label": "единичные веса (wᵢ = 1)"
-          },
-          "cells": [
-            {
-              "phase_id": "34_SrCo2Fe16O27_W",
-              "a": 5.89486,
-              "b": 10.20939,
-              "c": 32.75442,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 90,
-              "status": "fixed",
-              "n_refined": 196
+              "name": "a",
+              "initial": 5.92767,
+              "final": 5.922129203459282,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 5.6312865,
+              "upper": 6.2240535
             },
             {
-              "phase_id": "COD-1526955",
-              "a": 5.92767,
-              "b": 5.92767,
-              "c": 14.5699,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 120,
+              "name": "b",
+              "initial": 5.92767,
+              "final": 5.922129203459282,
               "status": "fixed",
-              "n_refined": 42
+              "reason": "ограничение симметрии: b = a",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "c",
+              "initial": 14.5699,
+              "final": 14.547725150896708,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 13.841405,
+              "upper": 15.298395000000001
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 120,
+              "final": 120,
+              "status": "fixed",
+              "reason": "ограничение симметрии: γ = 120°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
             }
-          ],
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          }
-        },
-        {
-          "step": 3,
-          "title": "Шаг 3: подбор остановлен",
-          "active_before": [
-            "34_SrCo2Fe16O27_W",
-            "COD-1526955"
-          ],
-          "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_mono/candidates_step2.json --out work/srw/seq_mono/rank_step2.json --active work/srw/seq_mono/active_set_step2.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
-            "has_recommended": false,
-            "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
-          },
-          "chosen_phase": null,
-          "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+          ]
         }
       ],
-      "active_phase_ids": [
-        "34_SrCo2Fe16O27_W",
-        "COD-1526955"
-      ]
+      "quantification": {
+        "mode": "rir",
+        "measure": "area",
+        "scale_fit": "least_squares",
+        "denominator": 0,
+        "denominator_definition": "сумма фаз с известным коэффициентом рассеяния (доли в образце не нормированы)",
+        "basis": "Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)",
+        "complete": false,
+        "rir_sources": [],
+        "notes": [
+          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W, COD-1526955. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
+        ]
+      }
     },
-    "doublet": {
+    "doublet_fixed": {
       "spectrum": [
         {
           "wavelength_A": 1.5405766857849486,
@@ -399,6 +715,8 @@
           "source": "header"
         }
       ],
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
       "metrics": {
         "Rp": 0.13780708424922067,
         "Rwp": 0.16543479344264367,
@@ -413,13 +731,15 @@
         "n_independent_parameters": 2,
         "n_degrees_of_freedom": 4499,
         "weights_scheme": "unit",
-        "weights_scheme_label": "единичные веса (wᵢ = 1)"
+        "weights_scheme_label": "равные веса (wᵢ = 1)",
+        "r_factor_scale": "шкала измеренного профиля (фон включён в модель, то есть входит в Iрасч)",
+        "weights_match_sigma": false
       },
       "metrics_reasons": {
-        "Rexp": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
-        "GOF": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей",
-        "chi2": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)",
-        "chi2_red": "недоступно: в данных нет столбца σ и подтверждённой модели неопределённостей — нужны стандартные неопределённости интенсивностей (σ)"
+        "Rexp": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "GOF": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2_red": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков"
       },
       "optimizer": {
         "status": "converged",
@@ -439,332 +759,438 @@
         },
         "parameters_at_bounds": []
       },
-      "cells": [
+      "n_observations": 4501,
+      "n_independent_parameters": 2,
+      "phases": [
         {
           "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "fixed",
+          "n_reflections": 196,
+          "n_refined_parameters": 0,
+          "refined_parameters": [],
+          "fixed_parameters": [
+            "a",
+            "b",
+            "c",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
           "a": 5.89486,
           "b": 10.20939,
           "c": 32.75442,
           "alpha": 90,
           "beta": 90,
           "gamma": 90,
-          "status": "fixed",
-          "n_refined": 196
+          "parameters": [
+            {
+              "name": "a",
+              "initial": 5.89486,
+              "final": 5.89486,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 5.89486,
+              "upper": 5.89486
+            },
+            {
+              "name": "b",
+              "initial": 10.20939,
+              "final": 10.20939,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 10.20939,
+              "upper": 10.20939
+            },
+            {
+              "name": "c",
+              "initial": 32.75442,
+              "final": 32.75442,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 32.75442,
+              "upper": 32.75442
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            }
+          ]
         },
         {
           "phase_id": "COD-1526955",
+          "cell_status": "fixed",
+          "n_reflections": 42,
+          "n_refined_parameters": 0,
+          "refined_parameters": [],
+          "fixed_parameters": [
+            "a",
+            "b",
+            "c",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
           "a": 5.92767,
           "b": 5.92767,
           "c": 14.5699,
           "alpha": 90,
           "beta": 90,
           "gamma": 120,
-          "status": "fixed",
-          "n_refined": 42
-        }
-      ],
-      "phases": [
-        {
-          "phase_id": "34_SrCo2Fe16O27_W",
-          "rir": null,
-          "rir_source": null,
-          "w_percent_known_only": null,
-          "w_percent": null,
-          "quant_method": "rir",
-          "quant_status": "unavailable",
-          "quant_reason": "недоступно: не определены число формульных единиц Z или молярная масса фазы",
-          "scale": null
-        },
-        {
-          "phase_id": "COD-1526955",
-          "rir": 496.146590170075,
-          "rir_source": "structure",
-          "w_percent_known_only": 100,
-          "w_percent": null,
-          "quant_method": "rir",
-          "quant_status": "unavailable",
-          "quant_reason": "доля в образце не определена: коэффициент рассеяния (I/Ic) известен не у всех фаз, нормировка по образцу невозможна; показана только доля среди калиброванных фаз",
-          "scale": null
-        }
-      ],
-      "phase_properties": [
-        {
-          "phase_id": "34_SrCo2Fe16O27_W",
-          "name": "?SrCo2Fe16O27_Nuclear?",
-          "cell_volume_A3": 1971.2567936116811,
-          "quantifiable": 0.9,
-          "n_matched": 9,
-          "n_strong_lines": 10,
-          "contribution_percent": 79.4200920369165,
-          "cell_parameters": [
-            "a",
-            "b",
-            "c"
-          ],
-          "cell_refined": false,
-          "refined_cell_parameters": [],
-          "symmetry_constraints": [
-            "α = β = γ = 90°"
-          ],
-          "initial_values_source": "файл CIF: data/cif/34_SrCo2Fe16O27_W.cif",
-          "unstable_parameters": [],
-          "unstable_reason": null,
-          "mass_percent": null,
-          "mass_status": "unavailable",
-          "mass_reason": "недоступно: не определены число формульных единиц Z или молярная масса фазы"
-        },
-        {
-          "phase_id": "COD-1526955",
-          "name": "1526955",
-          "cell_volume_A3": 443.35870374190966,
-          "quantifiable": 0.9,
-          "n_matched": 9,
-          "n_strong_lines": 10,
-          "contribution_percent": 20.579907963083503,
-          "cell_parameters": [
-            "a",
-            "c"
-          ],
-          "cell_refined": false,
-          "refined_cell_parameters": [],
-          "symmetry_constraints": [
-            "b = a",
-            "γ = 120°",
-            "α = β = 90°"
-          ],
-          "initial_values_source": "файл CIF: data/cif/04_Fe2O3_gamma_maghemite.cif",
-          "unstable_parameters": [],
-          "unstable_reason": null,
-          "mass_percent": null,
-          "mass_status": "unavailable",
-          "mass_reason": "доля в образце не определена: коэффициент рассеяния (I/Ic) известен не у всех фаз, нормировка по образцу невозможна; показана только доля среди калиброванных фаз"
+          "parameters": [
+            {
+              "name": "a",
+              "initial": 5.92767,
+              "final": 5.92767,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 5.92767,
+              "upper": 5.92767
+            },
+            {
+              "name": "b",
+              "initial": 5.92767,
+              "final": 5.92767,
+              "status": "fixed",
+              "reason": "ограничение симметрии: b = a",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "c",
+              "initial": 14.5699,
+              "final": 14.5699,
+              "status": "fixed",
+              "reason": "уточнение ячейки выключено для этой фазы",
+              "independent": true,
+              "lower": 14.5699,
+              "upper": 14.5699
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 120,
+              "final": 120,
+              "status": "fixed",
+              "reason": "ограничение симметрии: γ = 120°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            }
+          ]
         }
       ],
       "quantification": {
         "mode": "rir",
         "measure": "area",
         "scale_fit": "least_squares",
-        "denominator": 0.0016147958769314578,
+        "denominator": 0,
         "denominator_definition": "сумма фаз с известным коэффициентом рассеяния (доли в образце не нормированы)",
         "basis": "Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)",
         "complete": false,
-        "rir_sources": [
-          "structure"
-        ],
+        "rir_sources": [],
         "notes": [
-          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
+          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W, COD-1526955. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
         ]
-      },
-      "sequential_steps": [
+      }
+    },
+    "doublet_refined_cell": {
+      "spectrum": [
         {
-          "step": 0,
-          "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
-          "active_before": [],
-          "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_doublet/candidates_step0.json --out work/srw/seq_doublet/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          },
-          "spectrum": [
+          "wavelength_A": 1.5405766857849486,
+          "intensity_ratio": 1,
+          "role": "primary",
+          "source": "header"
+        },
+        {
+          "wavelength_A": 1.5443666284301028,
+          "intensity_ratio": 0.5,
+          "role": "secondary",
+          "source": "header"
+        }
+      ],
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
+      "metrics": {
+        "Rp": 0.10887475617941367,
+        "Rwp": 0.10300159361861928,
+        "SSE": 489052.57253747154,
+        "RMSE": 10.423732732283975,
+        "weighted_SSE": 489052.57253747154,
+        "Rexp": null,
+        "GOF": null,
+        "chi2": null,
+        "chi2_red": null,
+        "n_observations": 4501,
+        "n_independent_parameters": 7,
+        "n_degrees_of_freedom": 4494,
+        "weights_scheme": "unit",
+        "weights_scheme_label": "равные веса (wᵢ = 1)",
+        "r_factor_scale": "шкала измеренного профиля (фон включён в модель, то есть входит в Iрасч)",
+        "weights_match_sigma": false
+      },
+      "metrics_reasons": {
+        "Rexp": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "GOF": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+        "chi2_red": "Недоступно: файл не содержит σ — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков"
+      },
+      "optimizer": {
+        "status": "converged",
+        "n_iterations": 12,
+        "n_function_evals": 101,
+        "stop_reason": "ftol",
+        "message": "выполнено условие сходимости по изменению целевой функции (ftol)",
+        "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+        "label_matches_message": true,
+        "stop_criterion": "|ΔF| = 0.00165712 < ftol·F = 0.00244526",
+        "stop_value": 0.0016571177693549544,
+        "stop_threshold": 0.002445262862687358,
+        "tolerances": {
+          "xtol": 1e-08,
+          "ftol": 1e-08,
+          "gtol": 1e-08
+        },
+        "parameters_at_bounds": []
+      },
+      "n_observations": 4501,
+      "n_independent_parameters": 7,
+      "phases": [
+        {
+          "phase_id": "34_SrCo2Fe16O27_W",
+          "cell_status": "refined",
+          "n_reflections": 195,
+          "n_refined_parameters": 3,
+          "refined_parameters": [
+            "a",
+            "b",
+            "c"
+          ],
+          "fixed_parameters": [
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
+          "a": 5.891479089643974,
+          "b": 10.218078973751112,
+          "c": 32.74257104184812,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 90,
+          "parameters": [
             {
-              "wavelength_A": 1.54184,
-              "intensity_ratio": 1,
-              "role": "primary",
-              "source": "header"
+              "name": "a",
+              "initial": 5.89486,
+              "final": 5.891479089643974,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 5.600117,
+              "upper": 6.189603000000001
+            },
+            {
+              "name": "b",
+              "initial": 10.20939,
+              "final": 10.218078973751112,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 9.6989205,
+              "upper": 10.719859500000002
+            },
+            {
+              "name": "c",
+              "initial": 32.75442,
+              "final": 32.74257104184812,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 31.116699,
+              "upper": 34.392141
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = γ = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
             }
           ]
         },
         {
-          "step": 1,
-          "title": "Шаг 1: добавление фазы 34_SrCo2Fe16O27_W",
-          "active_before": [],
-          "active_after": [
-            "34_SrCo2Fe16O27_W"
+          "phase_id": "COD-1526955",
+          "cell_status": "refined",
+          "n_reflections": 42,
+          "n_refined_parameters": 2,
+          "refined_parameters": [
+            "a",
+            "c"
           ],
-          "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_doublet/candidates_step0.json --out work/srw/seq_doublet/rank_step0.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_doublet/active_step1.json --out work/srw/seq_doublet/refine_step1.json --method le_bail --background-method polynomial --background-degree 8 --weights unit --doublet --ratio 0.5",
-          "chosen_phase": "34_SrCo2Fe16O27_W",
-          "chosen_name": "?SrCo2Fe16O27_Nuclear?",
-          "chosen_source": "cif:data/cif/34_SrCo2Fe16O27_W.cif",
-          "decision": "recommended",
-          "decision_reason": "улучшение 75,01 п.п. выше порога 1,00 п.п.; уникальных совпадений 44, вновь объяснённых пиков 36",
-          "ambiguous_with": [],
-          "trial": {
-            "rwp_before": 1,
-            "rwp_after": 0.24991460925688258,
-            "delta_rwp": 0.7500853907431174,
-            "delta_rwp_percent_points": 75.00853907431174,
-            "n_newly_explained": 36,
-            "n_matched": 44,
-            "n_exclusive": 44,
-            "n_expected_lines": 194,
-            "n_expected_strong_lines": 10,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 2
-          },
-          "counters": {
-            "n_expected_lines": 194,
-            "n_expected_strong_lines": 10,
-            "n_matched": 44,
-            "n_exclusive": 44,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 2
-          },
-          "rwp_after": 0.24540373962728187,
-          "metrics": {
-            "Rp": 0.15639241185996744,
-            "Rwp": 0.24540373962728187,
-            "SSE": 2776067.4416059856,
-            "RMSE": 24.834790448478905,
-            "weighted_SSE": 2776067.4416059856,
-            "Rexp": null,
-            "GOF": null,
-            "chi2": null,
-            "chi2_red": null,
-            "n_observations": 4501,
-            "n_independent_parameters": 1,
-            "n_degrees_of_freedom": 4500,
-            "weights_scheme": "unit",
-            "weights_scheme_label": "единичные веса (wᵢ = 1)"
-          },
-          "cells": [
+          "fixed_parameters": [
+            "b",
+            "alpha",
+            "beta",
+            "gamma"
+          ],
+          "unstable_parameters": [],
+          "a": 5.923136956927916,
+          "b": 5.923136956927916,
+          "c": 14.528518813120778,
+          "alpha": 90,
+          "beta": 90,
+          "gamma": 120,
+          "parameters": [
             {
-              "phase_id": "34_SrCo2Fe16O27_W",
-              "a": 5.89486,
-              "b": 10.20939,
-              "c": 32.75442,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 90,
-              "status": "fixed",
-              "n_refined": 196
-            }
-          ],
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          }
-        },
-        {
-          "step": 2,
-          "title": "Шаг 2: добавление фазы COD-1526955",
-          "active_before": [
-            "34_SrCo2Fe16O27_W"
-          ],
-          "active_after": [
-            "34_SrCo2Fe16O27_W",
-            "COD-1526955"
-          ],
-          "rank_command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_doublet/candidates_step1.json --out work/srw/seq_doublet/rank_step1.json --active work/srw/seq_doublet/active_set_step1.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "refine_command": "build/core/xrd-core refine --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases work/srw/seq_doublet/active_step2.json --out work/srw/seq_doublet/refine_step2.json --method le_bail --background-method polynomial --background-degree 8 --weights unit --doublet --ratio 0.5",
-          "chosen_phase": "COD-1526955",
-          "chosen_name": "1526955",
-          "chosen_source": "cif:data/cif/04_Fe2O3_gamma_maghemite.cif",
-          "decision": "recommended",
-          "decision_reason": "улучшение 9,61 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 1",
-          "ambiguous_with": [],
-          "trial": {
-            "rwp_before": 0.24991460925688258,
-            "rwp_after": 0.15384737503536322,
-            "delta_rwp": 0.09606723422151936,
-            "delta_rwp_percent_points": 9.606723422151935,
-            "n_newly_explained": 1,
-            "n_matched": 14,
-            "n_exclusive": 2,
-            "n_expected_lines": 42,
-            "n_expected_strong_lines": 10,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 1
-          },
-          "counters": {
-            "n_expected_lines": 42,
-            "n_expected_strong_lines": 10,
-            "n_matched": 14,
-            "n_exclusive": 2,
-            "n_unmatched_ref": 2,
-            "n_unmatched_obs": 1
-          },
-          "rwp_after": 0.16543479344264367,
-          "metrics": {
-            "Rp": 0.13780708424922067,
-            "Rwp": 0.16543479344264367,
-            "SSE": 1261599.0888561269,
-            "RMSE": 16.741955254127248,
-            "weighted_SSE": 1261599.0888561269,
-            "Rexp": null,
-            "GOF": null,
-            "chi2": null,
-            "chi2_red": null,
-            "n_observations": 4501,
-            "n_independent_parameters": 2,
-            "n_degrees_of_freedom": 4499,
-            "weights_scheme": "unit",
-            "weights_scheme_label": "единичные веса (wᵢ = 1)"
-          },
-          "cells": [
-            {
-              "phase_id": "34_SrCo2Fe16O27_W",
-              "a": 5.89486,
-              "b": 10.20939,
-              "c": 32.75442,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 90,
-              "status": "fixed",
-              "n_refined": 196
+              "name": "a",
+              "initial": 5.92767,
+              "final": 5.923136956927916,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 5.6312865,
+              "upper": 6.2240535
             },
             {
-              "phase_id": "COD-1526955",
-              "a": 5.92767,
-              "b": 5.92767,
-              "c": 14.5699,
-              "alpha": 90,
-              "beta": 90,
-              "gamma": 120,
+              "name": "b",
+              "initial": 5.92767,
+              "final": 5.923136956927916,
               "status": "fixed",
-              "n_refined": 42
+              "reason": "ограничение симметрии: b = a",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "c",
+              "initial": 14.5699,
+              "final": 14.528518813120778,
+              "status": "refined",
+              "reason": null,
+              "independent": true,
+              "lower": 13.841405,
+              "upper": 15.298395000000001
+            },
+            {
+              "name": "alpha",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "beta",
+              "initial": 90,
+              "final": 90,
+              "status": "fixed",
+              "reason": "ограничение симметрии: α = β = 90°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
+            },
+            {
+              "name": "gamma",
+              "initial": 120,
+              "final": 120,
+              "status": "fixed",
+              "reason": "ограничение симметрии: γ = 120°",
+              "independent": false,
+              "lower": 0,
+              "upper": 0
             }
-          ],
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
-            "has_recommended": true,
-            "reason": null
-          }
-        },
-        {
-          "step": 3,
-          "title": "Шаг 3: подбор остановлен",
-          "active_before": [
-            "34_SrCo2Fe16O27_W",
-            "COD-1526955"
-          ],
-          "command": "build/core/xrd-core rank --input data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --candidates work/srw/seq_doublet/candidates_step2.json --out work/srw/seq_doublet/rank_step2.json --active work/srw/seq_doublet/active_set_step2.json --background-method polynomial --background-degree 8 --weights unit --background-mode model",
-          "stop_rule": {
-            "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
-            "has_recommended": false,
-            "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
-          },
-          "chosen_phase": null,
-          "stop_reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+          ]
         }
       ],
-      "active_phase_ids": [
-        "34_SrCo2Fe16O27_W",
-        "COD-1526955"
-      ]
+      "quantification": {
+        "mode": "rir",
+        "measure": "area",
+        "scale_fit": "least_squares",
+        "denominator": 0,
+        "denominator_definition": "сумма фаз с известным коэффициентом рассеяния (доли в образце не нормированы)",
+        "basis": "Хилл—Хоуард: w_i ∝ S_i / RIR_i, где RIR — коэффициент рассеяния в соглашении I/Ic (корунд = 100)",
+        "complete": false,
+        "rir_sources": [],
+        "notes": [
+          "массовые доли в образце не определены: коэффициент рассеяния (I/Ic) отсутствует у фаз 34_SrCo2Fe16O27_W, COD-1526955. Для калиброванных фаз показана только доля среди фаз с известным коэффициентом (w_percent_known_only) — это НЕ доля в образце. Чтобы получить доли в образце, нужен коэффициент рассеяния каждой включённой фазы (например, из POW COD) или валидная модель количественного анализа"
+        ]
+      }
     }
-  },
-  "artifacts": {
-    "plots": [
-      "srw_n5_mono_profile_residual.png",
-      "srw_n5_doublet_profile_residual.png"
-    ],
-    "source_reports": [
-      "docs/REPORT_RADIATION_PHASES_RU.md",
-      "docs/reports/04_etap4_soglazovannye_metriki.md",
-      "acceptance/radiation_sequential/"
-    ]
   }
 }
