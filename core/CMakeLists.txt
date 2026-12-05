@@ -138,6 +138,7 @@ if(BUILD_TESTING)
         tests/test_multiphase_ranking.cpp
         tests/test_sampling_and_denoise.cpp
         tests/test_unicode_paths.cpp
+        tests/test_import_physical.cpp
     )
 
     set(XRD_OPTIONAL_TEST_SOURCES "")

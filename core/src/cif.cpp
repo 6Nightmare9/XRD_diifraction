@@ -183,6 +183,73 @@ void parseComponent(const std::string& part, int row, SymOp& op) {
     }
 }
 
+/// Разделяет текст на строки: CRLF, LF и одиночный CR — один перевод строки.
+std::vector<std::string> splitLines(const std::string& text) {
+    std::vector<std::string> lines;
+    std::string current;
+    for (const char ch : text) {
+        if (ch == '\n') {
+            lines.push_back(current);
+            current.clear();
+        } else if (ch != '\r') {
+            current.push_back(ch);
+        }
+    }
+    lines.push_back(current);
+    return lines;
+}
+
+/// Задано ли в блоке значение «неизвестно» («?», «.», «NA», «N/A», «NONE»).
+bool isUnknownValue(const std::string& text) {
+    const std::string upper = lower(trim(text));
+    if (upper.empty()) return true;
+    return upper == "?" || upper == "." || upper == "na" || upper == "n/a" ||
+           upper == "none" || upper == "null";
+}
+
+/// Отбрасывает указание выбора начала координат в фигурных скобках.
+///
+/// В файлах COD символ записан как «F d -3 m {origin @ centre (-3m)}»: часть
+/// в скобках относится к выбору начала, а не к символу группы.
+std::string cutOriginChoice(const std::string& symbol) {
+    const std::size_t brace = symbol.find('{');
+    if (brace == std::string::npos) return trim(symbol);
+    return trim(symbol.substr(0, brace));
+}
+
+/// Название кристаллической системы по тегу «_symmetry_cell_setting».
+///
+/// Используется, когда номер пространственной группы определить не удалось:
+/// в файле код часто явно указывает систему («cubic», «Hexagonal» …).
+std::string cellSettingName(const std::string& text) {
+    const std::string value = lower(trim(text));
+    if (value == "cubic") return "cubic";
+    if (value == "hexagonal") return "hexagonal";
+    if (value == "trigonal") return "trigonal";
+    if (value == "tetragonal") return "tetragonal";
+    if (value == "orthorhombic") return "orthorhombic";
+    if (value == "monoclinic") return "monoclinic";
+    if (value == "triclinic") return "triclinic";
+    return std::string();
+}
+
+/// Есть ли в блоке параметры ячейки (одиночные теги или петля по фазам).
+bool hasCellParameters(const CifBlock& block) {
+    static const char* const kCellTags[] = {"_cell_length_a", "_cell_length_b",
+                                             "_cell_length_c"};
+    for (const char* tag : kCellTags) {
+        if (!block.get({tag}).empty()) return true;
+    }
+    for (const CifBlock::Loop& loop : block.loops) {
+        for (const char* tag : kCellTags) {
+            if (std::find(loop.tags.begin(), loop.tags.end(), tag) != loop.tags.end()) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /// Химический символ из метки атома («FeT» → «Fe», «Cu1» → «Cu»).
 std::string elementFromLabel(const std::string& label) {
     std::size_t index = 0;
@@ -230,6 +297,34 @@ const CifBlock::Loop* CifBlock::loopWith(const std::vector<std::string>& names) 
     return nullptr;
 }
 
+std::string CifBlock::getOrLoop(const std::vector<std::string>& names,
+                                   std::string* found) const {
+    // Сначала одиночный тег: он приоритетнее петли.
+    std::string name;
+    const std::string value = get(names, &name);
+    if (!value.empty()) {
+        if (found != nullptr) *found = name;
+        return value;
+    }
+    // Затем петля: первый столбец с подходящим тегом, первая строка (первая
+    // фаза). Формат FullProf: параметры ячейки по фазам в одной петле.
+    for (const std::string& candidate : names) {
+        for (const Loop& loop : loops) {
+            const auto it = std::find(loop.tags.begin(), loop.tags.end(), candidate);
+            if (it == loop.tags.end()) continue;
+            const std::size_t index = static_cast<std::size_t>(it - loop.tags.begin());
+            if (loop.rows.empty()) continue;
+            const std::vector<std::string>& row = loop.rows.front();
+            if (index >= row.size()) continue;
+            const std::string text = trim(row[index]);
+            if (text.empty()) continue;
+            if (found != nullptr) *found = candidate;
+            return text;
+        }
+    }
+    return std::string();
+}
+
 std::vector<std::string> CifBlock::column(const std::vector<std::string>& names) const {
     for (const Loop& loop : loops) {
         for (const std::string& name : names) {
@@ -248,79 +343,73 @@ std::vector<std::string> CifBlock::column(const std::vector<std::string>& names)
 
 // --- разбор -----------------------------------------------------------------
 
-CifBlock parseCif(const std::string& text) {
-    CifBlock block;
-    std::vector<std::string> lines;
-    {
-        std::string current;
-        for (const char ch : text) {
-            if (ch == '\n') {
-                lines.push_back(current);
-                current.clear();
-            } else if (ch != '\r') {
-                current.push_back(ch);
-            }
-        }
-        lines.push_back(current);
-    }
-
+std::vector<CifBlock> parseCifBlocks(const std::string& text) {
+    const std::vector<std::string> lines = splitLines(text);
+    std::vector<CifBlock> blocks;
     std::size_t index = 0;
-    bool block_started = false;
     while (index < lines.size()) {
-        const std::string raw = trim(lines[index]);
-        ++index;
-        if (raw.empty() || raw[0] == '#') continue;
-        if (startsWithIgnoreCase(raw, "data_")) {
-            if (block_started) break;  // начался следующий блок — первый закончен
-            block_started = true;
-            block.name = trim(raw.substr(5));
-            continue;
-        }
-        if (lower(raw) == "loop_") {
-            std::vector<std::string> tags;
-            while (index < lines.size()) {
-                const std::string candidate = trim(lines[index]);
-                if (!candidate.empty() && candidate[0] == '_') {
-                    tags.push_back(firstToken(candidate));
-                    ++index;
-                } else {
-                    break;
-                }
-            }
-            CifBlock::Loop loop;
-            loop.tags = tags;
-            std::vector<std::string> current;
-            while (index < lines.size()) {
-                const std::string stripped = trim(lines[index]);
-                ++index;
-                if (stripped.empty()) continue;
-                if (stripped[0] == '#') continue;
-                if (stripped[0] == '_' || lower(stripped) == "loop_" ||
-                    startsWithIgnoreCase(stripped, "data_")) {
+        CifBlock block;
+        bool content = false;   // в блоке есть теги или петли
+        while (index < lines.size()) {
+            const std::string raw = trim(lines[index]);
+            ++index;
+            if (raw.empty() || raw[0] == '#') continue;
+            if (startsWithIgnoreCase(raw, "data_")) {
+                // Новый блок данных: текущий закончен. Строка читается ещё
+                // раз — она начнёт следующий блок.
+                if (content) {
                     --index;
                     break;
                 }
-                if (stripped[0] == ';') {
-                    // многострочное значение — пропускаем до закрывающей «;»
-                    while (index < lines.size()) {
-                        const std::string text_line = lines[index];
-                        ++index;
-                        if (trim(text_line) == ";") break;
-                    }
-                    continue;
-                }
-                const std::vector<std::string> tokens = tokenizeLine(stripped);
-                for (const std::string& token : tokens) current.push_back(token);
-                if (!tags.empty() && current.size() >= tags.size()) {
-                    loop.rows.push_back(current);
-                    current.clear();
-                }
+                block.name = trim(raw.substr(5));
+                continue;
             }
-            if (!current.empty() && !tags.empty()) loop.rows.push_back(current);
-            if (!tags.empty()) block.loops.push_back(loop);
-            continue;
-        }
-        if (raw[0] == '_') {
+            content = true;
+            if (lower(raw) == "loop_") {
+                std::vector<std::string> tags;
+                while (index < lines.size()) {
+                    const std::string candidate = trim(lines[index]);
+                    if (!candidate.empty() && candidate[0] == '_') {
+                        tags.push_back(firstToken(candidate));
+                        ++index;
+                    } else {
+                        break;
+                    }
+                }
+                CifBlock::Loop loop;
+                loop.tags = tags;
+                std::vector<std::string> current;
+                while (index < lines.size()) {
+                    const std::string stripped = trim(lines[index]);
+                    ++index;
+                    if (stripped.empty()) continue;
+                    if (stripped[0] == '#') continue;
+                    if (stripped[0] == '_' || lower(stripped) == "loop_" ||
+                        startsWithIgnoreCase(stripped, "data_")) {
+                        --index;
+                        break;
+                    }
+                    if (stripped[0] == ';') {
+                        // многострочное значение — пропускаем до закрывающей «;»
+                        while (index < lines.size()) {
+                            const std::string text_line = lines[index];
+                            ++index;
+                            if (trim(text_line) == ";") break;
+                        }
+                        continue;
+                    }
+                    const std::vector<std::string> tokens = tokenizeLine(stripped);
+                    for (const std::string& token : tokens) current.push_back(token);
+                    if (!tags.empty() && current.size() >= tags.size()) {
+                        loop.rows.push_back(current);
+                        current.clear();
+                    }
+                }
+                if (!current.empty() && !tags.empty()) loop.rows.push_back(current);
+                if (!tags.empty()) block.loops.push_back(loop);
+                continue;
+            }
+            if (raw[0] != '_') continue;
             const std::vector<std::string> tokens = tokenizeLine(raw);
             if (tokens.empty()) continue;
             std::string tag = tokens.front();
@@ -367,8 +456,24 @@ CifBlock parseCif(const std::string& text) {
             }
             if (!replaced) block.items.emplace_back(tag, value);
         }
+        if (content || !block.name.empty()) blocks.push_back(block);
     }
-    return block;
+    for (std::size_t i = 0; i < blocks.size(); ++i) {
+        blocks[i].phase_index = i;
+        blocks[i].phase_count = blocks.size();
+    }
+    return blocks;
+}
+
+CifBlock parseCif(const std::string& text) {
+    const std::vector<CifBlock> blocks = parseCifBlocks(text);
+    if (blocks.empty()) return CifBlock();
+    // Первая фаза: блок с параметрами ячейки. В файлах FullProf их несколько
+    // (основная фаза и добавки), и структура нужна от первой.
+    for (const CifBlock& block : blocks) {
+        if (hasCellParameters(block)) return block;
+    }
+    return blocks.front();
 }
 
 bool readCif(const std::string& path, CifBlock& block, std::string& error) {
@@ -417,40 +522,63 @@ bool parseSymOp(const std::string& text, SymOp& op) {
 CifStructure structureFromCif(const CifBlock& block, const std::string& source) {
     CifStructure structure;
     structure.source = source;
-    structure.name = block.get({"_chemical_name_mineral", "_chemical_name_systematic",
-                                "_chemical_name_common"});
+    // Значения берутся из одиночного тега, а если его нет — из первой
+    // строки петли (формат FullProf: параметры по фазам в loop_).
+    structure.name = block.getOrLoop({"_chemical_name_mineral", "_chemical_name_systematic",
+                                       "_chemical_name_common"});
+    if (isUnknownValue(structure.name)) structure.name.clear();
     if (structure.name.empty()) structure.name = block.name;
-    structure.formula = block.get({"_chemical_formula_sum", "_chemical_formula_structural",
-                                   "_chemical_formula_moiety"});
-    structure.space_group_symbol = block.get({"_symmetry_space_group_name_H-M",
-                                               "_space_group_name_H-M_alt",
-                                               "_symmetry_space_group_name_Hall",
-                                               "_space_group_name_Hall"});
+    structure.formula = block.getOrLoop({"_chemical_formula_sum",
+                                          "_chemical_formula_structural",
+                                          "_chemical_formula_moiety"});
+    if (isUnknownValue(structure.formula)) structure.formula.clear();
+    structure.space_group_symbol = block.getOrLoop({"_symmetry_space_group_name_H-M",
+                                                      "_space_group_name_H-M_alt",
+                                                      "_symmetry_space_group_name_Hall",
+                                                      "_space_group_name_Hall"});
+    if (isUnknownValue(structure.space_group_symbol)) structure.space_group_symbol.clear();
+    // Указание выбора начала координат («{origin @ centre (-3m)}») — не часть
+    // символа группы.
+    structure.space_group_symbol = cutOriginChoice(structure.space_group_symbol);
 
     double number = 0.0;
-    if (toDouble(block.get({"_symmetry_Int_Tables_number", "_space_group_IT_number"}),
+    if (toDouble(block.getOrLoop({"_symmetry_Int_Tables_number", "_space_group_IT_number"}),
                  number) && number > 0.0) {
         structure.space_group_number = static_cast<int>(number);
         structure.has_space_group_number = true;
     }
+    if (!structure.has_space_group_number) {
+        // В некоторых файлах номер группы записан прямо в поле символа
+        // (например, «63» для Cmcm — ромбическая установка W-гексаферрита).
+        double numeric = 0.0;
+        if (toDouble(structure.space_group_symbol, numeric) && numeric >= 1.0 &&
+            numeric <= 230.0 && std::fabs(numeric - std::floor(numeric + 0.5)) < 1e-9) {
+            structure.space_group_number = static_cast<int>(std::floor(numeric + 0.5));
+            structure.has_space_group_number = true;
+            structure.notes.push_back(
+                "номер пространственной группы взят из поля символа: " +
+                structure.space_group_symbol);
+        }
+    }
     double z_value = 0.0;
-    if (toDouble(block.get({"_cell_formula_units_Z"}), z_value) && z_value > 0.0) {
+    if (toDouble(block.getOrLoop({"_cell_formula_units_Z"}), z_value) && z_value > 0.0) {
         structure.z = static_cast<int>(z_value);
         structure.has_z = true;
     }
     double density = 0.0;
-    if (toDouble(block.get({"_cell_density", "_exptl_crystal_density_density"}), density)) {
+    if (toDouble(block.getOrLoop({"_cell_density", "_exptl_crystal_density_density"}),
+                 density)) {
         structure.density = density;
         structure.has_density = true;
     }
 
     Cell cell;
-    toDouble(block.get({"_cell_length_a"}), cell.a);
-    toDouble(block.get({"_cell_length_b"}), cell.b);
-    toDouble(block.get({"_cell_length_c"}), cell.c);
-    toDouble(block.get({"_cell_angle_alpha"}), cell.alpha);
-    toDouble(block.get({"_cell_angle_beta"}), cell.beta);
-    toDouble(block.get({"_cell_angle_gamma"}), cell.gamma);
+    toDouble(block.getOrLoop({"_cell_length_a"}), cell.a);
+    toDouble(block.getOrLoop({"_cell_length_b"}), cell.b);
+    toDouble(block.getOrLoop({"_cell_length_c"}), cell.c);
+    toDouble(block.getOrLoop({"_cell_angle_alpha"}), cell.alpha);
+    toDouble(block.getOrLoop({"_cell_angle_beta"}), cell.beta);
+    toDouble(block.getOrLoop({"_cell_angle_gamma"}), cell.gamma);
     if (cell.b <= 0.0) cell.b = cell.a;
     if (cell.c <= 0.0) cell.c = cell.a;
     if (cell.alpha <= 0.0) cell.alpha = 90.0;
@@ -473,10 +601,28 @@ CifStructure structureFromCif(const CifBlock& block, const std::string& source) 
                 structure.space_group_symbol + "»");
         }
     }
+    if (!structure.has_space_group_number) {
+        // Магнитная структура: обычная группа указана как родительская.
+        const std::string parent =
+            cutOriginChoice(block.getOrLoop({"_parent_space_group.name_H-M"}));
+        int found_number = 0;
+        int found_setting = 0;
+        if (!parent.empty() && spaceGroupNumberFromSymbol(parent, found_number,
+                                                         found_setting)) {
+            structure.space_group_number = found_number;
+            structure.has_space_group_number = true;
+            setting = found_setting;
+            structure.notes.push_back(
+                "номер пространственной группы взят из родительской группы "
+                "магнитной структуры «" + parent + "»");
+        }
+    }
 
     std::string system = structure.has_space_group_number
                              ? crystalSystemNameByNumber(structure.space_group_number)
-                             : std::string("triclinic");
+                             : cellSettingName(block.getOrLoop({"_symmetry_cell_setting",
+                                                               "_space_group_crystal_system"}));
+    if (system.empty()) system = "triclinic";
     CrystalSystem geometry = crystalSystemFor(system, cell);
     if (system == "trigonal" && geometry == CrystalSystem::Rhombohedral) {
         system = "rhombohedral";
@@ -568,6 +714,11 @@ CifStructure structureFromCif(const CifBlock& block, const std::string& source) 
         structure.notes.push_back(
             "операции симметрии не заданы: структура обработана без расширения "
             "асимметричной единицы");
+    }
+    if (block.phase_count > 1) {
+        structure.notes.push_back(
+            "в файле " + std::to_string(block.phase_count) +
+            " блоков данных (фазы): взята первая фаза «" + block.name + "»");
     }
     return structure;
 }
