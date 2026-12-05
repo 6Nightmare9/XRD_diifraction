@@ -99,6 +99,7 @@ SrW N5, локальный разбор расхождения ΔI = Iнабл �
     PYTHONPATH=$PWD python3 acceptance/night_delta/after_residual.py
     PYTHONPATH=$PWD python3 acceptance/night_delta/after_peaks.py
     PYTHONPATH=$PWD python3 acceptance/night_delta/stick_positions.py
+    PYTHONPATH=$PWD python3 acceptance/night_delta/verify_artifacts.py
 
 - `check_harness.py` — проверка оснастки: `xrd_refine_cli` даёт тот же
   результат, что `xrd-core refine`;
@@ -114,7 +115,9 @@ SrW N5, локальный разбор расхождения ΔI = Iнабл �
 - `after_peaks.py` — параметры пиков эксперимента и принятой модели;
 - `stick_positions.py` — положения отражений принятых фаз по уточнённым
   решёткам;
-- `rank_unmatched.py` — режим ранжирования движка: несопоставленные линии.
+- `rank_unmatched.py` — режим ранжирования движка: несопоставленные линии;
+- `verify_artifacts.py` — сверка `srw_n5_delta.csv` с эталонным расчётом
+  (2θ, наблюдение, фон, расчёт, остаток — по каждому столбцу).
 
 ## Тесты ядра
 
