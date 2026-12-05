@@ -151,6 +151,26 @@ CrystalSystem crystalSystemFor(const std::string& name, const Cell& cell) {
     return CrystalSystem::Cubic;
 }
 
+CrystalSystem crystalSystemFromCell(const Cell& cell) {
+    const double eps = 1e-4;
+    const bool alpha90 = std::fabs(cell.alpha - 90.0) < eps;
+    const bool beta90 = std::fabs(cell.beta - 90.0) < eps;
+    const bool gamma90 = std::fabs(cell.gamma - 90.0) < eps;
+    const bool gamma120 = std::fabs(cell.gamma - 120.0) < eps;
+    const bool ab_equal = std::fabs(cell.a - cell.b) < eps;
+    const bool abc_equal = ab_equal && std::fabs(cell.a - cell.c) < eps;
+    if (abc_equal && alpha90 && beta90 && gamma90) return CrystalSystem::Cubic;
+    if (ab_equal && alpha90 && beta90 && gamma90 && !abc_equal) {
+        return CrystalSystem::Tetragonal;
+    }
+    if (ab_equal && alpha90 && beta90 && gamma120) return CrystalSystem::Hexagonal;
+    if (abc_equal && std::fabs(cell.alpha - cell.beta) < eps &&
+        std::fabs(cell.beta - cell.gamma) < eps && !alpha90) {
+        return CrystalSystem::Rhombohedral;
+    }
+    return CrystalSystem::Triclinic;
+}
+
 CrystalSystem crystalSystemFor(int number, const Cell& cell) {
     if (number >= 143 && number <= 167) {
         return rhombohedralAxes(cell) ? CrystalSystem::Rhombohedral

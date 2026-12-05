@@ -172,6 +172,8 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     doublet_ratio_->setRange(0.0, 1.0);
     doublet_ratio_->setDecimals(3);
     doublet_ratio_->setValue(0.5);
+    radiation_label_ = new QLabel(tr("Излучение: как в образце (не задано)"), this);
+    radiation_label_->setWordWrap(true);
 
     int row = 0;
     grid->addWidget(new QLabel(tr("Формула:"), this), row, 0);
@@ -198,6 +200,7 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     grid->addWidget(doublet_, row++, 4);
     grid->addWidget(new QLabel(tr("Kα2 : Kα1:"), this), row, 0);
     grid->addWidget(doublet_ratio_, row++, 1);
+    grid->addWidget(radiation_label_, row++, 1, 1, 3);
     layout->addLayout(grid);
 
     QHBoxLayout* buttons = new QHBoxLayout();
@@ -247,6 +250,28 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     });
 }
 
+void TheoryPanel::setSpectrum(const std::vector<xrd::SpectrumComponent>& spectrum,
+                                 const std::string& description) {
+    spectrum_ = spectrum;
+    spectrum_text_ = QString::fromStdString(description);
+    if (spectrum_.empty()) {
+        radiation_label_->setText(tr("Излучение: как в образце (не задано)"));
+        return;
+    }
+    // Показываются обе длины волн и отношение интенсивностей: для дублета
+    // это два положения ОДНОГО отражения при общей площади.
+    QString text = tr("Излучение расчёта: %1").arg(spectrum_text_);
+    if (spectrum_.size() > 1) {
+        text += tr(" | λ₁ = %1 Å, λ₂ = %2 Å, I(λ₂)/I(λ₁) = %3")
+                    .arg(num(spectrum_[0].wavelength_A, 5))
+                    .arg(num(spectrum_[1].wavelength_A, 5))
+                    .arg(num(spectrum_[1].intensity_ratio, 3));
+    } else {
+        text += tr(" | λ = %1 Å").arg(num(spectrum_[0].wavelength_A, 5));
+    }
+    radiation_label_->setText(text);
+}
+
 void TheoryPanel::setProfile(const xrd::Profile& profile) {
     profile_ = profile;
     if (profile.size() > 0) {
@@ -271,6 +296,17 @@ xrd::TheoryRequest TheoryPanel::buildRequest() const {
     request.fwhm_deg = fwhm_->value();
     request.doublet = doublet_->isChecked();
     request.doublet_ratio = doublet_ratio_->value();
+    if (!spectrum_.empty()) {
+        // Единый источник излучения: теория считается по тому же спектру,
+        // что и поиск фаз и уточнение.
+        request.spectrum = spectrum_;
+        request.wavelength_A = spectrum_.front().wavelength_A;
+        request.doublet = spectrum_.size() > 1;
+        if (request.doublet) {
+            request.doublet_ratio = spectrum_[1].intensity_ratio;
+            request.wavelength2_A = spectrum_[1].wavelength_A;
+        }
+    }
     const QString source = source_->currentData().toString();
     if (source == "cif") {
         request.cif_path = cif_path_->text().toStdString();

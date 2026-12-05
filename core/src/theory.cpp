@@ -678,6 +678,58 @@ CifStructure structureFromTemplate(const StructureTemplate& tmpl, const Cell& ce
     return structure;
 }
 
+/// Спектр излучения по запросу (внутренняя часть theorySpectrum).
+///
+/// Если в запросе задан готовый список компонент, он возвращается без
+/// изменений: это «один источник излучения» для теории, поиска фаз и
+/// уточнения. Иначе список собирается из wavelength_A / doublet /
+/// doublet_ratio / wavelength2_A.
+std::vector<SpectrumComponent> spectrumOfRequest(const TheoryRequest& request,
+                                                 std::string& note) {
+    std::vector<SpectrumComponent> out;
+    if (!request.spectrum.empty()) {
+        note = "излучение задано готовым списком компонент (" +
+               std::to_string(request.spectrum.size()) +
+               " компонент(ы)) — тот же спектр идёт в поиск фаз и уточнение";
+        return request.spectrum;
+    }
+    SpectrumComponent primary;
+    primary.wavelength_A = request.wavelength_A;
+    primary.intensity_ratio = 1.0;
+    primary.role = "primary";
+    primary.source = "user";
+    if (!request.doublet) {
+        std::ostringstream text;
+        text << "одночастотное излучение, λ = " << request.wavelength_A << " Å";
+        note = text.str();
+        out.push_back(primary);
+        return out;
+    }
+    SpectrumComponent secondary = primary;
+    secondary.wavelength_A = (request.wavelength2_A > 0.0)
+                                 ? request.wavelength2_A
+                                 : request.wavelength_A * kKalpha2Ratio;
+    secondary.intensity_ratio = request.doublet_ratio;
+    secondary.role = "secondary";
+    std::ostringstream text;
+    text << "дублет: λ₁ = " << primary.wavelength_A << " Å, λ₂ = "
+         << secondary.wavelength_A << " Å, I(λ₂)/I(λ₁) = "
+         << request.doublet_ratio
+         << "; два положения одного отражения при общей площади";
+    note = text.str();
+    out.push_back(primary);
+    out.push_back(secondary);
+    return out;
+}
+
+/// Основная длина волны запроса (первая компонента спектра).
+double primaryWavelengthOf(const TheoryRequest& request) {
+    std::string note;
+    const std::vector<SpectrumComponent> spectrum = spectrumOfRequest(request, note);
+    if (spectrum.empty()) return request.wavelength_A;
+    return spectrum.front().wavelength_A;
+}
+
 /// Разбивает линии по компонентам излучения и строит профиль.
 ///
 /// Для дублета Kα1/Kα2 одно отражение даёт две записи с общей площадью:
@@ -685,35 +737,37 @@ CifStructure structureFromTemplate(const StructureTemplate& tmpl, const Cell& ce
 /// площади одиночной линии.
 void buildReflections(const TheoryRequest& request, const std::vector<RawLine>& lines,
                       TheoryResult& result) {
-    const double lambda1 = request.wavelength_A;
-    const double lambda2 = lambda1 * kKalpha2Ratio;
-    const double ratio = request.doublet ? std::max(0.0, request.doublet_ratio) : 0.0;
-    const double share1 = request.doublet ? 1.0 / (1.0 + ratio) : 1.0;
-    const double share2 = request.doublet ? ratio / (1.0 + ratio) : 0.0;
+    // Спектр запроса — тот же, что идёт в уточнение и в поиск фаз:
+    // одно физическое отражение даёт по одной записи на КАЖДУЮ компоненту
+    // излучения (для дублета — два положения одной линии при общей площади).
+    std::string note;
+    const std::vector<SpectrumComponent> spectrum = spectrumOfRequest(request, note);
+    double ratio_sum = 0.0;
+    for (const SpectrumComponent& component : spectrum) {
+        ratio_sum += std::max(0.0, component.intensity_ratio);
+    }
+    if (!(ratio_sum > 0.0)) ratio_sum = 1.0;
 
     std::vector<TheoryReflection> reflections;
-    reflections.reserve(lines.size() * (request.doublet ? 2 : 1));
+    reflections.reserve(lines.size() * spectrum.size());
     for (const RawLine& line : lines) {
-        TheoryReflection first;
-        first.h = line.hkl.h;
-        first.k = line.hkl.k;
-        first.l = line.hkl.l;
-        first.d_A = line.d_A;
-        first.two_theta_deg = line.two_theta_deg;
-        first.intensity = line.intensity * share1;
-        first.area = line.intensity * share1;
-        first.component = 0;
-        first.multiplicity = line.multiplicity;
-        reflections.push_back(first);
-        if (!request.doublet) continue;
-        double two_theta = 0.0;
-        if (!twoThetaFromD(line.d_A, lambda2, two_theta)) continue;
-        TheoryReflection second = first;
-        second.two_theta_deg = two_theta;
-        second.intensity = line.intensity * share2;
-        second.area = line.intensity * share2;
-        second.component = 1;
-        reflections.push_back(second);
+        for (std::size_t c = 0; c < spectrum.size(); ++c) {
+            double two_theta = 0.0;
+            if (!twoThetaFromD(line.d_A, spectrum[c].wavelength_A, two_theta)) continue;
+            const double share =
+                std::max(0.0, spectrum[c].intensity_ratio) / ratio_sum;
+            TheoryReflection item;
+            item.h = line.hkl.h;
+            item.k = line.hkl.k;
+            item.l = line.hkl.l;
+            item.d_A = line.d_A;
+            item.two_theta_deg = two_theta;
+            item.intensity = line.intensity * share;
+            item.area = line.intensity * share;
+            item.component = static_cast<int>(c);
+            item.multiplicity = line.multiplicity;
+            reflections.push_back(item);
+        }
     }
     std::stable_sort(reflections.begin(), reflections.end(),
                      [](const TheoryReflection& a, const TheoryReflection& b) {
@@ -756,12 +810,13 @@ bool dRange(const TheoryRequest& request, double& d_min, double& d_max,
         error = "неверный диапазон 2θ";
         return false;
     }
-    d_min = request.wavelength_A / (2.0 * sin_max);
+    const double lambda = primaryWavelengthOf(request);
+    d_min = lambda / (2.0 * sin_max);
     if (!(sin_min > 0.0)) {
         error = "нижняя граница диапазона 2θ должна быть больше нуля";
         return false;
     }
-    d_max = request.wavelength_A / (2.0 * sin_min);
+    d_max = lambda / (2.0 * sin_min);
     return true;
 }
 
@@ -878,7 +933,7 @@ void calculateFromFormula(const TheoryRequest& request, TheoryResult& result) {
     weights.reserve(families.size());
     for (const Family& family : families) {
         const double weight = estimateIntensity(counts, family.multiplicity, 1.0, family.d,
-                                                request.wavelength_A);
+                                                primaryWavelengthOf(request));
         weights.push_back(weight);
         strongest = std::max(strongest, weight);
     }
@@ -887,7 +942,8 @@ void calculateFromFormula(const TheoryRequest& request, TheoryResult& result) {
         line.hkl = canonicalFamilyHkl(families[i].members, system);
         line.d_A = families[i].d;
         line.two_theta_deg = 0.0;
-        if (!twoThetaFromD(families[i].d, request.wavelength_A, line.two_theta_deg)) continue;
+        if (!twoThetaFromD(families[i].d, primaryWavelengthOf(request),
+                           line.two_theta_deg)) continue;
         line.intensity = (strongest > 0.0) ? weights[i] / strongest * 100.0 : 0.0;
         line.multiplicity = families[i].multiplicity;
         lines.push_back(line);
@@ -902,7 +958,7 @@ void calculateFromFormula(const TheoryRequest& request, TheoryResult& result) {
         item.l = hkl.l;
         item.d_A = family.d;
         item.two_theta_deg = 0.0;
-        twoThetaFromD(family.d, request.wavelength_A, item.two_theta_deg);
+        twoThetaFromD(family.d, primaryWavelengthOf(request), item.two_theta_deg);
         item.intensity = 0.0;
         item.systematic_absent = true;
         item.multiplicity = family.multiplicity;
@@ -1015,7 +1071,7 @@ void calculateFromStructure(const TheoryRequest& request, const CifStructure& st
     }
 
     const std::vector<PowderLine> core_lines =
-        powderLines(structure, request.wavelength_A, d_min, limit, true);
+        powderLines(structure, primaryWavelengthOf(request), d_min, limit, true);
     if (core_lines.empty()) {
         result.error = "в заданном диапазоне 2θ не найдено ни одного отражения";
         return;
@@ -1196,8 +1252,30 @@ void calculateFromTemplate(const TheoryRequest& request, TheoryResult& result) {
 
 TheoryResult calculateTheory(const TheoryRequest& request) {
     TheoryResult result;
-    if (!(request.wavelength_A > 0.0)) {
-        result.error = "длина волны должна быть больше нуля";
+    // Излучение проверяется как список компонент: одна и та же проверка
+    // покрывает и готовый спектр, и режим «длина волны + опциональный
+    // дублет». Значение по умолчанию не подставляется.
+    std::string radiation_note;
+    const std::vector<SpectrumComponent> spectrum = spectrumOfRequest(request, radiation_note);
+    if (spectrum.empty()) {
+        result.error = "не задано излучение: список компонент спектра пуст";
+        return result;
+    }
+    double ratio_sum = 0.0;
+    for (const SpectrumComponent& component : spectrum) {
+        if (!(component.wavelength_A > 0.0)) {
+            result.error = "длина волны должна быть больше нуля";
+            return result;
+        }
+        if (component.intensity_ratio < 0.0) {
+            result.error =
+                "отношение интенсивностей компонент спектра не может быть отрицательным";
+            return result;
+        }
+        ratio_sum += component.intensity_ratio;
+    }
+    if (!(ratio_sum > 0.0)) {
+        result.error = "сумма отношений интенсивностей компонент спектра равна нулю";
         return result;
     }
     if (!(request.two_theta_max_deg > request.two_theta_min_deg)) {
@@ -1220,14 +1298,17 @@ TheoryResult calculateTheory(const TheoryRequest& request) {
         result.error = "ширина линии (FWHM) должна быть больше нуля";
         return result;
     }
-    if (request.doublet && !(request.doublet_ratio >= 0.0)) {
+    if (request.spectrum.empty() && request.doublet && !(request.doublet_ratio >= 0.0)) {
         result.error = "отношение интенсивностей компонент дублета не может быть отрицательным";
         return result;
     }
 
-    result.wavelength_A = request.wavelength_A;
-    result.doublet_ratio = request.doublet ? request.doublet_ratio : 0.0;
-    result.wavelength2_A = request.doublet ? request.wavelength_A * kKalpha2Ratio : 0.0;
+    result.spectrum = spectrum;
+    result.radiation_note = radiation_note;
+    result.wavelength_A = spectrum.front().wavelength_A;
+    result.doublet_ratio = spectrum.size() > 1 ? spectrum[1].intensity_ratio : 0.0;
+    result.wavelength2_A = spectrum.size() > 1 ? spectrum[1].wavelength_A : 0.0;
+    result.assumptions.push_back("излучение: " + radiation_note);
 
     const bool has_cif = !request.cif_path.empty();
     const bool has_template = !request.structure_template.empty();
@@ -1258,6 +1339,11 @@ std::vector<std::pair<std::string, std::string>> theoryStructureTemplates() {
         items.emplace_back(item->key, item->title);
     }
     return items;
+}
+
+std::vector<SpectrumComponent> theorySpectrum(const TheoryRequest& request,
+                                               std::string& note) {
+    return spectrumOfRequest(request, note);
 }
 
 }  // namespace xrd

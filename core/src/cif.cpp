@@ -599,6 +599,22 @@ CifStructure structureFromCif(const CifBlock& block, const std::string& source) 
             structure.notes.push_back(
                 "номер пространственной группы определён по символу «" +
                 structure.space_group_symbol + "»");
+        } else {
+            // Встречаются файлы, где в поле H-M записан номер группы
+            // (например «63» вместо «Cmcm»). Это не ошибка файла, а
+            // нестандартная запись: без разбора система считалась бы
+            // триклинной, и набор уточняемых параметров решётки был бы
+            // неверным (шесть вместо трёх).
+            double numeric = 0.0;
+            if (toDouble(structure.space_group_symbol, numeric) && numeric > 0.0 &&
+                numeric < 231.0 && numeric == std::floor(numeric)) {
+                structure.space_group_number = static_cast<int>(numeric);
+                structure.has_space_group_number = true;
+                structure.notes.push_back(
+                    "в поле названия группы записан номер (" +
+                    structure.space_group_symbol +
+                    ") — он использован как номер пространственной группы");
+            }
         }
     }
     if (!structure.has_space_group_number) {
@@ -618,10 +634,26 @@ CifStructure structureFromCif(const CifBlock& block, const std::string& source) 
         }
     }
 
+    // Система определяется по номеру группы, по явному тегу файла
+    // («_symmetry_cell_setting») либо по геометрии ячейки, если группа не
+    // указана (например, магнитный CIF в P1). Иначе фаза считалась бы
+    // триклинной, и набор уточняемых параметров решётки был бы неверным.
+    const std::string setting_name =
+        cellSettingName(block.getOrLoop({"_symmetry_cell_setting",
+                                          "_space_group_crystal_system"}));
     std::string system = structure.has_space_group_number
                              ? crystalSystemNameByNumber(structure.space_group_number)
-                             : cellSettingName(block.getOrLoop({"_symmetry_cell_setting",
-                                                               "_space_group_crystal_system"}));
+                             : (setting_name.empty() ? std::string("triclinic")
+                                                    : setting_name);
+    if (!structure.has_space_group_number && setting_name.empty()) {
+        const CrystalSystem by_cell = crystalSystemFromCell(cell);
+        if (by_cell != CrystalSystem::Triclinic) {
+            system = crystalSystemName(by_cell);
+            structure.notes.push_back(
+                "пространственная группа в файле не указана; система определена "
+                "по геометрии ячейки (" + system + ")");
+        }
+    }
     if (system.empty()) system = "triclinic";
     CrystalSystem geometry = crystalSystemFor(system, cell);
     if (system == "trigonal" && geometry == CrystalSystem::Rhombohedral) {

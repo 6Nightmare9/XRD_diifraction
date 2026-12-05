@@ -102,6 +102,8 @@ private slots:
     void onResetManualPeaks();
     void onCandidateActivated(QTreeWidgetItem* item, int column);
     void onPhaseActivated(QTreeWidgetItem* item, int column);
+    /// Снимает выбранную активную фазу и пересчитывает уточнение и список.
+    void onRemovePhase(const QString& phase_id);
 
 signals:
     /// Фоновая задача закончилась (ok = true — выполнена без ошибки).
@@ -128,6 +130,9 @@ private:
     void showProperties(const QString& title, const QString& text);
     void setStatus(const QString& text);
     void applyRadiation();
+    /// Передаёт панели теории спектр излучения образца (единый источник).
+    void syncTheorySpectrum();
+    void updateRadiationControls();
     void updateRadiationHint();
     void updateStaleHint();
     QString databasePath() const;
@@ -180,6 +185,8 @@ private:
     QDoubleSpinBox* lambda1_ = nullptr;
     QDoubleSpinBox* lambda2_ = nullptr;
     QDoubleSpinBox* ratio_ = nullptr;
+    QCheckBox* doublet_absolute_ = nullptr;
+    QLabel* radiation_caveat_ = nullptr;
     QComboBox* background_method_ = nullptr;
     QSpinBox* background_degree_ = nullptr;
     QComboBox* interpolation_ = nullptr;
