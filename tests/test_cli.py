@@ -23,6 +23,41 @@ def test_help_for_all_programs():
         assert "usage" in r.stdout.lower()
 
 
+def test_cli_help_survives_output_redirection(tmp_path):
+    """Справка CLI переживает перенаправление вывода — сценарий пользователя.
+
+    На Windows консоль отдаёт текст в кодовой странице (cp1251/cp1252), и
+    символ «θ» в справке приводил к UnicodeEncodeError. Здесь вывод
+    перенаправлен в файл без PYTHONIOENCODING: так проверяется, что сама
+    программа переключает потоки на UTF-8.
+    """
+    import os
+    import subprocess
+    import sys
+
+    from tests.conftest import ROOT
+
+    all_text = ""
+    for module in ("cli_preprocess", "cli_refine", "cli_analyze"):
+        out = tmp_path / f"help_{module}.txt"
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT)
+        env.pop("PYTHONIOENCODING", None)
+        with out.open("wb") as handle:
+            result = subprocess.run(
+                [sys.executable, "-m", f"xrdtoolkit.{module}", "--help"],
+                cwd=str(ROOT), stdout=handle, stderr=subprocess.STDOUT, env=env)
+        assert result.returncode == 0, module
+        text = out.read_text(encoding="utf-8")
+        assert "usage" in text.lower()
+        # Кириллица в справке сохраняется во всех трёх программах.
+        assert any("\u0400" <= ch <= "\u04ff" for ch in text), module
+        all_text += text
+    # Обозначения 2θ и градуса должны сохраниться там, где они есть.
+    assert "2\u03b8" in all_text or "2θ" in all_text
+    assert "\u00b0" in all_text or "°" in all_text
+
+
 def test_batch_preprocess_continues_after_broken_file(tmp_path):
     out = tmp_path / "pre"
     r = run_cli("cli_preprocess", [str(DATA_DIR), "--out", str(out),
