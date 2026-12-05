@@ -342,10 +342,33 @@ class LineEndingError(RuntimeError):
         self.code = 1
 
     def report(self) -> None:
-        """Печатает диагностическое сообщение со списком нарушений."""
+        """Печатает диагностическое сообщение со списком нарушений.
+
+        Для каждого файла названы ожидаемое и фактическое окончание строки
+        (см. tools/check_line_endings.py), поэтому по сообщению видно, что
+        именно нужно исправить и в каком файле.
+        """
         print(f"ОШИБКА: {self} (нарушений: {len(self.problems)}):", file=sys.stderr)
         for problem in self.problems:
             print(f"  {problem.format()}", file=sys.stderr)
+        print("Подсказка: ожидаемое окончание строк задаёт .gitattributes, "
+              "фактическое проверяет tools/check_line_endings.py; "
+              "правила должны совпадать. Пересчитать индекс: "
+              "git add --renormalize .", file=sys.stderr)
+
+
+def archive_name(version: str) -> str:
+    """Имя каталога и архива поставки: xrdtoolkit-<версия>-gui.
+
+    Версия берётся из пакета (xrdtoolkit.__version__), поэтому имя архива
+    всегда совпадает с версией в манифесте и в самом приложении.
+    """
+    return f"xrdtoolkit-{version}-gui"
+
+
+def windows_archive_path(out_dir: Path, version: str) -> Path:
+    """Путь к архиву Windows-поставки: xrdtoolkit-<версия>-windows.zip."""
+    return out_dir / f"xrdtoolkit-{version}-windows.zip"
 
 
 def _write_crlf(path: Path, text: str) -> None:
@@ -421,7 +444,7 @@ def build(out_dir: Path, version: str) -> Path:
     print(f"Проверены окончания строк в репозитории: {repo_checked} файлов.")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    name = f"xrdtoolkit-{version}-gui"
+    name = archive_name(version)
     archive_path = out_dir / f"{name}.zip"
     staging = out_dir / "_staging" / name
     if staging.exists():
@@ -520,7 +543,13 @@ def build(out_dir: Path, version: str) -> Path:
         # Тот же самый проверенный архив Windows-поставки едет в полном
         # архиве: пользователь получает ровно ту сборку, которую прошла
         # приёмку tools/verify_distribution.py --dist-dir.
-        windows_zip = windows_dist.with_suffix(".zip")
+        # Архив Windows-поставки: версия в имени совпадает с версией полного
+        # архива. Старое имя (dist/windows.zip) тоже принимается — так
+        # находят раскладки, собранные до появления версии в имени.
+        windows_zip = windows_archive_path(out_dir, version)
+        if not windows_zip.is_file():
+            legacy_zip = windows_dist.with_suffix(".zip")
+            windows_zip = legacy_zip if legacy_zip.is_file() else windows_zip
         if windows_zip.is_file():
             shutil.copy2(windows_zip, staging / "windows.zip")
         # Согласованность: манифест должен описывать ровно эту раскладку.

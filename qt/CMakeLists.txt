@@ -8,7 +8,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(xrdtoolkit_qt
-    VERSION 2.0.0
+    VERSION 2.1.0
     DESCRIPTION "Нативное окно xrdtoolkit на Qt5"
     LANGUAGES CXX)
 
@@ -26,6 +26,7 @@ find_package(Qt5 5.9 REQUIRED COMPONENTS Core Widgets Charts)
 add_executable(xrdtoolkit-qt)
 target_sources(xrdtoolkit-qt PRIVATE
     src/main.cpp
+    src/version.hpp
     src/core_bridge.cpp
     src/plotpanel.cpp
     src/mainwindow.cpp
@@ -35,6 +36,10 @@ target_sources(xrdtoolkit-qt PRIVATE
     src/panels/phases_panel.cpp
     src/panels/theory_panel.cpp
 )
+
+# Версия окна передаётся из project(xrdtoolkit_qt VERSION ...):
+# она же показывается в заголовке окна и в QApplication.
+target_compile_definitions(xrdtoolkit-qt PRIVATE XRD_APP_VERSION="${PROJECT_VERSION}")
 
 target_link_libraries(xrdtoolkit-qt PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
 # На Windows аргументы командной строки читаются через GetCommandLineW и

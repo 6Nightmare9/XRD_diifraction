@@ -1,5 +1,7 @@
 #include "mainwindow.hpp"
 
+#include "version.hpp"
+
 #include <QAction>
 #include <QActionGroup>
 #include <QCheckBox>
@@ -84,7 +86,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     importer_ = new xrdqt::Importer(*bridge_);
     // Фоновые задачи: уточнение и оценка кандидатов не блокируют окно.
     runner_ = new xrdqt::TaskRunner(this);
-    setWindowTitle(tr("xrdtoolkit 2.0 — нативное окно"));
+    setWindowTitle(tr("xrdtoolkit %1 — нативное окно")
+                     .arg(QString::fromLatin1(XRD_APP_VERSION)));
     resize(1280, 860);
     setAcceptDrops(true);
     buildUi();

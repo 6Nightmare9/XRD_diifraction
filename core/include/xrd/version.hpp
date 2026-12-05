@@ -9,13 +9,13 @@
 #define XRD_VERSION_HPP
 
 /// Версия ядра в виде строки "major.minor.patch".
-#define XRDCORE_VERSION_STR "0.1.0"
+#define XRDCORE_VERSION_STR "2.1.0"
 
 /**
  * Версия ядра в виде целого числа: major * 10000 + minor * 100 + patch.
- * Для версии 0.1.0 значение равно 100.
+ * Для версии 2.1.0 значение равно 20100.
  */
-#define XRDCORE_VERSION_INT 100
+#define XRDCORE_VERSION_INT 20100
 
 namespace xrd {
 
