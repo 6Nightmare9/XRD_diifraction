@@ -22,17 +22,62 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 
 def run(command):
-    """Выполняет команду и возвращает её запись (код возврата и вывод)."""
+    """Выполняет команду и возвращает её запись (код возврата и вывод).
+
+    Время выполнения измеряется здесь: по нему видно, сколько стоит первое
+    ранжирование (оно считает все пробные подгонки) и сколько — повторное
+    (оно считает уже только оставшихся кандидатов).
+    """
+    started = time.monotonic()
     completed = subprocess.run(command, capture_output=True, text=True)
+    elapsed = time.monotonic() - started
     return {
         "command": " ".join(command),
         "returncode": completed.returncode,
+        "duration_s": elapsed,
         "stdout_tail": completed.stdout[-2000:],
         "stderr_tail": completed.stderr[-2000:],
     }
+
+
+def candidate_table(candidates):
+    """Сводная таблица кандидатов: решение, улучшение и счётчики карточки."""
+    table = []
+    for item in candidates or []:
+        trial = item.get("trial") or {}
+        table.append({
+            "phase_id": item.get("phase_id"),
+            "name": item.get("name"),
+            "decision": item.get("decision"),
+            "decision_reason": item.get("decision_reason"),
+            "ambiguous_with": item.get("ambiguous_with"),
+            "rwp_before": trial.get("rwp_before"),
+            "rwp_after": trial.get("rwp_after"),
+            "delta_rwp_percent_points": trial.get("delta_rwp_percent_points"),
+            "n_exclusive": trial.get("n_exclusive"),
+            "n_matched": trial.get("n_matched"),
+            "n_expected_lines": trial.get("n_expected_lines"),
+            "n_expected_strong_lines": trial.get("n_expected_strong_lines"),
+            "n_unmatched_ref": trial.get("n_unmatched_ref"),
+            "n_unmatched_obs": trial.get("n_unmatched_obs"),
+        })
+    table.sort(key=lambda row: -(row.get("delta_rwp_percent_points") or 0.0))
+    return table
+
+
+def strongest_alternative(candidates, chosen_phase_id):
+    """Сильнейшая альтернатива выбранной фазе (следующий кандидат по улучшению).
+
+    Возвращается список из трёх лучших кандидатов, кроме принятого: по нему
+    видно, насколько однозначен был выбор.
+    """
+    table = [row for row in candidate_table(candidates)
+             if row.get("phase_id") != chosen_phase_id]
+    return table[:3]
 
 
 def load_phases(path):
@@ -131,10 +176,13 @@ def main():
         "title": "Шаг 0: исходная модель (фон без фаз) и оценка всех кандидатов",
         "active_before": [],
         "command": record["command"],
+        "rank_duration_s": record.get("duration_s"),
         "stop_rule": data.get("stop_rule"),
         "spectrum": data.get("spectrum"),
         "candidates": data.get("candidates"),
+        "candidate_table": candidate_table(data.get("candidates")),
     })
+    timings = {"first_rank_s": record.get("duration_s")}
 
     # --- шаги 1..N: добавление фазы, совместное уточнение, переоценка ---
     #
@@ -152,11 +200,14 @@ def main():
                 "title": "Шаг %d: подбор остановлен" % index,
                 "active_before": [phase["phase_id"] for phase in active],
                 "command": rank_record["command"],
+                "rank_duration_s": rank_record.get("duration_s"),
                 "stop_rule": rank_data.get("stop_rule"),
                 "candidates": candidates,
+                "candidate_table": candidate_table(candidates),
                 "chosen_phase": None,
                 "stop_reason": (rank_data.get("stop_rule") or {}).get("reason"),
             })
+            timings["repeat_rank_s"] = rank_record.get("duration_s")
             break
         best = max(recommended, key=lambda item: item["trial"]["delta_rwp_percent_points"])
         ambiguous = [item for item in candidates
@@ -174,6 +225,8 @@ def main():
             "active_after": [phase["phase_id"] for phase in active],
             "rank_command": rank_record["command"],
             "refine_command": refine_record["command"],
+            "rank_duration_s": rank_record.get("duration_s"),
+            "refine_duration_s": refine_record.get("duration_s"),
             "chosen_phase": best["phase_id"],
             "chosen_name": best.get("name"),
             "chosen_source": best.get("source"),
@@ -194,6 +247,10 @@ def main():
             "cells": refine_data.get("cells"),
             "stop_rule": rank_data.get("stop_rule"),
             "candidates": candidates,
+            "candidate_table": candidate_table(candidates),
+            # Сильнейшие альтернативы принятой фазе: насколько однозначен был
+            # выбор и что было бы, если бы взяли другой кандидат.
+            "alternatives": strongest_alternative(candidates, best["phase_id"]),
         })
         # Переоценка оставшихся кандидатов под новым активным набором.
         rank_record, rank_data = rank("step%d" % index)
@@ -203,6 +260,7 @@ def main():
         "candidates": args.candidates,
         "doublet": args.doublet,
         "ratio": args.ratio,
+        "timings": timings,
         "steps": steps,
         "active_phase_ids": [phase["phase_id"] for phase in active],
         "active_phases": active,
@@ -224,6 +282,9 @@ def main():
         elif step.get("stop_reason"):
             print("  шаг %d: подбор остановлен — %s" % (step["step"], step["stop_reason"]))
     print("Активный набор: %s" % ", ".join(report["active_phase_ids"]))
+    print("Время ранжирования: первое %.1f с, повторное %s с" % (
+        timings.get("first_rank_s") or 0.0,
+        ("%.1f с" % timings["repeat_rank_s"]) if timings.get("repeat_rank_s") else "—"))
     print("Отчёт: %s" % out_path)
     return 0
 

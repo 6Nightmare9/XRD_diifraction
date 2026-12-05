@@ -1,0 +1,1358 @@
+{
+ "measurement": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+ "phases": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/srw_n5_final/phases.json",
+ "runs": [
+  {
+   "name": "mono_fixed",
+   "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/srw_n5_final/phases.json --method le_bail --weights unit --background-method polynomial --background-degree 8 --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/srw_runs/refine_mono_fixed.json",
+   "returncode": 0,
+   "Rwp": 0.15384737503536322,
+   "Rp": 0.13718221904325817,
+   "SSE": 1091058.0072317482,
+   "RMSE": 15.569311722204214,
+   "n_observations": 4501,
+   "n_independent_parameters": 2,
+   "n_degrees_of_freedom": 4499,
+   "weights_scheme": "unit",
+   "weights_scheme_label": "равные веса (wᵢ = 1)",
+   "spectrum": [
+    {
+     "wavelength_A": 1.54184,
+     "intensity_ratio": 1,
+     "role": "primary",
+     "source": "header"
+    }
+   ],
+   "input": {
+    "kind": "raw",
+    "column": "intensity",
+    "source": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "background_in_calculated": true,
+    "background_method": "polynomial",
+    "background_degree": 8,
+    "note": "уточнение велось на исходном профиле из файла (без сглаживания и нормировки); фон посчитан программой и включён в модель, то есть входит в Icalc и из Icalc не вычитается"
+   },
+   "point_set": {
+    "n_total": 4501,
+    "n_selected": 4501,
+    "mask_from_deg": null,
+    "mask_to_deg": null,
+    "note": "точки профиля, переданные в уточнение: N = 4501 (маска и окно 2θ применяются вызывающим кодом до уточнения; остаток и все метрики считаются по этому же набору точек)"
+   },
+   "optimizer": {
+    "status": "converged",
+    "n_iterations": 5,
+    "n_function_evals": 77,
+    "stop_reason": "ftol",
+    "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+    "stop_criterion": "|ΔF| = 0.00337262 < ftol·F = 0.00545529",
+    "parameters_at_bounds": []
+   },
+   "phases": [
+    {
+     "phase_id": "34_SrCo2Fe16O27_W",
+     "n_reflections": 196,
+     "n_refined_parameters": 0,
+     "cell_status": "fixed",
+     "cell": {
+      "a": 5.89486,
+      "b": 10.20939,
+      "c": 32.75442,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.89486,
+       "final": 5.89486,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 5.89486,
+       "upper": 5.89486,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "b",
+       "initial": 10.20939,
+       "final": 10.20939,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 10.20939,
+       "upper": 10.20939,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 32.75442,
+       "final": 32.75442,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 32.75442,
+       "upper": 32.75442,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [],
+      "fixed_by_symmetry": [
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [
+       "a",
+       "b",
+       "c"
+      ],
+      "fixed_by_phase_spec": []
+     }
+    },
+    {
+     "phase_id": "COD-1526955",
+     "n_reflections": 42,
+     "n_refined_parameters": 0,
+     "cell_status": "fixed",
+     "cell": {
+      "a": 5.92767,
+      "b": 5.92767,
+      "c": 14.5699,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 120
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.92767,
+       "final": 5.92767,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 5.92767,
+       "upper": 5.92767,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "b",
+       "initial": 5.92767,
+       "final": 5.92767,
+       "status": "fixed",
+       "reason": "ограничение симметрии: b = a",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "Å",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": "a",
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 14.5699,
+       "final": 14.5699,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 14.5699,
+       "upper": 14.5699,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 120,
+       "final": 120,
+       "status": "fixed",
+       "reason": "ограничение симметрии: γ = 120°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [],
+      "fixed_by_symmetry": [
+       "b",
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [
+       "a",
+       "c"
+      ],
+      "fixed_by_phase_spec": []
+     }
+    }
+   ],
+   "residual_by_range": [
+    [
+     "5–20°",
+     5.671085783701113
+    ],
+    [
+     "20–40°",
+     10.269755857594665
+    ],
+    [
+     "40–60°",
+     8.901202706170864
+    ],
+    [
+     "60–80°",
+     8.556788042104914
+    ],
+    [
+     "80–95°",
+     7.197032654440002
+    ]
+   ]
+  },
+  {
+   "name": "mono_refined_cell",
+   "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/srw_n5_final/phases.json --method le_bail --weights unit --background-method polynomial --background-degree 8 --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/srw_runs/refine_mono_refined_cell.json --refine-cell",
+   "returncode": 0,
+   "Rwp": 0.14381594526662747,
+   "Rp": 0.13339939137564708,
+   "SSE": 953414.4720410336,
+   "RMSE": 14.554133809334749,
+   "n_observations": 4501,
+   "n_independent_parameters": 7,
+   "n_degrees_of_freedom": 4494,
+   "weights_scheme": "unit",
+   "weights_scheme_label": "равные веса (wᵢ = 1)",
+   "spectrum": [
+    {
+     "wavelength_A": 1.54184,
+     "intensity_ratio": 1,
+     "role": "primary",
+     "source": "header"
+    }
+   ],
+   "input": {
+    "kind": "raw",
+    "column": "intensity",
+    "source": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "background_in_calculated": true,
+    "background_method": "polynomial",
+    "background_degree": 8,
+    "note": "уточнение велось на исходном профиле из файла (без сглаживания и нормировки); фон посчитан программой и включён в модель, то есть входит в Icalc и из Icalc не вычитается"
+   },
+   "point_set": {
+    "n_total": 4501,
+    "n_selected": 4501,
+    "mask_from_deg": null,
+    "mask_to_deg": null,
+    "note": "точки профиля, переданные в уточнение: N = 4501 (маска и окно 2θ применяются вызывающим кодом до уточнения; остаток и все метрики считаются по этому же набору точек)"
+   },
+   "optimizer": {
+    "status": "converged",
+    "n_iterations": 21,
+    "n_function_evals": 169,
+    "stop_reason": "ftol",
+    "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+    "stop_criterion": "|ΔF| = 0.00331278 < ftol·F = 0.00471705",
+    "parameters_at_bounds": []
+   },
+   "phases": [
+    {
+     "phase_id": "34_SrCo2Fe16O27_W",
+     "n_reflections": 196,
+     "n_refined_parameters": 3,
+     "cell_status": "refined",
+     "cell": {
+      "a": 5.894736647716815,
+      "b": 10.216116064028316,
+      "c": 32.75264862325695,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.89486,
+       "final": 5.894736647716815,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 5.600117,
+       "upper": 6.189603000000001,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "b",
+       "initial": 10.20939,
+       "final": 10.216116064028316,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 9.6989205,
+       "upper": 10.719859500000002,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "c",
+       "initial": 32.75442,
+       "final": 32.75264862325695,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 31.116699,
+       "upper": 34.392141,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [
+       "a",
+       "b",
+       "c"
+      ],
+      "fixed_by_symmetry": [
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [],
+      "fixed_by_phase_spec": []
+     }
+    },
+    {
+     "phase_id": "COD-1526955",
+     "n_reflections": 42,
+     "n_refined_parameters": 2,
+     "cell_status": "refined",
+     "cell": {
+      "a": 5.922129203459282,
+      "b": 5.922129203459282,
+      "c": 14.547725150896708,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 120
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.92767,
+       "final": 5.922129203459282,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 5.6312865,
+       "upper": 6.2240535,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "b",
+       "initial": 5.92767,
+       "final": 5.922129203459282,
+       "status": "fixed",
+       "reason": "ограничение симметрии: b = a",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "Å",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": "a",
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 14.5699,
+       "final": 14.547725150896708,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 13.841405,
+       "upper": 15.298395000000001,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 120,
+       "final": 120,
+       "status": "fixed",
+       "reason": "ограничение симметрии: γ = 120°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [
+       "a",
+       "c"
+      ],
+      "fixed_by_symmetry": [
+       "b",
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [],
+      "fixed_by_phase_spec": []
+     }
+    }
+   ],
+   "residual_by_range": [
+    [
+     "5–20°",
+     5.663166871180438
+    ],
+    [
+     "20–40°",
+     9.88547677636952
+    ],
+    [
+     "40–60°",
+     8.254406557611937
+    ],
+    [
+     "60–80°",
+     8.16285186980383
+    ],
+    [
+     "80–95°",
+     7.730960748648694
+    ]
+   ]
+  },
+  {
+   "name": "doublet_fixed",
+   "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/srw_n5_final/phases.json --method le_bail --weights unit --background-method polynomial --background-degree 8 --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/srw_runs/refine_doublet_fixed.json --doublet --ratio 0.5",
+   "returncode": 0,
+   "Rwp": 0.16543479344264367,
+   "Rp": 0.13780708424922067,
+   "SSE": 1261599.0888561269,
+   "RMSE": 16.741955254127248,
+   "n_observations": 4501,
+   "n_independent_parameters": 2,
+   "n_degrees_of_freedom": 4499,
+   "weights_scheme": "unit",
+   "weights_scheme_label": "равные веса (wᵢ = 1)",
+   "spectrum": [
+    {
+     "wavelength_A": 1.5405766857849486,
+     "intensity_ratio": 1,
+     "role": "primary",
+     "source": "header"
+    },
+    {
+     "wavelength_A": 1.5443666284301028,
+     "intensity_ratio": 0.5,
+     "role": "secondary",
+     "source": "header"
+    }
+   ],
+   "input": {
+    "kind": "raw",
+    "column": "intensity",
+    "source": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "background_in_calculated": true,
+    "background_method": "polynomial",
+    "background_degree": 8,
+    "note": "уточнение велось на исходном профиле из файла (без сглаживания и нормировки); фон посчитан программой и включён в модель, то есть входит в Icalc и из Icalc не вычитается"
+   },
+   "point_set": {
+    "n_total": 4501,
+    "n_selected": 4501,
+    "mask_from_deg": null,
+    "mask_to_deg": null,
+    "note": "точки профиля, переданные в уточнение: N = 4501 (маска и окно 2θ применяются вызывающим кодом до уточнения; остаток и все метрики считаются по этому же набору точек)"
+   },
+   "optimizer": {
+    "status": "converged",
+    "n_iterations": 5,
+    "n_function_evals": 16,
+    "stop_reason": "ftol",
+    "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+    "stop_criterion": "|ΔF| = 2.28174e-08 < ftol·F = 0.006308",
+    "parameters_at_bounds": []
+   },
+   "phases": [
+    {
+     "phase_id": "34_SrCo2Fe16O27_W",
+     "n_reflections": 196,
+     "n_refined_parameters": 0,
+     "cell_status": "fixed",
+     "cell": {
+      "a": 5.89486,
+      "b": 10.20939,
+      "c": 32.75442,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.89486,
+       "final": 5.89486,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 5.89486,
+       "upper": 5.89486,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "b",
+       "initial": 10.20939,
+       "final": 10.20939,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 10.20939,
+       "upper": 10.20939,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 32.75442,
+       "final": 32.75442,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 32.75442,
+       "upper": 32.75442,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [],
+      "fixed_by_symmetry": [
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [
+       "a",
+       "b",
+       "c"
+      ],
+      "fixed_by_phase_spec": []
+     }
+    },
+    {
+     "phase_id": "COD-1526955",
+     "n_reflections": 42,
+     "n_refined_parameters": 0,
+     "cell_status": "fixed",
+     "cell": {
+      "a": 5.92767,
+      "b": 5.92767,
+      "c": 14.5699,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 120
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.92767,
+       "final": 5.92767,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 5.92767,
+       "upper": 5.92767,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "b",
+       "initial": 5.92767,
+       "final": 5.92767,
+       "status": "fixed",
+       "reason": "ограничение симметрии: b = a",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "Å",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": "a",
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 14.5699,
+       "final": 14.5699,
+       "status": "fixed",
+       "reason": "уточнение ячейки выключено для этой фазы",
+       "independent": true,
+       "lower": 14.5699,
+       "upper": 14.5699,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": "user",
+       "fix_cause_label": "зафиксирован пользователем (уточнение ячейки выключено)",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 120,
+       "final": 120,
+       "status": "fixed",
+       "reason": "ограничение симметрии: γ = 120°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [],
+      "fixed_by_symmetry": [
+       "b",
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [
+       "a",
+       "c"
+      ],
+      "fixed_by_phase_spec": []
+     }
+    }
+   ],
+   "residual_by_range": [
+    [
+     "5–20°",
+     5.574323063706633
+    ],
+    [
+     "20–40°",
+     11.098165266350335
+    ],
+    [
+     "40–60°",
+     8.605576939299855
+    ],
+    [
+     "60–80°",
+     8.35841432075394
+    ],
+    [
+     "80–95°",
+     7.0819411517537585
+    ]
+   ]
+  },
+  {
+   "name": "doublet_refined_cell",
+   "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/srw_n5_final/phases.json --method le_bail --weights unit --background-method polynomial --background-degree 8 --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/acceptance/lattice/srw_runs/refine_doublet_refined_cell.json --doublet --ratio 0.5 --refine-cell",
+   "returncode": 0,
+   "Rwp": 0.10300159361861928,
+   "Rp": 0.10887475617941367,
+   "SSE": 489052.57253747154,
+   "RMSE": 10.423732732283975,
+   "n_observations": 4501,
+   "n_independent_parameters": 7,
+   "n_degrees_of_freedom": 4494,
+   "weights_scheme": "unit",
+   "weights_scheme_label": "равные веса (wᵢ = 1)",
+   "spectrum": [
+    {
+     "wavelength_A": 1.5405766857849486,
+     "intensity_ratio": 1,
+     "role": "primary",
+     "source": "header"
+    },
+    {
+     "wavelength_A": 1.5443666284301028,
+     "intensity_ratio": 0.5,
+     "role": "secondary",
+     "source": "header"
+    }
+   ],
+   "input": {
+    "kind": "raw",
+    "column": "intensity",
+    "source": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+    "background_in_calculated": true,
+    "background_method": "polynomial",
+    "background_degree": 8,
+    "note": "уточнение велось на исходном профиле из файла (без сглаживания и нормировки); фон посчитан программой и включён в модель, то есть входит в Icalc и из Icalc не вычитается"
+   },
+   "point_set": {
+    "n_total": 4501,
+    "n_selected": 4501,
+    "mask_from_deg": null,
+    "mask_to_deg": null,
+    "note": "точки профиля, переданные в уточнение: N = 4501 (маска и окно 2θ применяются вызывающим кодом до уточнения; остаток и все метрики считаются по этому же набору точек)"
+   },
+   "optimizer": {
+    "status": "converged",
+    "n_iterations": 12,
+    "n_function_evals": 101,
+    "stop_reason": "ftol",
+    "stop_reason_label": "сходимость по изменению целевой функции (ftol)",
+    "stop_criterion": "|ΔF| = 0.00165712 < ftol·F = 0.00244526",
+    "parameters_at_bounds": []
+   },
+   "phases": [
+    {
+     "phase_id": "34_SrCo2Fe16O27_W",
+     "n_reflections": 195,
+     "n_refined_parameters": 3,
+     "cell_status": "refined",
+     "cell": {
+      "a": 5.891479089643974,
+      "b": 10.218078973751112,
+      "c": 32.74257104184812,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.89486,
+       "final": 5.891479089643974,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 5.600117,
+       "upper": 6.189603000000001,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "b",
+       "initial": 10.20939,
+       "final": 10.218078973751112,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 9.6989205,
+       "upper": 10.719859500000002,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "c",
+       "initial": 32.75442,
+       "final": 32.74257104184812,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 31.116699,
+       "upper": 34.392141,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = γ = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [
+       "a",
+       "b",
+       "c"
+      ],
+      "fixed_by_symmetry": [
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [],
+      "fixed_by_phase_spec": []
+     }
+    },
+    {
+     "phase_id": "COD-1526955",
+     "n_reflections": 42,
+     "n_refined_parameters": 2,
+     "cell_status": "refined",
+     "cell": {
+      "a": 5.923136956927916,
+      "b": 5.923136956927916,
+      "c": 14.528518813120778,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 120
+     },
+     "cell_parameter_details": [
+      {
+       "name": "a",
+       "initial": 5.92767,
+       "final": 5.923136956927916,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 5.6312865,
+       "upper": 6.2240535,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "b",
+       "initial": 5.92767,
+       "final": 5.923136956927916,
+       "status": "fixed",
+       "reason": "ограничение симметрии: b = a",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "Å",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": "a",
+       "refined": false
+      },
+      {
+       "name": "c",
+       "initial": 14.5699,
+       "final": 14.528518813120778,
+       "status": "refined",
+       "reason": null,
+       "independent": true,
+       "lower": 13.841405,
+       "upper": 15.298395000000001,
+       "unit": "Å",
+       "initial_source": "cif",
+       "initial_source_label": "файл CIF",
+       "fix_cause": null,
+       "fix_cause_label": "",
+       "linked_to": null,
+       "refined": true
+      },
+      {
+       "name": "alpha",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "beta",
+       "initial": 90,
+       "final": 90,
+       "status": "fixed",
+       "reason": "ограничение симметрии: α = β = 90°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      },
+      {
+       "name": "gamma",
+       "initial": 120,
+       "final": 120,
+       "status": "fixed",
+       "reason": "ограничение симметрии: γ = 120°",
+       "independent": false,
+       "lower": 0,
+       "upper": 0,
+       "unit": "°",
+       "initial_source": "symmetry",
+       "initial_source_label": "соотношение симметрии",
+       "fix_cause": "symmetry",
+       "fix_cause_label": "задан симметрией",
+       "linked_to": null,
+       "refined": false
+      }
+     ],
+     "cell_parameter_status": {
+      "refined": [
+       "a",
+       "c"
+      ],
+      "fixed_by_symmetry": [
+       "b",
+       "alpha",
+       "beta",
+       "gamma"
+      ],
+      "fixed_by_user": [],
+      "fixed_by_phase_spec": []
+     }
+    }
+   ],
+   "residual_by_range": [
+    [
+     "5–20°",
+     5.532728573759605
+    ],
+    [
+     "20–40°",
+     9.460225001394418
+    ],
+    [
+     "40–60°",
+     5.560828828011812
+    ],
+    [
+     "60–80°",
+     5.726368793284367
+    ],
+    [
+     "80–95°",
+     6.362674803360739
+    ]
+   ]
+  }
+ ]
+}

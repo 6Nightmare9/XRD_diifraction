@@ -1,0 +1,68 @@
+{
+ "cif": "data/cif/34_SrCo2Fe16O27_W.cif",
+ "cif_space_group_hm": "63",
+ "cif_cell": {
+  "a": 5.89486,
+  "b": 10.20939,
+  "c": 32.75442,
+  "alpha": 90.0,
+  "beta": 90.0,
+  "gamma": 90.0
+ },
+ "cif_cell_volume_A3": 1971.258,
+ "computed_cell_volume_A3": 1971.256793611681,
+ "n_symmetry_operations_in_cif": 16,
+ "symmetry_operations": [
+  "x, y, z ",
+  "-x, -y, z+1/2 ",
+  "-x, y, -z+1/2 ",
+  "-x, y, z ",
+  "x, -y, -z ",
+  "x, -y, z+1/2 ",
+  "x, y, -z+1/2 ",
+  "-x, -y, -z ",
+  "x+1/2, y+1/2, z ",
+  "-x+1/2, -y+1/2, z+1/2 ",
+  "-x+1/2, y+1/2, -z+1/2 ",
+  "-x+1/2, y+1/2, z ",
+  "x+1/2, -y+1/2, -z ",
+  "x+1/2, -y+1/2, z+1/2 ",
+  "x+1/2, y+1/2, -z+1/2 ",
+  "-x+1/2, -y+1/2, -z "
+ ],
+ "model_phase": {
+  "phase_id": "34_SrCo2Fe16O27_W",
+  "system": "orthorhombic",
+  "cell": {
+   "a": 5.89486,
+   "b": 10.20939,
+   "c": 32.75442,
+   "alpha": 90,
+   "beta": 90,
+   "gamma": 90
+  },
+  "n_hkl_in_model": 207
+ },
+ "hexagonal_alternative": {
+  "space_group": "P 63/m m c (№ 194), гексагональная установка",
+  "a_A": 5.89486,
+  "b_A": 5.89486,
+  "c_A": 32.75442,
+  "alpha": 90.0,
+  "beta": 90.0,
+  "gamma": 120.0,
+  "volume_A3": 985.7063079527242,
+  "volume_ratio_orth_over_hex": 1.9998419181327032,
+  "relation": "a_o = a_h, b_o = a_h + 2b_h, c_o = c_h; ор��оромбическая ячейка — сверхрешётка индекса 2",
+  "note": "перенос параметров допустим только при установленном соответствии (здесь оно проверено совпадением наборов d)"
+ },
+ "correspondence_check": {
+  "n_d_orthorhombic": 207,
+  "n_d_orthorhombic_full": 23408,
+  "n_d_hexagonal": 20226,
+  "max_relative_deviation_of_d": 7.743734447773602e-05,
+  "n_hexagonal_d_without_pair": 1706,
+  "tolerance": 0.0002,
+  "passed": true
+ }
+}

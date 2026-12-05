@@ -1,0 +1,148 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-05T22:15:51Z",
+  "program": "xrd-core",
+  "program_version": "2.1.0",
+  "candidates": [
+    {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 0,00 п.п. ниже порога 1,00 п.п.",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.052096857043077566,
+        "rwp_after": 0.05208845079633046,
+        "delta_rwp": 8.406246747104384e-06,
+        "delta_rwp_percent_points": 0.0008406246747104384,
+        "n_newly_explained": 0,
+        "n_matched": 0,
+        "n_exclusive": 0,
+        "n_expected_lines": 5,
+        "n_expected_strong_lines": 2,
+        "n_unmatched_ref": 2,
+        "n_unmatched_obs": 0
+      },
+      "matched_ref": [],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "two_theta_deg": 42.85588470810312,
+          "intensity": 100,
+          "deviation_deg": 0.28411529189688167
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 62.21638764149677,
+          "intensity": 55.63352255051708,
+          "deviation_deg": 0.44361235850322345
+        }
+      ],
+      "unmatched_obs": []
+    },
+    {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/15_Co3O4_spinel.cif",
+      "decision": "rejected",
+      "decision_reason": "совместная подгонка ухудшила Rwp на -0,01 п.п. — кандидат не подтверждается",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.052096857043077566,
+        "rwp_after": 0.05218042984131464,
+        "delta_rwp": -8.357279823707764e-05,
+        "delta_rwp_percent_points": -0.008357279823707764,
+        "n_newly_explained": 0,
+        "n_matched": 1,
+        "n_exclusive": 0,
+        "n_expected_lines": 14,
+        "n_expected_strong_lines": 4,
+        "n_unmatched_ref": 4,
+        "n_unmatched_obs": 0
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 74.13988541177812,
+          "observed_two_theta_deg": 74.12,
+          "deviation_deg": 0.019885411778119533,
+          "intensity": 3.485983533354585
+        }
+      ],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 36.85512666467314,
+          "intensity": 100,
+          "deviation_deg": 0.2748733353268591
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 65.25176745895986,
+          "intensity": 42.702081319000484,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 59.37143246999855,
+          "intensity": 36.403471130795275,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 31.27803502900473,
+          "intensity": 30.14608002272517,
+          "deviation_deg": null
+        }
+      ],
+      "unmatched_obs": []
+    }
+  ],
+  "stop_rule": {
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "has_recommended": false,
+    "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+  },
+  "spectrum": [
+    {
+      "wavelength_A": 1.5406,
+      "intensity_ratio": 1,
+      "role": "primary",
+      "source": "default"
+    }
+  ]
+}

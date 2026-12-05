@@ -111,28 +111,55 @@ void PhasesPanel::setPhases(const std::vector<xrd::PhaseProperties>& phases) {
                 const bool angle = (parameter.name == "alpha" || parameter.name == "beta" ||
                                     parameter.name == "gamma");
                 const int digits = angle ? 3 : 5;
-                QString status = tr("зафиксирован");
+                // Причина фиксации показывается СВОИМИ словами для каждого
+                // случая: «задан симметрией», «зафиксирован пользователем» и
+                // «зафиксирован спецификацией фазы» — это разные причины,
+                // а не одно «зафиксирован».
+                QString status;
                 if (parameter.status == "refined") {
                     status = tr("уточнён");
                 } else if (parameter.status == "unstable") {
                     status = tr("не определён устойчиво");
+                } else if (parameter.fix_cause == "symmetry") {
+                    status = parameter.linked_to.empty()
+                                 ? tr("задан симметрией")
+                                 : tr("задан симметрией: %1 = %2")
+                                       .arg(QString::fromStdString(parameter.name))
+                                       .arg(QString::fromStdString(parameter.linked_to));
+                } else if (parameter.fix_cause == "phase_spec") {
+                    status = tr("зафиксирован спецификацией фазы");
+                } else {
+                    status = tr("зафиксирован пользователем");
                 }
-                details += tr("\n%1: %2 → %3 (%4)")
+                details += tr("\n%1: %2 → %3 %4 (%5)")
                                .arg(QString::fromStdString(parameter.name))
                                .arg(number(parameter.initial, digits))
                                .arg(number(parameter.final_value, digits))
+                               .arg(QString::fromStdString(parameter.unit))
                                .arg(status);
             }
             item->setToolTip(1, tr("Независимые параметры решётки фазы: %1. "
                                    "Ограничения симметрии: %2. "
                                    "Уточнено в этом прогоне: %3. "
-                                   "Источник начальных значений: %4. "
-                                   "Отражений фазы: %5; уточнено параметров решётки: %6.%7")
+                                   "Задано симметрией: %4. "
+                                   "Зафиксировано пользователем: %5. "
+                                   "Зафиксировано спецификацией фазы: %6. "
+                                   "Источник начальных значений: %7. "
+                                   "Отражений фазы: %8; уточнено параметров решётки: %9.%10")
                                  .arg(joinStrings(phase.cell_parameters))
                                  .arg(joinStrings(phase.symmetry_constraints, "; "))
-                                 .arg(phase.cell_refined
-                                          ? tr("да")
-                                          : tr("нет (ячейка зафиксирована)"))
+                                 .arg(phase.refined_cell_parameters.empty()
+                                          ? tr("нет")
+                                          : joinStrings(phase.refined_cell_parameters))
+                                 .arg(phase.symmetry_fixed_cell_parameters.empty()
+                                          ? tr("нет")
+                                          : joinStrings(phase.symmetry_fixed_cell_parameters))
+                                 .arg(phase.user_fixed_cell_parameters.empty()
+                                          ? tr("нет")
+                                          : joinStrings(phase.user_fixed_cell_parameters))
+                                 .arg(phase.phase_spec_fixed_cell_parameters.empty()
+                                          ? tr("нет")
+                                          : joinStrings(phase.phase_spec_fixed_cell_parameters))
                                  .arg(QString::fromStdString(phase.initial_values_source))
                                  .arg(phase.n_reflections)
                                  .arg(phase.n_refined_parameters)

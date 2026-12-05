@@ -1661,6 +1661,8 @@ RefineResult Engine::run() {
                 const bool is_independent =
                     std::find(independent.begin(), independent.end(), name) != independent.end();
                 item.independent = is_independent;
+                item.unit = cellParameterUnit(name);
+                item.linked_to = cellSymmetryLink(phase.system, name);
                 if (!is_independent) {
                     // Параметр запрещён симметрией: значение задано системой.
                     // Начальное значение — приведённое к виду системы, конечное —
@@ -1670,6 +1672,10 @@ RefineResult Engine::run() {
                     item.final_value = cellValue(fit.cell, name);
                     item.status = "fixed";
                     item.reason = symmetryReason(phase.system, name);
+                    item.initial_source = "symmetry";
+                    item.fix_cause = "symmetry";
+                    item.refined = false;
+                    fit.symmetry_fixed_parameters.push_back(name);
                     fit.cell_parameters.push_back(item);
                     continue;
                 }
@@ -1700,13 +1706,27 @@ RefineResult Engine::run() {
                 item.final_value = final_value;
                 item.lower = lower;
                 item.upper = upper;
+                // Источник начального значения: файл CIF или модель фазы.
+                // Значение параметра берётся из ячейки фазы, а не из отчёта
+                // об уточнении, поэтому источник один на все параметры фазы.
+                item.initial_source =
+                    (phase.source.rfind("cif:", 0) == 0) ? "cif" : "model";
                 if (!refine) {
                     item.status = "fixed";
                     item.reason = (has_spec && !spec_refine)
                                       ? "по спецификации фазы параметр не уточняется"
                                       : "уточнение ячейки выключено для этой фазы";
+                    item.fix_cause = (has_spec && !spec_refine) ? "phase_spec" : "user";
+                    item.refined = false;
+                    if (item.fix_cause == "phase_spec") {
+                        fit.phase_spec_fixed_parameters.push_back(name);
+                    } else {
+                        fit.user_fixed_parameters.push_back(name);
+                    }
                 } else {
                     item.status = "refined";
+                    item.refined = true;
+                    fit.refined_parameters.push_back(name);
                     ++fit.n_refined_parameters;
                     // Параметр, упёршийся в границу оптимизатора, нельзя
                     // считать определённым устойчиво: он держится границей,
@@ -2058,6 +2078,55 @@ double backgroundOnlyRwp(const std::vector<double>& x,
 }
 
 }  // namespace ranking
+
+/// Единица измерения параметра ячейки.
+std::string cellParameterUnit(const std::string& name) {
+    if (name == "alpha" || name == "beta" || name == "gamma") return "°";
+    return "Å";
+}
+
+/// С каким параметром данный параметр связан симметрией.
+///
+/// Пустая строка — связи нет: значение задано самим определением системы
+/// (например, γ = 120° у гексагональной или α = β = γ = 90° у ортромбической).
+std::string cellSymmetryLink(CrystalSystem system, const std::string& name) {
+    switch (system) {
+        case CrystalSystem::Cubic:
+            if (name == "b" || name == "c") return "a";
+            return "";
+        case CrystalSystem::Tetragonal:
+            if (name == "b") return "a";
+            return "";
+        case CrystalSystem::Hexagonal:
+            if (name == "b") return "a";
+            return "";
+        case CrystalSystem::Rhombohedral:
+            if (name == "b" || name == "c") return "a";
+            if (name == "beta" || name == "gamma") return "alpha";
+            return "";
+        case CrystalSystem::Orthorhombic:
+        case CrystalSystem::Monoclinic:
+        case CrystalSystem::Triclinic:
+            break;
+    }
+    return "";
+}
+
+/// Подпись причины фиксации параметра (человекочитаемая).
+std::string cellFixCauseLabel(const std::string& cause) {
+    if (cause == "symmetry") return "задан симметрией";
+    if (cause == "user") return "зафиксирован пользователем (уточнение ячейки выключено)";
+    if (cause == "phase_spec") return "зафиксирован спецификацией фазы";
+    return "";
+}
+
+/// Подпись источника начального значения параметра (человекочитаемая).
+std::string cellSourceLabel(const std::string& source) {
+    if (source == "cif") return "файл CIF";
+    if (source == "model") return "модель фазы";
+    if (source == "symmetry") return "соотношение симметрии";
+    return "не указан";
+}
 
 std::vector<std::string> cellParameterNames(CrystalSystem system) {
     return cellParamNames(system);

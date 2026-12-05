@@ -1,0 +1,134 @@
+{
+ "generator": "acceptance/lattice/make_control_cases.py",
+ "seed": 20241205,
+ "wavelength_A": 1.5406,
+ "two_theta_range_deg": [
+  10.0,
+  80.0
+ ],
+ "step_deg": 0.01,
+ "fwhm_deg": 0.12,
+ "mixing": 0.5,
+ "peak_to_background": 8.0,
+ "noise_model": "poisson",
+ "cases": {
+  "single_with_twin": {
+   "file": "single_with_twin.xy",
+   "phases": [
+    {
+     "phase_id": "COD-1533163",
+     "area_fraction": 1.0,
+     "rir": 1335.5014481595292,
+     "expected_w_percent": 100.0,
+     "cell": {
+      "a": 8.3806,
+      "b": 8.3806,
+      "c": 8.3806,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    }
+   ],
+   "twin_of": "05_CoFe2O4_spinel",
+   "expectation": "кандидаты-дубликаты неразличимы: решение ambiguous, подбор останавливается с причиной"
+  },
+  "single_clean": {
+   "file": "single_clean.xy",
+   "phases": [
+    {
+     "phase_id": "COD-1533163",
+     "area_fraction": 1.0,
+     "rir": 1335.5014481595292,
+     "expected_w_percent": 100.0,
+     "cell": {
+      "a": 8.3806,
+      "b": 8.3806,
+      "c": 8.3806,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    }
+   ],
+   "twin_of": null,
+   "expectation": "единственная фаза принимается, затем подбор останавливается по правилу остановки"
+  },
+  "mix_known_second": {
+   "file": "mix_known_second.xy",
+   "phases": [
+    {
+     "phase_id": "COD-1533163",
+     "area_fraction": 0.7,
+     "rir": 1335.5014481595292,
+     "expected_w_percent": 14.21226292059253,
+     "cell": {
+      "a": 8.3806,
+      "b": 8.3806,
+      "c": 8.3806,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    },
+    {
+     "phase_id": "COD-1000053",
+     "area_fraction": 0.3,
+     "rir": 94.82123315516914,
+     "expected_w_percent": 85.78773707940748,
+     "cell": {
+      "a": 4.217,
+      "b": 4.217,
+      "c": 4.217,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    }
+   ],
+   "twin_of": null,
+   "expectation": "принимаются обе фазы, доли 70/30 восстанавливаются по Хиллу–Хоуарду"
+  },
+  "mix_weak_overlap": {
+   "file": "mix_weak_overlap.xy",
+   "phases": [
+    {
+     "phase_id": "COD-1533163",
+     "area_fraction": 0.92,
+     "rir": 1335.5014481595292,
+     "expected_w_percent": 91.31855689544922,
+     "cell": {
+      "a": 8.3806,
+      "b": 8.3806,
+      "c": 8.3806,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    },
+    {
+     "phase_id": "COD-9005887",
+     "area_fraction": 0.08,
+     "rir": 1221.5567259657619,
+     "expected_w_percent": 8.681443104550796,
+     "cell": {
+      "a": 8.0821,
+      "b": 8.0821,
+      "c": 8.0821,
+      "alpha": 90,
+      "beta": 90,
+      "gamma": 90
+     },
+     "system": "cubic"
+    }
+   ],
+   "twin_of": null,
+   "expectation": "слабая перекрытая фаза не принимается: недостаточно независимых линий"
+  }
+ }
+}

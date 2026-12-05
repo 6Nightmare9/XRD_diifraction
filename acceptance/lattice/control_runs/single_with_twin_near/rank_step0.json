@@ -1,0 +1,560 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-05T22:15:50Z",
+  "program": "xrd-core",
+  "program_version": "2.1.0",
+  "candidates": [
+    {
+      "phase_id": "COD-1533163",
+      "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/05_CoFe2O4_spinel.cif",
+      "decision": "ambiguous",
+      "decision_reason": "неразличим с кандидатом COD-1533163_TWIN: улучшения 94,81 и 94,78 п.п. различаются на 0,02 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+      "status": "evaluated",
+      "ambiguous_with": "COD-1533163_TWIN",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.05191353670601425,
+        "delta_rwp": 0.9480864632939857,
+        "delta_rwp_percent_points": 94.80864632939857,
+        "n_newly_explained": 12,
+        "n_matched": 12,
+        "n_exclusive": 12,
+        "n_expected_lines": 15,
+        "n_expected_strong_lines": 5,
+        "n_unmatched_ref": 0,
+        "n_unmatched_obs": 0
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 35.497851234984516,
+          "observed_two_theta_deg": 35.5,
+          "deviation_deg": 0.002148765015483889,
+          "intensity": 100
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 62.65750491383243,
+          "observed_two_theta_deg": 62.65,
+          "deviation_deg": 0.007504913832434568,
+          "intensity": 44.97095778674026
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 57.057879361095395,
+          "observed_two_theta_deg": 57.06,
+          "deviation_deg": 0.0021206389046071195,
+          "intensity": 34.00575036402812
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 30.13702903241627,
+          "observed_two_theta_deg": 30.14,
+          "deviation_deg": 0.0029709675837317207,
+          "intensity": 27.98324121510604
+        },
+        {
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "two_theta_deg": 43.142583678283216,
+          "observed_two_theta_deg": 43.14,
+          "deviation_deg": 0.002583678283215818,
+          "intensity": 20.69352876841826
+        },
+        {
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "two_theta_deg": 53.52433082659831,
+          "observed_two_theta_deg": 53.52,
+          "deviation_deg": 0.004330826598305748,
+          "intensity": 9.836771813641612
+        },
+        {
+          "hkl": [
+            5,
+            3,
+            3
+          ],
+          "two_theta_deg": 74.13058502959109,
+          "observed_two_theta_deg": 74.13,
+          "deviation_deg": 0.0005850295910931891,
+          "intensity": 9.80547757507565
+        },
+        {
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_deg": 18.321028802425985,
+          "observed_two_theta_deg": 18.32,
+          "deviation_deg": 0.0010288024259850204,
+          "intensity": 9.011433430033355
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "two_theta_deg": 37.13259066327864,
+          "observed_two_theta_deg": 37.14,
+          "deviation_deg": 0.007409336721359239,
+          "intensity": 8.801777207936464
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            2
+          ],
+          "two_theta_deg": 75.13459903524488,
+          "observed_two_theta_deg": 75.12,
+          "deviation_deg": 0.014599035244870606,
+          "intensity": 4.594552865119714
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 71.08678489260701,
+          "observed_two_theta_deg": 71.1,
+          "deviation_deg": 0.013215107392980485,
+          "intensity": 3.7435443780389157
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            4
+          ],
+          "two_theta_deg": 79.1077425790271,
+          "observed_two_theta_deg": 79.12,
+          "deviation_deg": 0.012257420972900945,
+          "intensity": 3.0972303802485763
+        }
+      ],
+      "unmatched_ref": [],
+      "unmatched_obs": []
+    },
+    {
+      "phase_id": "COD-1533163_TWIN",
+      "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4 (копия, a + 0.0002 Å)",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/05_CoFe2O4_spinel.cif#twin",
+      "decision": "ambiguous",
+      "decision_reason": "неразличим с кандидатом COD-1533163: улучшения 94,78 и 94,81 п.п. различаются на 0,02 п.п. (порог неразличимости 0,25 п.п.) — данные не позволяют выбрать один из них",
+      "status": "evaluated",
+      "ambiguous_with": "COD-1533163",
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.05215848993123065,
+        "delta_rwp": 0.9478415100687694,
+        "delta_rwp_percent_points": 94.78415100687694,
+        "n_newly_explained": 12,
+        "n_matched": 12,
+        "n_exclusive": 12,
+        "n_expected_lines": 15,
+        "n_expected_strong_lines": 5,
+        "n_unmatched_ref": 0,
+        "n_unmatched_obs": 0
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 35.49697593349837,
+          "observed_two_theta_deg": 35.5,
+          "deviation_deg": 0.0030240665016307844,
+          "intensity": 100
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 62.65584036537103,
+          "observed_two_theta_deg": 62.65,
+          "deviation_deg": 0.005840365371028611,
+          "intensity": 44.97095778674026
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 57.0563927993526,
+          "observed_two_theta_deg": 57.06,
+          "deviation_deg": 0.0036072006474014984,
+          "intensity": 34.00575036402812
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 30.13629278758439,
+          "observed_two_theta_deg": 30.14,
+          "deviation_deg": 0.003707212415609007,
+          "intensity": 27.98324121510604
+        },
+        {
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "two_theta_deg": 43.14150255190812,
+          "observed_two_theta_deg": 43.14,
+          "deviation_deg": 0.0015025519081177663,
+          "intensity": 20.69352876841826
+        },
+        {
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "two_theta_deg": 53.52295174009557,
+          "observed_two_theta_deg": 53.52,
+          "deviation_deg": 0.0029517400955683115,
+          "intensity": 9.836771813641612
+        },
+        {
+          "hkl": [
+            5,
+            3,
+            3
+          ],
+          "two_theta_deg": 74.12851946885354,
+          "observed_two_theta_deg": 74.13,
+          "deviation_deg": 0.0014805311464556326,
+          "intensity": 9.80547757507565
+        },
+        {
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_deg": 18.320587824400825,
+          "observed_two_theta_deg": 18.32,
+          "deviation_deg": 0.0005878244008243882,
+          "intensity": 9.011433430033355
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            2
+          ],
+          "two_theta_deg": 37.13167215336592,
+          "observed_two_theta_deg": 37.14,
+          "deviation_deg": 0.008327846634081482,
+          "intensity": 8.801777207936464
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            2
+          ],
+          "two_theta_deg": 75.13249559365708,
+          "observed_two_theta_deg": 75.12,
+          "deviation_deg": 0.01249559365707853,
+          "intensity": 4.594552865119714
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 71.08483119184308,
+          "observed_two_theta_deg": 71.1,
+          "deviation_deg": 0.015168808156914793,
+          "intensity": 3.7435443780389157
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            4
+          ],
+          "two_theta_deg": 79.10548402808531,
+          "observed_two_theta_deg": 79.12,
+          "deviation_deg": 0.01451597191469034,
+          "intensity": 3.0972303802485763
+        }
+      ],
+      "unmatched_ref": [],
+      "unmatched_obs": []
+    },
+    {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,84 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 0 (минимум 2)",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.421555268881471,
+        "delta_rwp": 0.578444731118529,
+        "delta_rwp_percent_points": 57.8444731118529,
+        "n_newly_explained": 0,
+        "n_matched": 0,
+        "n_exclusive": 0,
+        "n_expected_lines": 5,
+        "n_expected_strong_lines": 2,
+        "n_unmatched_ref": 2,
+        "n_unmatched_obs": 12
+      },
+      "matched_ref": [],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "two_theta_deg": 42.85588470810312,
+          "intensity": 100,
+          "deviation_deg": 0.28411529189688167
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 62.21638764149677,
+          "intensity": 55.63352255051708,
+          "deviation_deg": 0.43361235850322544
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 18.32,
+          "intensity": 302.9747205437063
+        },
+        {
+          "two_theta_deg": 30.14,
+          "intensity": 817.6470880017199
+        },
+        {
+          "two_theta_deg": 35.5,
+          "intensity": 3031.610243419149
+        },
+        {
+          "two_theta_deg": 37.14,
+          "intensity": 270.22666835606367
+        },
+        {
+          "two_theta_deg": 43.14,
+          "intensity": 636.9363511431382
+        },
+        {
+          "two_theta_deg": 53.52,
+          "intensity": 284.8366846452906
+        },
+        {
+          "two_theta_deg": 57.06,
+          "intensity": 984.1382640436628
+        },
+        {
+          "two_theta_deg": 62.65,
+          "intensity": 1354.7309010900346
+        },
+        {
+          "two_theta_deg": 71.1,
+          "intensity": 92.80537903150656
+        },
+        {
+          "two_theta_deg": 74.13,
+          "intensity": 266.80338846716984
+        },
+        {
+          "two_theta_deg": 75.12,
+          "intensity": 145.67978778035007
+        },
+        {
+          "two_theta_deg": 79.12,
+          "intensity": 117.72984577698568
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/15_Co3O4_spinel.cif",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,51 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.4249219638021973,
+        "delta_rwp": 0.5750780361978027,
+        "delta_rwp_percent_points": 57.507803619780276,
+        "n_newly_explained": 1,
+        "n_matched": 1,
+        "n_exclusive": 1,
+        "n_expected_lines": 14,
+        "n_expected_strong_lines": 4,
+        "n_unmatched_ref": 4,
+        "n_unmatched_obs": 11
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 74.13988541177812,
+          "observed_two_theta_deg": 74.13,
+          "deviation_deg": 0.009885411778128628,
+          "intensity": 3.485983533354585
+        }
+      ],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 36.85512666467314,
+          "intensity": 100,
+          "deviation_deg": 0.2848733353268571
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 65.25176745895986,
+          "intensity": 42.702081319000484,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 59.37143246999855,
+          "intensity": 36.403471130795275,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 31.27803502900473,
+          "intensity": 30.14608002272517,
+          "deviation_deg": null
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 18.32,
+          "intensity": 302.9747205437063
+        },
+        {
+          "two_theta_deg": 30.14,
+          "intensity": 817.6470880017199
+        },
+        {
+          "two_theta_deg": 35.5,
+          "intensity": 3031.610243419149
+        },
+        {
+          "two_theta_deg": 37.14,
+          "intensity": 270.22666835606367
+        },
+        {
+          "two_theta_deg": 43.14,
+          "intensity": 636.9363511431382
+        },
+        {
+          "two_theta_deg": 53.52,
+          "intensity": 284.8366846452906
+        },
+        {
+          "two_theta_deg": 57.06,
+          "intensity": 984.1382640436628
+        },
+        {
+          "two_theta_deg": 62.65,
+          "intensity": 1354.7309010900346
+        },
+        {
+          "two_theta_deg": 71.1,
+          "intensity": 92.80537903150656
+        },
+        {
+          "two_theta_deg": 75.12,
+          "intensity": 145.67978778035007
+        },
+        {
+          "two_theta_deg": 79.12,
+          "intensity": 117.72984577698568
+        }
+      ]
+    }
+  ],
+  "stop_rule": {
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "has_recommended": false,
+    "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+  },
+  "spectrum": [
+    {
+      "wavelength_A": 1.5406,
+      "intensity_ratio": 1,
+      "role": "primary",
+      "source": "default"
+    }
+  ]
+}

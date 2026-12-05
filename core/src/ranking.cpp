@@ -775,12 +775,16 @@ std::vector<PhaseProperties> phaseProperties(const FitInput& input,
             props.cell_parameter_details = fit.cell_parameters;
             props.n_reflections = fit.n_reflections;
             props.n_refined_parameters = fit.n_refined_parameters;
+            // Что уточнялось ДЕЙСТВИТЕЛЬНО — только по факту прогона, а не по
+            // списку независимых параметров: параметр, зафиксированный
+            // спецификацией фазы, уточнённым не был.
+            props.refined_cell_parameters = fit.refined_parameters;
+            props.symmetry_fixed_cell_parameters = fit.symmetry_fixed_parameters;
+            props.user_fixed_cell_parameters = fit.user_fixed_parameters;
+            props.phase_spec_fixed_cell_parameters = fit.phase_spec_fixed_parameters;
             break;
         }
         props.cell_refined = cell_refined;
-        if (cell_refined) {
-            props.refined_cell_parameters = props.cell_parameters;
-        }
         // Устойчивость: параметр ячейки определяется, только если у фазы есть
         // не менее двух независимых сильных линий в измеренном диапазоне.
         // Иначе подгонка ячейки неоднозначна, и такой параметр помечается.
