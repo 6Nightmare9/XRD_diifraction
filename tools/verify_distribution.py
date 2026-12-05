@@ -11,17 +11,27 @@ matplotlib не нужны.
 
 Что проверяется:
 
-1. Unicode-пути: один и тот же файл читается под четырьмя именами — ASCII,
+1. Раскладка и манифест (только в строгом режиме --dist-dir): в корне
+   распакованного архива лежат xrd-core.exe, xrdtoolkit-qt.exe,
+   xrdcore_tests.exe, platforms/qwindows.dll, testdata/, manifest.json и
+   manifest.txt; SHA-256 каждого файла совпадает с записанным в манифесте.
+2. Unicode-пути: один и тот же файл читается под четырьмя именами — ASCII,
    кириллица, знак «°», кириллица вместе с «°»; массивы углов и интенсивностей
    сравниваются ПОТОЧЕЧНО. Дополнительно выполняется экспорт в каталог с
    кириллицей.
-2. Обе угловые сетки на файле пользователя: 0,02° (4501 точка) и 0,01°
+3. Обе угловые сетки на файле пользователя: 0,02° (4501 точка) и 0,01°
    (9001 точка). Вторую сетку скрипт строит сам (линейная интерполяция).
-3. Метрики по численному эталону: SSE = 20, χ² = 8, χ²red = 4, GOF = 2,
+4. Метрики по численному эталону: SSE = 20, χ² = 8, χ²red = 4, GOF = 2,
    Rexp ≈ 0,04264.
-4. Смесь 70/30: массовые доли фаз 70,28 % и 29,72 %.
-5. Запуск окна Qt: самопроверка (--self-test) на файле пользователя.
-6. Комплектные тесты ядра из поставки (xrdcore_tests с каталогом testdata/).
+5. Смесь 70/30: массовые доли фаз 70,28 % и 29,72 %.
+6. Запуск окна Qt: самопроверка (--self-test) на файле пользователя.
+7. Комплектные тесты ядра из поставки (xrdcore_tests с каталогом testdata/).
+   В строгом режиме тесты запускаются БЕЗ --testdata и без XRD_TESTDATA, из
+   постороннего рабочего каталога: бинарник обязан сам найти каталог testdata
+   рядом с собой.
+8. Автономность тестов (только в строгом режиме): те же 166 тестов проходят
+   из корня архива, из временного каталога и из каталога с кириллицей и
+   знаком «°».
 
 Статусы шагов:
 
@@ -44,7 +54,10 @@ matplotlib не нужны.
 Ключи:
 
     --dist-dir DIR   проверять только бинарники внутри этого каталога
-                     (распакованная поставка); без ключа — как раньше
+                     (распакованная поставка). В этом режиме каталог
+                     репозитория не участвует в проверке: ни бинарники, ни
+                     ресурсы тестов, ни демо-данные смеси не берутся вне
+                     поставки. Без ключа — как раньше (режим репозитория).
     --runner CMD     префикс запуска (например, «wine»): команда запуска
                      записывается в отчёт ровно такой, какой выполнялась
     --out DIR        каталог для отчётов (по умолчанию текущий)
@@ -94,8 +107,31 @@ GRIDS = (("0,02°", 0.02, 4501), ("0,01°", 0.01, 9001))
 
 PASS, FAIL, SKIPPED, NOT_RUN = "PASS", "FAIL", "SKIPPED", "NOT RUN"
 
+#: Обязательные файлы в корне распакованной поставки.
+REQUIRED_ROOT_FILES = ("xrd-core.exe", "xrdtoolkit-qt.exe", "xrdcore_tests.exe",
+                        "manifest.json", "manifest.txt")
+
+#: Обязательный платформенный плагин Qt.
+REQUIRED_PLUGIN = "platforms/qwindows.dll"
+
+#: Обязательный каталог ресурсов тестов.
+REQUIRED_TESTDATA = "testdata"
+
+#: Сколько тестов должно быть в комплекте ядра.
+EXPECTED_TEST_COUNT = 166
+
 #: Префикс запуска (--runner). Пустой — запуск напрямую.
 RUNNER: list[str] = []
+
+#: Каталог поставки (--dist-dir) и его алиас (--alias-dir).
+#:
+#: На Wine и на Windows с однобайтовой ANSI-кодировкой (ACP=1252) путь,
+#: содержащий кириллицу, недоступен для УЗКИХ путей Windows. Тест-харнесс
+#: ядра открывает файл модели через std::ifstream по узкому пути, поэтому
+#: каталог поставки с кириллицей для него недоступен. Алиас — тот же
+#: каталог поставки, но с именем, представимым в ANSI-кодировке.
+DIST_DIR: Path | None = None
+ALIAS_DIR: Path | None = None
 
 
 # --- вспомогательные функции ---------------------------------------------------
@@ -109,13 +145,29 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run(command: list[str], timeout: int = 900) -> dict:
-    """Запускает команду и возвращает код возврата, stdout и stderr."""
+def run(command: list[str], timeout: int = 900, cwd: Path | None = None,
+        env: dict | None = None) -> dict:
+    """Запускает команду и возвращает код возврата, stdout и stderr.
+
+    cwd — рабочий каталог запуска, env — изменения окружения (значение None
+    удаляет переменную). Оба нужны, чтобы доказать автономность поставки:
+    комплектные тесты запускаются из чужого каталога и без XRD_TESTDATA.
+    """
     printable = " ".join(command)
     record = {"command": printable}
+    if cwd is not None:
+        record["cwd"] = str(cwd)
+    environment = dict(os.environ)
+    for key, value in (env or {}).items():
+        if value is None:
+            environment.pop(key, None)
+        else:
+            environment[key] = value
     try:
         proc = subprocess.run(command, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=timeout)
+                              encoding="utf-8", errors="replace", timeout=timeout,
+                              cwd=str(cwd) if cwd is not None else None,
+                              env=environment)
         record.update({"returncode": proc.returncode,
                        "stdout": (proc.stdout or "")[-20000:],
                        "stderr": (proc.stderr or "")[-20000:]})
@@ -131,9 +183,24 @@ def run(command: list[str], timeout: int = 900) -> dict:
     return record
 
 
+def invocation_path(path: Path) -> Path:
+    """Путь, по которому бинарник реально запускается.
+
+    Если задан --alias-dir, файлы поставки запускаются через него: это тот
+    же каталог, но с именами, представимыми в ANSI-кодировке Windows.
+    """
+    if ALIAS_DIR is None or DIST_DIR is None:
+        return path
+    try:
+        relative = path.relative_to(DIST_DIR)
+    except ValueError:
+        return path
+    return ALIAS_DIR / relative
+
+
 def binary_command(binary: Path, arguments: list[str]) -> list[str]:
-    """Команда запуска бинарника с учётом --runner."""
-    return [*RUNNER, str(binary), *arguments]
+    """Команда запуска бинарника с учётом --runner и --alias-dir."""
+    return [*RUNNER, str(invocation_path(binary)), *arguments]
 
 
 def find_binary(names: tuple[str, ...], directories: list[Path]) -> Path | None:
@@ -402,13 +469,19 @@ def step_metrics(binary: Path, work: Path) -> dict:
 
 
 def find_mixture_files(dist_dir: Path | None) -> tuple[Path | None, Path | None]:
-    """Ищет демо-данные смеси: сначала в testdata поставки, потом в репозитории."""
+    """Ищет демо-данные смеси.
+
+    В строгом режиме (--dist-dir) источник только один — распакованная
+    поставка: каталог репозитория не участвует в проверке. В режиме
+    репозитория допускается каталог исходников.
+    """
     candidates: list[tuple[Path, str]] = []
     if dist_dir is not None:
         # В поставке ресурсы лежат как testdata/examples/data и
         # testdata/examples/models — так их раскладывает упаковщик.
         candidates.append((dist_dir / "testdata", "examples"))
-    candidates.append((ROOT, "examples"))
+    else:
+        candidates.append((ROOT, "examples"))
     for base, prefix in candidates:
         profile = base / prefix / "data" / "demo_mix_70_30.xy"
         model = base / prefix / "models" / "model_mix.json"
@@ -496,12 +569,87 @@ def step_qt_self_test(binary: Path, mdi: Path, work: Path) -> dict:
                 stderr=(record.get("stderr") or "")[-2000:])
 
 
-def step_tests(binary: Path, testdata: Path | None) -> dict:
-    """Комплектные тесты ядра из поставки."""
-    if testdata is None or not testdata.is_dir():
+def step_layout(dist_dir: Path) -> dict:
+    """Раскладка распакованной поставки и целостность манифеста.
+
+    Проверяется, что в корне архива лежат все обязательные файлы, что
+    платформенный плагин и каталог ресурсов тестов на месте и что SHA-256
+    каждого файла совпадает с записанным в манифесте.
+    """
+    checks: list[dict] = []
+    ok = True
+
+    def add(item: str, good: bool, reason: str = "", **extra) -> None:
+        nonlocal ok
+        checks.append({"item": item, "ok": good, "reason": reason, **extra})
+        ok = ok and good
+
+    for name in REQUIRED_ROOT_FILES:
+        target = dist_dir / name
+        add(name, target.is_file(),
+            "" if target.is_file() else "файл отсутствует в корне поставки",
+            path=str(target))
+    plugin = dist_dir / REQUIRED_PLUGIN
+    add(REQUIRED_PLUGIN, plugin.is_file(),
+        "" if plugin.is_file() else "платформенный плагин отсутствует")
+    testdata = dist_dir / REQUIRED_TESTDATA
+    add(REQUIRED_TESTDATA + "/", testdata.is_dir(),
+        "" if testdata.is_dir() else "каталог ресурсов тестов отсутствует")
+
+    manifest = read_json(dist_dir / "manifest.json")
+    for key, label in (("revision", "ревизия исходников"),
+                       ("architecture", "архитектура"),
+                       ("build_date", "дата сборки")):
+        value = manifest.get(key)
+        add(f"манифест: {label}", bool(value),
+            "" if value else "поле не заполнено", value=value)
+    compilers = manifest.get("compilers") or {}
+    for name, info in compilers.items():
+        add(f"манифест: компилятор {name}", bool(info.get("version")),
+            "" if info.get("version") else "версия компилятора не записана",
+            value=info.get("version"))
+    qt_info = manifest.get("qt") or {}
+    add("манифест: версия Qt5", bool(qt_info.get("version")),
+        "" if qt_info.get("version") else "версия Qt5 не записана",
+        value=qt_info.get("version"))
+
+    entries = list(manifest.get("files") or []) + list(manifest.get("testdata") or [])
+    if not entries:
+        add("манифест: список файлов", False,
+            "в манифесте нет ни одного файла")
+    for entry in entries:
+        target = dist_dir / entry.get("path", "")
+        if not target.is_file():
+            add(entry.get("path", "?"), False, "файл из манифеста отсутствует")
+            continue
+        digest = sha256_of(target)
+        good = digest == entry.get("sha256")
+        add(entry.get("path", "?"), good,
+            "" if good else f"SHA-256 не совпадает: {digest}",
+            sha256=digest, expected=entry.get("sha256"))
+    return step("Раскладка и манифест", PASS if ok else FAIL, ok=ok, checks=checks)
+
+
+def step_tests(binary: Path, testdata: Path | None, strict: bool = False,
+               work: Path | None = None) -> dict:
+    """Комплектные тесты ядра из поставки.
+
+    В строгом режиме (--dist-dir) тесты запускаются БЕЗ --testdata и без
+    XRD_TESTDATA, из постороннего рабочего каталога: так проверяется, что
+    бинарник сам находит каталог testdata рядом с собой.
+    """
+    if not strict and (testdata is None or not testdata.is_dir()):
         return step("Комплектные тесты ядра", NOT_RUN, ok=False,
                     reason=f"нет каталога ресурсов тестов: {testdata}")
-    record = run(binary_command(binary, [f"--testdata={testdata}"]), timeout=1800)
+    command = binary_command(binary, []) if strict else \
+        binary_command(binary, [f"--testdata={testdata}"])
+    cwd = None
+    env = None
+    if strict and work is not None:
+        cwd = work / "рабочий каталог"
+        cwd.mkdir(parents=True, exist_ok=True)
+        env = {"XRD_TESTDATA": None}
+    record = run(command, timeout=1800, cwd=cwd, env=env)
     output = (record.get("stdout") or "")
     match = re.search(r"(\d+)\s+тестов,\s+(\d+)\s+провалов", output)
     total = int(match.group(1)) if match else None
@@ -514,8 +662,48 @@ def step_tests(binary: Path, testdata: Path | None) -> dict:
                   or "не удалось разобрать итоговую строку")
     return step("Комплектные тесты ядра", PASS if ok else FAIL, ok=ok,
                 command=record["command"], returncode=record["returncode"],
-                total=total, failed=failed, testdata=str(testdata),
+                cwd=record.get("cwd"), total=total, failed=failed,
+                expected_total=EXPECTED_TEST_COUNT,
+                testdata=(str(testdata) if testdata is not None
+                          else "автоматически (каталог testdata рядом с exe)"),
                 reason=reason, tail=output[-1500:])
+
+
+def step_autonomy(binary: Path, dist_dir: Path, work: Path) -> dict:
+    """Автономность тестов: каталог ресурсов находится из любого каталога.
+
+    Прогоняется три раза: из корня распакованного архива, из временного
+    каталога и из каталога с кириллицей и знаком «°». Переменная
+    XRD_TESTDATA не задаётся, ключ --testdata не передаётся.
+    """
+    variants = [
+        ("корень архива", dist_dir),
+        ("временный каталог", work / "временный каталог"),
+        ("каталог с кириллицей и °", work / "каталог ° кириллица"),
+    ]
+    results = []
+    ok = True
+    for label, directory in variants:
+        directory.mkdir(parents=True, exist_ok=True)
+        record = run(binary_command(binary, []), timeout=1800, cwd=directory,
+                     env={"XRD_TESTDATA": None})
+        output = record.get("stdout") or ""
+        match = re.search(r"(\d+)\s+тестов,\s+(\d+)\s+провалов", output)
+        total = int(match.group(1)) if match else None
+        failed = int(match.group(2)) if match else None
+        good = (record["returncode"] == 0 and total == EXPECTED_TEST_COUNT
+                and failed == 0)
+        ok = ok and good
+        results.append({
+            "variant": label, "cwd": str(directory),
+            "command": record["command"], "returncode": record["returncode"],
+            "total": total, "failed": failed, "ok": good,
+            "reason": "" if good else
+                      ((record.get("stderr") or "").strip()[:300]
+                       or f"тестов {total}, провалов {failed}"),
+        })
+    return step("Автономность тестов (любой рабочий каталог)",
+                PASS if ok else FAIL, ok=ok, variants=results)
 
 
 # --- отчёт --------------------------------------------------------------------
@@ -526,6 +714,7 @@ def report_text(report: dict) -> str:
     lines.append(f"Дата:              {report['date']}")
     lines.append(f"Платформа:         {report['platform']}")
     lines.append(f"Каталог поставки:  {report['dist_dir'] or 'не задан (режим репозитория)'}")
+    lines.append(f"Каталог-алиас:     {report.get('alias_dir') or 'не задан'}")
     lines.append(f"Префикс запуска:   {' '.join(report['runner']) or 'нет'}")
     lines.append(f"Файл пользователя: {report['mdi'] or 'не задан'}")
     for key, title in (("core", "Ядро"), ("qt", "Окно"), ("tests", "Тесты")):
@@ -547,9 +736,14 @@ def report_text(report: dict) -> str:
             lines.append(f"    причина: {step_data['reason']}")
         for check in step_data.get("checks", []) or []:
             mark = "ok" if check.get("ok") else "провал"
-            lines.append(f"    - {check.get('metric') or check.get('grid')}: "
-                         f"получено {check.get('got', check.get('n_points'))}"
-                         f", ожидалось {check.get('expected', check.get('expected_n_points'))} [{mark}]")
+            label = (check.get("metric") or check.get("grid")
+                     or check.get("item") or "")
+            if check.get("item"):
+                lines.append(f"    - {label} [{mark}]")
+            else:
+                lines.append(f"    - {label}: "
+                             f"получено {check.get('got', check.get('n_points'))}"
+                             f", ожидалось {check.get('expected', check.get('expected_n_points'))} [{mark}]")
             if check.get("reason"):
                 lines.append(f"      причина: {check['reason']}")
         for variant in step_data.get("variants", []) or []:
@@ -557,6 +751,11 @@ def report_text(report: dict) -> str:
             points = variant.get("n_points")
             suffix = f": {points} точек" if points is not None else ""
             lines.append(f"    - {variant.get('variant')}{suffix} [{mark}]")
+            if variant.get("total") is not None:
+                lines.append(f"      тестов: {variant.get('total')}, "
+                             f"провалов: {variant.get('failed')}")
+            if variant.get("cwd"):
+                lines.append(f"      рабочий каталог: {variant['cwd']}")
             if variant.get("reason") and not variant.get("ok"):
                 lines.append(f"      причина: {variant['reason']}")
         for row in step_data.get("rows", []) or []:
@@ -571,13 +770,20 @@ def report_text(report: dict) -> str:
 
 
 def main(argv=None) -> int:
-    global RUNNER
+    global RUNNER, DIST_DIR, ALIAS_DIR
     parser = argparse.ArgumentParser(
         description="Проверка распакованной Windows-поставки xrdtoolkit")
     parser.add_argument("mdi", nargs="?", default=None,
                         help="путь к файлу измерения пользователя (.mdi)")
     parser.add_argument("--dist-dir", default=None,
                         help="проверять только бинарники внутри этого каталога")
+    parser.add_argument("--alias-dir", default=None,
+                        help="дополнительный путь к той же поставке (например, "
+                             "символическая ссылка или DOS-устройство Wine) с "
+                             "именами, представимыми в ANSI-кодировке Windows. "
+                             "Нужен, когда путь к поставке содержит кириллицу: "
+                             "узкие пути Windows (ACP=1252) не позволяют "
+                             "тест-харнесу открыть файл по такому пути")
     parser.add_argument("--runner", default="",
                         help="префикс запуска бинарников (например, wine)")
     parser.add_argument("--out", default=".", help="каталог для отчётов")
@@ -596,6 +802,13 @@ def main(argv=None) -> int:
     if dist_dir is not None and not dist_dir.is_dir():
         print(f"ОШИБКА: каталог поставки не найден: {dist_dir}", file=sys.stderr)
         return 2
+    DIST_DIR = dist_dir
+    ALIAS_DIR = None
+    if args.alias_dir:
+        ALIAS_DIR = Path(args.alias_dir)
+        if not ALIAS_DIR.is_dir():
+            print(f"ОШИБКА: каталог-алиас не найден: {ALIAS_DIR}", file=sys.stderr)
+            return 2
 
     # В режиме --dist-dir бинарники ищутся ТОЛЬКО внутри распакованной поставки.
     search: list[Path]
@@ -612,8 +825,10 @@ def main(argv=None) -> int:
         return 2
     qt = find_binary(QT_NAMES, search)
     tests = find_binary(TEST_NAMES, search)
-    testdata = (dist_dir / "testdata") if dist_dir is not None else (
-        core.parent / "testdata" if (core.parent / "testdata").is_dir() else None)
+    testdata = (invocation_path(dist_dir / "testdata")
+                if dist_dir is not None else (
+                    core.parent / "testdata"
+                    if (core.parent / "testdata").is_dir() else None))
 
     mdi: Path | None = None
     if args.mdi:
@@ -630,6 +845,8 @@ def main(argv=None) -> int:
 
     steps: list[dict] = []
     try:
+        if dist_dir is not None:
+            steps.append(step_layout(dist_dir))
         if mdi is None:
             steps.append(step("Unicode-пути", NOT_RUN, ok=False,
                               reason="файл измерения не задан"))
@@ -665,7 +882,10 @@ def main(argv=None) -> int:
             steps.append(step("Комплектные тесты ядра", NOT_RUN, ok=False,
                               reason="исполняемый файл тестов не найден в поставке"))
         else:
-            steps.append(step_tests(tests, testdata))
+            steps.append(step_tests(tests, testdata,
+                                    strict=dist_dir is not None, work=work))
+            if dist_dir is not None:
+                steps.append(step_autonomy(tests, dist_dir, work))
     finally:
         if not args.keep_temp:
             shutil.rmtree(work, ignore_errors=True)
@@ -686,6 +906,7 @@ def main(argv=None) -> int:
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "platform": platform.platform(),
         "dist_dir": str(dist_dir) if dist_dir else None,
+        "alias_dir": str(ALIAS_DIR) if ALIAS_DIR else None,
         "runner": RUNNER,
         "mdi": str(mdi) if mdi else None,
         "binaries": {

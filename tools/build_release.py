@@ -13,12 +13,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+#: Пакет xrdtoolkit лежит в корне репозитория, а скрипт запускается из
+#: любого каталога: корень добавляется в путь импорта, иначе
+#: `from xrdtoolkit import __version__` не находит пакет.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # Модуль проверки окончаний строк лежит рядом; добавляем его каталог в путь,
 # чтобы скрипт работал и при запуске из другого каталога.
@@ -220,6 +227,8 @@ docs/WINDOWS_CHECK_RU.md  как проверить поставку на Window
 docs/DEFECTS_RU.md     таблица дефектов: воспроизведение, исправление, тест, результат
 docs/ACCEPTANCE_RU.md  отчёты приёмки: смесь 70/30 и реальный образец
 windows_build/         Windows-поставка окна на Qt5: exe, DLL Qt5, платформенный плагин
+windows.zip            готовая автономная Windows-поставка (тот же проверенный архив:
+                      ядро, окно, тесты, DLL, плагин, testdata/, манифест)
 start_qt.bat           лаунчер окна на Qt5 (Windows), Python не нужен
 start_desktop.bat / start_desktop.sh  лаунчеры нативного окна на tkinter
 start_gui.bat / start_gui.sh          лаунчеры браузерного интерфейса
@@ -366,6 +375,36 @@ def _check_archive_line_endings(archive_path: Path) -> None:
     print(f"Проверены окончания строк в архиве: {checked} записей.")
 
 
+def _manifest_problems(layout_dir: Path, manifest_path: Path) -> list[str]:
+    """Расхождения между манифестом Windows-поставки и её раскладкой.
+
+    Манифест пишет tools/package_windows.py. Если он не совпадает с
+    раскладкой, значит исполняемые файлы и DLL в архиве — из разных
+    сборок; такой архив нельзя отдавать пользователю.
+    """
+    problems: list[str] = []
+    if not manifest_path.is_file():
+        return [f"нет манифеста Windows-поставки: {manifest_path}"]
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return [f"манифест Windows-поставки не читается: {error}"]
+    entries = list(manifest.get("files") or []) + list(manifest.get("testdata") or [])
+    if not entries:
+        problems.append("в манифесте нет ни одного файла")
+    for entry in entries:
+        relative = entry.get("path", "")
+        target = layout_dir / relative
+        if not target.is_file():
+            problems.append(f"файл из манифеста отсутствует: {relative}")
+            continue
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        if digest != entry.get("sha256"):
+            problems.append(f"SHA-256 не совпадает для {relative}: "
+                            f"{digest} ≠ {entry.get('sha256')}")
+    return problems
+
+
 def _add(archive: zipfile.ZipFile, source: Path, arcname: str) -> None:
     archive.write(source, arcname)
 
@@ -465,6 +504,7 @@ def build(out_dir: Path, version: str) -> Path:
             shutil.copytree(qt / "bin", staging / "qt" / "bin")
     # 4b-2. Windows-поставка нативного окна на Qt5 (exe + DLL + платформенный плагин)
     windows_build = ROOT / "windows_build"
+    windows_dist = out_dir / "windows"
     if (windows_build / "xrdtoolkit-qt.exe").is_file():
         shutil.copytree(windows_build, staging / "windows_build",
                         ignore=shutil.ignore_patterns("obj", "*.log"))
@@ -472,9 +512,23 @@ def build(out_dir: Path, version: str) -> Path:
         # архитектура, компилятор и SHA-256 каждого файла — он едет вместе
         # с поставкой, чтобы архив можно было проверить, не собирая заново.
         for manifest_name in ("manifest.json", "manifest.txt"):
-            manifest = out_dir / "windows" / manifest_name
+            manifest = windows_dist / manifest_name
             if manifest.is_file():
                 shutil.copy2(manifest, staging / "windows_build" / manifest_name)
+        # Тот же самый проверенный архив Windows-поставки едет в полном
+        # архиве: пользователь получает ровно ту сборку, которую прошла
+        # приёмку tools/verify_distribution.py --dist-dir.
+        windows_zip = windows_dist.with_suffix(".zip")
+        if windows_zip.is_file():
+            shutil.copy2(windows_zip, staging / "windows.zip")
+        # Согласованность: манифест должен описывать ровно эту раскладку.
+        if windows_dist.is_dir():
+            problems = _manifest_problems(windows_dist,
+                                          windows_dist / "manifest.json")
+            if problems:
+                for problem in problems:
+                    print(f"ОШИБКА: {problem}", file=sys.stderr)
+                raise SystemExit(1)
     # 4b-3. отчёты приёмки (машиночитаемые результаты и графики)
     acceptance = ROOT / "acceptance"
     if acceptance.is_dir():
