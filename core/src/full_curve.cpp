@@ -734,6 +734,16 @@ GroupWindow groupWindow(const std::vector<double>& x, const std::vector<char>& m
     }
     window.begin = (maximum.left > margin) ? maximum.left - margin : segment.begin;
     window.end = std::min(segment.end, maximum.right + 1 + margin);
+    // Окно подгонки локально: оно не выходит далеко за максимум группы, иначе
+    // в окно попадают чужие пики, и подгонка одной компоненты «размазывает»
+    // её ради того, чтобы накрыть чужой сигнал.
+    if (step > 0.0 && maximum.fwhm > 0.0) {
+        const std::size_t reach = static_cast<std::size_t>(
+            std::ceil(options.fit_window_factor * maximum.fwhm / step));
+        const std::size_t center = maximum.index;
+        window.begin = std::max(window.begin, (center > reach) ? center - reach : 0);
+        window.end = std::min(window.end, center + reach + 1);
+    }
     // Окно не выходит за точки вне маски.
     while (window.begin < window.end && !mask.empty() && window.begin < mask.size() &&
            mask[window.begin] == 0) {
@@ -792,6 +802,18 @@ void analyzeGroup(const std::vector<double>& x, const std::vector<double>& signa
     // ограничено, чтобы разбор many групп не стоил дороже основной подгонки.
     CurveFitOptions group_fit_options = fit_options;
     if (group_fit_options.max_iterations > 30) group_fit_options.max_iterations = 30;
+    // Доля гауссовой составляющей уточняется в ОБЕИХ моделях: иначе
+    // сравнение нечестно — расхождение формы простой псевдо-Войги с формой
+    // данных целиком уходило бы в «лишнюю» компоненту.
+    group_fit_options.refine_mixing = true;
+    // Ширина компоненты не может намного превышать наблюдаемую ширину
+    // группы: иначе оптимизатор «размазывает» компоненту и подгонка
+    // выигрывает у данных за счёт формы, а не за счёт второй компоненты.
+    const double width_limit = std::max(3.0 * maximum.fwhm,
+                                         group_fit_options.fwhm_min * 2.0);
+    if (group_fit_options.fwhm_max > width_limit) {
+        group_fit_options.fwhm_max = width_limit;
+    }
 
     group.two_theta_deg = x[maximum.index];
     group.intensity = maximum.value - maximum.baseline;

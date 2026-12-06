@@ -895,8 +895,11 @@ ProfileComputation AnalysisService::compute_curve(const CurveRequest& request) c
     // перекрывающиеся компоненты) модели. По умолчанию остаётся простая
     // модель: расширенная принимается, только если выполнены ВСЕ условия
     // правила принятия.
-    xrd::CurveModelSelection selection = xrd::analyzeObservedGroups(
-        request.x, smoothed, mask, segments, fit_options, request.groups);
+    xrd::CurveModelSelection selection;
+    if (request.analyze_groups) {
+        selection = xrd::analyzeObservedGroups(request.x, smoothed, mask, segments,
+                                                fit_options, request.groups);
+    }
 
     // Спектральная пара Kα1/Kα2 — одно отражение: общий reflection_id и
     // отношение интенсивностей, а не два независимых свидетельства.
