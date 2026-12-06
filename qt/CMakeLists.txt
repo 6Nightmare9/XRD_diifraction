@@ -203,6 +203,71 @@ add_test(NAME xrdtoolkit_qt_full_curve_contract
 set_tests_properties(xrdtoolkit_qt_full_curve_contract PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# --- Контракт наблюдаемых групп ---------------------------------------------
+#
+# Программа проверяет путь «фон → вычитание фона → сглаживание → поиск пиков →
+# совместная подгонка по всей кривой»: решение по каждой группе, подробности
+# группы, отображение в панели и на графике, а также сохранение проекта и
+# повторное открытие. Графику и панели нужна отрисовка, поэтому программа идёт
+# на платформе offscreen: дисплей не требуется.
+add_executable(xrdtoolkit-qt-groups-contract)
+target_sources(xrdtoolkit-qt-groups-contract PRIVATE
+    tests/groups_contract.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+    src/plotpanel.cpp
+    src/panels/groups_panel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-groups-contract
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-groups-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-groups-contract
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_test(NAME xrdtoolkit_qt_groups_contract
+    COMMAND xrdtoolkit-qt-groups-contract
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_CURRENT_BINARY_DIR}/build/groups-contract)
+set_tests_properties(xrdtoolkit_qt_groups_contract PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# --- Приёмочный прогон окна со снимками экрана ------------------------------
+#
+# Прогон идёт по настоящему окну: импорт → фон → сглаживание → пики →
+# совместная подгонка по всей кривой → группы. Нужен дисплей (в песочнице —
+# xvfb-run).
+add_executable(xrdtoolkit-qt-groups-screenshot)
+target_sources(xrdtoolkit-qt-groups-screenshot PRIVATE
+    tools/groups_screenshot.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+    src/plotpanel.cpp
+    src/mainwindow.cpp
+    src/dragdrop.cpp
+    src/worker.cpp
+    src/panels/denoise_panel.cpp
+    src/panels/groups_panel.cpp
+    src/panels/phases_panel.cpp
+    src/panels/theory_panel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-groups-screenshot
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-groups-screenshot PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(xrdtoolkit-qt-groups-screenshot
+    PRIVATE XRD_APP_VERSION="${PROJECT_VERSION}")
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-groups-screenshot
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 # --- Измерение отзывчивости графика ------------------------------------------
 #
 # Отдельное окно с графиком: считает частоту кадров при масштабировании и
