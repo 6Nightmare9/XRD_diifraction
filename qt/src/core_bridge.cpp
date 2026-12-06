@@ -536,6 +536,49 @@ bool Bridge::recompute(std::string& error) {
     return true;
 }
 
+bool Bridge::recomputeKeepingCurve(std::string& error) {
+    // Снимок того, что было до пересчёта: результат расчёта остаётся
+    // актуальным, только если фон и пики не изменились.
+    const std::vector<double> background_before = sample.background;
+    const std::vector<xrd::Peak> peaks_before = sample.peaks;
+    const unsigned long long revision_before = sample.settings_revision;
+    const bool refinement_stale_before = sample.refinement_stale;
+    const bool candidates_stale_before = sample.candidates_stale;
+    const bool computation_stale_before = sample.computation_stale;
+    if (!recompute(error)) return false;
+    bool same = background_before.size() == sample.background.size() &&
+                peaks_before.size() == sample.peaks.size();
+    if (same) {
+        for (std::size_t i = 0; i < background_before.size(); ++i) {
+            if (background_before[i] != sample.background[i]) {
+                same = false;
+                break;
+            }
+        }
+    }
+    if (same) {
+        for (std::size_t i = 0; i < peaks_before.size(); ++i) {
+            if (peaks_before[i].two_theta_deg != sample.peaks[i].two_theta_deg ||
+                peaks_before[i].fwhm_deg != sample.peaks[i].fwhm_deg) {
+                same = false;
+                break;
+            }
+        }
+    }
+    if (!same) return true;
+    // Состояние не изменилось: прежние результаты остаются верными.
+    // Ревизия возвращается, чтобы снимок результата фоновой задачи оставался
+    // применимым, а признаки устаревания — прежними.
+    sample.settings_revision = revision_before;
+    sample.refinement_stale = refinement_stale_before;
+    sample.candidates_stale = candidates_stale_before;
+    sample.computation_stale = computation_stale_before;
+    if (sample.has_computation) {
+        sample.computation.settings_revision = sample.settings_revision;
+    }
+    return true;
+}
+
 void Bridge::updateSpectrum() {
     sample.spectrum = sample.radiation.components();
 }
@@ -837,11 +880,11 @@ bool Bridge::applyCurve(const TaskRequest& request,
     // помечается устаревшим, а не выдаётся за текущий результат.
     if (sample.has_refinement) {
         sample.refinement_stale = true;
-        for (const std::string& reason : sample.stale_reasons) {
-            if (reason == "выполнена совместная подгонка по всей кривой") break;
+        const std::string reason = "выполнена совместная подгонка по всей кривой";
+        if (std::find(sample.stale_reasons.begin(), sample.stale_reasons.end(),
+                      reason) == sample.stale_reasons.end()) {
+            sample.stale_reasons.push_back(reason);
         }
-        sample.stale_reasons.push_back(
-            "выполнена совместная подгонка по всей кривой");
     }
     return true;
 }

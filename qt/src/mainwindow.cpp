@@ -1433,7 +1433,10 @@ bool MainWindow::loadProjectFrom(const QString& path) {
     }
     updateRadiationHint();
     std::string recompute_error;
-    bridge_->recompute(recompute_error);
+    // Пересчёт приводит обработку к восстановленным настройкам; если фон и
+    // пики не изменились, единый результат расчёта остаётся актуальным —
+    // иначе после открытия проекта график потерял бы расчётную кривую.
+    bridge_->recomputeKeepingCurve(recompute_error);
     std::string refine_error;
     if (!bridge_->sample.active.empty()) {
         bridge_->refine(refine_error);
