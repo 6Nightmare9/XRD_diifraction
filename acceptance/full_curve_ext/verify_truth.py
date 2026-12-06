@@ -54,20 +54,29 @@ def check_case(case: dict, profiles_dir: str) -> dict:
     """Проверки одного случая."""
     path = os.path.join(profiles_dir, case["name"] + ".txt")
     x, y = read_profile(path)
-    grid = gen.grid_of(case)
+    # Шум генерируется на ПОЛНОЙ сетке, а точки пропуска измерения
+    # отбрасываются после: так же, как в генераторе. Если сначала убрать
+    # пропуск, а потом посчитать шум, то последовательность шума сдвинется
+    # и профиль не совпадёт (проверка ловила расхождение ~2.4 counts
+    # в случаях с пропуском измерения).
+    full_grid = gen.grid_of(case)
+    full_signal = gen.analytic_profile(full_grid, case)
+    full_noise = gen.make_noise(case["noise"], case["noise_sigma"],
+                                case["noise_seed"], len(full_grid))
+    full_values = full_signal + full_noise
+
+    grid = full_grid
     if case.get("gap") is not None:
         gap_from, gap_to = case["gap"]
-        grid = np.asarray([value for value in grid
-                           if not (gap_from <= value <= gap_to)], dtype=float)
+        keep = [index for index, value in enumerate(full_grid)
+                if not (gap_from <= value <= gap_to)]
+        grid = full_grid[keep]
     row = {"name": case["name"], "n_points": int(len(x))}
 
     # 1. Профиль = аналитический сигнал + задокументированный шум.
-    signal = gen.analytic_profile(grid, case)
-    noise = gen.make_noise(case["noise"], case["noise_sigma"], case["noise_seed"],
-                           len(grid))
-    expected = signal + noise
+    expected = full_values[keep] if case.get("gap") is not None else full_values
     row["profile_vs_analytic_max_abs"] = float(np.max(np.abs(expected - y)))
-    row["noise_std_measured"] = float(np.std(y - signal))
+    row["noise_std_measured"] = float(np.std(y - expected))
     row["noise_sigma_expected"] = case["noise_sigma"]
 
     # 2. Площади компонент.
