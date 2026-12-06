@@ -3,7 +3,7 @@
   {
    "phase_id": "COD-1000053",
    "name": "Periclase",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
    "system": "cubic",
    "cell": {
     "a": 4.217,

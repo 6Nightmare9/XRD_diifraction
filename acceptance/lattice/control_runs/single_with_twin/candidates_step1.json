@@ -3,7 +3,7 @@
   {
    "phase_id": "COD-1533163_TWIN",
    "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4 (копия, a + 0.0008 Å)",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/05_CoFe2O4_spinel.cif#twin",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/05_CoFe2O4_spinel.cif#twin",
    "system": "cubic",
    "cell": {
     "a": 8.3814,
@@ -151,7 +151,7 @@
   {
    "phase_id": "COD-1000053",
    "name": "Periclase",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
    "system": "cubic",
    "cell": {
     "a": 4.217,
@@ -209,7 +209,7 @@
   {
    "phase_id": "COD-9005887",
    "name": "9005887",
-   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/15_Co3O4_spinel.cif",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/15_Co3O4_spinel.cif",
    "system": "cubic",
    "cell": {
     "a": 8.0821,

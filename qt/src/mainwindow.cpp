@@ -1635,10 +1635,11 @@ void MainWindow::refreshCandidateList() {
                                "из них сильных (выше порога): %2")
                               .arg(evaluation.n_expected_lines)
                               .arg(evaluation.n_expected_strong_lines));
-        item->setToolTip(4, tr("Совпадений с пиками: %1, уникальных: %2, "
-                               "новых объяснённых: %3")
-                              .arg(evaluation.n_matched)
-                              .arg(evaluation.n_exclusive)
+        item->setToolTip(4, tr("Совпавших теоретических отражений: %1, "
+                               "разных пиков образца: %2, независимых свидетельств "
+                               "(разных новых пиков): %3")
+                              .arg(evaluation.n_matched_reflections)
+                              .arg(evaluation.n_matched_peaks)
                               .arg(evaluation.n_newly_explained));
         item->setToolTip(5, tr("Сильные линии эталона, для которых нет пика: %1")
                               .arg(evaluation.n_unmatched_ref));
@@ -1779,8 +1780,9 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                 ? &bridge_->sample.diagnostics[i]
                 : nullptr;
         QString text = tr("Фаза: %1\nРешение: %2\nRwp до: %3, после: %4\n"
-                          "Улучшение: %5 п.п.\nСовпадений с пиками: %6 "
-                          "(уникальных %7), новых объяснённых пиков: %8\n"
+                          "Улучшение: %5 п.п.\nСовпавших теоретических отражений: %6, "
+                          "разных пиков образца: %7\n"
+                          "Независимых свидетельств (разных новых пиков): %8\n"
                           "Ожидаемые линии эталона в диапазоне: %9 (сильных %10)\n"
                           "Сильных линий эталона без пика: %11; "
                           "необъяснённых пиков образца: %12\nИсточник структуры: %13")
@@ -1789,8 +1791,8 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                           .arg(number(evaluation.rwp_before, 5))
                           .arg(number(evaluation.rwp_after, 5))
                           .arg(number(evaluation.delta_rwp_percent_points, 2))
-                          .arg(evaluation.n_matched)
-                          .arg(evaluation.n_exclusive)
+                          .arg(evaluation.n_matched_reflections)
+                          .arg(evaluation.n_matched_peaks)
                           .arg(evaluation.n_newly_explained)
                           .arg(evaluation.n_expected_lines)
                           .arg(evaluation.n_expected_strong_lines)

@@ -59,7 +59,10 @@ def candidate_table(candidates):
             "rwp_after": trial.get("rwp_after"),
             "delta_rwp_percent_points": trial.get("delta_rwp_percent_points"),
             "n_exclusive": trial.get("n_exclusive"),
+            "n_newly_explained": trial.get("n_newly_explained"),
             "n_matched": trial.get("n_matched"),
+            "n_matched_reflections": trial.get("n_matched_reflections"),
+            "n_matched_peaks": trial.get("n_matched_peaks"),
             "n_expected_lines": trial.get("n_expected_lines"),
             "n_expected_strong_lines": trial.get("n_expected_strong_lines"),
             "n_unmatched_ref": trial.get("n_unmatched_ref"),
@@ -110,6 +113,9 @@ def main():
     parser.add_argument("--method", default="le_bail")
     parser.add_argument("--doublet", action="store_true",
                         help="оценивать и уточнять в режиме дублета")
+    parser.add_argument("--refine-cell", action="store_true",
+                        help="уточнять решётки фаз (и при пробной оценке, и при "
+                             "итоговом уточнении)")
     parser.add_argument("--ratio", type=float, default=0.5)
     parser.add_argument("--mask-from", type=float, default=None)
     parser.add_argument("--mask-to", type=float, default=None)
@@ -124,16 +130,26 @@ def main():
     common = ["--background-method", args.background_method,
               "--background-degree", str(args.background_degree),
               "--weights", args.weights]
-    # Режим фона при ПРОБНОЙ подгонке задаётся отдельно: команда refine всегда
-    # считает с фоном в модели, и чтобы Rwp пробной подгонки и Rwp уточнения
-    # были в одной шкале (как в окне), нужен режим model.
-    rank_common = common + ["--background-mode", args.background_mode]
     if args.doublet:
         common += ["--doublet", "--ratio", str(args.ratio)]
+    if args.refine_cell:
+        # Уточняемые решётки — и в пробной оценке, и в итоговом уточнении:
+        # иначе подтверждающие линии считались бы по исходным ячейкам,
+        # а Rwp пробной подгонки и Rwp уточнения — в разных моделях.
+        common += ["--refine-cell"]
     if args.mask_from is not None:
         common += ["--mask-from", str(args.mask_from)]
     if args.mask_to is not None:
         common += ["--mask-to", str(args.mask_to)]
+    # Режим фона при ПРОБНОЙ подгонке задаётся отдельно: команда refine всегда
+    # считает с фоном в модели, и чтобы Rwp пробной подгонки и Rwp уточнения
+    # были в одной шкале (как в окне), нужен режим model.
+    #
+    # Список для ПРОБНОЙ оценки собирается ПОСЛЕ добавления --doublet и
+    # --refine-cell: иначе пробная оценка считалась бы в другой модели, чем
+    # итоговое уточнение (другая схема излучения, фиксированные ячейки), и
+    # сопоставление Rwp было бы несопоставимым.
+    rank_common = common + ["--background-mode", args.background_mode]
 
     def refine(tag):
         """Совместное уточнение активного набора."""
@@ -238,7 +254,10 @@ def main():
                 "n_expected_lines": best["trial"].get("n_expected_lines"),
                 "n_expected_strong_lines": best["trial"].get("n_expected_strong_lines"),
                 "n_matched": best["trial"].get("n_matched"),
+                "n_matched_reflections": best["trial"].get("n_matched_reflections"),
+                "n_matched_peaks": best["trial"].get("n_matched_peaks"),
                 "n_exclusive": best["trial"].get("n_exclusive"),
+                "n_newly_explained": best["trial"].get("n_newly_explained"),
                 "n_unmatched_ref": best["trial"].get("n_unmatched_ref"),
                 "n_unmatched_obs": best["trial"].get("n_unmatched_obs"),
             },

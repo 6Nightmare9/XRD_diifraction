@@ -1,14 +1,14 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "candidates",
-  "created_utc": "2026-12-05T22:15:51Z",
+  "created_utc": "2026-12-06T08:44:42Z",
   "program": "xrd-core",
   "program_version": "2.1.0",
   "candidates": [
     {
       "phase_id": "COD-1000053",
       "name": "Periclase",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
       "decision": "ambiguous",
       "decision_reason": "улучшение 0,00 п.п. ниже порога 1,00 п.п.",
       "status": "evaluated",
@@ -21,10 +21,12 @@
         "delta_rwp_percent_points": 0.0008406246747104384,
         "n_newly_explained": 0,
         "n_matched": 0,
+        "n_matched_reflections": 0,
+        "n_matched_peaks": 0,
         "n_exclusive": 0,
         "n_expected_lines": 5,
         "n_expected_strong_lines": 2,
-        "n_unmatched_ref": 2,
+        "n_unmatched_ref": 3,
         "n_unmatched_obs": 0
       },
       "matched_ref": [],
@@ -36,18 +38,28 @@
             0
           ],
           "two_theta_deg": 42.85588470810312,
-          "intensity": 100,
+          "intensity": 0.0012816177118836988,
           "deviation_deg": 0.28411529189688167
+        },
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 74.57755800163277,
+          "intensity": 0.0013020078423843914,
+          "deviation_deg": 0.45755800163276206
         },
         {
           "hkl": [
             2,
             2,
-            0
+            2
           ],
-          "two_theta_deg": 62.21638764149677,
-          "intensity": 55.63352255051708,
-          "deviation_deg": 0.44361235850322345
+          "two_theta_deg": 78.5097941871708,
+          "intensity": 0.0005887070395286226,
+          "deviation_deg": null
         }
       ],
       "unmatched_obs": []
@@ -55,7 +67,7 @@
     {
       "phase_id": "COD-9005887",
       "name": "9005887",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/15_Co3O4_spinel.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/15_Co3O4_spinel.cif",
       "decision": "rejected",
       "decision_reason": "совместная подгонка ухудшила Rwp на -0,01 п.п. — кандидат не подтверждается",
       "status": "evaluated",
@@ -68,10 +80,12 @@
         "delta_rwp_percent_points": -0.008357279823707764,
         "n_newly_explained": 0,
         "n_matched": 1,
+        "n_matched_reflections": 1,
+        "n_matched_peaks": 1,
         "n_exclusive": 0,
         "n_expected_lines": 14,
         "n_expected_strong_lines": 4,
-        "n_unmatched_ref": 4,
+        "n_unmatched_ref": 0,
         "n_unmatched_obs": 0
       },
       "matched_ref": [
@@ -84,56 +98,22 @@
           "two_theta_deg": 74.13988541177812,
           "observed_two_theta_deg": 74.12,
           "deviation_deg": 0.019885411778119533,
-          "intensity": 3.485983533354585
+          "intensity": 0.09927762631296758,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#6,2,0",
+          "group_id": "g24",
+          "observed_peak_index": 8,
+          "exclusive": false,
+          "overlap": true,
+          "redistributed": false
         }
       ],
-      "unmatched_ref": [
-        {
-          "hkl": [
-            3,
-            1,
-            1
-          ],
-          "two_theta_deg": 36.85512666467314,
-          "intensity": 100,
-          "deviation_deg": 0.2748733353268591
-        },
-        {
-          "hkl": [
-            4,
-            4,
-            0
-          ],
-          "two_theta_deg": 65.25176745895986,
-          "intensity": 42.702081319000484,
-          "deviation_deg": null
-        },
-        {
-          "hkl": [
-            5,
-            1,
-            1
-          ],
-          "two_theta_deg": 59.37143246999855,
-          "intensity": 36.403471130795275,
-          "deviation_deg": null
-        },
-        {
-          "hkl": [
-            2,
-            2,
-            0
-          ],
-          "two_theta_deg": 31.27803502900473,
-          "intensity": 30.14608002272517,
-          "deviation_deg": null
-        }
-      ],
+      "unmatched_ref": [],
       "unmatched_obs": []
     }
   ],
   "stop_rule": {
-    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) независимых свидетельств (разных новых пиков, впервые объяснённых кандидатом) ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
     "has_recommended": false,
     "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
   },

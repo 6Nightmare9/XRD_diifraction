@@ -162,7 +162,8 @@ void printCommandUsage(const std::string& command) {
         "  --candidates ФАЙЛ   JSON со списком кандидатов\n"
         "  --active ФАЙЛ       JSON с уже подтверждёнными фазами\n"
         "  --min-delta-rwp X   минимальное улучшение Rwp, п.п. (1.0)\n"
-        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n"
+        "  --min-exclusive N   минимальное число независимых свидетельств —\n"
+        "                       разных пиков, впервые объяснённых кандидатом (2)\n"
         "  --mask-from X        нижняя граница диапазона 2θ, ° (без маски)\n"
         "  --mask-to X          верхняя граница диапазона 2θ, ° (без маски)\n"
         "  --background-mode M  режим фона при пробной подгонке:\n"
@@ -2043,9 +2044,16 @@ int commandRank(const Options& opts) {
     trial_options.background = &rank_background;
   }
 
+  // Столбец σ из файла передаётся ядру: по нему ядро само разрешает
+  // схему весов (явные веса → σ → счётчики → равные) и считает в одной
+  // шкале Rwp фоновой, активной и совместной моделей.
+  const std::vector<double>* rank_sigma =
+      (profile.has_sigma && profile.sigma.size() == profile.intensity.size())
+          ? &profile.sigma
+          : nullptr;
   const std::vector<xrd::CandidateEvaluation> evaluations = xrd::rankCandidates(
       rank_x, rank_y, active, candidates,
-      engineSpectrum(profile, opts), cfg, nullptr,
+      engineSpectrum(profile, opts), cfg, rank_sigma,
       optDouble(opts, "min-delta-rwp", 1.0), optInt(opts, "min-exclusive", 2),
       &unmatched_ref, &unmatched_obs, trial_options);
 
@@ -2074,10 +2082,16 @@ int commandRank(const Options& opts) {
     trial.set("delta_rwp_percent_points", xrd::Json::number(ev.delta_rwp_percent_points));
     trial.set("n_newly_explained", xrd::Json::integer(ev.n_newly_explained));
     trial.set("n_matched", xrd::Json::integer(ev.n_matched));
+    trial.set("n_matched_reflections", xrd::Json::integer(ev.n_matched_reflections));
+    trial.set("n_matched_peaks", xrd::Json::integer(ev.n_matched_peaks));
     trial.set("n_exclusive", xrd::Json::integer(ev.n_exclusive));
     // Счётчики карточки кандидата — РАЗНЫЕ по смыслу:
     //   ожидаемые линии эталона в диапазоне (все / сильные),
-    //   совпавшие с пиками линии эталона,
+    //   совпавшие теоретические отражения (n_matched_reflections),
+    //   РАЗНЫЕ пики образца, с которыми они сопоставлены (n_matched_peaks),
+    //   РАЗНЫЕ пики, впервые объяснённые кандидатом (n_newly_explained —
+    //   это и есть число независимых свидетельств, по которому принимается
+    //   решение; n_exclusive — то же число под историческим именем),
     //   сильные линии эталона без пика,
     //   пики образца, которые никто не объяснил.
     trial.set("n_expected_lines", xrd::Json::integer(ev.n_expected_lines));
@@ -2097,6 +2111,13 @@ int commandRank(const Options& opts) {
       entry.set("observed_two_theta_deg", xrd::Json::number(line.observed_two_theta_deg));
       entry.set("deviation_deg", xrd::Json::number(line.deviation_deg));
       entry.set("intensity", xrd::Json::number(line.intensity));
+      entry.set("phase_id", xrd::Json::string(line.phase_id));
+      entry.set("reflection_id", xrd::Json::string(line.reflection_id));
+      entry.set("group_id", xrd::Json::string(line.group_id));
+      entry.set("observed_peak_index", xrd::Json::integer(line.observed_peak_index));
+      entry.set("exclusive", xrd::Json::boolean(line.exclusive));
+      entry.set("overlap", xrd::Json::boolean(line.overlap));
+      entry.set("redistributed", xrd::Json::boolean(line.redistributed));
       matched.push(entry);
     }
     item.set("matched_ref", matched);

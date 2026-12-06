@@ -129,6 +129,64 @@ struct RefineConfig {
     std::vector<double> background_coefficients; ///< начальные коэффициенты остаточного фона (Лежандр)
 };
 
+/// Машинное имя схемы весов, заданных явно (input.weights).
+///
+/// Явные веса — высший приоритет в общем пути разрешения весов. Если они не
+/// совпадают ни с 1/σᵢ², ни с 1/Var(Iᵢ), статистические величины (χ², GOF,
+/// Rexp) недоступны: модель неопределённостей для них не подтверждена.
+inline constexpr const char* kWeightsExplicit = "explicit";
+
+/// Разрешённая схема весов: значения весов и машинное имя схемы.
+///
+/// Это общий путь разрешения весов для всех расчётов ядра: Rwp фоновой
+/// модели, Rwp активной модели и Rwp совместной модели (пробная подгонка
+/// кандидата) должны считаться в одной шкале, иначе улучшение Rwp не имеет
+/// смысла.
+///
+/// ПРИОРИТЕТ ИСТОЧНИКОВ (единый для движка и для ранжирования):
+///   1) ЯВНЫЕ веса (input.weights / weights) — если заданы и корректны
+///      (все значения конечны и строго положительны);
+///   2) σ → 1/σᵢ² (столбец неопределённостей есть и он корректен);
+///   3) пуассоновская модель счётчиков → 1/Var(Iᵢ);
+///   4) равные веса (wᵢ = 1).
+///
+/// Явные веса имеют приоритет над σ: если состояние измерения задаёт веса
+/// явно, это решение пользователя, и молча подменять его моделью
+/// неопределённостей нельзя. Если при этом явные веса совпадают с 1/σᵢ²,
+/// схема остаётся poisson_from_sigma — статистические величины сохраняются.
+struct ResolvedWeights {
+    /// Значения весов по точкам (длина = число точек).
+    std::vector<double> values;
+    /// Машинное имя схемы (unit | poisson_from_sigma | poisson_from_counts |
+    /// explicit).
+    std::string scheme = kWeightsUnit;
+    /// Откуда взяты веса: "weights" | "sigma" | "counts" | "unit".
+    std::string source;
+    /// Дисперсия модели счётчиков по точкам (заполняется только для схемы
+    /// poisson_from_counts) — из неё движок строит модель неопределённостей
+    /// для статистических метрик.
+    std::vector<double> counts_variance;
+    /// Пояснение для отчёта: почему выбрана именно эта схема.
+    std::string note;
+};
+
+/// Разрешает веса точек по общему правилу (приоритет — в ResolvedWeights).
+///
+/// @param y                наблюдаемые интенсивности (для модели счётчиков)
+/// @param explicit_weights явные веса (nullptr — не заданы)
+/// @param sigma            неопределённости (nullptr — столбца σ нет)
+/// @param weights_source   сигнал, по которому определяется статистика счёта
+/// @param background_offset фон, вычтенный на предобработке
+/// @param cfg              конфигурация уточнения
+/// @param noise_gain       во сколько раз сглаживание подавило шум (≤ 1)
+ResolvedWeights resolveWeights(const std::vector<double>& y,
+                                const std::vector<double>* explicit_weights = nullptr,
+                                const std::vector<double>* sigma = nullptr,
+                                const std::vector<double>* weights_source = nullptr,
+                                const std::vector<double>* background_offset = nullptr,
+                                const RefineConfig& cfg = RefineConfig(),
+                                double noise_gain = 1.0);
+
 /// Независимые параметры ячейки для кристаллической системы.
 ///
 /// Тот же список, что использует движок уточнения: для гексагональной
@@ -323,13 +381,47 @@ struct MatchedRef {
     double observed_two_theta_deg = 0;    ///< положение наблюдаемого пика, ° 2θ
     double deviation_deg = 0;             ///< |наблюдаемое − расчётное|, °
     double intensity = 0;                 ///< относительная интенсивность эталона
+    // --- принадлежность сопоставления (для разбора перекрытий) ---
+    /// Фаза-владелец отражения.
+    std::string phase_id;
+    /// Идентификатор отражения hkl; общий для компонентов спектра Kα1/Kα2
+    /// одного hkl (группировка компонентов сохраняется).
+    std::string reflection_id;
+    /// Группа перекрытия в модели («g1», «g2», …).
+    std::string group_id;
+    /// Индекс наблюдаемого пика в данном измерении (идентификатор пика,
+    /// по которому ведётся дедупликация). −1 — сопоставления нет.
+    int observed_peak_index = -1;
+    /// Пик объяснён ТОЛЬКО кандидатом: независимое свидетельство в его пользу.
+    bool exclusive = false;
+    /// Пик объясняется также активной фазой (перекрытие линий).
+    bool overlap = false;
+    /// Пик в совместной модели объясняется СДВИНУВШЕЙСЯ активной фазой:
+    /// совпадение появилось после уточнения, но независимым свидетельством
+    /// это не является.
+    bool redistributed = false;
 };
 
 /// Оценка кандидата при пробной подгонке.
 struct CandidateEvaluation {
     std::string phase_id, decision, decision_reason, status, exclusion_reason;
     double rwp_before = 0, rwp_after = 0, delta_rwp = 0, delta_rwp_percent_points = 0;
-    int n_newly_explained = 0, n_matched = 0, n_exclusive = 0;
+    /// Число РАЗНЫХ экспериментальных пиков, впервые объяснённых кандидатом
+    /// относительно активной модели. Это и есть число независимых
+    /// свидетельств, по которому принимается решение.
+    int n_newly_explained = 0;
+    /// Число совпавших ТЕОРЕТИЧЕСКИХ отражений (запись на hkl и компонент
+    /// спектра). Два hkl, попавшие в один пик, дают здесь 2.
+    int n_matched_reflections = 0;
+    /// Число РАЗНЫХ экспериментальных пиков, с которыми сопоставлены
+    /// отражения кандидата.
+    int n_matched_peaks = 0;
+    /// Число совпавших отражений (историческое имя n_matched) — равно
+    /// n_matched_reflections.
+    int n_matched = 0;
+    /// Число независимых свидетельств (историческое имя n_exclusive) —
+    /// равно n_newly_explained: решение принимается по этому числу.
+    int n_exclusive = 0;
     double rwp_base = 0;   ///< Rwp базовой модели «только фон» (расширение контракта)
     // --- карточка кандидата (этап 6) ---
     /// Название фазы.
@@ -377,6 +469,10 @@ struct UnmatchedObs {
 /// @param background_offset фон, вычтенный на этапе предобработки (для шкалы R-факторов)
 /// @param weights_source  сигнал, по которому определяется статистика счёта
 /// @param noise_gain      во сколько раз сглаживание подавило шум (≤ 1)
+/// @param weights         явно разрешённые веса (nullptr — веса выбираются
+///                        движком по общему правилу resolveWeights). Задаются
+///                        тем же набором, что и у фоновой и совместной моделей,
+///                        поэтому все Rwp считаются в одной шкале.
 RefineResult refinePattern(const std::vector<double>& x,
                             const std::vector<double>& y,
                             const std::vector<ReferencePhase>& phases,
@@ -386,7 +482,8 @@ RefineResult refinePattern(const std::vector<double>& x,
                             const std::vector<double>* background = nullptr,
                             const std::vector<double>* background_offset = nullptr,
                             const std::vector<double>* weights_source = nullptr,
-                            double noise_gain = 1.0);
+                            double noise_gain = 1.0,
+                            const ResolvedWeights* weights = nullptr);
 
 /// Ранжирование кандидатов по пробной подгонке.
 ///
@@ -395,7 +492,8 @@ RefineResult refinePattern(const std::vector<double>& x,
 /// схеме весов; результаты сортируются по улучшению Rwp (по убыванию).
 ///
 /// @param min_delta_rwp_percent_points минимальное улучшение Rwp (процентные пункты)
-/// @param min_exclusive_matches        минимальное число уникальных совпадений
+/// @param min_exclusive_matches        минимальное число независимых
+///                                      свидетельств (разных новых пиков)
 /// @param unmatched_ref                (необязательно) сильные эталонные линии без наблюдаемого соответствия
 /// @param unmatched_obs                (необязательно) наблюдаемые пики без объяснения
 /// Параметры пробной подгонки, общие для всех кандидатов.

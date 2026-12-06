@@ -386,8 +386,12 @@ public:
     void markStale(const std::string& reason);
     /// Эталонные линии фазы при текущем спектре.
     std::vector<PhaseLineView> phaseLines(const PhaseModel& model) const;
-    /// Диагностика фазы по актуальному списку пиков образца.
-    PhaseDiagnostics diagnose(const PhaseModel& model) const;
+    /// Диагностика кандидата по результату ядра (core/src/ranking.cpp).
+    ///
+    /// Ядро считает и совпадения, и независимые свидетельства; окно только
+    /// показывает готовые числа и списки.
+    PhaseDiagnostics diagnose(const xrd::CandidateEvaluation& evaluation,
+                              const xrd::PhaseSuggestion& suggestion) const;
     /// Объём ячейки фазы, Å³ (по уточнённым, если есть, параметрам).
     double phaseCellVolume(const PhaseModel& model) const;
     /// Вклад фазы в профиль: доля площади кристаллических пиков, %.
@@ -451,9 +455,6 @@ private:
     void updateWeights();
     /// Пробная оценка указанного набора кандидатов пула.
     bool rankSubset(const std::vector<std::size_t>& subset, std::string& error);
-    /// Индекс ближайшего пика к линии фазы (или -1).
-    static int matchPeak(const std::vector<xrd::Peak>& peaks,
-                         const PhaseLineView& line);
 };
 
 /// Текстовое описание метрик с причинами недоступных величин.

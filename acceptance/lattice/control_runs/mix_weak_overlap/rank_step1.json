@@ -1,16 +1,16 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "candidates",
-  "created_utc": "2026-12-05T22:15:53Z",
+  "created_utc": "2026-12-06T08:44:46Z",
   "program": "xrd-core",
   "program_version": "2.1.0",
   "candidates": [
     {
       "phase_id": "COD-9005887",
       "name": "9005887",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/15_Co3O4_spinel.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/15_Co3O4_spinel.cif",
       "decision": "recommended",
-      "decision_reason": "улучшение 1,17 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 2",
+      "decision_reason": "улучшение 1,17 п.п. выше порога 1,00 п.п.; разных новых пиков, впервые объяснённых кандидатом, 2 (минимум 2); совпавших отражений 3 сопоставлено с 3 разными пиками образца",
       "status": "evaluated",
       "ambiguous_with": null,
       "exclusion_reason": null,
@@ -21,6 +21,8 @@
         "delta_rwp_percent_points": 1.1703188608824375,
         "n_newly_explained": 2,
         "n_matched": 3,
+        "n_matched_reflections": 3,
+        "n_matched_peaks": 3,
         "n_exclusive": 2,
         "n_expected_lines": 14,
         "n_expected_strong_lines": 4,
@@ -37,7 +39,14 @@
           "two_theta_deg": 36.85512666467314,
           "observed_two_theta_deg": 36.85,
           "deviation_deg": 0.005126664673142045,
-          "intensity": 100
+          "intensity": 0.09181769352928713,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#3,1,1",
+          "group_id": "g6",
+          "observed_peak_index": 3,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
         },
         {
           "hkl": [
@@ -48,7 +57,14 @@
           "two_theta_deg": 65.25176745895986,
           "observed_two_theta_deg": 65.24,
           "deviation_deg": 0.011767458959866417,
-          "intensity": 42.702081319000484
+          "intensity": 0.035773680540208026,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#4,4,0",
+          "group_id": "g18",
+          "observed_peak_index": 8,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
         },
         {
           "hkl": [
@@ -59,20 +75,17 @@
           "two_theta_deg": 74.13988541177812,
           "observed_two_theta_deg": 74.13,
           "deviation_deg": 0.009885411778128628,
-          "intensity": 3.485983533354585
+          "intensity": 0.10573935407810642,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#6,2,0",
+          "group_id": "g24",
+          "observed_peak_index": 9,
+          "exclusive": false,
+          "overlap": true,
+          "redistributed": false
         }
       ],
       "unmatched_ref": [
-        {
-          "hkl": [
-            5,
-            1,
-            1
-          ],
-          "two_theta_deg": 59.37143246999855,
-          "intensity": 36.403471130795275,
-          "deviation_deg": null
-        },
         {
           "hkl": [
             2,
@@ -80,7 +93,17 @@
             0
           ],
           "two_theta_deg": 31.27803502900473,
-          "intensity": 30.14608002272517,
+          "intensity": 0.02824145465205826,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 59.37143246999855,
+          "intensity": 0.03096961492688435,
           "deviation_deg": null
         }
       ],
@@ -89,7 +112,7 @@
     {
       "phase_id": "COD-1000053",
       "name": "Periclase",
-      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_n_lattice/data/cif/44_MgO_periclase.cif",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
       "decision": "ambiguous",
       "decision_reason": "улучшение 0,72 п.п. ниже порога 1,00 п.п.",
       "status": "evaluated",
@@ -102,10 +125,12 @@
         "delta_rwp_percent_points": 0.7201360254846974,
         "n_newly_explained": 1,
         "n_matched": 1,
+        "n_matched_reflections": 1,
+        "n_matched_peaks": 1,
         "n_exclusive": 1,
         "n_expected_lines": 5,
         "n_expected_strong_lines": 2,
-        "n_unmatched_ref": 2,
+        "n_unmatched_ref": 0,
         "n_unmatched_obs": 1
       },
       "matched_ref": [
@@ -118,31 +143,17 @@
           "two_theta_deg": 36.888981918047286,
           "observed_two_theta_deg": 36.85,
           "deviation_deg": 0.038981918047284125,
-          "intensity": 10.338503037492107
+          "intensity": 0.09590723489546742,
+          "phase_id": "COD-1000053",
+          "reflection_id": "COD-1000053#1,1,1",
+          "group_id": "g4",
+          "observed_peak_index": 3,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
         }
       ],
-      "unmatched_ref": [
-        {
-          "hkl": [
-            2,
-            0,
-            0
-          ],
-          "two_theta_deg": 42.85588470810312,
-          "intensity": 100,
-          "deviation_deg": 0.28411529189688167
-        },
-        {
-          "hkl": [
-            2,
-            2,
-            0
-          ],
-          "two_theta_deg": 62.21638764149677,
-          "intensity": 55.63352255051708,
-          "deviation_deg": 0.44361235850322345
-        }
-      ],
+      "unmatched_ref": [],
       "unmatched_obs": [
         {
           "two_theta_deg": 65.24,
@@ -152,7 +163,7 @@
     }
   ],
   "stop_rule": {
-    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) уникальных линий ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) независимых свидетельств (разных новых пиков, впервые объяснённых кандидатом) ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
     "has_recommended": true,
     "reason": null
   },

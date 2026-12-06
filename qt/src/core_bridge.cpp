@@ -72,11 +72,6 @@ bool parseHkl(const std::string& text, xrd::Hkl& hkl) {
     return true;
 }
 
-/// Допуск сопоставления линии фазы с пиком, ° 2θ (как в ядре).
-constexpr double kMatchToleranceDeg = 0.06;
-
-/// Порог «сильной» эталонной линии (доля от максимальной интенсивности).
-constexpr double kStrongLineFraction = 0.2;
 
 /// Форматирование числа для интерфейса и отчёта.
 std::string formatValue(double value, int precision) {
@@ -343,13 +338,23 @@ void Bridge::syncPhaseVisibility() {
 }
 
 void Bridge::updateWeights() {
+    // Веса состояния измерения = ФАКТИЧЕСКИЕ веса уточнения.
+    //
+    // Движок ядра при известных σ применяет веса 1/σᵢ² (его приоритет:
+    // явные веса → σ → счётчики → равные), поэтому состояние несёт те же
+    // веса. Иначе пробная оценка кандидатов считалась бы в одной шкале
+    // R-факторов, а итоговое уточнение — в другой.
     const std::size_t n = sample.x.size();
     sample.weights.assign(n, 1.0);
-    if (sample.weights_scheme == "poisson_from_sigma" && sample.has_sigma &&
-        sample.sigma.size() == n) {
+    bool sigma_ok = sample.has_sigma && sample.sigma.size() == n;
+    if (sigma_ok) {
+        for (double s : sample.sigma) {
+            if (!std::isfinite(s) || s <= 0.0) { sigma_ok = false; break; }
+        }
+    }
+    if (sigma_ok) {
         for (std::size_t i = 0; i < n; ++i) {
-            const double s = sample.sigma[i];
-            sample.weights[i] = (s > 0.0) ? 1.0 / (s * s) : 0.0;
+            sample.weights[i] = 1.0 / (sample.sigma[i] * sample.sigma[i]);
         }
     }
 }
@@ -936,78 +941,32 @@ std::vector<PhaseLineView> Bridge::phaseLines(const PhaseModel& model) const {
     return lines;
 }
 
-int Bridge::matchPeak(const std::vector<xrd::Peak>& peaks,
-                       const PhaseLineView& line) {
-    int best = -1;
-    double best_distance = 0.0;
-    for (const double two_theta : line.two_theta) {
-        for (std::size_t i = 0; i < peaks.size(); ++i) {
-            const double distance = std::fabs(peaks[i].two_theta_deg - two_theta);
-            // Допуск не меньше половины ширины пика: широкий пик (в том числе
-            // заданный вручную) сопоставляется с линией шире.
-            const double tolerance =
-                std::max(kMatchToleranceDeg, 0.5 * peaks[i].fwhm_deg);
-            if (distance <= tolerance && (best < 0 || distance < best_distance)) {
-                best = static_cast<int>(i);
-                best_distance = distance;
-            }
-        }
-    }
-    return best;
-}
-
-PhaseDiagnostics Bridge::diagnose(const PhaseModel& model) const {
+PhaseDiagnostics Bridge::diagnose(const xrd::CandidateEvaluation& evaluation,
+                                            const xrd::PhaseSuggestion& suggestion) const {
+    // Диагностика кандидата — ТОЛЬКО показ результата ядра: счётчики и
+    // списки совпадений приходят из xrd::ranking (core/src/ranking.cpp).
+    // Второго подсчёта в окне нет: иначе окно и ядро могли бы считать
+    // одно и то же по-разному.
     PhaseDiagnostics diag;
-    diag.phase_id = model.phase.phase_id;
-    const std::vector<xrd::Peak> peaks = effectivePeaks();
-    const std::vector<PhaseLineView> lines = phaseLines(model);
-    if (lines.empty() || peaks.empty()) return diag;
-
-    // Что объясняют активные фазы.
-    std::vector<bool> active_explains(peaks.size(), false);
-    for (const PhaseModel& active_model : sample.active) {
-        for (const PhaseLineView& line : phaseLines(active_model)) {
-            const int index = matchPeak(peaks, line);
-            if (index >= 0) active_explains[static_cast<std::size_t>(index)] = true;
-        }
+    diag.phase_id = evaluation.phase_id;
+    diag.n_matched = evaluation.n_matched;
+    diag.n_exclusive = evaluation.n_exclusive;
+    diag.n_newly_explained = evaluation.n_newly_explained;
+    diag.n_unmatched_ref = evaluation.n_unmatched_ref;
+    diag.n_unmatched_obs = evaluation.n_unmatched_obs;
+    for (const xrd::MatchedRef& line : suggestion.matched_ref) {
+        diag.matched_two_theta.push_back(line.observed_two_theta_deg);
+        diag.matched_lines.push_back(lineLabel(line.hkl, line.observed_two_theta_deg));
     }
-
-    std::vector<bool> candidate_explains(peaks.size(), false);
-    double max_relative = 0.0;
-    for (const PhaseLineView& line : lines) {
-        max_relative = std::max(max_relative, line.relative_intensity);
+    for (const xrd::UnmatchedRef& ref : suggestion.unmatched_ref) {
+        diag.unmatched_ref_two_theta.push_back(ref.two_theta_deg);
     }
-    int strong_lines = 0;
-    for (const PhaseLineView& line : lines) {
-        const bool strong =
-            max_relative > 0.0 &&
-            line.relative_intensity / max_relative >= kStrongLineFraction;
-        if (strong) ++strong_lines;
-        const int index = matchPeak(peaks, line);
-        if (index < 0) {
-            if (strong) {
-                ++diag.n_unmatched_ref;
-                diag.unmatched_ref_two_theta.push_back(line.two_theta.front());
-            }
-            continue;
-        }
-        ++diag.n_matched;
-        candidate_explains[static_cast<std::size_t>(index)] = true;
-        diag.matched_two_theta.push_back(peaks[static_cast<std::size_t>(index)].two_theta_deg);
-        diag.matched_lines.push_back(
-            lineLabel(line.hkl, peaks[static_cast<std::size_t>(index)].two_theta_deg));
-        if (!active_explains[static_cast<std::size_t>(index)]) ++diag.n_exclusive;
+    for (const xrd::UnmatchedObs& obs : suggestion.unmatched_obs) {
+        diag.unmatched_obs_two_theta.push_back(obs.two_theta_deg);
     }
-    for (std::size_t i = 0; i < peaks.size(); ++i) {
-        if (candidate_explains[i] && !active_explains[i]) ++diag.n_newly_explained;
-        if (!candidate_explains[i] && !active_explains[i]) {
-            ++diag.n_unmatched_obs;
-            diag.unmatched_obs_two_theta.push_back(peaks[i].two_theta_deg);
-        }
-    }
-    if (strong_lines > 0) {
-        diag.quantifiable = static_cast<double>(diag.n_matched) /
-                            static_cast<double>(strong_lines);
+    if (evaluation.n_expected_strong_lines > 0) {
+        diag.quantifiable = static_cast<double>(evaluation.n_matched) /
+                            static_cast<double>(evaluation.n_expected_strong_lines);
     }
     return diag;
 }
@@ -1125,23 +1084,24 @@ bool Bridge::applyRanking(const TaskRequest& request,
         evaluation.delta_rwp_percent_points = suggestion.delta_rwp_percent_points;
         evaluation.rwp_base = suggestion.rwp_base;
         evaluation.n_matched = suggestion.n_matched;
+        evaluation.n_matched_reflections = suggestion.n_matched_reflections;
+        evaluation.n_matched_peaks = suggestion.n_matched_peaks;
         evaluation.n_exclusive = suggestion.n_exclusive;
         evaluation.n_newly_explained = suggestion.n_newly_explained;
 
-        // Диагностика по актуальному списку пиков образца: совпавшие,
-        // необъяснённые линии и пики показываются в подробностях кандидата.
-        PhaseDiagnostics diag;
-        for (const PhaseModel& model : sample.candidates_pool) {
-            if (model.phase.phase_id != suggestion.phase_id) continue;
-            diag = diagnose(model);
-            break;
-        }
+        // Диагностика — только показ результата ядра: совпавшие,
+        // необъяснённые линии и пики приходят из xrd::ranking.
+        const PhaseDiagnostics diag = diagnose(evaluation, suggestion);
         // Диагностика добавляется к причине решения — она одинакова и для
-        // отклонённых кандидатов.
+        // отклонённых кандидатов. Подписи соответствуют величинам, по
+        // которым ядро принимает решение: независимых свидетельств (разных
+        // новых пиков) столько же, сколько уникальных совпадений.
         evaluation.decision_reason +=
-            "; диагностика: совпадений с пиками " +
+            "; диагностика: совпавших теоретических отражений " +
             std::to_string(diag.n_matched) +
-            ", из них уникальных " + std::to_string(diag.n_exclusive) +
+            ", разных пиков образца " + std::to_string(evaluation.n_matched_peaks) +
+            ", независимых свидетельств (разных новых пиков) " +
+            std::to_string(diag.n_exclusive) +
             ", необъяснённых пиков " + std::to_string(diag.n_unmatched_obs) +
             ", сильных эталонных линий без пика " +
             std::to_string(diag.n_unmatched_ref);
@@ -2585,6 +2545,9 @@ bool exportReport(const Sample& sample, const std::string& json_path,
         trial.set("n_newly_explained",
                   xrd::Json::integer(evaluation.n_newly_explained));
         trial.set("n_matched", xrd::Json::integer(evaluation.n_matched));
+        trial.set("n_matched_reflections",
+                  xrd::Json::integer(evaluation.n_matched_reflections));
+        trial.set("n_matched_peaks", xrd::Json::integer(evaluation.n_matched_peaks));
         trial.set("n_exclusive", xrd::Json::integer(evaluation.n_exclusive));
         item.set("trial", trial);
         if (i < sample.diagnostics.size()) {
@@ -2705,6 +2668,10 @@ bool exportReport(const Sample& sample, const std::string& json_path,
                    << evaluation.n_newly_explained << "\n";
         csv_stream << "candidate," << evaluation.phase_id << ",n_matched,"
                    << evaluation.n_matched << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",n_matched_reflections,"
+                   << evaluation.n_matched_reflections << "\n";
+        csv_stream << "candidate," << evaluation.phase_id << ",n_matched_peaks,"
+                   << evaluation.n_matched_peaks << "\n";
         csv_stream << "candidate," << evaluation.phase_id << ",n_exclusive,"
                    << evaluation.n_exclusive << "\n";
     }
