@@ -1,0 +1,577 @@
+[
+  {
+    "case": "ci_single_symmetric",
+    "description": "одиночный симметричный пик, шум мал",
+    "regime": "R1_одиночный",
+    "signal_type": "single",
+    "split": "holdout",
+    "n_truth_components": 1,
+    "n_found_components": 1,
+    "n_false_split_groups": 0,
+    "n_missed_components": 0,
+    "n_merged_components": 0,
+    "n_false_positives": 0,
+    "false_positive_centers": [],
+    "Rp_truth": 5.3463896069395505,
+    "RMSE_truth": 40.030795675033865,
+    "expected_components": [
+      {
+        "two_theta_deg": 30.0,
+        "area": 300.0,
+        "fwhm_deg": 0.18,
+        "group_id": 0
+      }
+    ],
+    "obtained_components": [
+      {
+        "two_theta_deg": 29.999995390763456,
+        "area": 299.94078275002425,
+        "fwhm_deg": 0.1804243660345232,
+        "center_error_deg": -4.6092365444394545e-06,
+        "fwhm_error_deg": 0.0004243660345231992,
+        "area_error_rel": -0.0001973908332524843,
+        "ambiguous": false
+      }
+    ],
+    "found_components": [
+      {
+        "two_theta_deg": 29.999995390763456,
+        "fwhm_deg": 0.1804243660345232,
+        "area": 299.94078275002425,
+        "ambiguous": false,
+        "center_error_deg": -4.6092365444394545e-06,
+        "fwhm_error_deg": 0.0004243660345231992,
+        "area_error_rel": -0.0001973908332524843,
+        "matched": true
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_single_symmetric.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "single_no_false_split",
+    "title": "Одиночный пик: ложного разделения быть не должно",
+    "expectation": "Ядро должно вернуть РОВНО одну компоненту. Если компонент две или больше — это ложное разделение одиночного максимума."
+  },
+  {
+    "case": "ci_pair_resolved",
+    "description": "разрешённая пара: Δ = 1.6 FWHM",
+    "regime": "R2_разрешена",
+    "signal_type": "pair",
+    "split": "tune",
+    "n_truth_components": 2,
+    "n_found_components": 1,
+    "n_false_split_groups": 0,
+    "n_missed_components": 2,
+    "n_merged_components": 0,
+    "n_false_positives": 1,
+    "false_positive_centers": [
+      30.074320700561774
+    ],
+    "Rp_truth": 4.101628670209567,
+    "RMSE_truth": 46.97678143609002,
+    "expected_components": [
+      {
+        "two_theta_deg": 30.0,
+        "area": 200.0,
+        "fwhm_deg": 0.12,
+        "group_id": 0
+      },
+      {
+        "two_theta_deg": 30.192,
+        "area": 160.0,
+        "fwhm_deg": 0.12,
+        "group_id": 0
+      }
+    ],
+    "obtained_components": [
+      {
+        "two_theta_deg": 30.0,
+        "missing": true,
+        "merge_kind": "missing"
+      },
+      {
+        "two_theta_deg": 30.192,
+        "missing": true,
+        "merge_kind": "missing"
+      }
+    ],
+    "found_components": [
+      {
+        "two_theta_deg": 30.074320700561774,
+        "fwhm_deg": 0.32020669816453445,
+        "area": 410.1111485684171,
+        "ambiguous": false,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_pair_resolved.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "resolved_pair_missing",
+    "title": "Разрешённая пара: вторая компонента пропущена",
+    "expectation": "Истинных компонент две, расстояние между центрами заметно больше ширины. Ядро обязано вернуть обе: пропуск второй — потеря разрешения."
+  },
+  {
+    "case": "ci_pair_nearly_unresolved",
+    "description": "практически неразрешимая пара: Δ = 0.35 FWHM",
+    "regime": "R5_почти_неразрешима",
+    "signal_type": "pair",
+    "split": "holdout",
+    "n_truth_components": 2,
+    "n_found_components": 1,
+    "n_false_split_groups": 0,
+    "n_missed_components": 1,
+    "n_merged_components": 1,
+    "n_false_positives": 0,
+    "false_positive_centers": [],
+    "Rp_truth": 3.8833606927607014,
+    "RMSE_truth": 34.941181554670486,
+    "expected_components": [
+      {
+        "two_theta_deg": 30.0,
+        "area": 200.0,
+        "fwhm_deg": 0.12,
+        "group_id": 0
+      },
+      {
+        "two_theta_deg": 30.042,
+        "area": 160.0,
+        "fwhm_deg": 0.12,
+        "group_id": 0
+      }
+    ],
+    "obtained_components": [
+      {
+        "two_theta_deg": 30.018466073059535,
+        "area": 365.26731990422024,
+        "fwhm_deg": 0.1330682665440704,
+        "center_error_deg": 0.018466073059535404,
+        "fwhm_error_deg": 0.013068266544070395,
+        "area_error_rel": 0.8263365995211012,
+        "ambiguous": false
+      },
+      {
+        "two_theta_deg": 30.042,
+        "missing": true,
+        "merge_kind": "merged"
+      }
+    ],
+    "found_components": [
+      {
+        "two_theta_deg": 30.018466073059535,
+        "fwhm_deg": 0.1330682665440704,
+        "area": 365.26731990422024,
+        "ambiguous": false,
+        "center_error_deg": 0.018466073059535404,
+        "fwhm_error_deg": 0.013068266544070395,
+        "area_error_rel": 0.8263365995211012,
+        "matched": true
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_pair_nearly_unresolved.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "nearly_unresolved",
+    "title": "Практически неразрешимая пара: компоненты слились",
+    "expectation": "Расстояние между центрами близко к ширине пика. Две истинные компоненты слились в один найденный максимум."
+  },
+  {
+    "case": "ci_doublet_cu_55",
+    "description": "физический дублет Cu Kα1/Kα2 при 2θ = 55.0° (разделение 0.1479°)",
+    "regime": "R4_перекрытие",
+    "signal_type": "doublet",
+    "split": "holdout",
+    "n_truth_components": 2,
+    "n_found_components": 1,
+    "n_false_split_groups": 0,
+    "n_missed_components": 1,
+    "n_merged_components": 0,
+    "n_false_positives": 0,
+    "false_positive_centers": [],
+    "Rp_truth": 0.38698196548288133,
+    "RMSE_truth": 108.63351125858804,
+    "expected_components": [
+      {
+        "two_theta_deg": 55.0,
+        "area": 5000.0,
+        "fwhm_deg": 0.2,
+        "group_id": 0
+      },
+      {
+        "two_theta_deg": 55.14788473562202,
+        "area": 2500.0,
+        "fwhm_deg": 0.2,
+        "group_id": 0
+      }
+    ],
+    "obtained_components": [
+      {
+        "two_theta_deg": 55.041308288542695,
+        "area": 7798.839845714564,
+        "fwhm_deg": 0.27325280276081226,
+        "center_error_deg": 0.04130828854269453,
+        "fwhm_error_deg": 0.07325280276081225,
+        "area_error_rel": 0.5597679691429128,
+        "ambiguous": false
+      },
+      {
+        "two_theta_deg": 55.14788473562202,
+        "missing": true,
+        "merge_kind": "missing"
+      }
+    ],
+    "found_components": [
+      {
+        "two_theta_deg": 55.041308288542695,
+        "fwhm_deg": 0.27325280276081226,
+        "area": 7798.839845714564,
+        "ambiguous": false,
+        "center_error_deg": 0.04130828854269453,
+        "fwhm_error_deg": 0.07325280276081225,
+        "area_error_rel": 0.5597679691429128,
+        "matched": true
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_doublet_cu_55.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "doublet_cu",
+    "title": "Спектральный дублет Cu Kα1/Kα2",
+    "expectation": "Дублет излучения — это ОДНО отражение с двумя спектральными компонентами. Ядро не различает спектральную пару и обычную пару пиков: это проверяемый дефект, а не ошибка набора."
+  },
+  {
+    "case": "ci_flat_no_peaks",
+    "description": "профиль без пиков: только фон и шум",
+    "regime": "R0_без_пиков",
+    "signal_type": "no_peaks",
+    "split": "tune",
+    "n_truth_components": 0,
+    "n_found_components": 24,
+    "n_false_split_groups": 0,
+    "n_missed_components": 0,
+    "n_merged_components": 0,
+    "n_false_positives": 24,
+    "false_positive_centers": [
+      11.085296632645608,
+      11.59183769197665,
+      14.230898747331652,
+      17.68953640504797,
+      18.36177252881461,
+      19.808904879013067,
+      21.077827260514045,
+      24.154545835336183,
+      22.64639947560191,
+      25.01715214706835,
+      29.657077242384997,
+      32.271294068948734,
+      32.79943451891699,
+      38.556540053003395,
+      40.341797796844986,
+      41.15876498058552,
+      41.6971925610645,
+      45.267747190639916,
+      45.67121458942353,
+      45.99435252336236,
+      47.651795953316096,
+      42.44726484837952,
+      48.89759045831476,
+      49.29242035229083
+    ],
+    "Rp_truth": null,
+    "RMSE_truth": 57.92305023152536,
+    "expected_components": [],
+    "obtained_components": [],
+    "found_components": [
+      {
+        "two_theta_deg": 11.085296632645608,
+        "fwhm_deg": 0.07019789854192787,
+        "area": 0.05468680024921546,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 11.59183769197665,
+        "fwhm_deg": 0.023997316157431395,
+        "area": 0.023745122110036133,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 14.230898747331652,
+        "fwhm_deg": 0.01,
+        "area": 0.0,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 17.68953640504797,
+        "fwhm_deg": 0.01,
+        "area": 0.0,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 18.36177252881461,
+        "fwhm_deg": 0.07026354792403243,
+        "area": 0.07010349105775976,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 19.808904879013067,
+        "fwhm_deg": 0.07026789117077181,
+        "area": 0.09304019568310541,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 21.077827260514045,
+        "fwhm_deg": 0.07996069554241832,
+        "area": 0.07609302753668558,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 24.154545835336183,
+        "fwhm_deg": 1.0,
+        "area": 0.9911793138429187,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 22.64639947560191,
+        "fwhm_deg": 0.14763866024403038,
+        "area": 0.10282858793463966,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 25.01715214706835,
+        "fwhm_deg": 0.03913662745535865,
+        "area": 0.05453531835655513,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 29.657077242384997,
+        "fwhm_deg": 0.547061197138804,
+        "area": 0.2809750093345867,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 32.271294068948734,
+        "fwhm_deg": 0.01,
+        "area": 0.0,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 32.79943451891699,
+        "fwhm_deg": 0.021460184969285874,
+        "area": 0.019153818933040356,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 38.556540053003395,
+        "fwhm_deg": 1.0,
+        "area": 0.5491087486148198,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 40.341797796844986,
+        "fwhm_deg": 0.03928133144204241,
+        "area": 0.06576521197036317,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 41.15876498058552,
+        "fwhm_deg": 0.06863375405145773,
+        "area": 0.05193439164072185,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 41.6971925610645,
+        "fwhm_deg": 0.016127177818804912,
+        "area": 0.016036989381993497,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 45.267747190639916,
+        "fwhm_deg": 0.04739106766653057,
+        "area": 0.07688190413894617,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 45.67121458942353,
+        "fwhm_deg": 0.05124574047799885,
+        "area": 0.056362874278010226,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 45.99435252336236,
+        "fwhm_deg": 0.04748164237330632,
+        "area": 0.0337230281226689,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 47.651795953316096,
+        "fwhm_deg": 0.25771249695600973,
+        "area": 0.09618596831602653,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 42.44726484837952,
+        "fwhm_deg": 1.0,
+        "area": 0.6951697158674208,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 48.89759045831476,
+        "fwhm_deg": 0.30712465839415176,
+        "area": 0.0937358104945028,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      },
+      {
+        "two_theta_deg": 49.29242035229083,
+        "fwhm_deg": 0.05518727836564974,
+        "area": 0.06180035598763594,
+        "ambiguous": true,
+        "center_error_deg": null,
+        "fwhm_error_deg": null,
+        "area_error_rel": null,
+        "matched": false
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_flat_no_peaks.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "noise_no_peaks",
+    "title": "Шум без пиков: ложные обнаружения",
+    "expectation": "В профиле нет ни одного пика. Любая найденная компонента — ложное обнаружение."
+  },
+  {
+    "case": "ci_single_asymmetric",
+    "description": "одиночный асимметричный пик (широкий правый склон)",
+    "regime": "R1_одиночный",
+    "signal_type": "single_asymmetric",
+    "split": "holdout",
+    "n_truth_components": 1,
+    "n_found_components": 1,
+    "n_false_split_groups": 0,
+    "n_missed_components": 0,
+    "n_merged_components": 0,
+    "n_false_positives": 0,
+    "false_positive_centers": [],
+    "Rp_truth": 5.2729369057791535,
+    "RMSE_truth": 40.10027815477242,
+    "expected_components": [
+      {
+        "two_theta_deg": 30.0,
+        "area": 300.0,
+        "fwhm_deg": 0.25200000007663803,
+        "group_id": 0
+      }
+    ],
+    "obtained_components": [
+      {
+        "two_theta_deg": 30.032755890679912,
+        "area": 341.1908254929217,
+        "fwhm_deg": 0.23424130729400888,
+        "center_error_deg": 0.032755890679911914,
+        "fwhm_error_deg": -0.01775869278262915,
+        "area_error_rel": 0.13730275164307235,
+        "ambiguous": false
+      }
+    ],
+    "found_components": [
+      {
+        "two_theta_deg": 30.032755890679912,
+        "fwhm_deg": 0.23424130729400888,
+        "area": 341.1908254929217,
+        "ambiguous": false,
+        "center_error_deg": 0.032755890679911914,
+        "fwhm_error_deg": -0.01775869278262915,
+        "area_error_rel": 0.13730275164307235,
+        "matched": true
+      }
+    ],
+    "command": "../../../../../../build/core/xrd-core curve --input input/ci_single_asymmetric.txt --mode empirical --out out.json --csv out.csv",
+    "scenario": "asymmetric_peak",
+    "title": "Асимметричный одиночный пик",
+    "expectation": "Пик асимметричен (разделённая гауссова). Модель ядра симметрична, поэтому индивидуальная ширина и площадь восстанавливаются хуже, чем у симметричного пика."
+  }
+]

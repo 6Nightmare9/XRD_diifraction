@@ -1,0 +1,72 @@
+{
+  "name": "ext_multi_with_asym",
+  "description": "несколько групп на одной кривой",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "sloped",
+    "level": 30.0,
+    "slope": 0.4,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 20.0,
+      "area": 200.0,
+      "fwhm": 0.14,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.14,
+      "fwhm_left": 0.14,
+      "fwhm_right": 0.14,
+      "area_truth_numeric": 199.92042256990032,
+      "area_window30": 198.939065273471,
+      "fwhm_moment": 0.8312549917921477
+    },
+    {
+      "two_theta": 28.0,
+      "area": 260.0,
+      "fwhm": 0.18,
+      "shape": "split_normal",
+      "mixing": 0.5,
+      "tag": "",
+      "sigma_left": 0.038219481012960854,
+      "sigma_right": 0.06879506582332955,
+      "fwhm_truth": 0.1260000000383208,
+      "fwhm_left": 0.09,
+      "fwhm_right": 0.162,
+      "area_truth_numeric": 260.00000000000006,
+      "area_window30": 260.00000000000006,
+      "fwhm_moment": 0.12831119631601312
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.8,
+  "noise_seed": 322,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "multi_group",
+  "group": "R_multi",
+  "cli": {},
+  "n_points": 5001,
+  "group_id": [
+    0,
+    1
+  ],
+  "regime": "R2_разрешена",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 60.15037593118417,
+  "area_ratio": 0.7689247021919241,
+  "profile_points": 5001,
+  "noise_std_measured": 0.8227764988851127
+}

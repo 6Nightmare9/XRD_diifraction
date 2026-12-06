@@ -1,0 +1,70 @@
+{
+  "name": "ci_pair_shoulder",
+  "description": "пара с плечом: широкая слабая + узкая сильная",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 120.0,
+      "fwhm": 0.3,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.3,
+      "fwhm_left": 0.3,
+      "fwhm_right": 0.3,
+      "area_truth_numeric": 119.95225354194018,
+      "area_window30": 119.36343916408256,
+      "fwhm_moment": 1.7812606966974591
+    },
+    {
+      "two_theta": 30.18,
+      "area": 220.0,
+      "fwhm": 0.1,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.1,
+      "fwhm_left": 0.1,
+      "fwhm_right": 0.1,
+      "area_truth_numeric": 219.9124648268903,
+      "area_window30": 218.83297180081803,
+      "fwhm_moment": 0.5937535655658197
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "noise_seed": 106,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "shoulder",
+  "group": "R4",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [
+    0,
+    0
+  ],
+  "regime": "R3_на_границе",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 0.8999999999999986,
+  "area_ratio": 0.5454545454545455,
+  "profile_points": 4001,
+  "noise_std_measured": 0.5041475440684708
+}

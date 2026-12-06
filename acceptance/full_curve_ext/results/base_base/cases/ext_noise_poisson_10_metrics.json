@@ -1,0 +1,100 @@
+{
+  "name": "ext_noise_poisson_10",
+  "description": "пара Δ/FWHM = 0.80, шум poisson, sigma = 1.0 counts",
+  "regime": "R4_перекрытие",
+  "signal_type": "pair",
+  "split": "holdout",
+  "group": "R_noise",
+  "separation_ratio": 0.8000000000000007,
+  "area_ratio": 0.7999999999999997,
+  "noise": "poisson",
+  "noise_sigma": 1.0,
+  "step_deg": 0.01,
+  "n_points_truth": 4001,
+  "n_points_core": 4001,
+  "grid_match": true,
+  "grid_max_dev_deg": 7.105427357601002e-15,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_groups": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 1,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "found_components": [
+    {
+      "two_theta_deg": 30.040496641090364,
+      "fwhm_deg": 0.18186315924278057,
+      "area": 381.94484720718907,
+      "ambiguous": false,
+      "center_error_deg": 0.040496641090363994,
+      "fwhm_error_deg": 0.061863159242780574,
+      "area_error_rel": 0.9097242360359453,
+      "matched": true
+    }
+  ],
+  "n_ambiguous_found": 0,
+  "n_ambiguous_all_found": 0,
+  "center_error_max_deg": 0.040496641090363994,
+  "center_error_median_deg": 0.040496641090363994,
+  "fwhm_error_max_deg": 0.061863159242780574,
+  "fwhm_error_median_deg": 0.061863159242780574,
+  "area_error_max_rel": 0.9097242360359453,
+  "area_error_median_rel": 0.9097242360359453,
+  "tolerance_deg": 0.054,
+  "components": [
+    {
+      "two_theta": 30.0,
+      "area_truth": 200.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": true,
+      "two_theta_found": 30.040496641090364,
+      "center_error_deg": 0.040496641090363994,
+      "fwhm_found": 0.18186315924278057,
+      "fwhm_error_deg": 0.061863159242780574,
+      "area_found": 381.94484720718907,
+      "area_error_rel": 0.9097242360359453,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 0.00016297200393308245,
+      "area_sigma": 0.6898164552550906
+    },
+    {
+      "two_theta": 30.096,
+      "area_truth": 160.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": false,
+      "merged_into": null,
+      "merge_kind": "missing"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 2,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 1,
+      "truth_area": 360.0,
+      "group_area_error_rel": -0.133175487548081,
+      "truth_centers": [
+        30.0,
+        30.096
+      ]
+    }
+  ],
+  "Rp_truth": 3.890554723723571,
+  "RMSE_truth": 35.65719737454548,
+  "SSE_truth": 5087014.33415378,
+  "Rp_raw_independent": 0.029027009872001214,
+  "RMSE_raw_independent": 9.063734942274344,
+  "Rp_core": 0.029027009872001283,
+  "Rp_core_minus_independent": 6.938893903907228e-17,
+  "RMSE_core_minus_independent": 0.0,
+  "seconds": 1.171889328999896,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ext_noise_poisson_10.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_noise_poisson_10.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_noise_poisson_10_arrays.csv"
+}

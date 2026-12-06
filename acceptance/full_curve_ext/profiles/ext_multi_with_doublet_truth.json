@@ -1,0 +1,100 @@
+{
+  "name": "ext_multi_with_doublet",
+  "description": "несколько групп на одной кривой",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "sloped",
+    "level": 30.0,
+    "slope": 0.4,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 20.0,
+      "area": 200.0,
+      "fwhm": 0.14,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.14,
+      "fwhm_left": 0.14,
+      "fwhm_right": 0.14,
+      "area_truth_numeric": 199.92042256990032,
+      "area_window30": 198.939065273471,
+      "fwhm_moment": 0.8312549917921477
+    },
+    {
+      "two_theta": 32.0,
+      "area": 5000.0,
+      "fwhm": 0.1,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.1,
+      "fwhm_left": 0.1,
+      "fwhm_right": 0.1,
+      "area_truth_numeric": 4998.010564247506,
+      "area_window30": 4973.476631836773,
+      "fwhm_moment": 0.5937535655658197
+    },
+    {
+      "two_theta": 42.0,
+      "area": 180.0,
+      "fwhm": 0.15,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.15,
+      "fwhm_left": 0.15,
+      "fwhm_right": 0.15,
+      "area_truth_numeric": 179.9283803129103,
+      "area_window30": 179.04515874612386,
+      "fwhm_moment": 0.8906303483487298
+    },
+    {
+      "two_theta": 42.109049605186975,
+      "area": 2500.0,
+      "fwhm": 0.1,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "Kalpha2",
+      "fwhm_truth": 0.1,
+      "fwhm_left": 0.1,
+      "fwhm_right": 0.1,
+      "area_truth_numeric": 2499.005282123753,
+      "area_window30": 2486.7383159183864,
+      "fwhm_moment": 0.5937535655658197
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.8,
+  "noise_seed": 323,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "multi_group",
+  "group": "R_multi",
+  "cli": {},
+  "n_points": 5001,
+  "group_id": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "regime": "R2_разрешена",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 99.99999999999999,
+  "area_ratio": 0.03600000000000001,
+  "profile_points": 5001,
+  "noise_std_measured": 0.8011827215241347
+}

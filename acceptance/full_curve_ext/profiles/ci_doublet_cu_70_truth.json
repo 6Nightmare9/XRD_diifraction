@@ -1,0 +1,70 @@
+{
+  "name": "ci_doublet_cu_70",
+  "description": "физический дублет Cu Kα1/Kα2 при 2θ = 70.0° (разделение 0.1989°)",
+  "from_deg": 10.0,
+  "to_deg": 70.0,
+  "step_deg": 0.005,
+  "background": {
+    "kind": "flat",
+    "level": 40.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 70.0,
+      "area": 5000.0,
+      "fwhm": 0.2,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "Kalpha1",
+      "fwhm_truth": 0.2,
+      "fwhm_left": 0.2,
+      "fwhm_right": 0.2,
+      "area_truth_numeric": 4998.010564247506,
+      "area_window30": 4973.476631836773,
+      "fwhm_moment": 1.1875071311316394
+    },
+    {
+      "two_theta": 70.1989177120583,
+      "area": 2500.0,
+      "fwhm": 0.2,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "Kalpha2",
+      "fwhm_truth": 0.2,
+      "fwhm_left": 0.2,
+      "fwhm_right": 0.2,
+      "area_truth_numeric": 2499.005282123753,
+      "area_window30": 2486.7383159183864,
+      "fwhm_moment": 1.1875071311316394
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 1.0,
+  "noise_seed": 115,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "doublet",
+  "group": "R_doublet",
+  "cli": {},
+  "n_points": 12001,
+  "group_id": [
+    0,
+    0
+  ],
+  "regime": "R3_на_границе",
+  "split": "tune",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 0.9945885602915183,
+  "area_ratio": 0.5,
+  "profile_points": 12001,
+  "noise_std_measured": 1.001213721321071
+}

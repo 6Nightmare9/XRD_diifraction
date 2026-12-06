@@ -1,0 +1,62 @@
+{
+  "case": "ci_doublet_cu_55",
+  "description": "физический дублет Cu Kα1/Kα2 при 2θ = 55.0° (разделение 0.1479°)",
+  "regime": "R4_перекрытие",
+  "signal_type": "doublet",
+  "split": "holdout",
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 1,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "Rp_truth": 0.38698196548288133,
+  "RMSE_truth": 108.63351125858804,
+  "expected_components": [
+    {
+      "two_theta_deg": 55.0,
+      "area": 5000.0,
+      "fwhm_deg": 0.2,
+      "group_id": 0
+    },
+    {
+      "two_theta_deg": 55.14788473562202,
+      "area": 2500.0,
+      "fwhm_deg": 0.2,
+      "group_id": 0
+    }
+  ],
+  "obtained_components": [
+    {
+      "two_theta_deg": 55.041308288542695,
+      "area": 7798.839845714564,
+      "fwhm_deg": 0.27325280276081226,
+      "center_error_deg": 0.04130828854269453,
+      "fwhm_error_deg": 0.07325280276081225,
+      "area_error_rel": 0.5597679691429128,
+      "ambiguous": false
+    },
+    {
+      "two_theta_deg": 55.14788473562202,
+      "missing": true,
+      "merge_kind": "missing"
+    }
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 55.041308288542695,
+      "fwhm_deg": 0.27325280276081226,
+      "area": 7798.839845714564,
+      "ambiguous": false,
+      "center_error_deg": 0.04130828854269453,
+      "fwhm_error_deg": 0.07325280276081225,
+      "area_error_rel": 0.5597679691429128,
+      "matched": true
+    }
+  ],
+  "command": "../../../../../../build/core/xrd-core curve --input input/ci_doublet_cu_55.txt --mode empirical --out out.json --csv out.csv",
+  "scenario": "doublet_cu",
+  "title": "Спектральный дублет Cu Kα1/Kα2",
+  "expectation": "Дублет излучения — это ОДНО отражение с двумя спектральными компонентами. Ядро не различает спектральную пару и обычную пару пиков: это проверяемый дефект, а не ошибка набора."
+}
