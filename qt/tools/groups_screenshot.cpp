@@ -16,6 +16,7 @@
 #include <string>
 
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QGroupBox>
 #include <QPushButton>
@@ -66,6 +67,24 @@ bool saveShot(QWidget* widget, const std::filesystem::path& path) {
     return pixmap.save(QString::fromStdString(path.string()), "PNG");
 }
 
+/// Дождаться окончания фоновой задачи окна.
+bool waitForTask(xrdqt::MainWindow& window) {
+    QEventLoop loop;
+    bool finished = false;
+    QObject::connect(&window, &xrdqt::MainWindow::backgroundTaskFinished,
+                     [&loop, &finished](bool) {
+                         finished = true;
+                         loop.quit();
+                     });
+    QTimer timer;
+    timer.setSingleShot(true);
+    QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+    timer.start(300000);
+    if (!finished) loop.exec();
+    settle();
+    return finished;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -86,6 +105,7 @@ int main(int argc, char** argv) {
     window.show();
     settle();
 
+
     // --- 1. Импорт профиля --------------------------------------------------
     if (!window.openProfile(QString::fromStdString(profile.string()))) {
         std::cerr << "профиль не открыт\n";
@@ -93,6 +113,20 @@ int main(int argc, char** argv) {
     }
     settle();
     saveShot(&window, out_dir / "01_import.png");
+
+    // Модель фаз (необязательна): принятые фазы дают связь компонент групп
+    // с отражениями (reflection_id, спектральная компонента, отношение
+    // I(λ₂)/I(λ₁)).
+    if (argc > 3) {
+        const std::filesystem::path model =
+            std::filesystem::absolute(std::filesystem::path(argv[3]));
+        if (window.openPhaseModelFile(QString::fromStdString(model.string()))) {
+            waitForTask(window);
+            settle();
+        } else {
+            std::cerr << "модель фаз не открыта\n";
+        }
+    }
 
     // --- 2. Фон -------------------------------------------------------------
     QPushButton* background_button = findButton(QStringLiteral("Определить фон"));
@@ -118,21 +152,14 @@ int main(int argc, char** argv) {
         return 1;
     }
     {
-        QEventLoop loop;
-        bool finished = false;
-        QObject::connect(&window, &xrdqt::MainWindow::backgroundTaskFinished,
-                         [&loop, &finished](bool) {
-                             finished = true;
-                             loop.quit();
-                         });
+        // Время фоновой задачи: окно на это время остаётся живым.
+        QElapsedTimer timer;
+        timer.start();
         curve_button->click();
-        // Ждём окончания фоновой задачи (с предельным временем).
-        QTimer timer;
-        timer.setSingleShot(true);
-        QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-        timer.start(120000);
-        if (!finished) loop.exec();
-        settle();
+        // Ждём окончания фоновой задачи.
+        waitForTask(window);
+        std::cout << "совместная подгонка по всей кривой (фоновая задача): "
+                  << timer.elapsed() << " мс\n";
     }
     saveShot(&window, out_dir / "04_whole_curve_fit.png");
 
@@ -157,8 +184,31 @@ int main(int argc, char** argv) {
         settle();
         saveShot(&window, out_dir / "06_group_selected.png");
     }
+    // Карточка подробностей группы: снимается и закрывается по таймеру,
+    // чтобы модальное окно не блокировало прогон.
+    const auto captureDetails = [&window, groups_panel, out_dir](int index,
+                                       const std::string& name) {
+        if (groups_panel == nullptr) return;
+        QTimer* timer = new QTimer();
+        QObject::connect(timer, &QTimer::timeout, [out_dir, name]() {
+            QWidget* modal = QApplication::activeModalWidget();
+            if (modal == nullptr) return;
+            saveShot(modal, out_dir / name);
+            modal->close();
+        });
+        timer->start(700);
+        emit groups_panel->groupDetailsRequested(index);
+        settle();
+        timer->stop();
+        delete timer;
+    };
+    if (groups_tree != nullptr && groups_tree->topLevelItemCount() > 0) {
+        // Карточка первой группы: в ней видны центры, высоты, ширины,
+        // площади, признаки надёжности и связь с отражениями фаз.
+        captureDetails(0, "08_group_details.png");
+    }
     // Группа, описанная несколькими компонентами: она видна отдельно —
-        // по ней видно, чем простая и расширенная модель отличаются.
+    // по ней видно, чем простая и расширенная модель отличаются.
     if (groups_tree != nullptr && groups_tree->topLevelItemCount() > 0) {
         int extended = -1;
         for (int i = 0; i < groups_tree->topLevelItemCount(); ++i) {
@@ -173,23 +223,9 @@ int main(int argc, char** argv) {
             groups_tree->setCurrentItem(item);
             item->setExpanded(true);
             settle();
-            saveShot(groups_box, out_dir / "08_group_extended.png");
-            saveShot(&window, out_dir / "09_group_extended_window.png");
-            // Карточка подробностей группы: снимается и закрывается по
-            // таймеру, чтобы модальное окно не блокировало прогон.
-            if (groups_panel != nullptr) {
-                QTimer* timer = new QTimer();
-                QObject::connect(timer, &QTimer::timeout, [out_dir]() {
-                    QWidget* modal = QApplication::activeModalWidget();
-                    if (modal == nullptr) return;
-                    saveShot(modal, out_dir / "10_group_details.png");
-                    modal->close();
-                });
-                timer->start(700);
-                emit groups_panel->groupDetailsRequested(extended);
-                settle();
-                timer->stop();
-            }
+            saveShot(groups_box, out_dir / "09_group_extended.png");
+            saveShot(&window, out_dir / "10_group_extended_window.png");
+            captureDetails(extended, "11_group_details_extended.png");
         }
     }
 

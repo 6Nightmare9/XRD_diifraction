@@ -396,6 +396,9 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
     residual_->setVisible(!stale && residual_visible_);
     residual_smooth_->replace(residual_smooth_points);
     residual_smooth_->setVisible(!stale && residual_visible_);
+    // Суммарная кривая I_fit — часть того же расчёта: вместе с расчётным
+    // профилем она скрывается, когда результат устарел.
+    fit_->setVisible(!stale);
     corrected_->replace(corrected_points);
     corrected_points_->replace(corrected_scatter);
     smoothed_->replace(smoothed_points);
