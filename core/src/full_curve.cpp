@@ -1058,7 +1058,15 @@ void analyzeGroup(const std::vector<double>& x, const std::vector<double>& signa
         group.separation_deg = std::fabs(group.components[1].two_theta_deg -
                                          group.components[0].two_theta_deg);
     }
-    group.n_starts = n_starts * 2;
+    // Число выполненных стартов подгонки для этой группы.
+    std::size_t done_starts = 0;
+    for (const FitStart& start : simple_starts) {
+        if (start.ok) ++done_starts;
+    }
+    for (const FitStart& start : extended_starts) {
+        if (start.ok) ++done_starts;
+    }
+    group.n_starts = static_cast<int>(done_starts);
 
     // Суммарная площадь — устойчивая величина: медиана по стартам, разброс
     // уходит в неопределённость.

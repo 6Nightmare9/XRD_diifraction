@@ -899,6 +899,9 @@ ProfileComputation AnalysisService::compute_curve(const CurveRequest& request) c
     if (request.analyze_groups) {
         selection = xrd::analyzeObservedGroups(request.x, smoothed, mask, segments,
                                                 fit_options, request.groups);
+    } else {
+        selection.mode = "disabled";
+        selection.note = "разбор перекрывающихся профилей не выполнялся";
     }
 
     // Спектральная пара Kα1/Kα2 — одно отражение: общий reflection_id и
