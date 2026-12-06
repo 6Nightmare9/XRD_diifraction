@@ -145,7 +145,7 @@ P1 исправлены в этой смене:
 | Прогон | Результат |
 |---|---|
 | Python `pytest -q tests legacy_mdi` | **979 passed, 0 failed** |
-| Ядро C++ `xrdcore_tests` | **206 тестов, 0 провалов** |
+| Ядро C++ `xrdcore_tests` | **213 тестов, 0 провалов** (после правки подсчёта свидетельств) |
 | CTest | **5/5** |
 | Строгая проверка распакованного Windows-архива | **ПРОЙДЕНО, 8/8 PASS**, код 0; 206 тестов в каждом из четырёх запусков |
 
@@ -157,8 +157,8 @@ P1 исправлены в этой смене:
 ## 8. Поставляемые артефакты
 
 ```
-23da3fc6c7c45e201425b7c01c51a4ab18d18558492f8e41e622bf431fee4b45  xrdtoolkit-2.1.0-gui.zip
-ee77a09eee941a8bea9ea0e9466a379e2fdb6ce2e64257abff29076890975ed9  xrdtoolkit-2.1.0-windows.zip
+3c4f7c1a82e4a72e89aeba024ffddc64764c8586f60586bb6f049b326074c261  xrdtoolkit-2.1.0-gui.zip
+719bc843c641496fb2e0816d3c1a968bb495fe8957f28eb99225eccdb27930ed  xrdtoolkit-2.1.0-windows.zip
 ```
 
 * Windows-поставка: `dist/xrdtoolkit-2.1.0-windows.zip` — ядро, тесты, окно Qt5 с
