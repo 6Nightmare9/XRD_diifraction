@@ -1,0 +1,100 @@
+{
+  "name": "ci_doublet_cu_40",
+  "description": "физический дублет Cu Kα1/Kα2 при 2θ = 40.0° (разделение 0.1034°)",
+  "regime": "R4_перекрытие",
+  "signal_type": "doublet",
+  "split": "tune",
+  "group": "R_doublet",
+  "separation_ratio": 0.5169904800130354,
+  "area_ratio": 0.5,
+  "noise": "gaussian",
+  "noise_sigma": 1.0,
+  "step_deg": 0.005,
+  "n_points_truth": 12001,
+  "n_points_core": 12001,
+  "grid_match": true,
+  "grid_max_dev_deg": 1.4210854715202004e-14,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_groups": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 1,
+  "n_merged_components": 1,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "found_components": [
+    {
+      "two_theta_deg": 40.031528589215945,
+      "fwhm_deg": 0.23757718611660128,
+      "area": 7665.6831333908785,
+      "ambiguous": false,
+      "center_error_deg": 0.031528589215945146,
+      "fwhm_error_deg": 0.03757718611660127,
+      "area_error_rel": 0.5331366266781757,
+      "matched": true
+    }
+  ],
+  "n_ambiguous_found": 0,
+  "n_ambiguous_all_found": 0,
+  "center_error_max_deg": 0.031528589215945146,
+  "center_error_median_deg": 0.031528589215945146,
+  "fwhm_error_max_deg": 0.03757718611660127,
+  "fwhm_error_median_deg": 0.03757718611660127,
+  "area_error_max_rel": 0.5331366266781757,
+  "area_error_median_rel": 0.5331366266781757,
+  "tolerance_deg": 0.09000000000000001,
+  "components": [
+    {
+      "two_theta": 40.0,
+      "area_truth": 5000.0,
+      "fwhm_truth": 0.2,
+      "group_id": 0,
+      "matched": true,
+      "two_theta_found": 40.031528589215945,
+      "center_error_deg": 0.031528589215945146,
+      "fwhm_found": 0.23757718611660128,
+      "fwhm_error_deg": 0.03757718611660127,
+      "area_found": 7665.6831333908785,
+      "area_error_rel": 0.5331366266781757,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 4.4482765140273906e-05,
+      "area_sigma": 2.8926941976751555
+    },
+    {
+      "two_theta": 40.10339809600261,
+      "area_truth": 2500.0,
+      "fwhm_truth": 0.2,
+      "group_id": 0,
+      "matched": false,
+      "merged_into": 0,
+      "merge_kind": "merged"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 2,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 1,
+      "truth_area": 7500.0,
+      "group_area_error_rel": -0.03537123911383921,
+      "truth_centers": [
+        40.0,
+        40.10339809600261
+      ]
+    }
+  ],
+  "Rp_truth": 0.341764965298379,
+  "RMSE_truth": 58.156121717754694,
+  "SSE_truth": 40588996.05349684,
+  "Rp_raw_independent": 0.04436134661459552,
+  "RMSE_raw_independent": 44.56857169104114,
+  "Rp_core": 0.04436134661459573,
+  "Rp_core_minus_independent": 2.0816681711721685e-16,
+  "RMSE_core_minus_independent": 2.842170943040401e-14,
+  "seconds": 2.140004313000645,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ci_doublet_cu_40.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_40.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_40_arrays.csv"
+}

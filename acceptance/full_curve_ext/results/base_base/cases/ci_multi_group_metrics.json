@@ -1,0 +1,246 @@
+{
+  "name": "ci_multi_group",
+  "description": "несколько групп на одной кривой (5 пиков)",
+  "regime": "R2_разрешена",
+  "signal_type": "multi_group",
+  "split": "holdout",
+  "group": "R7",
+  "separation_ratio": 43.33333333333333,
+  "area_ratio": 0.4687499999999999,
+  "noise": "gaussian",
+  "noise_sigma": 0.8,
+  "step_deg": 0.01,
+  "n_points_truth": 6001,
+  "n_points_core": 6001,
+  "grid_match": true,
+  "grid_max_dev_deg": 1.4210854715202004e-14,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 5,
+  "n_found_components": 5,
+  "n_groups": 5,
+  "n_false_split_groups": 0,
+  "n_missed_components": 0,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "found_components": [
+    {
+      "two_theta_deg": 18.000014135130186,
+      "fwhm_deg": 0.14093028280905062,
+      "area": 200.20874587241806,
+      "ambiguous": false,
+      "center_error_deg": 1.413513018633239e-05,
+      "fwhm_error_deg": 0.0009302828090506088,
+      "area_error_rel": 0.0010437293620903175,
+      "matched": true
+    },
+    {
+      "two_theta_deg": 24.499980566607668,
+      "fwhm_deg": 0.16054541348764195,
+      "area": 259.87516473089346,
+      "ambiguous": false,
+      "center_error_deg": -1.943339233179131e-05,
+      "fwhm_error_deg": 0.0005454134876419492,
+      "area_error_rel": -0.0004801356504097717,
+      "matched": true
+    },
+    {
+      "two_theta_deg": 31.000053207594195,
+      "fwhm_deg": 0.18029026481277918,
+      "area": 319.8225765611885,
+      "ambiguous": false,
+      "center_error_deg": 5.3207594195470165e-05,
+      "fwhm_error_deg": 0.0002902648127791896,
+      "area_error_rel": -0.0005544482462859435,
+      "matched": true
+    },
+    {
+      "two_theta_deg": 43.99999886173415,
+      "fwhm_deg": 0.12159427181385958,
+      "area": 150.4841457144588,
+      "ambiguous": false,
+      "center_error_deg": -1.1382658513525712e-06,
+      "fwhm_error_deg": 0.0015942718138595852,
+      "area_error_rel": 0.003227638096392032,
+      "matched": true
+    },
+    {
+      "two_theta_deg": 52.49999817815598,
+      "fwhm_deg": 0.15068898001063372,
+      "area": 180.0472885618526,
+      "ambiguous": false,
+      "center_error_deg": -1.8218440231976274e-06,
+      "fwhm_error_deg": 0.0006889800106337218,
+      "area_error_rel": 0.00026271423251450363,
+      "matched": true
+    }
+  ],
+  "n_ambiguous_found": 0,
+  "n_ambiguous_all_found": 0,
+  "center_error_max_deg": 5.3207594195470165e-05,
+  "center_error_median_deg": 1.413513018633239e-05,
+  "fwhm_error_max_deg": 0.0015942718138595852,
+  "fwhm_error_median_deg": 0.0006889800106337218,
+  "area_error_max_rel": 0.003227638096392032,
+  "area_error_median_rel": 0.0005544482462859435,
+  "tolerance_deg": 0.081,
+  "components": [
+    {
+      "two_theta": 18.0,
+      "area_truth": 200.0,
+      "fwhm_truth": 0.14,
+      "group_id": 0,
+      "matched": true,
+      "two_theta_found": 18.000014135130186,
+      "center_error_deg": 1.413513018633239e-05,
+      "fwhm_found": 0.14093028280905062,
+      "fwhm_error_deg": 0.0009302828090506088,
+      "area_found": 200.20874587241806,
+      "area_error_rel": 0.0010437293620903175,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 1.982139333137122e-05,
+      "area_sigma": 0.05675152408948023
+    },
+    {
+      "two_theta": 24.5,
+      "area_truth": 260.0,
+      "fwhm_truth": 0.16,
+      "group_id": 1,
+      "matched": true,
+      "two_theta_found": 24.499980566607668,
+      "center_error_deg": -1.943339233179131e-05,
+      "fwhm_found": 0.16054541348764195,
+      "fwhm_error_deg": 0.0005454134876419492,
+      "area_found": 259.87516473089346,
+      "area_error_rel": -0.0004801356504097717,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 1.8567046329860142e-05,
+      "area_sigma": 0.06057233542028021
+    },
+    {
+      "two_theta": 31.0,
+      "area_truth": 320.0,
+      "fwhm_truth": 0.18,
+      "group_id": 2,
+      "matched": true,
+      "two_theta_found": 31.000053207594195,
+      "center_error_deg": 5.3207594195470165e-05,
+      "fwhm_found": 0.18029026481277918,
+      "fwhm_error_deg": 0.0002902648127791896,
+      "area_found": 319.8225765611885,
+      "area_error_rel": -0.0005544482462859435,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 1.795395140906222e-05,
+      "area_sigma": 0.0641891324381986
+    },
+    {
+      "two_theta": 44.0,
+      "area_truth": 150.0,
+      "fwhm_truth": 0.12,
+      "group_id": 3,
+      "matched": true,
+      "two_theta_found": 43.99999886173415,
+      "center_error_deg": -1.1382658513525712e-06,
+      "fwhm_found": 0.12159427181385958,
+      "fwhm_error_deg": 0.0015942718138595852,
+      "area_found": 150.4841457144588,
+      "area_error_rel": 0.003227638096392032,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 2.113439117930464e-05,
+      "area_sigma": 0.0527147227472573
+    },
+    {
+      "two_theta": 52.5,
+      "area_truth": 180.0,
+      "fwhm_truth": 0.15,
+      "group_id": 4,
+      "matched": true,
+      "two_theta_found": 52.49999817815598,
+      "center_error_deg": -1.8218440231976274e-06,
+      "fwhm_found": 0.15068898001063372,
+      "fwhm_error_deg": 0.0006889800106337218,
+      "area_found": 180.0472885618526,
+      "area_error_rel": 0.00026271423251450363,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 2.4369491237942485e-05,
+      "area_sigma": 0.058683514177183836
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 200.0,
+      "group_area_error_rel": -0.3127944586813524,
+      "truth_centers": [
+        18.0
+      ]
+    },
+    {
+      "group_id": 1,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 260.0,
+      "group_area_error_rel": -0.2712343438338701,
+      "truth_centers": [
+        24.5
+      ]
+    },
+    {
+      "group_id": 2,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 320.0,
+      "group_area_error_rel": -0.24177391211346588,
+      "truth_centers": [
+        31.0
+      ]
+    },
+    {
+      "group_id": 3,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 150.0,
+      "group_area_error_rel": -0.5018737917249975,
+      "truth_centers": [
+        44.0
+      ]
+    },
+    {
+      "group_id": 4,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 180.0,
+      "group_area_error_rel": -0.4613737672340234,
+      "truth_centers": [
+        52.5
+      ]
+    }
+  ],
+  "Rp_truth": 2.4934676822455155,
+  "RMSE_truth": 46.587385296183044,
+  "SSE_truth": 13024477.196878806,
+  "Rp_raw_independent": 0.012685239135509322,
+  "RMSE_raw_independent": 1.0740490644841227,
+  "Rp_core": 0.012685239135509332,
+  "Rp_core_minus_independent": 1.0408340855860843e-17,
+  "RMSE_core_minus_independent": 6.661338147750939e-16,
+  "seconds": 1.6815845470000568,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ci_multi_group.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_multi_group.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_multi_group_arrays.csv"
+}

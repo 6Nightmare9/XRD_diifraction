@@ -1,0 +1,94 @@
+{
+  "name": "ext_sep_200",
+  "description": "пара: Δ/FWHM = 2.00, равные площади",
+  "regime": "R2_разрешена",
+  "signal_type": "pair",
+  "split": "tune",
+  "group": "R_sep",
+  "separation_ratio": 1.9999999999999871,
+  "area_ratio": 1.0,
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "step_deg": 0.01,
+  "n_points_truth": 4001,
+  "n_points_core": 4001,
+  "grid_match": true,
+  "grid_max_dev_deg": 7.105427357601002e-15,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_groups": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 2,
+  "n_merged_components": 0,
+  "n_false_positives": 1,
+  "false_positive_centers": [
+    30.11998960009712
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 30.11998960009712,
+      "fwhm_deg": 0.407333681264537,
+      "area": 468.76838766339756,
+      "ambiguous": false,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    }
+  ],
+  "n_ambiguous_found": 0,
+  "n_ambiguous_all_found": 0,
+  "center_error_max_deg": null,
+  "center_error_median_deg": null,
+  "fwhm_error_max_deg": null,
+  "fwhm_error_median_deg": null,
+  "area_error_max_rel": null,
+  "area_error_median_rel": null,
+  "tolerance_deg": 0.054,
+  "components": [
+    {
+      "two_theta": 30.0,
+      "area_truth": 200.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": false,
+      "merged_into": null,
+      "merge_kind": "missing"
+    },
+    {
+      "two_theta": 30.24,
+      "area_truth": 200.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": false,
+      "merged_into": null,
+      "merge_kind": "missing"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 2,
+      "n_found": 0,
+      "excess": 0,
+      "deficit": 2,
+      "truth_area": 400.0,
+      "group_area_error_rel": -0.06789794323971876,
+      "truth_centers": [
+        30.0,
+        30.24
+      ]
+    }
+  ],
+  "Rp_truth": 3.8299315337419593,
+  "RMSE_truth": 56.77695390626178,
+  "SSE_truth": 12897713.601989973,
+  "Rp_raw_independent": 0.1532578277873225,
+  "RMSE_raw_independent": 46.01484834205669,
+  "Rp_core": 0.15325782778732266,
+  "Rp_core_minus_independent": 1.6653345369377348e-16,
+  "RMSE_core_minus_independent": 3.552713678800501e-14,
+  "seconds": 1.5711265840000124,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ext_sep_200.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_sep_200.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_sep_200_arrays.csv"
+}

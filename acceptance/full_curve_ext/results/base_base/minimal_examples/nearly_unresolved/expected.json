@@ -1,0 +1,62 @@
+{
+  "case": "ci_pair_nearly_unresolved",
+  "description": "практически неразрешимая пара: Δ = 0.35 FWHM",
+  "regime": "R5_почти_неразрешима",
+  "signal_type": "pair",
+  "split": "holdout",
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 1,
+  "n_merged_components": 1,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "Rp_truth": 3.8833606927607014,
+  "RMSE_truth": 34.941181554670486,
+  "expected_components": [
+    {
+      "two_theta_deg": 30.0,
+      "area": 200.0,
+      "fwhm_deg": 0.12,
+      "group_id": 0
+    },
+    {
+      "two_theta_deg": 30.042,
+      "area": 160.0,
+      "fwhm_deg": 0.12,
+      "group_id": 0
+    }
+  ],
+  "obtained_components": [
+    {
+      "two_theta_deg": 30.018466073059535,
+      "area": 365.26731990422024,
+      "fwhm_deg": 0.1330682665440704,
+      "center_error_deg": 0.018466073059535404,
+      "fwhm_error_deg": 0.013068266544070395,
+      "area_error_rel": 0.8263365995211012,
+      "ambiguous": false
+    },
+    {
+      "two_theta_deg": 30.042,
+      "missing": true,
+      "merge_kind": "merged"
+    }
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 30.018466073059535,
+      "fwhm_deg": 0.1330682665440704,
+      "area": 365.26731990422024,
+      "ambiguous": false,
+      "center_error_deg": 0.018466073059535404,
+      "fwhm_error_deg": 0.013068266544070395,
+      "area_error_rel": 0.8263365995211012,
+      "matched": true
+    }
+  ],
+  "command": "../../../../../../build/core/xrd-core curve --input input/ci_pair_nearly_unresolved.txt --mode empirical --out out.json --csv out.csv",
+  "scenario": "nearly_unresolved",
+  "title": "Практически неразрешимая пара: компоненты слились",
+  "expectation": "Расстояние между центрами близко к ширине пика. Две истинные компоненты слились в один найденный максимум."
+}

@@ -1,0 +1,90 @@
+{
+  "name": "ext_peak_gap_edge",
+  "description": "пик рядом с пропуском измерения",
+  "regime": "R1_одиночный",
+  "signal_type": "gap_edge",
+  "split": "tune",
+  "group": "R_edge",
+  "separation_ratio": null,
+  "area_ratio": 1.0,
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "step_deg": 0.01,
+  "n_points_truth": 3991,
+  "n_points_core": 3991,
+  "grid_match": true,
+  "grid_max_dev_deg": 7.105427357601002e-15,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 1,
+  "n_found_components": 1,
+  "n_groups": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 0,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "found_components": [
+    {
+      "two_theta_deg": 29.999861646790954,
+      "fwhm_deg": 0.12114800536654224,
+      "area": 251.45408434953686,
+      "ambiguous": false,
+      "center_error_deg": -0.00013835320904576065,
+      "fwhm_error_deg": 0.0011480053665422485,
+      "area_error_rel": 0.005816337398147425,
+      "matched": true
+    }
+  ],
+  "n_ambiguous_found": 0,
+  "n_ambiguous_all_found": 0,
+  "center_error_max_deg": 0.00013835320904576065,
+  "center_error_median_deg": 0.00013835320904576065,
+  "fwhm_error_max_deg": 0.0011480053665422485,
+  "fwhm_error_median_deg": 0.0011480053665422485,
+  "area_error_max_rel": 0.005816337398147425,
+  "area_error_median_rel": 0.005816337398147425,
+  "tolerance_deg": 0.054,
+  "components": [
+    {
+      "two_theta": 30.0,
+      "area_truth": 250.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": true,
+      "two_theta_found": 29.999861646790954,
+      "center_error_deg": -0.00013835320904576065,
+      "fwhm_found": 0.12114800536654224,
+      "fwhm_error_deg": 0.0011480053665422485,
+      "area_found": 251.45408434953686,
+      "area_error_rel": 0.005816337398147425,
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 2.1300893385886502e-05,
+      "area_sigma": 0.09557986559284973
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 250.0,
+      "group_area_error_rel": -0.1253830924653771,
+      "truth_centers": [
+        30.0
+      ]
+    }
+  ],
+  "Rp_truth": 5.83517770782152,
+  "RMSE_truth": 30.010317780229542,
+  "SSE_truth": 3594371.1205220125,
+  "Rp_raw_independent": 0.012709127964242709,
+  "RMSE_raw_independent": 0.6236429551932867,
+  "Rp_core": 0.012709127964242662,
+  "Rp_core_minus_independent": 4.683753385137379e-17,
+  "RMSE_core_minus_independent": 5.551115123125783e-16,
+  "seconds": 0.8827822399998695,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ext_peak_gap_edge.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_peak_gap_edge.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_peak_gap_edge_arrays.csv"
+}

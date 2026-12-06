@@ -1,0 +1,4987 @@
+[
+  {
+    "name": "ci_bg_quadratic",
+    "regime": "R2_разрешена",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.056265968999469,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000002958182684,
+            "center_error_deg": 2.958182683698851e-06,
+            "fwhm_found": 0.14111423049439345,
+            "fwhm_error_deg": 0.0011142304943934367,
+            "area_found": 250.53831815289382,
+            "area_error_rel": 0.0021532726115752895,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1890648449247143e-05,
+            "area_sigma": 0.04254744574162539
+          },
+          {
+            "two_theta": 45.0,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 45.00002043767747,
+            "center_error_deg": 2.0437677470397375e-05,
+            "fwhm_found": 0.12170921769582028,
+            "fwhm_error_deg": 0.0017092176958202893,
+            "area_found": 160.6727507248084,
+            "area_error_rel": 0.00420469203005247,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.4851369942705778e-05,
+            "area_sigma": 0.03951389328900259
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 410.0,
+            "group_area_error_rel": -2.097367823660659,
+            "truth_centers": [
+              30.0,
+              45.0
+            ]
+          }
+        ],
+        "Rp_truth": 6.150631028504586,
+        "RMSE_truth": 51.222374067029065
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.0885414949998449,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999997063346637,
+            "center_error_deg": -2.936653363150299e-06,
+            "fwhm_found": 0.14108215438108482,
+            "fwhm_error_deg": 0.0010821543810848044,
+            "area_found": 250.49583222210015,
+            "area_error_rel": 0.0019833288884005926,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.2028254721419703e-05,
+            "area_sigma": 0.04304231740566643
+          },
+          {
+            "two_theta": 45.0,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 45.00002304181938,
+            "center_error_deg": 2.3041819382285667e-05,
+            "fwhm_found": 0.12159238121255542,
+            "fwhm_error_deg": 0.0015923812125554215,
+            "area_found": 160.5565538559316,
+            "area_error_rel": 0.0034784615995725686,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.5015042431097213e-05,
+            "area_sigma": 0.03995883230016227
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 410.0,
+            "group_area_error_rel": -2.0987369916881984,
+            "truth_centers": [
+              30.0,
+              45.0
+            ]
+          }
+        ],
+        "Rp_truth": 6.151019324645085,
+        "RMSE_truth": 51.22551778789216
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.0349992769997698,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00001986783263,
+            "center_error_deg": 1.986783263063785e-05,
+            "fwhm_found": 0.14106259427676296,
+            "fwhm_error_deg": 0.001062594276762946,
+            "area_found": 250.4772098256636,
+            "area_error_rel": 0.001908839302654428,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1907666386139185e-05,
+            "area_sigma": 0.042613540283845994
+          },
+          {
+            "two_theta": 45.0,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 45.00000484140144,
+            "center_error_deg": 4.84140144152434e-06,
+            "fwhm_found": 0.12159593328283241,
+            "fwhm_error_deg": 0.001595933282832418,
+            "area_found": 160.54785933314236,
+            "area_error_rel": 0.003424120832139721,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.4867953414232981e-05,
+            "area_sigma": 0.039564092707649344
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 410.0,
+            "group_area_error_rel": -2.099234697192566,
+            "truth_centers": [
+              30.0,
+              45.0
+            ]
+          }
+        ],
+        "Rp_truth": 6.151085270387948,
+        "RMSE_truth": 51.22602649200359
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_bg_quadratic.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_bg_quadratic.txt"
+      }
+    ],
+    "n_found_variants": [
+      2,
+      2,
+      2
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 2.280448599378815e-05,
+        "fwhm_range_deg": 5.1636217630490755e-05,
+        "area_range_rel": 0.00024443330892086123
+      },
+      {
+        "two_theta": 45.0,
+        "n_variants": 3,
+        "center_range_deg": 1.8200417940761326e-05,
+        "fwhm_range_deg": 0.00011683648326486773,
+        "area_range_rel": 0.0007805711979127494
+      }
+    ]
+  },
+  {
+    "name": "ci_center_between_nodes",
+    "regime": "R1_одиночный",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.39285297300011734,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.005,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.005002458048793,
+            "center_error_deg": 2.458048793840817e-06,
+            "fwhm_found": 0.12164525971975548,
+            "fwhm_error_deg": 0.0016452597197554875,
+            "area_found": 250.919751974574,
+            "area_error_rel": 0.0036790078982960493,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.0308042447471933e-05,
+            "area_sigma": 0.04285292354292609
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.2330191881483255,
+            "truth_centers": [
+              30.005
+            ]
+          }
+        ],
+        "Rp_truth": 5.607442912948225,
+        "RMSE_truth": 35.01122870729728
+      },
+      {
+        "variant": "seed2",
+        "seconds": 0.5816014870006256,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.005,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.005002166698134,
+            "center_error_deg": 2.1666981346868397e-06,
+            "fwhm_found": 0.12163793581064948,
+            "fwhm_error_deg": 0.0016379358106494851,
+            "area_found": 250.9231684572571,
+            "area_error_rel": 0.003692673829028422,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.0381134064101789e-05,
+            "area_sigma": 0.043159968489026534
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.2327103225753051,
+            "truth_centers": [
+              30.005
+            ]
+          }
+        ],
+        "Rp_truth": 5.607428985759365,
+        "RMSE_truth": 35.01106509736332
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.7918920559995968,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.005,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.004997320491118,
+            "center_error_deg": -2.679508881442416e-06,
+            "fwhm_found": 0.12161203552413734,
+            "fwhm_error_deg": 0.0016120355241373424,
+            "area_found": 250.8164542511077,
+            "area_error_rel": 0.0032658170044308006,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.054530404300719e-05,
+            "area_sigma": 0.04383319928794422
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23390150134381088,
+            "truth_centers": [
+              30.005
+            ]
+          }
+        ],
+        "Rp_truth": 5.6078528507110335,
+        "RMSE_truth": 35.01370231463926
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_center_between_nodes.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_center_between_nodes.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.005,
+        "n_variants": 3,
+        "center_range_deg": 5.137557675283233e-06,
+        "fwhm_range_deg": 3.322419561814505e-05,
+        "area_range_rel": 0.0004268568245976212
+      }
+    ]
+  },
+  {
+    "name": "ci_center_on_node",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.5183511879995422,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000232297828,
+            "center_error_deg": 2.322978279067911e-06,
+            "fwhm_found": 0.12165764635245394,
+            "fwhm_error_deg": 0.0016576463524539398,
+            "area_found": 250.95505348478338,
+            "area_error_rel": 0.0038202139391335095,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.0461596865223936e-05,
+            "area_sigma": 0.043492975065224176
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23435906563993933,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.607310173380372,
+        "RMSE_truth": 35.010443283701804
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.1804159140001502,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999998776000908,
+            "center_error_deg": -1.2239990923035293e-06,
+            "fwhm_found": 0.12166337643379038,
+            "fwhm_error_deg": 0.0016633764337903867,
+            "area_found": 250.90655149831503,
+            "area_error_rel": 0.0036262059932601004,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.0690387052038763e-05,
+            "area_sigma": 0.04443346339220884
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23501482597009113,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.607503586527148,
+        "RMSE_truth": 35.01181005516422
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.1645431820006706,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999990965496035,
+            "center_error_deg": -9.034503964500118e-06,
+            "fwhm_found": 0.1216006925507058,
+            "fwhm_error_deg": 0.0016006925507058012,
+            "area_found": 250.82019983228415,
+            "area_error_rel": 0.0032807993291365848,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.0431019823027962e-05,
+            "area_sigma": 0.043362851293435895
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23493291933154398,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.6078447389166755,
+        "RMSE_truth": 35.01353634063906
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_center_on_node.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_center_on_node.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.1357482243568029e-05,
+        "fwhm_range_deg": 6.26838830845855e-05,
+        "area_range_rel": 0.0005394146099969248
+      }
+    ]
+  },
+  {
+    "name": "ci_doublet_cu_25",
+    "regime": "R5_почти_неразрешима",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.9958027200000288,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 25.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 25.02030133582833,
+            "center_error_deg": 0.020301335828328604,
+            "fwhm_found": 0.21419600016094759,
+            "fwhm_error_deg": 0.014196000160947575,
+            "area_found": 7563.294166299014,
+            "area_error_rel": 0.5126588332598029,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.2669612968006878e-05,
+            "area_sigma": 0.9016284606666496
+          },
+          {
+            "two_theta": 25.062979891906366,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.04467044466571703,
+            "truth_centers": [
+              25.0,
+              25.062979891906366
+            ]
+          }
+        ],
+        "Rp_truth": 0.32334026871457344,
+        "RMSE_truth": 41.89316728454551
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.4873548279992974,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 25.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 25.020301659595834,
+            "center_error_deg": 0.020301659595833854,
+            "fwhm_found": 0.21420213319191822,
+            "fwhm_error_deg": 0.01420213319191821,
+            "area_found": 7563.592879988806,
+            "area_error_rel": 0.5127185759977613,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.2657009817931144e-05,
+            "area_sigma": 0.9007413459028346
+          },
+          {
+            "two_theta": 25.062979891906366,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.04458357660810919,
+            "truth_centers": [
+              25.0,
+              25.062979891906366
+            ]
+          }
+        ],
+        "Rp_truth": 0.3233276313797044,
+        "RMSE_truth": 41.88795124802021
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.9420845369995732,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 25.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 25.020299954217148,
+            "center_error_deg": 0.020299954217147587,
+            "fwhm_found": 0.21419705187277352,
+            "fwhm_error_deg": 0.014197051872773508,
+            "area_found": 7563.331361769142,
+            "area_error_rel": 0.5126662723538284,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.2677212400903781e-05,
+            "area_sigma": 0.9021692786681067
+          },
+          {
+            "two_theta": 25.062979891906366,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.04464659438164563,
+            "truth_centers": [
+              25.0,
+              25.062979891906366
+            ]
+          }
+        ],
+        "Rp_truth": 0.32334098210553425,
+        "RMSE_truth": 41.89251960235343
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_25.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_25.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 25.0,
+        "n_variants": 3,
+        "center_range_deg": 1.7053786862675224e-06,
+        "fwhm_range_deg": 6.133030970634223e-06,
+        "area_range_rel": 5.97427379583678e-05
+      }
+    ]
+  },
+  {
+    "name": "ci_doublet_cu_40",
+    "regime": "R4_перекрытие",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 2.402436205000413,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 40.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 40.031528589215945,
+            "center_error_deg": 0.031528589215945146,
+            "fwhm_found": 0.23757718611660128,
+            "fwhm_error_deg": 0.03757718611660127,
+            "area_found": 7665.6831333908785,
+            "area_error_rel": 0.5331366266781757,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 4.4482765140273906e-05,
+            "area_sigma": 2.8926941976751555
+          },
+          {
+            "two_theta": 40.10339809600261,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.03537123911383921,
+            "truth_centers": [
+              40.0,
+              40.10339809600261
+            ]
+          }
+        ],
+        "Rp_truth": 0.341764965298379,
+        "RMSE_truth": 58.156121717754694
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.9475887079997847,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 40.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 40.0315293479399,
+            "center_error_deg": 0.0315293479399017,
+            "fwhm_found": 0.23758535780153614,
+            "fwhm_error_deg": 0.03758535780153613,
+            "area_found": 7665.993330833738,
+            "area_error_rel": 0.5331986661667475,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 4.448065784542345e-05,
+            "area_sigma": 2.8925747178011
+          },
+          {
+            "two_theta": 40.10339809600261,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.035308227429388474,
+            "truth_centers": [
+              40.0,
+              40.10339809600261
+            ]
+          }
+        ],
+        "Rp_truth": 0.34176208864776614,
+        "RMSE_truth": 58.15222693854363
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.8574908740001774,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 40.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 40.031526826824,
+            "center_error_deg": 0.03152682682399899,
+            "fwhm_found": 0.23758320746414419,
+            "fwhm_error_deg": 0.037583207464144175,
+            "area_found": 7665.9185184356,
+            "area_error_rel": 0.53318370368712,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 4.446688420932416e-05,
+            "area_sigma": 2.8916769711464005
+          },
+          {
+            "two_theta": 40.10339809600261,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.03532917177441171,
+            "truth_centers": [
+              40.0,
+              40.10339809600261
+            ]
+          }
+        ],
+        "Rp_truth": 0.3417650145955512,
+        "RMSE_truth": 58.15315794049013
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_40.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_40.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 40.0,
+        "n_variants": 3,
+        "center_range_deg": 2.5211159027094254e-06,
+        "fwhm_range_deg": 8.17168493486009e-06,
+        "area_range_rel": 6.203948857182695e-05
+      }
+    ]
+  },
+  {
+    "name": "ci_doublet_cu_55",
+    "regime": "R4_перекрытие",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 2.451584356999774,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 55.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 55.041308288542695,
+            "center_error_deg": 0.04130828854269453,
+            "fwhm_found": 0.27325280276081226,
+            "fwhm_error_deg": 0.07325280276081225,
+            "area_found": 7798.839845714564,
+            "area_error_rel": 0.5597679691429128,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00012463759356759618,
+            "area_sigma": 7.1693377950725745
+          },
+          {
+            "two_theta": 55.14788473562202,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.024517886647080014,
+            "truth_centers": [
+              55.0,
+              55.14788473562202
+            ]
+          }
+        ],
+        "Rp_truth": 0.38698196548288133,
+        "RMSE_truth": 108.63351125858804
+      },
+      {
+        "variant": "seed2",
+        "seconds": 2.2011934989996007,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 55.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 55.04130847257238,
+            "center_error_deg": 0.041308472572382016,
+            "fwhm_found": 0.27325722639678185,
+            "fwhm_error_deg": 0.07325722639678184,
+            "area_found": 7798.9523189373285,
+            "area_error_rel": 0.5597904637874657,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00012460115768154765,
+            "area_sigma": 7.16722928540214
+          },
+          {
+            "two_theta": 55.14788473562202,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.02445478786313894,
+            "truth_centers": [
+              55.0,
+              55.14788473562202
+            ]
+          }
+        ],
+        "Rp_truth": 0.38698262069749473,
+        "RMSE_truth": 108.63275262712884
+      },
+      {
+        "variant": "seed3",
+        "seconds": 2.1479418559993064,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 55.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 55.04130758869728,
+            "center_error_deg": 0.04130758869727913,
+            "fwhm_found": 0.27325630237658544,
+            "fwhm_error_deg": 0.07325630237658542,
+            "area_found": 7798.920896385788,
+            "area_error_rel": 0.5597841792771576,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00012463891139328915,
+            "area_sigma": 7.169396288043754
+          },
+          {
+            "two_theta": 55.14788473562202,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -0.02450473239918962,
+            "truth_centers": [
+              55.0,
+              55.14788473562202
+            ]
+          }
+        ],
+        "Rp_truth": 0.3869831373360994,
+        "RMSE_truth": 108.63296436209555
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_55.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_55.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 55.0,
+        "n_variants": 3,
+        "center_range_deg": 8.838751028861225e-07,
+        "fwhm_range_deg": 4.423635969585948e-06,
+        "area_range_rel": 2.2494644552898534e-05
+      }
+    ]
+  },
+  {
+    "name": "ci_doublet_cu_70",
+    "regime": "R3_на_границе",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 3.112597681999432,
+        "n_found": 0,
+        "components": [
+          {
+            "two_theta": 70.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 70.1989177120583,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -1.008321755458797,
+            "truth_centers": [
+              70.0,
+              70.1989177120583
+            ]
+          }
+        ],
+        "Rp_truth": 1.873568164835148,
+        "RMSE_truth": 748.1817737294602
+      },
+      {
+        "variant": "seed2",
+        "seconds": 2.262643367000237,
+        "n_found": 0,
+        "components": [
+          {
+            "two_theta": 70.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 70.1989177120583,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -1.0083641775533692,
+            "truth_centers": [
+              70.0,
+              70.1989177120583
+            ]
+          }
+        ],
+        "Rp_truth": 1.873568164835148,
+        "RMSE_truth": 748.1817737294602
+      },
+      {
+        "variant": "seed3",
+        "seconds": 2.0431238189994474,
+        "n_found": 0,
+        "components": [
+          {
+            "two_theta": 70.0,
+            "area_truth": 5000.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 70.1989177120583,
+            "area_truth": 2500.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 7500.0,
+            "group_area_error_rel": -1.0083986570144388,
+            "truth_centers": [
+              70.0,
+              70.1989177120583
+            ]
+          }
+        ],
+        "Rp_truth": 1.873568164835148,
+        "RMSE_truth": 748.1817737294602
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_70.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_doublet_cu_70.txt"
+      }
+    ],
+    "n_found_variants": [
+      0,
+      0,
+      0
+    ],
+    "composition_unstable": false,
+    "spreads": []
+  },
+  {
+    "name": "ci_flat_no_peaks",
+    "regime": "R0_без_пиков",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 2.411919545999808,
+        "n_found": 24,
+        "components": [],
+        "groups": [],
+        "Rp_truth": null,
+        "RMSE_truth": 57.92305023152536
+      },
+      {
+        "variant": "seed2",
+        "seconds": 15.960501255000054,
+        "n_found": 24,
+        "components": [],
+        "groups": [],
+        "Rp_truth": null,
+        "RMSE_truth": 57.906848316033326
+      },
+      {
+        "variant": "seed3",
+        "seconds": 5.063557739999851,
+        "n_found": 13,
+        "components": [],
+        "groups": [],
+        "Rp_truth": null,
+        "RMSE_truth": 57.98595113784542
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_flat_no_peaks.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_flat_no_peaks.txt"
+      }
+    ],
+    "n_found_variants": [
+      24,
+      24,
+      13
+    ],
+    "composition_unstable": true,
+    "spreads": []
+  },
+  {
+    "name": "ci_multi_group",
+    "regime": "R2_разрешена",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.4638704799999687,
+        "n_found": 5,
+        "components": [
+          {
+            "two_theta": 18.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 18.000014135130186,
+            "center_error_deg": 1.413513018633239e-05,
+            "fwhm_found": 0.14093028280905062,
+            "fwhm_error_deg": 0.0009302828090506088,
+            "area_found": 200.20874587241806,
+            "area_error_rel": 0.0010437293620903175,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.982139333137122e-05,
+            "area_sigma": 0.05675152408948023
+          },
+          {
+            "two_theta": 24.5,
+            "area_truth": 260.0,
+            "fwhm_truth": 0.16,
+            "group_id": 1,
+            "matched": true,
+            "two_theta_found": 24.499980566607668,
+            "center_error_deg": -1.943339233179131e-05,
+            "fwhm_found": 0.16054541348764195,
+            "fwhm_error_deg": 0.0005454134876419492,
+            "area_found": 259.87516473089346,
+            "area_error_rel": -0.0004801356504097717,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8567046329860142e-05,
+            "area_sigma": 0.06057233542028021
+          },
+          {
+            "two_theta": 31.0,
+            "area_truth": 320.0,
+            "fwhm_truth": 0.18,
+            "group_id": 2,
+            "matched": true,
+            "two_theta_found": 31.000053207594195,
+            "center_error_deg": 5.3207594195470165e-05,
+            "fwhm_found": 0.18029026481277918,
+            "fwhm_error_deg": 0.0002902648127791896,
+            "area_found": 319.8225765611885,
+            "area_error_rel": -0.0005544482462859435,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.795395140906222e-05,
+            "area_sigma": 0.0641891324381986
+          },
+          {
+            "two_theta": 44.0,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 3,
+            "matched": true,
+            "two_theta_found": 43.99999886173415,
+            "center_error_deg": -1.1382658513525712e-06,
+            "fwhm_found": 0.12159427181385958,
+            "fwhm_error_deg": 0.0015942718138595852,
+            "area_found": 150.4841457144588,
+            "area_error_rel": 0.003227638096392032,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.113439117930464e-05,
+            "area_sigma": 0.0527147227472573
+          },
+          {
+            "two_theta": 52.5,
+            "area_truth": 180.0,
+            "fwhm_truth": 0.15,
+            "group_id": 4,
+            "matched": true,
+            "two_theta_found": 52.49999817815598,
+            "center_error_deg": -1.8218440231976274e-06,
+            "fwhm_found": 0.15068898001063372,
+            "fwhm_error_deg": 0.0006889800106337218,
+            "area_found": 180.0472885618526,
+            "area_error_rel": 0.00026271423251450363,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.4369491237942485e-05,
+            "area_sigma": 0.058683514177183836
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 200.0,
+            "group_area_error_rel": -0.3127944586813524,
+            "truth_centers": [
+              18.0
+            ]
+          },
+          {
+            "group_id": 1,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 260.0,
+            "group_area_error_rel": -0.2712343438338701,
+            "truth_centers": [
+              24.5
+            ]
+          },
+          {
+            "group_id": 2,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 320.0,
+            "group_area_error_rel": -0.24177391211346588,
+            "truth_centers": [
+              31.0
+            ]
+          },
+          {
+            "group_id": 3,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 150.0,
+            "group_area_error_rel": -0.5018737917249975,
+            "truth_centers": [
+              44.0
+            ]
+          },
+          {
+            "group_id": 4,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 180.0,
+            "group_area_error_rel": -0.4613737672340234,
+            "truth_centers": [
+              52.5
+            ]
+          }
+        ],
+        "Rp_truth": 2.4934676822455155,
+        "RMSE_truth": 46.587385296183044
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.7080067250008142,
+        "n_found": 5,
+        "components": [
+          {
+            "two_theta": 18.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 18.0000122155397,
+            "center_error_deg": 1.2215539701543321e-05,
+            "fwhm_found": 0.14098678249576008,
+            "fwhm_error_deg": 0.0009867824957600635,
+            "area_found": 200.25925596617404,
+            "area_error_rel": 0.0012962798308701906,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.970657304530109e-05,
+            "area_sigma": 0.05641439493150236
+          },
+          {
+            "two_theta": 24.5,
+            "area_truth": 260.0,
+            "fwhm_truth": 0.16,
+            "group_id": 1,
+            "matched": true,
+            "two_theta_found": 24.500000937997996,
+            "center_error_deg": 9.379979957202522e-07,
+            "fwhm_found": 0.16052493798742934,
+            "fwhm_error_deg": 0.0005249379874293358,
+            "area_found": 259.9038868885919,
+            "area_error_rel": -0.00036966581310808193,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.844748232163125e-05,
+            "area_sigma": 0.06019660372384723
+          },
+          {
+            "two_theta": 31.0,
+            "area_truth": 320.0,
+            "fwhm_truth": 0.18,
+            "group_id": 2,
+            "matched": true,
+            "two_theta_found": 31.000012337511773,
+            "center_error_deg": 1.2337511773097276e-05,
+            "fwhm_found": 0.1804055676000447,
+            "fwhm_error_deg": 0.00040556760004470394,
+            "area_found": 319.8882370171833,
+            "area_error_rel": -0.0003492593213021422,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.7857174777105154e-05,
+            "area_sigma": 0.06381543019703971
+          },
+          {
+            "two_theta": 44.0,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 3,
+            "matched": true,
+            "two_theta_found": 44.00002056400139,
+            "center_error_deg": 2.0564001388834185e-05,
+            "fwhm_found": 0.12160287886828519,
+            "fwhm_error_deg": 0.0016028788682851958,
+            "area_found": 150.50128468094763,
+            "area_error_rel": 0.003341897872984229,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.1004471526665282e-05,
+            "area_sigma": 0.05239292727881189
+          },
+          {
+            "two_theta": 52.5,
+            "area_truth": 180.0,
+            "fwhm_truth": 0.15,
+            "group_id": 4,
+            "matched": true,
+            "two_theta_found": 52.500000092253664,
+            "center_error_deg": 9.225366426335313e-08,
+            "fwhm_found": 0.150854420004583,
+            "fwhm_error_deg": 0.0008544200045829953,
+            "area_found": 180.1446648150978,
+            "area_error_rel": 0.000803693417209988,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.4246654798310772e-05,
+            "area_sigma": 0.05835522585788019
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 200.0,
+            "group_area_error_rel": -0.3125741222972354,
+            "truth_centers": [
+              18.0
+            ]
+          },
+          {
+            "group_id": 1,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 260.0,
+            "group_area_error_rel": -0.27091067017942144,
+            "truth_centers": [
+              24.5
+            ]
+          },
+          {
+            "group_id": 2,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 320.0,
+            "group_area_error_rel": -0.24148266737705865,
+            "truth_centers": [
+              31.0
+            ]
+          },
+          {
+            "group_id": 3,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 150.0,
+            "group_area_error_rel": -0.5019481652117769,
+            "truth_centers": [
+              44.0
+            ]
+          },
+          {
+            "group_id": 4,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 180.0,
+            "group_area_error_rel": -0.46050294480928944,
+            "truth_centers": [
+              52.5
+            ]
+          }
+        ],
+        "Rp_truth": 2.4932343352158717,
+        "RMSE_truth": 46.58338254587483
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.6934539570002016,
+        "n_found": 5,
+        "components": [
+          {
+            "two_theta": 18.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.14,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 18.00000192703308,
+            "center_error_deg": 1.9270330788856427e-06,
+            "fwhm_found": 0.14101730441757995,
+            "fwhm_error_deg": 0.0010173044175799395,
+            "area_found": 200.21071037488662,
+            "area_error_rel": 0.001053551874433083,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.9384067490048597e-05,
+            "area_sigma": 0.05546569214116783
+          },
+          {
+            "two_theta": 24.5,
+            "area_truth": 260.0,
+            "fwhm_truth": 0.16,
+            "group_id": 1,
+            "matched": true,
+            "two_theta_found": 24.500032795903202,
+            "center_error_deg": 3.2795903202043064e-05,
+            "fwhm_found": 0.16053213167738567,
+            "fwhm_error_deg": 0.0005321316773856666,
+            "area_found": 259.7768399796884,
+            "area_error_rel": -0.0008583077704291607,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.814538304799962e-05,
+            "area_sigma": 0.059179217765702175
+          },
+          {
+            "two_theta": 31.0,
+            "area_truth": 320.0,
+            "fwhm_truth": 0.18,
+            "group_id": 2,
+            "matched": true,
+            "two_theta_found": 30.999997055173623,
+            "center_error_deg": -2.9448263774156658e-06,
+            "fwhm_found": 0.18034864762617575,
+            "fwhm_error_deg": 0.0003486476261757576,
+            "area_found": 319.8480624015134,
+            "area_error_rel": -0.0004748049952706168,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.754887280389974e-05,
+            "area_sigma": 0.06272557885648486
+          },
+          {
+            "two_theta": 44.0,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 3,
+            "matched": true,
+            "two_theta_found": 44.00001219745107,
+            "center_error_deg": 1.219745107050585e-05,
+            "fwhm_found": 0.12154646839313973,
+            "fwhm_error_deg": 0.0015464683931397383,
+            "area_found": 150.39413176437816,
+            "area_error_rel": 0.002627545095854392,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.0649346298046366e-05,
+            "area_sigma": 0.0514943294803662
+          },
+          {
+            "two_theta": 52.5,
+            "area_truth": 180.0,
+            "fwhm_truth": 0.15,
+            "group_id": 4,
+            "matched": true,
+            "two_theta_found": 52.49996396880196,
+            "center_error_deg": -3.603119804296284e-05,
+            "fwhm_found": 0.15069947789167792,
+            "fwhm_error_deg": 0.0006994778916779298,
+            "area_found": 179.99775685820262,
+            "area_error_rel": -1.2461898874328704e-05,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.3819037254615534e-05,
+            "area_sigma": 0.0573382068969962
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 200.0,
+            "group_area_error_rel": -0.31334473604282354,
+            "truth_centers": [
+              18.0
+            ]
+          },
+          {
+            "group_id": 1,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 260.0,
+            "group_area_error_rel": -0.27117159245070116,
+            "truth_centers": [
+              24.5
+            ]
+          },
+          {
+            "group_id": 2,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 320.0,
+            "group_area_error_rel": -0.24111576436646603,
+            "truth_centers": [
+              31.0
+            ]
+          },
+          {
+            "group_id": 3,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 150.0,
+            "group_area_error_rel": -0.5030110176928421,
+            "truth_centers": [
+              44.0
+            ]
+          },
+          {
+            "group_id": 4,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 180.0,
+            "group_area_error_rel": -0.4612442721686753,
+            "truth_centers": [
+              52.5
+            ]
+          }
+        ],
+        "Rp_truth": 2.4936521220492622,
+        "RMSE_truth": 46.59092868537679
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_multi_group.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_multi_group.txt"
+      }
+    ],
+    "n_found_variants": [
+      5,
+      5,
+      5
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 18.0,
+        "n_variants": 3,
+        "center_range_deg": 1.2208097107446747e-05,
+        "fwhm_range_deg": 8.702160852933072e-05,
+        "area_range_rel": 0.000252550468779873
+      },
+      {
+        "two_theta": 24.5,
+        "n_variants": 3,
+        "center_range_deg": 5.2229295533834375e-05,
+        "fwhm_range_deg": 2.047550021261335e-05,
+        "area_range_rel": 0.0004886419573210787
+      },
+      {
+        "two_theta": 31.0,
+        "n_variants": 3,
+        "center_range_deg": 5.615242057288583e-05,
+        "fwhm_range_deg": 0.00011530278726551435,
+        "area_range_rel": 0.00020518892498380125
+      },
+      {
+        "two_theta": 44.0,
+        "n_variants": 3,
+        "center_range_deg": 2.1702267240186757e-05,
+        "fwhm_range_deg": 5.6410475145457495e-05,
+        "area_range_rel": 0.0007143527771298371
+      },
+      {
+        "two_theta": 52.5,
+        "n_variants": 3,
+        "center_range_deg": 3.6123451707226195e-05,
+        "fwhm_range_deg": 0.00016543999394927345,
+        "area_range_rel": 0.0008161553160843166
+      }
+    ]
+  },
+  {
+    "name": "ci_noise_ar1",
+    "regime": "R2_разрешена",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.0133209390005504,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00008325527437,
+            "center_error_deg": 8.325527436880975e-05,
+            "fwhm_found": 0.12142700419840263,
+            "fwhm_error_deg": 0.0014270041984026371,
+            "area_found": 250.51680567984297,
+            "area_error_rel": 0.002067222719371898,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.21750100660166e-05,
+            "area_sigma": 0.09236858199951394
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.499975257768867,
+            "center_error_deg": -2.4742231133245696e-05,
+            "fwhm_found": 0.12136403513287657,
+            "fwhm_error_deg": 0.0013640351328765704,
+            "area_found": 150.13638934164675,
+            "area_error_rel": 0.0009092622776449844,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.6972334046853897e-05,
+            "area_sigma": 0.09234463491763616
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19780896432903647,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5069450335151524,
+        "RMSE_truth": 35.03543145762277
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.3999910990005446,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999990445635145,
+            "center_error_deg": -9.55436485483574e-06,
+            "fwhm_found": 0.12152951967918256,
+            "fwhm_error_deg": 0.0015295196791825644,
+            "area_found": 250.73995040178198,
+            "area_error_rel": 0.002959801607127929,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.202818828057634e-05,
+            "area_sigma": 0.09176070032417925
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.500010578102845,
+            "center_error_deg": 1.0578102845215653e-05,
+            "fwhm_found": 0.12112539474849979,
+            "fwhm_error_deg": 0.0011253947484997917,
+            "area_found": 150.09193348732612,
+            "area_error_rel": 0.0006128899155074426,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.661634957545909e-05,
+            "area_sigma": 0.09160809089431174
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19739164410115762,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5065046136709572,
+        "RMSE_truth": 35.030646246084885
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.5479209119994266,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999945297661608,
+            "center_error_deg": -5.470233839233174e-05,
+            "fwhm_found": 0.12154986599478357,
+            "fwhm_error_deg": 0.0015498659947835725,
+            "area_found": 250.71318351410193,
+            "area_error_rel": 0.0028527340564077123,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.1061694368138305e-05,
+            "area_sigma": 0.08771183640796845
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.499955277395557,
+            "center_error_deg": -4.4722604442881675e-05,
+            "fwhm_found": 0.12156513582131145,
+            "fwhm_error_deg": 0.0015651358213114586,
+            "area_found": 150.0937321385597,
+            "area_error_rel": 0.0006248809237312496,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.518761509958293e-05,
+            "area_sigma": 0.08771733424735495
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19786590272220125,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.50656906605977,
+        "RMSE_truth": 35.03310209052462
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_ar1.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_ar1.txt"
+      }
+    ],
+    "n_found_variants": [
+      2,
+      2,
+      2
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 0.0001379576127611415,
+        "fwhm_range_deg": 0.0001228617963809353,
+        "area_range_rel": 0.0008925788877560308
+      },
+      {
+        "two_theta": 30.5,
+        "n_variants": 3,
+        "center_range_deg": 5.530070728809733e-05,
+        "fwhm_range_deg": 0.00043974107281166686,
+        "area_range_rel": 0.00029637236213754173
+      }
+    ]
+  },
+  {
+    "name": "ci_noise_poisson",
+    "regime": "R2_разрешена",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.2327125100000558,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999997519769977,
+            "center_error_deg": -2.4802300231385743e-06,
+            "fwhm_found": 0.12163826318544088,
+            "fwhm_error_deg": 0.0016382631854408858,
+            "area_found": 250.89949649787272,
+            "area_error_rel": 0.003597985991490873,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1146000352080266e-05,
+            "area_sigma": 0.04641857901796513
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.500007689430177,
+            "center_error_deg": 7.689430177038048e-06,
+            "fwhm_found": 0.12156285768058403,
+            "fwhm_error_deg": 0.0015628576805840344,
+            "area_found": 150.4352495079948,
+            "area_error_rel": 0.002901663386631981,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8572284044074697e-05,
+            "area_sigma": 0.04640419349780236
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19364769343142682,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.505257624179709,
+        "RMSE_truth": 35.019746499589594
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.3367731979997188,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.99999784425016,
+            "center_error_deg": -2.155749839971577e-06,
+            "fwhm_found": 0.12163942273331467,
+            "fwhm_error_deg": 0.0016394227333146744,
+            "area_found": 250.90494053182306,
+            "area_error_rel": 0.0036197621272922335,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.115279818023614e-05,
+            "area_sigma": 0.046447445601954275
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.500008409262954,
+            "center_error_deg": 8.409262953534835e-06,
+            "fwhm_found": 0.1215558107396689,
+            "fwhm_error_deg": 0.0015558107396689003,
+            "area_found": 150.4261569048569,
+            "area_error_rel": 0.0028410460323793057,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8583255765111135e-05,
+            "area_sigma": 0.04643148491083955
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19367829667147574,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5052666218960673,
+        "RMSE_truth": 35.01982393586395
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.3173867939995034,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999997423197215,
+            "center_error_deg": -2.5768027853700914e-06,
+            "fwhm_found": 0.12163775187858882,
+            "fwhm_error_deg": 0.0016377518785888195,
+            "area_found": 250.89810563307103,
+            "area_error_rel": 0.003592422532284104,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1194962049125185e-05,
+            "area_sigma": 0.04662240996952299
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.500007411684063,
+            "center_error_deg": 7.411684062930135e-06,
+            "fwhm_found": 0.12155451944890251,
+            "fwhm_error_deg": 0.0015545194489025166,
+            "area_found": 150.4216610650434,
+            "area_error_rel": 0.0028110737669559665,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8653647432361313e-05,
+            "area_sigma": 0.046606461655207695
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19379625453605812,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5052947582686294,
+        "RMSE_truth": 35.02010495621014
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_poisson.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_poisson.txt"
+      }
+    ],
+    "n_found_variants": [
+      2,
+      2,
+      2
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 4.2105294539851457e-07,
+        "fwhm_range_deg": 1.67085472585482e-06,
+        "area_range_rel": 2.7339595008129437e-05
+      },
+      {
+        "two_theta": 30.5,
+        "n_variants": 3,
+        "center_range_deg": 9.975788906047e-07,
+        "fwhm_range_deg": 8.338231681517816e-06,
+        "area_range_rel": 9.058961967601438e-05
+      }
+    ]
+  },
+  {
+    "name": "ci_noise_uniform",
+    "regime": "R2_разрешена",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.3158063350001612,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.99999717986386,
+            "center_error_deg": -2.820136138836915e-06,
+            "fwhm_found": 0.12154729631889019,
+            "fwhm_error_deg": 0.0015472963188901956,
+            "area_found": 250.7323609872557,
+            "area_error_rel": 0.0029294439490228116,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.679376291693351e-05,
+            "area_sigma": 0.06994432236487218
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.499982690531564,
+            "center_error_deg": -1.730946843636616e-05,
+            "fwhm_found": 0.12133779305891933,
+            "fwhm_error_deg": 0.0013377930589193315,
+            "area_found": 150.08923808981328,
+            "area_error_rel": 0.0005949205987551902,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.7982405483619938e-05,
+            "area_sigma": 0.06988404734008916
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19835305218406774,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5065287197764463,
+        "RMSE_truth": 35.031743657545206
+      },
+      {
+        "variant": "seed2",
+        "seconds": 0.8004269949997251,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000015500383444,
+            "center_error_deg": 1.5500383444333465e-05,
+            "fwhm_found": 0.12155127647099181,
+            "fwhm_error_deg": 0.0015512764709918192,
+            "area_found": 250.64269798558982,
+            "area_error_rel": 0.0025707919423592785,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.6775834710997053e-05,
+            "area_sigma": 0.06984230790875348
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.499981224985522,
+            "center_error_deg": -1.877501447822283e-05,
+            "fwhm_found": 0.12129053944595589,
+            "fwhm_error_deg": 0.0012905394459558905,
+            "area_found": 150.0274295069422,
+            "area_error_rel": 0.00018286337961474905,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.793634746190624e-05,
+            "area_sigma": 0.06976739868994516
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19859945430941253,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5069105534715783,
+        "RMSE_truth": 35.035778670746545
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.9077746140001182,
+        "n_found": 2,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.0000095978186,
+            "center_error_deg": 9.597818600326491e-06,
+            "fwhm_found": 0.12157026557208346,
+            "fwhm_error_deg": 0.0015702655720834652,
+            "area_found": 250.65654573016593,
+            "area_error_rel": 0.002626182920663723,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.677252399012092e-05,
+            "area_sigma": 0.06982156559007388
+          },
+          {
+            "two_theta": 30.5,
+            "area_truth": 150.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.50001998553839,
+            "center_error_deg": 1.998553839044348e-05,
+            "fwhm_found": 0.12133748897924944,
+            "fwhm_error_deg": 0.0013374889792494432,
+            "area_found": 150.28888492680252,
+            "area_error_rel": 0.0019258995120168265,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.789343930208259e-05,
+            "area_sigma": 0.06975472239278016
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 2,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 400.0,
+            "group_area_error_rel": -0.19834114313912266,
+            "truth_centers": [
+              30.0,
+              30.5
+            ]
+          }
+        ],
+        "Rp_truth": 3.5062211086876163,
+        "RMSE_truth": 35.028749306194136
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_uniform.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_noise_uniform.txt"
+      }
+    ],
+    "n_found_variants": [
+      2,
+      2,
+      2
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.832051958317038e-05,
+        "fwhm_range_deg": 2.296925319326959e-05,
+        "area_range_rel": 0.00035865200666353306
+      },
+      {
+        "two_theta": 30.5,
+        "n_variants": 3,
+        "center_range_deg": 3.876055286866631e-05,
+        "fwhm_range_deg": 4.7253612963440994e-05,
+        "area_range_rel": 0.0017430361324020775
+      }
+    ]
+  },
+  {
+    "name": "ci_pair_boundary",
+    "regime": "R3_на_границе",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 2.055157343999781,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.0516972948193,
+            "center_error_deg": 0.051697294819298634,
+            "fwhm_found": 0.22141311162230987,
+            "fwhm_error_deg": 0.10141311162230987,
+            "area_found": 392.59049872447235,
+            "area_error_rel": 0.9629524936223618,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0003877332508140463,
+            "area_sigma": 1.385588024112795
+          },
+          {
+            "two_theta": 30.126,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.1163681071566507,
+            "truth_centers": [
+              30.0,
+              30.126
+            ]
+          }
+        ],
+        "Rp_truth": 3.9428034374453858,
+        "RMSE_truth": 37.889423185079664
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.086582713000098,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.05167487977402,
+            "center_error_deg": 0.05167487977401919,
+            "fwhm_found": 0.22136633269933204,
+            "fwhm_error_deg": 0.10136633269933204,
+            "area_found": 392.4814847496548,
+            "area_error_rel": 0.9624074237482739,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00038811476791280003,
+            "area_sigma": 1.3868592815512821
+          },
+          {
+            "two_theta": 30.126,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.11685907583214082,
+            "truth_centers": [
+              30.0,
+              30.126
+            ]
+          }
+        ],
+        "Rp_truth": 3.942847369502606,
+        "RMSE_truth": 37.89197910930307
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.4406107549993976,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.0516751067841,
+            "center_error_deg": 0.051675106784099256,
+            "fwhm_found": 0.2213874295952038,
+            "fwhm_error_deg": 0.1013874295952038,
+            "area_found": 392.561492801241,
+            "area_error_rel": 0.962807464006205,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00038780360048027806,
+            "area_sigma": 1.3858977871736575
+          },
+          {
+            "two_theta": 30.126,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.11643387389064198,
+            "truth_centers": [
+              30.0,
+              30.126
+            ]
+          }
+        ],
+        "Rp_truth": 3.9428267206303116,
+        "RMSE_truth": 37.89011189209296
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_boundary.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_boundary.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 2.2415045279444712e-05,
+        "fwhm_range_deg": 4.677892297783037e-05,
+        "area_range_rel": 0.0005450698740878579
+      }
+    ]
+  },
+  {
+    "name": "ci_pair_nearly_unresolved",
+    "regime": "R5_почти_неразрешима",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.6082880139992994,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.018466073059535,
+            "center_error_deg": 0.018466073059535404,
+            "fwhm_found": 0.1330682665440704,
+            "fwhm_error_deg": 0.013068266544070395,
+            "area_found": 365.26731990422024,
+            "area_error_rel": 0.8263365995211012,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.242100877309352e-05,
+            "area_sigma": 0.12403837588796984
+          },
+          {
+            "two_theta": 30.042,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.16524589440827636,
+            "truth_centers": [
+              30.0,
+              30.042
+            ]
+          }
+        ],
+        "Rp_truth": 3.8833606927607014,
+        "RMSE_truth": 34.941181554670486
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.4757208560004074,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.018458418775676,
+            "center_error_deg": 0.018458418775676222,
+            "fwhm_found": 0.1330690753437575,
+            "fwhm_error_deg": 0.013069075343757508,
+            "area_found": 365.31024469280584,
+            "area_error_rel": 0.8265512234640292,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.2272636543185264e-05,
+            "area_sigma": 0.12323127629379506
+          },
+          {
+            "two_theta": 30.042,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.16499171491850337,
+            "truth_centers": [
+              30.0,
+              30.042
+            ]
+          }
+        ],
+        "Rp_truth": 3.883242008663883,
+        "RMSE_truth": 34.9400311359218
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.2682262839998657,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.018458887071784,
+            "center_error_deg": 0.01845888707178389,
+            "fwhm_found": 0.13304115945914455,
+            "fwhm_error_deg": 0.013041159459144552,
+            "area_found": 365.19996623773034,
+            "area_error_rel": 0.8259998311886517,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.2095284659950662e-05,
+            "area_sigma": 0.12223875383337166
+          },
+          {
+            "two_theta": 30.042,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.16548335383629287,
+            "truth_centers": [
+              30.0,
+              30.042
+            ]
+          }
+        ],
+        "Rp_truth": 3.883552621691762,
+        "RMSE_truth": 34.94275278360238
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_nearly_unresolved.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_nearly_unresolved.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 7.654283859181987e-06,
+        "fwhm_range_deg": 2.7915884612955688e-05,
+        "area_range_rel": 0.0005513922753775091
+      }
+    ]
+  },
+  {
+    "name": "ci_pair_resolved",
+    "regime": "R2_разрешена",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.2097908859996096,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.192,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.09522397244240813,
+            "truth_centers": [
+              30.0,
+              30.192
+            ]
+          }
+        ],
+        "Rp_truth": 4.101628670209567,
+        "RMSE_truth": 46.97678143609002
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.01859712499936,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.192,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.09616104911738496,
+            "truth_centers": [
+              30.0,
+              30.192
+            ]
+          }
+        ],
+        "Rp_truth": 4.1016429817109765,
+        "RMSE_truth": 46.97873214754702
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.1880744070003857,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.192,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 0,
+            "excess": 0,
+            "deficit": 2,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.0957961931354706,
+            "truth_centers": [
+              30.0,
+              30.192
+            ]
+          }
+        ],
+        "Rp_truth": 4.101674640122791,
+        "RMSE_truth": 46.97920405843983
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_resolved.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_resolved.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": []
+  },
+  {
+    "name": "ci_pair_shoulder",
+    "regime": "R3_на_границе",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.1560332519993608,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 120.0,
+            "fwhm_truth": 0.3,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.18,
+            "area_truth": 220.0,
+            "fwhm_truth": 0.1,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.174689047268892,
+            "center_error_deg": -0.005310952731107932,
+            "fwhm_found": 0.12563036471191646,
+            "fwhm_error_deg": 0.02563036471191646,
+            "area_found": 277.34471428873377,
+            "area_error_rel": 0.26065779222151714,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00028419116691997257,
+            "area_sigma": 1.2644464696017055
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 340.0,
+            "group_area_error_rel": -0.3797591036458306,
+            "truth_centers": [
+              30.0,
+              30.18
+            ]
+          }
+        ],
+        "Rp_truth": 4.361776486340057,
+        "RMSE_truth": 41.38569750674497
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.3035132420000082,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 120.0,
+            "fwhm_truth": 0.3,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.18,
+            "area_truth": 220.0,
+            "fwhm_truth": 0.1,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.174679342173757,
+            "center_error_deg": -0.005320657826242581,
+            "fwhm_found": 0.12561931290883077,
+            "fwhm_error_deg": 0.025619312908830766,
+            "area_found": 277.31335466804774,
+            "area_error_rel": 0.26051524849112606,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0002841946601266024,
+            "area_sigma": 1.2644302704275276
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 340.0,
+            "group_area_error_rel": -0.3798169373545987,
+            "truth_centers": [
+              30.0,
+              30.18
+            ]
+          }
+        ],
+        "Rp_truth": 4.361793332847334,
+        "RMSE_truth": 41.38633407707197
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.450644301000466,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 120.0,
+            "fwhm_truth": 0.3,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          },
+          {
+            "two_theta": 30.18,
+            "area_truth": 220.0,
+            "fwhm_truth": 0.1,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.174680705971124,
+            "center_error_deg": -0.005319294028875987,
+            "fwhm_found": 0.1256002262570524,
+            "fwhm_error_deg": 0.025600226257052383,
+            "area_found": 277.26764837138427,
+            "area_error_rel": 0.2603074925972012,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0002840562975739821,
+            "area_sigma": 1.2637983938335493
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 340.0,
+            "group_area_error_rel": -0.3800120091884975,
+            "truth_centers": [
+              30.0,
+              30.18
+            ]
+          }
+        ],
+        "Rp_truth": 4.361807161916198,
+        "RMSE_truth": 41.38717209529688
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_shoulder.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_shoulder.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.18,
+        "n_variants": 3,
+        "center_range_deg": 9.7050951346489e-06,
+        "fwhm_range_deg": 3.013845486407596e-05,
+        "area_range_rel": 0.00035029962431591146
+      }
+    ]
+  },
+  {
+    "name": "ci_pair_unresolvable",
+    "regime": "R6_неразрешима",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.085013591000461,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.007985018713633,
+            "center_error_deg": 0.007985018713632996,
+            "fwhm_found": 0.1237312024583533,
+            "fwhm_error_deg": 0.0037312024583533027,
+            "area_found": 362.07157329539314,
+            "area_error_rel": 0.8103578664769657,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1520823040145014e-05,
+            "area_sigma": 0.06794590721172583
+          },
+          {
+            "two_theta": 30.018,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.1689875014682553,
+            "truth_centers": [
+              30.0,
+              30.018
+            ]
+          }
+        ],
+        "Rp_truth": 3.892205878969391,
+        "RMSE_truth": 35.000708839142305
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.1132365749999735,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.007991702596104,
+            "center_error_deg": 0.007991702596104489,
+            "fwhm_found": 0.12368847466314188,
+            "fwhm_error_deg": 0.0036884746631418858,
+            "area_found": 361.95369059024466,
+            "area_error_rel": 0.8097684529512233,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.149176931282353e-05,
+            "area_sigma": 0.06777589708123166
+          },
+          {
+            "two_theta": 30.018,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.1697337357688252,
+            "truth_centers": [
+              30.0,
+              30.018
+            ]
+          }
+        ],
+        "Rp_truth": 3.892530060092397,
+        "RMSE_truth": 35.00320798091075
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.8887242499995409,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 200.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00798581388549,
+            "center_error_deg": 0.007985813885490245,
+            "fwhm_found": 0.1237191171480843,
+            "fwhm_error_deg": 0.0037191171480843027,
+            "area_found": 361.99061585075157,
+            "area_error_rel": 0.8099530792537578,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.1705959120878057e-05,
+            "area_sigma": 0.06902908284804224
+          },
+          {
+            "two_theta": 30.018,
+            "area_truth": 160.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": 0,
+            "merge_kind": "merged"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 360.0,
+            "group_area_error_rel": -0.1697408885082794,
+            "truth_centers": [
+              30.0,
+              30.018
+            ]
+          }
+        ],
+        "Rp_truth": 3.892429259305102,
+        "RMSE_truth": 35.00273520151522
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_unresolvable.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_pair_unresolvable.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 6.6838824714920975e-06,
+        "fwhm_range_deg": 4.27277952114169e-05,
+        "area_range_rel": 0.0005894135257423727
+      }
+    ]
+  },
+  {
+    "name": "ci_peak_at_left_boundary",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.8249432980001075,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 20.06,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 20.059956156744988,
+            "center_error_deg": -4.384325501050057e-05,
+            "fwhm_found": 0.12124071699489268,
+            "fwhm_error_deg": 0.001240716994892685,
+            "area_found": 249.6218429635755,
+            "area_error_rel": -0.001512628145698045,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.046890574031947e-05,
+            "area_sigma": 0.09257373084033736
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.30996921778708203,
+            "truth_centers": [
+              20.06
+            ]
+          }
+        ],
+        "Rp_truth": 4.341586137492321,
+        "RMSE_truth": 30.05804926252858
+      },
+      {
+        "variant": "seed2",
+        "seconds": 0.9449519250001686,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 20.06,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 20.059943213872458,
+            "center_error_deg": -5.678612754067558e-05,
+            "fwhm_found": 0.12116463794509832,
+            "fwhm_error_deg": 0.001164637945098329,
+            "area_found": 249.45651988116882,
+            "area_error_rel": -0.002173920475324735,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.106621993144863e-05,
+            "area_sigma": 0.09526899171045071
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.31193736935938465,
+            "truth_centers": [
+              20.06
+            ]
+          }
+        ],
+        "Rp_truth": 4.342142314426666,
+        "RMSE_truth": 30.062063949404934
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.4075869480002439,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 20.06,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 20.059950183066544,
+            "center_error_deg": -4.981693345484928e-05,
+            "fwhm_found": 0.12132359259058836,
+            "fwhm_error_deg": 0.0013235925905883683,
+            "area_found": 249.9102503212176,
+            "area_error_rel": -0.00035899871512958724,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.986066355115003e-05,
+            "area_sigma": 0.08987012488116905
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.30829111116330615,
+            "truth_centers": [
+              20.06
+            ]
+          }
+        ],
+        "Rp_truth": 4.340621118858065,
+        "RMSE_truth": 30.050466723674617
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_at_left_boundary.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_at_left_boundary.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 20.06,
+        "n_variants": 3,
+        "center_range_deg": 1.294287253017501e-05,
+        "fwhm_range_deg": 0.00015895464549003924,
+        "area_range_rel": 0.0018149217601951477
+      }
+    ]
+  },
+  {
+    "name": "ci_peak_at_right_boundary",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.3338543760000903,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 49.94,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 49.9400520326654,
+            "center_error_deg": 5.203266540121376e-05,
+            "fwhm_found": 0.12141852678108718,
+            "fwhm_error_deg": 0.0014185267810871843,
+            "area_found": 250.23354713153876,
+            "area_error_rel": 0.000934188526155026,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.6941284607521787e-05,
+            "area_sigma": 0.07670208831047154
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.3052891675807267,
+            "truth_centers": [
+              49.94
+            ]
+          }
+        ],
+        "Rp_truth": 5.783486796188794,
+        "RMSE_truth": 30.032056050562545
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.1968432160001612,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 49.94,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 49.94004965586594,
+            "center_error_deg": 4.9655865943520894e-05,
+            "fwhm_found": 0.12136464130432177,
+            "fwhm_error_deg": 0.0013646413043217759,
+            "area_found": 250.09166276814804,
+            "area_error_rel": 0.00036665107259216254,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.7115084456824626e-05,
+            "area_sigma": 0.07747681556797478
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.3067511144009703,
+            "truth_centers": [
+              49.94
+            ]
+          }
+        ],
+        "Rp_truth": 5.783937780603189,
+        "RMSE_truth": 30.034508814741915
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.7504568370004563,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 49.94,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 49.94005934445816,
+            "center_error_deg": 5.934445816535572e-05,
+            "fwhm_found": 0.12142870613855682,
+            "fwhm_error_deg": 0.0014287061385568206,
+            "area_found": 250.2185327146244,
+            "area_error_rel": 0.0008741308584975513,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.677840075912267e-05,
+            "area_sigma": 0.07595474980047673
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.30547158323158485,
+            "truth_centers": [
+              49.94
+            ]
+          }
+        ],
+        "Rp_truth": 5.7835924509944165,
+        "RMSE_truth": 30.032766627876768
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_at_right_boundary.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_at_right_boundary.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 49.94,
+        "n_variants": 3,
+        "center_range_deg": 9.688592221834824e-06,
+        "fwhm_range_deg": 6.406483423504472e-05,
+        "area_range_rel": 0.0005675374535628635
+      }
+    ]
+  },
+  {
+    "name": "ci_peak_near_gap",
+    "regime": "R1_одиночный",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.4190610959994956,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999847818004508,
+            "center_error_deg": -0.0001521819954923842,
+            "fwhm_found": 0.12114451717651264,
+            "fwhm_error_deg": 0.0011445171765126494,
+            "area_found": 251.5118258558864,
+            "area_error_rel": 0.0060473034235456,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.1464753736486565e-05,
+            "area_sigma": 0.09633760972518567
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.12515801435990181,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.8350095741778665,
+        "RMSE_truth": 30.009404103832473
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.1779772050003885,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999830718072094,
+            "center_error_deg": -0.00016928192790643948,
+            "fwhm_found": 0.1211971578798716,
+            "fwhm_error_deg": 0.0011971578798716104,
+            "area_found": 251.58293977883844,
+            "area_error_rel": 0.0063317591153537476,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.1172499806789377e-05,
+            "area_sigma": 0.09500243542084866
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.124726475714907,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.834879866367444,
+        "RMSE_truth": 30.008871476045236
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.1343716279998262,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999848245190286,
+            "center_error_deg": -0.0001517548097140775,
+            "fwhm_found": 0.12119267644254145,
+            "fwhm_error_deg": 0.0011926764425414516,
+            "area_found": 251.60371198804185,
+            "area_error_rel": 0.006414847952167406,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 2.1212541174841345e-05,
+            "area_sigma": 0.09519746825236532
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.12465042975484937,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.834707888160651,
+        "RMSE_truth": 30.007997410142394
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_near_gap.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_near_gap.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.7527118192361968e-05,
+        "fwhm_range_deg": 5.264070335896098e-05,
+        "area_range_rel": 0.0003675445286218064
+      }
+    ]
+  },
+  {
+    "name": "ci_peak_near_mask",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.0945876249998037,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000127955380197,
+            "center_error_deg": 0.00012795538019716446,
+            "fwhm_found": 0.12134769589453526,
+            "fwhm_error_deg": 0.0013476958945352613,
+            "area_found": 250.38409636187592,
+            "area_error_rel": 0.001536385447503676,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8877745373064305e-05,
+            "area_sigma": 0.08074446268697483
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.2069258326317141,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 4.80860580698013,
+        "RMSE_truth": 30.02428903297818
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.040393813999799,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00011399984137,
+            "center_error_deg": 0.00011399984137128172,
+            "fwhm_found": 0.12141396280587004,
+            "fwhm_error_deg": 0.001413962805870042,
+            "area_found": 250.47475339157768,
+            "area_error_rel": 0.001899013566310714,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8661264415518885e-05,
+            "area_sigma": 0.07980979434554272
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.20589035412949738,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 4.808247656311288,
+        "RMSE_truth": 30.022399509212228
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.1028531640004076,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000124220308784,
+            "center_error_deg": 0.0001242203087841176,
+            "fwhm_found": 0.12137157073601675,
+            "fwhm_error_deg": 0.00137157073601675,
+            "area_found": 250.45027334026136,
+            "area_error_rel": 0.0018010933610454458,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 1.8700915451006234e-05,
+            "area_sigma": 0.07999556317345694
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.20625001347274485,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 4.8083432949338825,
+        "RMSE_truth": 30.022671146257068
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_near_mask.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_peak_near_mask.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.395553882588274e-05,
+        "fwhm_range_deg": 6.62669113347808e-05,
+        "area_range_rel": 0.0003626281188070379
+      }
+    ]
+  },
+  {
+    "name": "ci_single_asymmetric",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.7463337190001766,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.25200000007663803,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.032755890679912,
+            "center_error_deg": 0.032755890679911914,
+            "fwhm_found": 0.23424130729400888,
+            "fwhm_error_deg": -0.01775869278262915,
+            "area_found": 341.1908254929217,
+            "area_error_rel": 0.13730275164307235,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.000287297817461619,
+            "area_sigma": 0.6528784548325097
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.11850208927971305,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.2729369057791535,
+        "RMSE_truth": 40.10027815477242
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.4139224869995815,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.25200000007663803,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.032748692667877,
+            "center_error_deg": 0.03274869266787661,
+            "fwhm_found": 0.23433134927885085,
+            "fwhm_error_deg": -0.017668650797787178,
+            "area_found": 341.3622820984403,
+            "area_error_rel": 0.13787427366146762,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0002877991358611778,
+            "area_sigma": 0.8449660360549958
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.11786893347696302,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.272678468637955,
+        "RMSE_truth": 40.09602246446079
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.9297392509997735,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.25200000007663803,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.03276111027213,
+            "center_error_deg": 0.03276111027212991,
+            "fwhm_found": 0.23427434630951166,
+            "fwhm_error_deg": -0.01772565376712637,
+            "area_found": 341.3205729362327,
+            "area_error_rel": 0.1377352431207756,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0002875941689613756,
+            "area_sigma": 0.8444665163385936
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.11782792293506891,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.272750536945826,
+        "RMSE_truth": 40.09703869552025
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_asymmetric.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_asymmetric.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.2417604253300851e-05,
+        "fwhm_range_deg": 9.00419848419709e-05,
+        "area_range_rel": 0.0005715220183952852
+      }
+    ]
+  },
+  {
+    "name": "ci_single_low_snr",
+    "regime": "R1_одиночный",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.4686639149995244,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 90.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00069090788242,
+            "center_error_deg": 0.0006909078824186565,
+            "fwhm_found": 0.19958424278498615,
+            "fwhm_error_deg": -0.00041575721501385665,
+            "area_found": 89.87949241031089,
+            "area_error_rel": -0.0013389732187679077,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.0001756775407450159,
+            "area_sigma": 0.1594465868988579
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 90.0,
+            "group_area_error_rel": -1.712028063780263,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 44.53145890902885,
+        "RMSE_truth": 100.01142776285069
+      },
+      {
+        "variant": "seed2",
+        "seconds": 0.9028821660003814,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 90.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.99954028481405,
+            "center_error_deg": -0.00045971518595067096,
+            "fwhm_found": 0.1992001047671723,
+            "fwhm_error_deg": -0.0007998952328277242,
+            "area_found": 89.62117613766085,
+            "area_error_rel": -0.004209154025990516,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00017511375355967456,
+            "area_sigma": 0.15878371429493135
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 90.0,
+            "group_area_error_rel": -1.7183799019003188,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 44.534317062241534,
+        "RMSE_truth": 100.01782908540318
+      },
+      {
+        "variant": "seed3",
+        "seconds": 0.869961919999696,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 90.0,
+            "fwhm_truth": 0.2,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999202977156834,
+            "center_error_deg": -0.0007970228431659621,
+            "fwhm_found": 0.2004492014162453,
+            "fwhm_error_deg": 0.0004492014162452984,
+            "area_found": 89.9388571256198,
+            "area_error_rel": -0.0006793652708910574,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 0.00017988377564980774,
+            "area_sigma": 0.16266707278049675
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 90.0,
+            "group_area_error_rel": -1.7107011745040133,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 44.53079816937573,
+        "RMSE_truth": 100.00997445329344
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_low_snr.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_low_snr.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 0.0014879307255846186,
+        "fwhm_range_deg": 0.0012490966490730226,
+        "area_range_rel": 0.0035297887550994585
+      }
+    ]
+  },
+  {
+    "name": "ci_single_symmetric",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.9370612089996939,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.18,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999995390763456,
+            "center_error_deg": -4.6092365444394545e-06,
+            "fwhm_found": 0.1804243660345232,
+            "fwhm_error_deg": 0.0004243660345231992,
+            "area_found": 299.94078275002425,
+            "area_error_rel": -0.0001973908332524843,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 8.615155286749882e-06,
+            "area_sigma": 0.028864767370809896
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.24125585667280386,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.3463896069395505,
+        "RMSE_truth": 40.030795675033865
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.3796338000001924,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.18,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000514001478,
+            "center_error_deg": 5.140014778248769e-06,
+            "fwhm_found": 0.18040159025172,
+            "fwhm_error_deg": 0.00040159025172001317,
+            "area_found": 299.9027634845605,
+            "area_error_rel": -0.00032412171813158845,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 8.650370242474922e-06,
+            "area_sigma": 0.028982738686389026
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.24124779164240626,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.346515176647991,
+        "RMSE_truth": 40.031732424001355
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.5216304650002712,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 300.0,
+            "fwhm_truth": 0.18,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999995422519657,
+            "center_error_deg": -4.577480343215257e-06,
+            "fwhm_found": 0.1803887993643023,
+            "fwhm_error_deg": 0.00038879936430230577,
+            "area_found": 299.86011418167095,
+            "area_error_rel": -0.00046628606109682855,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 8.822832614643465e-06,
+            "area_sigma": 0.029558459281946625
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 300.0,
+            "group_area_error_rel": -0.2414821573694337,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.346656413858616,
+        "RMSE_truth": 40.03280384089022
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_symmetric.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_single_symmetric.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 9.749251322688224e-06,
+        "fwhm_range_deg": 3.556667022089344e-05,
+        "area_range_rel": 0.00026889522784434426
+      }
+    ]
+  },
+  {
+    "name": "ci_step_005",
+    "regime": "R1_одиночный",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 2.4109210369997527,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000713374232,
+            "center_error_deg": 7.133742318643499e-06,
+            "fwhm_found": 0.12006016075643718,
+            "fwhm_error_deg": 6.016075643718033e-05,
+            "area_found": 249.91648752127963,
+            "area_error_rel": -0.0003340499148814615,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.146649138083895e-06,
+            "area_sigma": 0.013201063049505352
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23812947447118132,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.6107382947765325,
+        "RMSE_truth": 35.02930874713803
+      },
+      {
+        "variant": "seed2",
+        "seconds": 2.621718702999715,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000236786587,
+            "center_error_deg": 2.3678658713777168e-06,
+            "fwhm_found": 0.12004880365903424,
+            "fwhm_error_deg": 4.8803659034243885e-05,
+            "area_found": 249.89888226238537,
+            "area_error_rel": -0.0004044709504585171,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.2093135509706787e-06,
+            "area_sigma": 0.01346428277429944
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23832403574333705,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.610807907386978,
+        "RMSE_truth": 35.02974193083913
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.9894005850001122,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.999994173996864,
+            "center_error_deg": -5.8260031359225195e-06,
+            "fwhm_found": 0.12005653454565816,
+            "fwhm_error_deg": 5.65345456581684e-05,
+            "area_found": 249.9074445855403,
+            "area_error_rel": -0.00037022165783878334,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 3.026742277610633e-06,
+            "area_sigma": 0.012697944674922848
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.23790200481184365,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.610774148812271,
+        "RMSE_truth": 35.02953338824048
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_step_005.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_step_005.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.2959745454566018e-05,
+        "fwhm_range_deg": 1.1357097402936445e-05,
+        "area_range_rel": 7.042103557705559e-05
+      }
+    ]
+  },
+  {
+    "name": "ci_step_020",
+    "regime": "R1_одиночный",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.0461095419996127,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000218497091,
+            "center_error_deg": 2.184970909979711e-06,
+            "fwhm_found": 0.13637143536632,
+            "fwhm_error_deg": 0.016371435366319992,
+            "area_found": 258.6460210412715,
+            "area_error_rel": 0.0345840841650861,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 9.276068069705181e-05,
+            "area_sigma": 0.35457715885338176
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.20499308949676845,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.612746152241285,
+        "RMSE_truth": 35.40253972059408
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.5123708940000142,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 29.99997414581147,
+            "center_error_deg": -2.5854188528739996e-05,
+            "fwhm_found": 0.1363738766960395,
+            "fwhm_error_deg": 0.016373876696039513,
+            "area_found": 258.645945204286,
+            "area_error_rel": 0.03458378081714409,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 9.292968477083374e-05,
+            "area_sigma": 0.35521671279594597
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.20524485079466467,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.61275521445103,
+        "RMSE_truth": 35.4027338807439
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.2957458779992521,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 250.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00000886367246,
+            "center_error_deg": 8.863672459114014e-06,
+            "fwhm_found": 0.13636471045665804,
+            "fwhm_error_deg": 0.01636471045665805,
+            "area_found": 258.647257084121,
+            "area_error_rel": 0.034589028336484036,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 9.269780825676044e-05,
+            "area_sigma": 0.3543559969118207
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 1,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 0,
+            "truth_area": 250.0,
+            "group_area_error_rel": -0.20486729523136807,
+            "truth_centers": [
+              30.0
+            ]
+          }
+        ],
+        "Rp_truth": 5.612720165421078,
+        "RMSE_truth": 35.40198567148237
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_step_020.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_step_020.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 3.471786098785401e-05,
+        "fwhm_range_deg": 9.166239381463992e-06,
+        "area_range_rel": 5.2475193399459386e-06
+      }
+    ]
+  },
+  {
+    "name": "ci_weak_near_strong",
+    "regime": "R2_разрешена",
+    "split": "tune",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 0.9669738729999153,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000212468565973,
+            "center_error_deg": 0.0002124685659730119,
+            "fwhm_found": 0.12305526546540099,
+            "fwhm_error_deg": 0.003055265465400997,
+            "area_found": 405.4394971328268,
+            "area_error_rel": 0.013598742832066933,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.0318775477038555e-05,
+            "area_sigma": 0.40053730142470806
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.2033021847717212,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.3762192324874487,
+        "RMSE_truth": 35.95593755612663
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.8098817159998362,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00022322596577,
+            "center_error_deg": 0.00022322596576884735,
+            "fwhm_found": 0.12307423956835516,
+            "fwhm_error_deg": 0.003074239568355161,
+            "area_found": 405.4556731468841,
+            "area_error_rel": 0.013639182867210308,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.0244609558486946e-05,
+            "area_sigma": 0.3999990987457068
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.2032724180280679,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.3761816751870537,
+        "RMSE_truth": 35.95594433524569
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.5437845690003087,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000219474681227,
+            "center_error_deg": 0.00021947468122718305,
+            "fwhm_found": 0.1230744756437215,
+            "fwhm_error_deg": 0.0030744756437215,
+            "area_found": 405.4856884633568,
+            "area_error_rel": 0.013714221158391951,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.0279343762365975e-05,
+            "area_sigma": 0.4002585800873528
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.20316455445423706,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.3761105308545027,
+        "RMSE_truth": 35.95512294495015
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_weak_near_strong.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_weak_near_strong.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 1.0757399795835454e-05,
+        "fwhm_range_deg": 1.921017832050287e-05,
+        "area_range_rel": 0.00011547832632501808
+      }
+    ]
+  },
+  {
+    "name": "ci_weak_near_strong_low_snr",
+    "regime": "R2_разрешена",
+    "split": "holdout",
+    "variants": [
+      {
+        "variant": "seed1",
+        "seconds": 1.5516579820005063,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00022689992269,
+            "center_error_deg": 0.00022689992269064874,
+            "fwhm_found": 0.12306719964351392,
+            "fwhm_error_deg": 0.0030671996435139293,
+            "area_found": 405.22986484290783,
+            "area_error_rel": 0.013074662107269574,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.176597607168482e-05,
+            "area_sigma": 0.4098953895340673
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.20410266109291877,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.376716682432229,
+        "RMSE_truth": 35.96206322536074
+      },
+      {
+        "variant": "seed2",
+        "seconds": 1.3999863779999941,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.000176780112042,
+            "center_error_deg": 0.00017678011204225186,
+            "fwhm_found": 0.12300449912710686,
+            "fwhm_error_deg": 0.0030044991271068605,
+            "area_found": 405.199232922304,
+            "area_error_rel": 0.01299808230576005,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.177264354019323e-05,
+            "area_sigma": 0.4101175970386873
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.20535355264324145,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.376793630559226,
+        "RMSE_truth": 35.96152453224234
+      },
+      {
+        "variant": "seed3",
+        "seconds": 1.2331133050001881,
+        "n_found": 1,
+        "components": [
+          {
+            "two_theta": 30.0,
+            "area_truth": 400.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": true,
+            "two_theta_found": 30.00031569752229,
+            "center_error_deg": 0.00031569752228932657,
+            "fwhm_found": 0.12306804557150801,
+            "fwhm_error_deg": 0.003068045571508013,
+            "area_found": 405.44227154571854,
+            "area_error_rel": 0.013605678864296351,
+            "ambiguous": false,
+            "ambiguity_reason": null,
+            "center_sigma": 6.16314967376581e-05,
+            "area_sigma": 0.4092145206035003
+          },
+          {
+            "two_theta": 30.24,
+            "area_truth": 20.0,
+            "fwhm_truth": 0.12,
+            "group_id": 0,
+            "matched": false,
+            "merged_into": null,
+            "merge_kind": "missing"
+          }
+        ],
+        "groups": [
+          {
+            "group_id": 0,
+            "n_truth": 2,
+            "n_found": 1,
+            "excess": 0,
+            "deficit": 1,
+            "truth_area": 420.0,
+            "group_area_error_rel": -0.20352861100262393,
+            "truth_centers": [
+              30.0,
+              30.24
+            ]
+          }
+        ],
+        "Rp_truth": 3.376213187251471,
+        "RMSE_truth": 35.95650133122125
+      },
+      {
+        "variant": "dist",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_weak_near_strong_low_snr.txt"
+      },
+      {
+        "variant": "smooth",
+        "error": "Ошибка: не удалось прочитать профиль — не удалось открыть файл: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ci_weak_near_strong_low_snr.txt"
+      }
+    ],
+    "n_found_variants": [
+      1,
+      1,
+      1
+    ],
+    "composition_unstable": false,
+    "spreads": [
+      {
+        "two_theta": 30.0,
+        "n_variants": 3,
+        "center_range_deg": 0.0001389174102470747,
+        "fwhm_range_deg": 6.354644440115242e-05,
+        "area_range_rel": 0.0006075965585363008
+      }
+    ]
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "case": "ci_single_asymmetric",
+  "description": "одиночный асимметричный пик (широкий правый склон)",
+  "regime": "R1_одиночный",
+  "signal_type": "single_asymmetric",
+  "split": "holdout",
+  "n_truth_components": 1,
+  "n_found_components": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 0,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "Rp_truth": 5.2729369057791535,
+  "RMSE_truth": 40.10027815477242,
+  "expected_components": [
+    {
+      "two_theta_deg": 30.0,
+      "area": 300.0,
+      "fwhm_deg": 0.25200000007663803,
+      "group_id": 0
+    }
+  ],
+  "obtained_components": [
+    {
+      "two_theta_deg": 30.032755890679912,
+      "area": 341.1908254929217,
+      "fwhm_deg": 0.23424130729400888,
+      "center_error_deg": 0.032755890679911914,
+      "fwhm_error_deg": -0.01775869278262915,
+      "area_error_rel": 0.13730275164307235,
+      "ambiguous": false
+    }
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 30.032755890679912,
+      "fwhm_deg": 0.23424130729400888,
+      "area": 341.1908254929217,
+      "ambiguous": false,
+      "center_error_deg": 0.032755890679911914,
+      "fwhm_error_deg": -0.01775869278262915,
+      "area_error_rel": 0.13730275164307235,
+      "matched": true
+    }
+  ],
+  "command": "../../../../../../build/core/xrd-core curve --input input/ci_single_asymmetric.txt --mode empirical --out out.json --csv out.csv",
+  "scenario": "asymmetric_peak",
+  "title": "Асимметричный одиночный пик",
+  "expectation": "Пик асимметричен (разделённая гауссова). Модель ядра симметрична, поэтому индивидуальная ширина и площадь восстанавливаются хуже, чем у симметричного пика."
+}

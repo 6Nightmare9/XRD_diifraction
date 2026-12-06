@@ -1,0 +1,60 @@
+{
+  "case": "ci_pair_resolved",
+  "description": "разрешённая пара: Δ = 1.6 FWHM",
+  "regime": "R2_разрешена",
+  "signal_type": "pair",
+  "split": "tune",
+  "n_truth_components": 2,
+  "n_found_components": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 2,
+  "n_merged_components": 0,
+  "n_false_positives": 1,
+  "false_positive_centers": [
+    30.074320700561774
+  ],
+  "Rp_truth": 4.101628670209567,
+  "RMSE_truth": 46.97678143609002,
+  "expected_components": [
+    {
+      "two_theta_deg": 30.0,
+      "area": 200.0,
+      "fwhm_deg": 0.12,
+      "group_id": 0
+    },
+    {
+      "two_theta_deg": 30.192,
+      "area": 160.0,
+      "fwhm_deg": 0.12,
+      "group_id": 0
+    }
+  ],
+  "obtained_components": [
+    {
+      "two_theta_deg": 30.0,
+      "missing": true,
+      "merge_kind": "missing"
+    },
+    {
+      "two_theta_deg": 30.192,
+      "missing": true,
+      "merge_kind": "missing"
+    }
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 30.074320700561774,
+      "fwhm_deg": 0.32020669816453445,
+      "area": 410.1111485684171,
+      "ambiguous": false,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    }
+  ],
+  "command": "../../../../../../build/core/xrd-core curve --input input/ci_pair_resolved.txt --mode empirical --out out.json --csv out.csv",
+  "scenario": "resolved_pair_missing",
+  "title": "Разрешённая пара: вторая компонента пропущена",
+  "expectation": "Истинных компонент две, расстояние между центрами заметно больше ширины. Ядро обязано вернуть обе: пропуск второй — потеря разрешения."
+}
