@@ -166,6 +166,78 @@ CurveFitOptions defaultCurveFitOptions(const std::vector<double>& x) {
     return options;
 }
 
+
+/// Перенос групп ядра в контрактные типы прикладного слоя.
+///
+/// Имена полей контракта (docs/CONTRACT_GROUPS_RU.md) переносятся без
+/// изменений: компоненты группы получают устойчивый идентификатор, а
+/// признаки надёжности и спектральные поля сохраняются.
+std::vector<ObservedGroup> toObservedGroups(const std::vector<CurveGroup>& groups) {
+    std::vector<ObservedGroup> out;
+    out.reserve(groups.size());
+    for (const CurveGroup& group : groups) {
+        ObservedGroup observed;
+        observed.index = group.index;
+        observed.two_theta_deg = group.two_theta_deg;
+        observed.intensity = group.intensity;
+        observed.fwhm_deg = group.fwhm_deg;
+        observed.first_point = group.first_point;
+        observed.last_point = group.last_point;
+        observed.points = group.points;
+        observed.chosen_model = group.chosen_model;
+        observed.alternative_model = group.alternative_model;
+        observed.decision_reason = group.decision_reason;
+        observed.ambiguous = group.ambiguous;
+        observed.ambiguity_reason = group.ambiguity_reason;
+        observed.total_area = group.total_area;
+        observed.total_area_uncertainty = group.total_area_uncertainty;
+        for (std::size_t k = 0; k < group.components.size(); ++k) {
+            const CurveGroupComponent& source = group.components[k];
+            GroupComponent component;
+            component.id = "g" + std::to_string(group.index) + "c" +
+                           std::to_string(k);
+            component.two_theta_deg = source.two_theta_deg;
+            component.height = source.height;
+            component.fwhm_deg = source.fwhm_deg;
+            component.area = source.area;
+            component.parameter_source = source.parameter_source;
+            component.reliable = source.reliable;
+            component.reliability_reason = source.reliability_reason;
+            component.reflection_id = source.reflection_id;
+            component.spectral_component = source.spectral_component;
+            component.spectral_ratio = source.spectral_ratio;
+            observed.components.push_back(component);
+        }
+        out.push_back(observed);
+    }
+    return out;
+}
+
+/// Основная и вторичная линии спектра излучения (Kα1 и Kα2).
+struct SpectralPair {
+    double primary_A = 0.0;    ///< длина волны основной линии, Å
+    double secondary_A = 0.0;  ///< длина волны вторичной линии, Å
+    double ratio = 0.0;        ///< отношение I(λ2)/I(λ1)
+    /// Пара пригодна к применению.
+    bool ok() const {
+        return primary_A > 0.0 && secondary_A > 0.0 && ratio > 0.0;
+    }
+};
+
+/// Основная и вторичная линии спектра.
+SpectralPair spectralPairOf(const std::vector<SpectrumComponent>& spectrum) {
+    SpectralPair pair;
+    for (const SpectrumComponent& component : spectrum) {
+        if (component.role == "secondary") {
+            pair.secondary_A = component.wavelength_A;
+            pair.ratio = component.intensity_ratio;
+        } else if (pair.primary_A <= 0.0) {
+            pair.primary_A = component.wavelength_A;
+        }
+    }
+    return pair;
+}
+
 /// Окно сглаживания в градусах, пересчитанное в точки по шагу сетки.
 ///
 /// Ширина окна в градусах не зависит от шага: при смене файла или шага
@@ -815,6 +887,77 @@ ProfileComputation AnalysisService::compute_curve(const CurveRequest& request) c
     computation.segments = segments;
     computation.components = fit.components;
     computation.peaks = peaks;
+
+    // --- Разбор перекрывающихся профилей: группы и выбор модели -----------
+    //
+    // Группы ищутся на сглаженной кривой по сегментам сигнала; для каждой
+    // группы проверяются простая (одна псевдо-Войга) и расширенная (две
+    // перекрывающиеся компоненты) модели. По умолчанию остаётся простая
+    // модель: расширенная принимается, только если выполнены ВСЕ условия
+    // правила принятия.
+    xrd::CurveModelSelection selection = xrd::analyzeObservedGroups(
+        request.x, smoothed, mask, segments, fit_options, request.groups);
+
+    // Спектральная пара Kα1/Kα2 — одно отражение: общий reflection_id и
+    // отношение интенсивностей, а не два независимых свидетельства.
+    const SpectralPair pair = spectralPairOf(request.spectrum);
+    if (request.spectral_pair && pair.ok()) {
+        for (xrd::CurveGroup& group : selection.groups) {
+            xrd::attachSpectralPair(group, pair.primary_A, pair.secondary_A,
+                                     pair.ratio);
+        }
+    }
+
+    computation.observed_groups = toObservedGroups(selection.groups);
+    computation.group_components.clear();
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        for (const xrd::GroupComponent& component : group.components) {
+            computation.group_components.push_back(component);
+        }
+    }
+    computation.model_selection = selection;
+
+    // Сводка решения по группам: принятая модель, суммарная площадь и
+    // признак неоднозначности.
+    int n_single = 0;
+    int n_extended = 0;
+    computation.chosen_model.clear();
+    computation.alternative_model.clear();
+    computation.decision_reason.clear();
+    computation.ambiguity_reason.clear();
+    computation.ambiguous = false;
+    computation.total_area = 0.0;
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        if (group.chosen_model == "extended") {
+            ++n_extended;
+        } else {
+            ++n_single;
+        }
+        if (computation.alternative_model.empty() && !group.alternative_model.empty()) {
+            computation.alternative_model = group.alternative_model;
+        }
+        computation.total_area += group.total_area;
+        if (group.ambiguous) {
+            computation.ambiguous = true;
+            if (computation.ambiguity_reason.empty()) {
+                computation.ambiguity_reason = group.ambiguity_reason;
+            }
+        }
+    }
+    if (n_single > 0 && n_extended > 0) {
+        computation.chosen_model = "mixed";
+    } else if (n_extended > 0) {
+        computation.chosen_model = "extended";
+    } else if (n_single > 0) {
+        computation.chosen_model = "single";
+    }
+    computation.decision_reason =
+        "наблюдаемых групп: " + std::to_string(n_single + n_extended) +
+        "; простая модель: " + std::to_string(n_single) +
+        "; расширенная модель: " + std::to_string(n_extended) +
+        "; отклонено расширенных моделей: " +
+        std::to_string(selection.n_extended_rejected) +
+        "; время разбора: " + std::to_string(selection.elapsed_ms) + " мс";
     const std::vector<double>* sigma_ptr =
         (request.has_sigma && request.sigma.size() == n) ? &request.sigma : nullptr;
     computation.quality =

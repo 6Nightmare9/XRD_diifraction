@@ -23,9 +23,12 @@
 #include "xrd/full_curve.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <iomanip>
 #include <limits>
 #include <numeric>
+#include <sstream>
 
 #include "xrd/denoise.hpp"
 #include "xrd/engine.hpp"
@@ -550,6 +553,625 @@ CurveFit fitEmpiricalCurve(const std::vector<double>& x,
     result.note = std::string("совместная подгонка компонент по всему выбранному ") +
                   "диапазону; перекрывающиеся компоненты уточняются одновременно";
     return result;
+}
+
+// --- Разбор перекрывающихся профилей ----------------------------------------
+
+namespace {
+
+/// Локальный максимум сигнала вместе с границами группы.
+struct GroupMaximum {
+    std::size_t index = 0;    ///< индекс точки максимума
+    std::size_t left = 0;     ///< индекс левой границы группы (впадина)
+    std::size_t right = 0;    ///< индекс правой границы группы (впадина)
+    double value = 0.0;       ///< значение сигнала в максимуме
+    double baseline = 0.0;    ///< уровень основания группы
+    double fwhm = 0.0;        ///< ширина на половине высоты, ° 2θ
+};
+
+/// Окно подгонки группы (границы группы плюс поля по краям).
+struct GroupWindow {
+    std::size_t begin = 0;  ///< индекс первой точки окна
+    std::size_t end = 0;    ///< индекс первой точки за окном
+    /// Число точек окна.
+    std::size_t n_points() const { return end > begin ? end - begin : 0; }
+};
+
+/// Один старт подгонки: параметры компонент и остаток.
+struct FitStart {
+    std::vector<CurveComponent> components;
+    double objective = 0.0;
+    bool ok = false;
+};
+
+/// Медиана вектора (копия сортируется).
+double medianValue(std::vector<double> values) {
+    if (values.empty()) return 0.0;
+    std::sort(values.begin(), values.end());
+    const std::size_t n = values.size();
+    if (n % 2 == 1) return values[n / 2];
+    return 0.5 * (values[n / 2 - 1] + values[n / 2]);
+}
+
+/// Размах набора значений (max − min).
+double valueSpread(const std::vector<double>& values) {
+    if (values.empty()) return 0.0;
+    double lo = values.front();
+    double hi = values.front();
+    for (const double value : values) {
+        lo = std::min(lo, value);
+        hi = std::max(hi, value);
+    }
+    return hi - lo;
+}
+
+/// Относительный размах: размах, отнесённый к медиане.
+double relativeSpread(const std::vector<double>& values) {
+    const double median = medianValue(values);
+    if (!(median > 0.0)) return valueSpread(values);
+    return valueSpread(values) / median;
+}
+
+/// Число в отчёте: фиксированное число знаков после запятой.
+std::string reportNumber(double value) {
+    std::ostringstream stream;
+    stream << std::fixed << std::setprecision(4) << value;
+    return stream.str();
+}
+
+/// Ширина на половине высоты относительно основания группы.
+double halfHeightWidth(const std::vector<double>& x, const std::vector<double>& signal,
+                       const GroupMaximum& maximum) {
+    const double level = maximum.baseline + 0.5 * (maximum.value - maximum.baseline);
+    std::size_t left = maximum.index;
+    while (left > maximum.left && signal[left] > level) --left;
+    std::size_t right = maximum.index;
+    while (right < maximum.right && signal[right] > level) ++right;
+    const double width = x[right] - x[left];
+    return (width > 0.0) ? width : 0.0;
+}
+
+/// Максимумы сегмента: локальные максимумы с границами групп.
+///
+/// Граница группы — ближайший локальный минимум сигнала: так соседние
+/// максимумы разделены впадиной, а максимум с «плечом» остаётся одной
+/// группой. Никаких привязок к имени файла, образцу, углу или заранее
+/// известному числу пиков здесь нет.
+std::vector<GroupMaximum> detectGroupMaxima(const std::vector<double>& x,
+                                             const std::vector<double>& signal,
+                                             const CurveSegment& segment,
+                                             const GroupModelOptions& options) {
+    std::vector<GroupMaximum> maxima;
+    const std::size_t begin = segment.begin;
+    const std::size_t end = std::min(segment.end, signal.size());
+    if (end <= begin + 2) return maxima;
+
+    std::vector<double> part(signal.begin() + static_cast<long>(begin),
+                             signal.begin() + static_cast<long>(end));
+    const double sigma = std::max(xrd::noiseSigmaFromDifferences(part), 0.0);
+    double segment_max = part.front();
+    double segment_min = part.front();
+    for (const double value : part) {
+        segment_max = std::max(segment_max, value);
+        segment_min = std::min(segment_min, value);
+    }
+
+    // Локальные минимумы: ими ограничены группы.
+    std::vector<std::size_t> minima;
+    for (std::size_t i = begin + 1; i + 1 < end; ++i) {
+        if (signal[i] < signal[i - 1] && signal[i] < signal[i + 1]) minima.push_back(i);
+    }
+
+    for (std::size_t i = begin + 1; i + 1 < end; ++i) {
+        const double value = signal[i];
+        const bool higher = (value > signal[i - 1]) || (value > signal[i + 1]);
+        const bool not_lower = (value >= signal[i - 1]) && (value >= signal[i + 1]);
+        if (!higher || !not_lower) continue;
+
+        std::size_t left = begin;
+        for (std::size_t k = minima.size(); k > 0; --k) {
+            if (minima[k - 1] < i) {
+                left = minima[k - 1];
+                break;
+            }
+        }
+        std::size_t right = end - 1;
+        for (const std::size_t k : minima) {
+            if (k > i) {
+                right = k;
+                break;
+            }
+        }
+        if (right < i) right = end - 1;
+
+        const double baseline = std::max(signal[left], signal[right]);
+        const double above = value - baseline;
+        if (!(above > 0.0)) continue;
+        // Пик на уровне шума группой не является.
+        if (sigma > 0.0 && above < options.min_snr * sigma) continue;
+        const double segment_range = segment_max - segment_min;
+        if (segment_range > 0.0 && above < options.min_height_fraction * segment_range) continue;
+
+        GroupMaximum maximum;
+        maximum.index = i;
+        maximum.left = left;
+        maximum.right = right;
+        maximum.value = value;
+        maximum.baseline = baseline;
+        maximum.fwhm = halfHeightWidth(x, signal, maximum);
+        maxima.push_back(maximum);
+    }
+    return maxima;
+}
+
+/// Начальная оценка компоненты для подгонки.
+///
+/// snr_before = 0: оценка задана программой, а не взята из списка пиков,
+/// поэтому порог сигнал/шум её не отбрасывает.
+Peak groupSeed(const std::vector<double>& x, const GroupMaximum& maximum,
+               double center_shift, double width_factor, double height_factor,
+               const CurveFitOptions& options) {
+    Peak seed;
+    seed.two_theta_deg = x[maximum.index] + center_shift;
+    seed.intensity = (maximum.value - maximum.baseline) * height_factor;
+    double width = maximum.fwhm * width_factor;
+    if (!(width > 0.0)) width = options.fwhm_min * 5.0;
+    seed.fwhm_deg = std::min(std::max(width, options.fwhm_min), options.fwhm_max);
+    seed.snr_before = 0.0;
+    return seed;
+}
+
+/// Окно подгонки группы: границы группы, расширенные поляями.
+GroupWindow groupWindow(const std::vector<double>& x, const std::vector<char>& mask,
+                         const GroupMaximum& maximum, const CurveSegment& segment,
+                         const GroupModelOptions& options) {
+    GroupWindow window;
+    const double step = medianStep(x);
+    std::size_t margin = 0;
+    if (step > 0.0 && options.fit_window_factor > 0.0 && maximum.fwhm > 0.0) {
+        margin = static_cast<std::size_t>(
+            std::ceil(options.fit_window_factor * maximum.fwhm / step));
+    }
+    window.begin = (maximum.left > margin) ? maximum.left - margin : segment.begin;
+    window.end = std::min(segment.end, maximum.right + 1 + margin);
+    // Окно не выходит за точки вне маски.
+    while (window.begin < window.end && !mask.empty() && window.begin < mask.size() &&
+           mask[window.begin] == 0) {
+        ++window.begin;
+    }
+    while (window.end > window.begin && !mask.empty() && window.end <= mask.size() &&
+           mask[window.end - 1] == 0) {
+        --window.end;
+    }
+    if (window.end <= window.begin) {
+        window.begin = segment.begin;
+        window.end = std::min(segment.end, x.size());
+    }
+    return window;
+}
+
+/// Подгонка компонент в окне группы.
+bool fitWindow(const std::vector<double>& x, const std::vector<double>& signal,
+               const GroupWindow& window, const std::vector<Peak>& seeds,
+               const CurveFitOptions& options, CurveFit& fit) {
+    if (window.n_points() < 5 || seeds.empty()) return false;
+    std::vector<char> mask(x.size(), 0);
+    for (std::size_t i = window.begin; i < window.end && i < mask.size(); ++i) mask[i] = 1;
+    const std::vector<double> no_weights;
+    std::string error;
+    fit = fitEmpiricalCurve(x, signal, mask, seeds, no_weights, options, error);
+    return error.empty() && !fit.components.empty();
+}
+
+/// Компоненты старта, упорядоченные по центру.
+std::vector<CurveComponent> sortedByCenter(const std::vector<CurveComponent>& components) {
+    std::vector<CurveComponent> sorted = components;
+    std::sort(sorted.begin(), sorted.end(),
+              [](const CurveComponent& a, const CurveComponent& b) {
+                  return a.two_theta_deg < b.two_theta_deg;
+              });
+    return sorted;
+}
+
+/// Разбор одной группы: две модели, правило принятия и неоднозначность.
+///
+/// Правило принятия расширенной модели (все условия обязательны):
+///   1) улучшение по SSE существенно: ΔSSE/SSE_simple выше порога;
+///   2) устойчивость: разброс параметров между стартами мал;
+///   3) невырожденность: центры разошлись, высоты компонент не пренебрежимы;
+///   4) адекватность: улучшение не съедается штрафом за лишние параметры.
+void analyzeGroup(const std::vector<double>& x, const std::vector<double>& signal,
+                  const std::vector<char>& mask, const GroupMaximum& maximum,
+                  const CurveSegment& segment, const CurveFitOptions& fit_options,
+                  const GroupModelOptions& group_options, CurveGroup& group,
+                  int& total_iterations, int& total_starts) {
+    const int n_starts = std::max(1, group_options.n_starts);
+    const GroupWindow window = groupWindow(x, mask, maximum, segment, group_options);
+
+    // Подгонка группы — диагностическая, а не основная: число итераций
+    // ограничено, чтобы разбор many групп не стоил дороже основной подгонки.
+    CurveFitOptions group_fit_options = fit_options;
+    if (group_fit_options.max_iterations > 30) group_fit_options.max_iterations = 30;
+
+    group.two_theta_deg = x[maximum.index];
+    group.intensity = maximum.value - maximum.baseline;
+    group.fwhm_deg = maximum.fwhm;
+    group.first_point = maximum.left;
+    group.last_point = maximum.right;
+    group.points.clear();
+    for (std::size_t i = maximum.left; i <= maximum.right && i < x.size(); ++i) {
+        group.points.push_back(i);
+    }
+
+    // --- простая модель: одна псевдо-Войга --------------------------------
+    std::vector<FitStart> simple_starts;
+    for (int k = 0; k < n_starts; ++k) {
+        const double sign = (k % 2 == 1) ? 1.0 : -1.0;
+        const double shift = (k == 0) ? 0.0 : sign * 0.1 * maximum.fwhm;
+        const double width_factor = (k == 0) ? 1.0 : 1.0 + sign * 0.1;
+        std::vector<Peak> seeds;
+        seeds.push_back(groupSeed(x, maximum, shift, width_factor, 1.0, fit_options));
+        CurveFit fit;
+        FitStart start;
+        ++total_starts;
+        if (fitWindow(x, signal, window, seeds, group_fit_options, fit) &&
+            fit.components.size() == 1) {
+            start.components = fit.components;
+            start.objective = fit.objective;
+            start.ok = true;
+            total_iterations += fit.n_iterations;
+        }
+        simple_starts.push_back(start);
+    }
+
+    std::size_t best_simple = simple_starts.size();
+    double sse_simple = 0.0;
+    for (std::size_t k = 0; k < simple_starts.size(); ++k) {
+        if (!simple_starts[k].ok) continue;
+        if (best_simple == simple_starts.size() ||
+            simple_starts[k].objective < sse_simple) {
+            best_simple = k;
+            sse_simple = simple_starts[k].objective;
+        }
+    }
+    if (best_simple == simple_starts.size()) {
+        group.chosen_model = "single";
+        group.components.clear();
+        group.decision_reason =
+            "простая модель не сошлась: подгонка одной компоненты не удалась";
+        group.ambiguous = true;
+        group.ambiguity_reason =
+            "индивидуальные параметры группы не определены: подгонка не удалась";
+        return;
+    }
+
+    // --- расширенная модель: две перекрывающиеся компоненты --------------
+    const double separation_floor =
+        std::max(group_options.min_separation_deg,
+                 group_options.separation_fwhm_fraction * maximum.fwhm);
+    std::vector<FitStart> extended_starts;
+    std::vector<double> centers_left;
+    std::vector<double> centers_right;
+    std::vector<double> widths;
+    std::vector<double> areas_left;
+    std::vector<double> areas_right;
+    if (window.n_points() >= 5) {
+        const double window_span = x[window.end - 1] - x[window.begin];
+        for (int k = 0; k < n_starts; ++k) {
+            double delta = std::max(separation_floor * 1.5,
+                                    maximum.fwhm * (0.25 + 0.25 * k));
+            delta = std::min(delta, 0.45 * std::max(window_span, 0.0));
+            if (!(delta > 0.0)) continue;
+            const double share = (k == 2) ? 0.35 : 0.5;
+            std::vector<Peak> seeds;
+            seeds.push_back(groupSeed(x, maximum, -delta, 1.0, share, fit_options));
+            seeds.push_back(groupSeed(x, maximum, delta, 1.0, 1.0 - share, fit_options));
+            CurveFit fit;
+            FitStart start;
+            ++total_starts;
+            if (fitWindow(x, signal, window, seeds, group_fit_options, fit) &&
+                fit.components.size() == 2) {
+                const std::vector<CurveComponent> sorted = sortedByCenter(fit.components);
+                start.components = sorted;
+                start.objective = fit.objective;
+                start.ok = true;
+                total_iterations += fit.n_iterations;
+                centers_left.push_back(sorted.front().two_theta_deg);
+                centers_right.push_back(sorted.back().two_theta_deg);
+                widths.push_back(sorted.front().fwhm_deg);
+                widths.push_back(sorted.back().fwhm_deg);
+                areas_left.push_back(sorted.front().area);
+                areas_right.push_back(sorted.back().area);
+            }
+            extended_starts.push_back(start);
+        }
+    }
+
+    std::size_t best_extended = extended_starts.size();
+    double sse_extended = 0.0;
+    for (std::size_t k = 0; k < extended_starts.size(); ++k) {
+        if (!extended_starts[k].ok) continue;
+        if (best_extended == extended_starts.size() ||
+            extended_starts[k].objective < sse_extended) {
+            best_extended = k;
+            sse_extended = extended_starts[k].objective;
+        }
+    }
+    const bool has_extended = (best_extended != extended_starts.size());
+
+    const double improvement =
+        (sse_simple > 0.0 && has_extended) ? (sse_simple - sse_extended) / sse_simple : 0.0;
+    group.sse_simple = sse_simple;
+    group.sse_extended = sse_extended;
+    group.sse_improvement = improvement;
+
+    // Устойчивость: разброс параметров между стартами.
+    const double center_spread =
+        std::max(valueSpread(centers_left), valueSpread(centers_right));
+    const double width_spread = relativeSpread(widths);
+    const double area_spread =
+        std::max(relativeSpread(areas_left), relativeSpread(areas_right));
+    const double reference_fwhm = std::max(maximum.fwhm, 1e-9);
+    const bool stable = has_extended &&
+        center_spread <= group_options.stability_center_frac * reference_fwhm &&
+        width_spread <= group_options.stability_fwhm_rel &&
+        area_spread <= group_options.stability_area_rel;
+
+    // Невырожденность: разделение центров и высоты компонент.
+    double separation = 0.0;
+    double min_height = 0.0;
+    double max_height = 0.0;
+    if (has_extended) {
+        const std::vector<CurveComponent>& sorted = extended_starts[best_extended].components;
+        separation = std::fabs(sorted.back().two_theta_deg - sorted.front().two_theta_deg);
+        min_height = std::min(sorted.front().height, sorted.back().height);
+        max_height = std::max(sorted.front().height, sorted.back().height);
+    }
+    // Компоненты СЛИЛИСЬ: данные не поддерживают две компоненты. Это
+    // не неоднозначность, а подтверждение простой модели.
+    const bool merged_components =
+        has_extended && separation < separation_floor;
+    // Компонента с пренебрежимо малой высотой: форма сложнее одиночной,
+    // но её параметры определены неоднозначно.
+    const bool negligible_height =
+        has_extended && max_height > 0.0 &&
+        min_height < group_options.min_component_height_ratio * max_height;
+    const bool non_degenerate =
+        has_extended && !merged_components && !negligible_height;
+
+    // Адекватность: улучшение не съедается штрафом за лишние параметры.
+    const double extra_parameters = 3.0;  // центр, площадь и ширина второй компоненты
+    const double penalty =
+        (window.n_points() > 0)
+            ? group_options.parameter_penalty_k * extra_parameters /
+                  static_cast<double>(window.n_points())
+            : 1e9;
+    const bool adequate = has_extended && improvement > penalty;
+    const bool improved =
+        has_extended && improvement > group_options.sse_improvement_threshold;
+    const bool accepted = improved && stable && non_degenerate && adequate;
+
+    // --- решение по группе ------------------------------------------------
+    if (group_options.force_extended) {
+        if (has_extended) {
+            group.chosen_model = "extended";
+            group.alternative_model = "single";
+            group.decision_reason =
+                "экспериментальный режим: расширенная модель выбрана принудительно, "
+                "правило принятия не проверялось (улучшение по SSE = " +
+                reportNumber(improvement) + ")";
+        } else {
+            group.chosen_model = "single";
+            group.decision_reason =
+                "экспериментальный режим: расширенная модель не построилась, "
+                "остаётся простая модель";
+        }
+    } else if (accepted) {
+        group.chosen_model = "extended";
+        group.alternative_model = "single";
+        group.decision_reason =
+            "расширенная модель принята: улучшение по SSE = " +
+            reportNumber(improvement) + " (порог " +
+            reportNumber(group_options.sse_improvement_threshold) +
+            "); разброс центров между стартами = " + reportNumber(center_spread) +
+            "°, ширин = " + reportNumber(width_spread) +
+            ", площадей = " + reportNumber(area_spread) +
+            "; разделение центров = " + reportNumber(separation) +
+            "°; улучшение покрывает штраф за лишние параметры (" +
+            reportNumber(penalty) + ")";
+    } else {
+        group.chosen_model = "single";
+        group.alternative_model = has_extended ? "extended" : "";
+        std::string reason;
+        if (!has_extended) {
+            reason = "расширенная модель не построилась";
+        } else if (!improved) {
+            reason = "улучшение по SSE = " + reportNumber(improvement) +
+                     " ниже порога " +
+                     reportNumber(group_options.sse_improvement_threshold);
+        } else if (merged_components) {
+            // Слитые компоненты — это подтверждение простой модели: разделять
+            // группу нечем, и неоднозначности здесь нет.
+            reason = "компоненты слились: разделение центров = " +
+                     reportNumber(separation) + "° (нужно не меньше " +
+                     reportNumber(separation_floor) +
+                     "°): данные поддерживают одну компоненту";
+        } else if (!stable) {
+            reason = "разброс параметров между стартами велик: центры = " +
+                     reportNumber(center_spread) + "°, ширины = " +
+                     reportNumber(width_spread) + ", площади = " +
+                     reportNumber(area_spread);
+        } else if (negligible_height) {
+            reason = "компонента с пренебрежимо малой высотой: " +
+                     reportNumber(min_height) + " (нужно не меньше " +
+                     reportNumber(group_options.min_component_height_ratio * max_height) +
+                     "): индивидуальные параметры неоднозначны";
+        } else {
+            reason = "улучшение по SSE = " + reportNumber(improvement) +
+                     " не покрывает штраф за лишние параметры (" +
+                     reportNumber(penalty) + ")";
+        }
+        group.decision_reason = "расширенная модель отклонена: " + reason +
+                                 "; остаётся простая модель";
+    }
+
+    // --- компоненты принятой модели ---------------------------------------
+    const std::vector<FitStart>& chosen_starts =
+        (group.chosen_model == "extended") ? extended_starts : simple_starts;
+    const std::size_t chosen_best =
+        (group.chosen_model == "extended") ? best_extended : best_simple;
+    group.components.clear();
+    if (chosen_best < chosen_starts.size()) {
+        for (const CurveComponent& component : chosen_starts[chosen_best].components) {
+            CurveGroupComponent group_component;
+            group_component.two_theta_deg = component.two_theta_deg;
+            group_component.height = component.height;
+            group_component.fwhm_deg = component.fwhm_deg;
+            group_component.area = component.area;
+            group_component.parameter_source = "detected";
+            group.components.push_back(group_component);
+        }
+    }
+    if (group.components.size() == 2) {
+        group.separation_deg = std::fabs(group.components[1].two_theta_deg -
+                                         group.components[0].two_theta_deg);
+    }
+    group.n_starts = n_starts * 2;
+
+    // Суммарная площадь — устойчивая величина: медиана по стартам, разброс
+    // уходит в неопределённость.
+    std::vector<double> chosen_totals;
+    for (const FitStart& start : chosen_starts) {
+        if (!start.ok) continue;
+        double total = 0.0;
+        for (const CurveComponent& component : start.components) total += component.area;
+        chosen_totals.push_back(total);
+    }
+    group.total_area = medianValue(chosen_totals);
+    group.total_area_uncertainty = 0.5 * valueSpread(chosen_totals);
+
+    // --- неоднозначность ----------------------------------------------------
+    //
+    // Неоднозначность — это когда индивидуальные параметры определены
+    // неоднозначно: разные старты дают разные ответы (неустойчивость) или
+    // одна из компонент пренебрежимо мала. Слитые компоненты неоднозначности
+    // НЕ создают: это подтверждение простой модели.
+    const bool rejected_for_shape =
+        has_extended && !merged_components && (!stable || negligible_height);
+    if (rejected_for_shape) {
+        group.ambiguous = true;
+        group.ambiguity_reason =
+            "форма группы сложнее одиночной компоненты, но индивидуальные "
+            "параметры неоднозначны: ";
+        group.ambiguity_reason +=
+            !stable ? "разброс параметров между стартами велик (центры = " +
+                          reportNumber(center_spread) +
+                          "°, ширины = " + reportNumber(width_spread) +
+                          ", площади = " + reportNumber(area_spread) + ")"
+                    : "компонента с пренебрежимо малой высотой (" +
+                          reportNumber(min_height) + ")";
+    }
+    if (group.ambiguous) {
+        for (CurveGroupComponent& component : group.components) {
+            component.reliable = false;
+            component.reliability_reason = group.ambiguity_reason;
+        }
+    }
+}
+
+}  // namespace
+
+CurveModelSelection analyzeObservedGroups(const std::vector<double>& x,
+                                           const std::vector<double>& smoothed,
+                                           const std::vector<char>& mask,
+                                           const std::vector<CurveSegment>& segments,
+                                           const CurveFitOptions& fit_options,
+                                           const GroupModelOptions& group_options) {
+    const auto started = std::chrono::steady_clock::now();
+    CurveModelSelection selection;
+    selection.mode = group_options.force_extended ? "forced_extended" : "auto";
+    if (x.empty() || x.size() != smoothed.size()) {
+        selection.note =
+            "разбор не выполнялся: угловая сетка и сигнал не совпадают";
+        return selection;
+    }
+    int total_iterations = 0;
+    int total_starts = 0;
+    std::size_t index = 0;
+    for (const CurveSegment& segment : segments) {
+        const std::vector<GroupMaximum> maxima =
+            detectGroupMaxima(x, smoothed, segment, group_options);
+        for (const GroupMaximum& maximum : maxima) {
+            CurveGroup group;
+            group.index = index++;
+            analyzeGroup(x, smoothed, mask, maximum, segment, fit_options,
+                         group_options, group, total_iterations, total_starts);
+            selection.groups.push_back(group);
+        }
+    }
+    selection.n_groups = static_cast<int>(selection.groups.size());
+    for (const CurveGroup& group : selection.groups) {
+        if (group.chosen_model == "extended") {
+            ++selection.n_extended_accepted;
+        } else if (!group.alternative_model.empty()) {
+            ++selection.n_extended_rejected;
+        }
+    }
+    selection.n_starts = total_starts;
+    selection.n_iterations = total_iterations;
+    const auto finished = std::chrono::steady_clock::now();
+    selection.elapsed_ms =
+        std::chrono::duration<double, std::milli>(finished - started).count();
+    selection.note =
+        "наблюдаемые группы найдены на сглаженной кривой по сегментам сигнала; "
+        "для каждой группы проверены простая и расширенная модели; по умолчанию "
+        "остаётся простая модель";
+    return selection;
+}
+
+
+void attachSpectralPair(CurveGroup& group, double wavelength_primary_A,
+                         double wavelength_secondary_A, double intensity_ratio) {
+    // Пара относится к одной компоненте: у группы с двумя компонентами
+    // (расширенная модель) спектрального дублета нет.
+    if (group.components.size() != 1) return;
+    if (!(wavelength_primary_A > 0.0) || !(wavelength_secondary_A > 0.0)) return;
+    if (!(intensity_ratio > 0.0)) return;
+
+    const double kPi = 3.14159265358979323846;
+    CurveGroupComponent& primary = group.components.front();
+    const double theta = 0.5 * primary.two_theta_deg * kPi / 180.0;
+    const double sin_theta = std::sin(theta);
+    if (!(sin_theta > 0.0)) return;
+    const double sin_theta2 = (wavelength_secondary_A / wavelength_primary_A) * sin_theta;
+    if (sin_theta2 > 1.0) return;
+    const double two_theta2 = 2.0 * std::asin(sin_theta2) * 180.0 / kPi;
+
+    // Разделённые линии — это две разные группы, а не спектральная пара.
+    const double separation = std::fabs(two_theta2 - primary.two_theta_deg);
+    if (separation >= 0.5 * primary.fwhm_deg) return;
+
+    CurveGroupComponent secondary = primary;
+    secondary.two_theta_deg = two_theta2;
+    secondary.parameter_source = "spectral";
+    secondary.spectral_component = "Kalpha2";
+
+    // Площадь и высота делятся между линиями по отношению интенсивностей:
+    // суммарная площадь группы при этом не меняется.
+    const double total = 1.0 + intensity_ratio;
+    secondary.area = primary.area * intensity_ratio / total;
+    secondary.height = primary.height * intensity_ratio / total;
+    primary.area = primary.area / total;
+    primary.height = primary.height / total;
+    primary.spectral_component = "Kalpha1";
+    primary.spectral_ratio = intensity_ratio;
+    secondary.spectral_ratio = intensity_ratio;
+    primary.reflection_id = "g" + std::to_string(group.index);
+    secondary.reflection_id = primary.reflection_id;
+    group.components.push_back(secondary);
+    group.decision_reason +=
+        "; спектральная пара Kα1/Kα2 — одно отражение (общий reflection_id " +
+        primary.reflection_id + ", отношение " + reportNumber(intensity_ratio) + ")";
 }
 
 // --- Качество кривой ---------------------------------------------------------
