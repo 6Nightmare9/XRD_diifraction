@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <map>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -339,7 +341,289 @@ std::string initialValuesSource(const ReferencePhase& phase) {
     return "не указан";
 }
 
+// --- наблюдаемые группы: единица независимого свидетельства ----------------
+//
+// Правило модуля: ОДИН НАБЛЮДАЕМЫЙ МАКСИМУМ — ОДНО НЕЗАВИСИМОЕ
+// СВИДЕТЕЛЬСТВО. Разложение одного измеренного максимума на несколько
+// модельных компонент (спектральная пара Kα1/Kα2 одного отражения,
+// несколько перекрывающихся отражений) даёт одну группу и один голос:
+// математическое разложение не создаёт второго голоса в пользу фазы.
+//
+// Обратное верно и тоже проверяется: одна и та же фаза, описанная РАЗНЫМИ
+// измеренными максимумами, даёт несколько свидетельств.
+
+/// Объединение множеств: группировка измеренных максимумов.
+class DisjointSets {
+public:
+    /// Добавить элемент и вернуть его номер.
+    std::size_t add() {
+        parent_.push_back(parent_.size());
+        return parent_.size() - 1;
+    }
+    /// Представитель множества (сжатие путей).
+    std::size_t find(std::size_t node) {
+        while (parent_[node] != node) {
+            parent_[node] = parent_[parent_[node]];
+            node = parent_[node];
+        }
+        return node;
+    }
+    /// Объединить два множества.
+    void unite(std::size_t a, std::size_t b) {
+        const std::size_t root_a = find(a);
+        const std::size_t root_b = find(b);
+        if (root_a == root_b) return;
+        if (root_a < root_b) {
+            parent_[root_b] = root_a;
+        } else {
+            parent_[root_a] = root_b;
+        }
+    }
+
+private:
+    std::vector<std::size_t> parent_;
+};
+
+/// Сопоставленная линия кандидата в терминах наблюдаемых групп.
+struct GroupedLine {
+    std::string reflection_id;   ///< общее для компонент спектра одного hkl
+    Hkl hkl;
+    int peak = -1;               ///< индекс наблюдаемого максимума (−1 — нет)
+    double two_theta = 0.0;      ///< расчётное положение, ° 2θ
+    double observed_two_theta = 0.0;  ///< положение наблюдаемого максимума
+    bool explained_by_active = false;  ///< максимум объяснён активной фазой
+    bool redistributed = false;  ///< максимум объяснён сдвинувшейся активной фазой
+};
+
+/// Происхождение группы по её составу.
+std::string groupOrigin(int n_reflections, int n_components) {
+    const bool spectral = n_components > n_reflections;
+    const bool overlap = n_reflections > 1;
+    if (spectral && overlap) return "mixed";
+    if (spectral) return "spectral";
+    if (overlap) return "overlap";
+    return "measured";
+}
+
+/// Почему группа даёт ровно один голос (текст для отчёта).
+std::string groupOriginReason(const std::string& origin, int n_components,
+                               int n_reflections) {
+    if (origin == "spectral") {
+        return "спектральное разложение одного отражения на " +
+               std::to_string(n_components) +
+               " компоненты (Kα1/Kα2) — один измеренный максимум даёт один голос";
+    }
+    if (origin == "overlap") {
+        return std::to_string(n_reflections) +
+               " отражений в одном измеренном максимуме — один максимум даёт один голос";
+    }
+    if (origin == "mixed") {
+        return "спектральное разложение и перекрытие отражений в одном "
+               "измеренном максимуме — один максимум даёт один голос";
+    }
+    return "один измеренный максимум, одна модельная компонента — один голос";
+}
+
+/// Наблюдаемые группы по списку сопоставленных линий кандидата.
+///
+/// Группировка: максимумы, к которым отнесено ОДНО И ТО ЖЕ отражение
+/// (спектральная пара Kα1/Kα2), образуют одну группу; несколько отражений,
+/// попавших в один максимум, — тоже одна группа. Итог: один измеренный
+/// максимум (или объединённый участок) — одна группа — один голос.
+std::vector<ObservedGroupEvidence> buildGroups(const std::vector<GroupedLine>& lines) {
+    std::vector<ObservedGroupEvidence> groups;
+    if (lines.empty()) return groups;
+
+    std::vector<int> peaks;
+    peaks.reserve(lines.size());
+    for (const GroupedLine& line : lines) {
+        if (line.peak < 0) continue;
+        peaks.push_back(line.peak);
+    }
+    std::sort(peaks.begin(), peaks.end());
+    peaks.erase(std::unique(peaks.begin(), peaks.end()), peaks.end());
+
+    DisjointSets sets;
+    std::map<int, std::size_t> node_of_peak;
+    for (int peak : peaks) node_of_peak[peak] = sets.add();
+
+    // Одно отражение — один голос: несколько максимумов одного отражения
+    // (спектральная пара) объединяются в одну группу.
+    std::map<std::string, std::size_t> node_of_reflection;
+    for (const GroupedLine& line : lines) {
+        if (line.peak < 0) continue;
+        const std::size_t node = node_of_peak[line.peak];
+        const auto it = node_of_reflection.find(line.reflection_id);
+        if (it == node_of_reflection.end()) {
+            node_of_reflection[line.reflection_id] = node;
+        } else {
+            sets.unite(node, it->second);
+        }
+    }
+
+    // Сбор групп по представителю объединения.
+    std::map<std::size_t, std::size_t> group_of_root;
+    std::vector<std::size_t> group_of_line(lines.size(), 0);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (lines[i].peak < 0) continue;
+        const std::size_t root = sets.find(node_of_peak[lines[i].peak]);
+        auto it = group_of_root.find(root);
+        if (it == group_of_root.end()) {
+            it = group_of_root.emplace(root, groups.size()).first;
+            groups.emplace_back();
+        }
+        group_of_line[i] = it->second;
+    }
+
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (lines[i].peak < 0) continue;
+        ObservedGroupEvidence& group = groups[group_of_line[i]];
+        ++group.n_components;
+        const std::string& reflection_id = lines[i].reflection_id;
+        if (std::find(group.reflection_ids.begin(), group.reflection_ids.end(),
+                      reflection_id) == group.reflection_ids.end()) {
+            group.reflection_ids.push_back(reflection_id);
+        }
+        if (std::find(group.observed_peak_indices.begin(),
+                      group.observed_peak_indices.end(),
+                      lines[i].peak) == group.observed_peak_indices.end()) {
+            group.observed_peak_indices.push_back(lines[i].peak);
+        }
+    }
+
+    for (std::size_t g = 0; g < groups.size(); ++g) {
+        ObservedGroupEvidence& group = groups[g];
+        std::sort(group.observed_peak_indices.begin(), group.observed_peak_indices.end());
+        group.n_reflections = static_cast<int>(group.reflection_ids.size());
+        group.n_removed_votes = group.n_components - 1;
+        group.origin = groupOrigin(group.n_reflections, group.n_components);
+        group.origin_reason = groupOriginReason(group.origin, group.n_components,
+                                                 group.n_reflections);
+        // Центр и размах группы — по положениям измеренных максимумов.
+        double min_observed = 0.0;
+        double max_observed = 0.0;
+        bool first = true;
+        bool explained_by_active = false;
+        bool redistributed = false;
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            if (lines[i].peak < 0) continue;
+            if (group_of_line[i] != g) continue;
+            if (first) {
+                min_observed = lines[i].observed_two_theta;
+                max_observed = lines[i].observed_two_theta;
+                first = false;
+            } else {
+                min_observed = std::min(min_observed, lines[i].observed_two_theta);
+                max_observed = std::max(max_observed, lines[i].observed_two_theta);
+            }
+            explained_by_active = explained_by_active || lines[i].explained_by_active;
+            redistributed = redistributed || lines[i].redistributed;
+        }
+        group.two_theta_deg = 0.5 * (min_observed + max_observed);
+        group.span_deg = max_observed - min_observed;
+        // Новая группа — та, которую активная модель не объясняет ни до, ни
+        // после совместного уточнения.
+        if (explained_by_active) {
+            group.is_new = false;
+            group.status = redistributed ? "redistributed" : "explained_by_active";
+        } else {
+            group.is_new = true;
+            group.status = "new";
+        }
+        group.vote = group.is_new ? 1.0 : 0.0;
+    }
+    return groups;
+}
+
+/// Счётчики свидетельств по списку сопоставлений кандидата.
+EvidenceCounters evidenceCountersInternal(const std::vector<MatchedRef>& matched_ref,
+                                           const std::vector<std::vector<MatchedRef>>*
+                                               all_matched) {
+    EvidenceCounters counters;
+    std::vector<GroupedLine> lines;
+    lines.reserve(matched_ref.size());
+    for (const MatchedRef& line : matched_ref) {
+        GroupedLine item;
+        item.reflection_id = line.reflection_id;
+        item.hkl = line.hkl;
+        item.peak = line.observed_peak_index;
+        item.two_theta = line.two_theta_deg;
+        item.observed_two_theta = line.observed_two_theta_deg;
+        item.explained_by_active = line.overlap;
+        item.redistributed = line.redistributed;
+        lines.push_back(item);
+    }
+    counters.groups = buildGroups(lines);
+
+    // Совпавшие кристаллографические отражения: спектральные компоненты
+    // одного отражения считаются ОДНИМ отражением.
+    std::set<std::string> distinct_hkl;
+    for (const MatchedRef& line : matched_ref) {
+        distinct_hkl.insert(std::to_string(line.hkl.h) + "," +
+                             std::to_string(line.hkl.k) + "," +
+                             std::to_string(line.hkl.l));
+    }
+    counters.n_matched_hkl = static_cast<int>(distinct_hkl.size());
+    counters.n_observed_groups = static_cast<int>(counters.groups.size());
+    for (const ObservedGroupEvidence& group : counters.groups) {
+        if (group.is_new) ++counters.n_new_evidence;
+        counters.n_spectral_duplicates += group.n_removed_votes;
+    }
+
+    // Разделение голоса группы между претендентами: один измеренный
+    // максимум — один голос, и если его объясняют несколько кандидатов,
+    // голос делится между ними (сумма голосов на группу = 1).
+    if (all_matched == nullptr) {
+        for (ObservedGroupEvidence& group : counters.groups) {
+            counters.evidence_score += group.vote;
+        }
+        return counters;
+    }
+    std::map<int, std::set<std::size_t>> claimants_of_peak;
+    for (std::size_t c = 0; c < all_matched->size(); ++c) {
+        std::vector<GroupedLine> other_lines;
+        other_lines.reserve((*all_matched)[c].size());
+        for (const MatchedRef& line : (*all_matched)[c]) {
+            GroupedLine item;
+            item.reflection_id = line.reflection_id;
+            item.hkl = line.hkl;
+            item.peak = line.observed_peak_index;
+            item.two_theta = line.two_theta_deg;
+            item.observed_two_theta = line.observed_two_theta_deg;
+            item.explained_by_active = line.overlap;
+            item.redistributed = line.redistributed;
+            other_lines.push_back(item);
+        }
+        for (const ObservedGroupEvidence& group : buildGroups(other_lines)) {
+            if (!group.is_new) continue;
+            for (int peak : group.observed_peak_indices) {
+                claimants_of_peak[peak].insert(c);
+            }
+        }
+    }
+    for (ObservedGroupEvidence& group : counters.groups) {
+        if (!group.is_new) continue;
+        std::set<std::size_t> claimants;
+        for (int peak : group.observed_peak_indices) {
+            const auto it = claimants_of_peak.find(peak);
+            if (it == claimants_of_peak.end()) continue;
+            claimants.insert(it->second.begin(), it->second.end());
+        }
+        group.n_claimants = claimants.empty() ? 1 : static_cast<int>(claimants.size());
+        group.is_shared = group.n_claimants > 1;
+        group.vote = 1.0 / static_cast<double>(group.n_claimants);
+        if (group.is_shared) ++counters.n_shared_groups;
+        counters.evidence_score += group.vote;
+    }
+    return counters;
+}
+
 }  // namespace
+
+EvidenceCounters evidenceCounters(const std::vector<MatchedRef>& matched_ref,
+                                  const std::vector<std::vector<MatchedRef>>* all_matched) {
+    return evidenceCountersInternal(matched_ref, all_matched);
+}
 
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                                                  const std::vector<double>& y,
@@ -524,18 +808,47 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
         for (const LineMatch& match : matchModelLines(peaks, active_lines_after)) {
             peak_explained_by_active_after[static_cast<std::size_t>(match.peak)] = true;
         }
+        // --- НАБЛЮДАЕМЫЕ ГРУППЫ: единица независимого свидетельства ---
+        //
+        // Один измеренный максимум — одно независимое свидетельство.
+        //
+        // Спектральная пара Kα1/Kα2 одного отражения и несколько отражений,
+        // попавших в один максимум, дают ОДНУ группу и ОДИН голос:
+        // математическое разложение максимума не создаёт второго голоса в
+        // пользу фазы. Обратное верно: РАЗНЫЕ измеренные максимумы, описанные
+        // одной и той же фазой, дают несколько свидетельств.
+        //
         // Пик, объяснённый активной фазой «после», но не «до», — это
         // перераспределение: активная фаза сдвинулась на этот пик при
         // совместном уточнении. Само по себе такое совпадение независимым
         // свидетельством не является.
+        std::vector<GroupedLine> grouped_lines;
+        grouped_lines.reserve(candidate_matches.size());
+        for (const LineMatch& match : candidate_matches) {
+            const ModelLine& line = candidate_lines[match.line];
+            GroupedLine item;
+            item.reflection_id = line.reflection_id;
+            item.hkl = line.hkl;
+            item.peak = match.peak;
+            item.two_theta = line.two_theta;
+            item.observed_two_theta = match.observed_two_theta;
+            const std::size_t peak = static_cast<std::size_t>(match.peak);
+            item.explained_by_active = peak_explained_by_active_before[peak] ||
+                                       peak_explained_by_active_after[peak];
+            item.redistributed = peak_explained_by_active_after[peak] &&
+                                 !peak_explained_by_active_before[peak];
+            grouped_lines.push_back(item);
+        }
+        const std::vector<ObservedGroupEvidence> groups = buildGroups(grouped_lines);
         std::vector<bool> peak_is_evidence(peaks.size(), false);
         int n_evidence = 0;
-        for (std::size_t p = 0; p < peaks.size(); ++p) {
-            if (!peak_explained_by_candidate[p]) continue;
-            if (peak_explained_by_active_before[p]) continue;  // пик объяснён активной фазой
-            if (peak_explained_by_active_after[p]) continue;   // активная фаза сдвинулась на пик
-            peak_is_evidence[p] = true;
+        for (const ObservedGroupEvidence& group : groups) {
+            if (!group.is_new) continue;
             ++n_evidence;
+            for (int peak : group.observed_peak_indices) {
+                if (peak < 0) continue;
+                peak_is_evidence[static_cast<std::size_t>(peak)] = true;
+            }
         }
         int n_candidate_peaks = 0;
         for (bool value : peak_explained_by_candidate) {
@@ -625,11 +938,12 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
         const std::string improvement = formatNumber(ev.delta_rwp_percent_points, 2);
         const std::string threshold = formatNumber(min_delta_rwp_percent_points, 2);
         const std::string evidence_note =
-            "разных новых пиков, впервые объяснённых кандидатом, " +
+            "разных новых наблюдаемых максимумов (групп), впервые объяснённых "
+            "кандидатом, " +
             std::to_string(ev.n_newly_explained) + " (минимум " +
             std::to_string(min_exclusive_matches) + "); совпавших отражений " +
             std::to_string(ev.n_matched_reflections) + " сопоставлено с " +
-            std::to_string(ev.n_matched_peaks) + " разными пиками образца";
+            std::to_string(ev.n_matched_peaks) + " разными максимумами образца";
         if (ev.delta_rwp_percent_points < 0.0) {
             ev.decision = "rejected";
             ev.decision_reason = "совместная подгонка ухудшила Rwp на " + improvement +
@@ -778,6 +1092,14 @@ RankingSession rankWithFitInput(const FitInput& input,
     }
     if (!evaluations.empty()) session.rwp_base = evaluations.front().rwp_base;
 
+    // Сопоставления всех кандидатов: нужны, чтобы разделить голос
+    // одного измеренного максимума между претендентами (без двойного счёта).
+    std::vector<std::vector<MatchedRef>> all_matched;
+    all_matched.reserve(evaluations.size());
+    for (const CandidateEvaluation& ev : evaluations) {
+        all_matched.push_back(ev.matched_ref);
+    }
+
     for (std::size_t i = 0; i < evaluations.size(); ++i) {
         const CandidateEvaluation& ev = evaluations[i];
         PhaseSuggestion suggestion;
@@ -802,6 +1124,16 @@ RankingSession rankWithFitInput(const FitInput& input,
         suggestion.n_matched_peaks = ev.n_matched_peaks;
         suggestion.n_exclusive = ev.n_exclusive;
         suggestion.n_newly_explained = ev.n_newly_explained;
+        // Явный счёт по типам свидетельств: единица — наблюдаемая группа
+        // (измеренный максимум), а не модельная компонента.
+        const EvidenceCounters counters = evidenceCounters(ev.matched_ref, &all_matched);
+        suggestion.n_matched_hkl = counters.n_matched_hkl;
+        suggestion.n_observed_groups = counters.n_observed_groups;
+        suggestion.n_new_evidence = counters.n_new_evidence;
+        suggestion.n_spectral_duplicates = counters.n_spectral_duplicates;
+        suggestion.n_shared_groups = counters.n_shared_groups;
+        suggestion.evidence_score = counters.evidence_score;
+        suggestion.groups = counters.groups;
         suggestion.n_expected_lines = ev.n_expected_lines;
         suggestion.n_expected_strong_lines = ev.n_expected_strong_lines;
         suggestion.n_unmatched_ref = ev.n_unmatched_ref;
@@ -838,7 +1170,7 @@ StopRule stopRule(const std::vector<CandidateEvaluation>& evaluations,
     text << "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ "
          << formatNumber(policy.min_delta_rwp_percent_points, 2)
          << " п.п., (2) улучшение положительно, (3) независимых свидетельств (разных "
-         << "новых пиков, впервые объяснённых кандидатом) ≥ "
+         << "новых наблюдаемых максимумов — групп, впервые объяснённых кандидатом) ≥ "
          << policy.min_exclusive_matches
          << ", (4) кандидат не неразличим с другим (порог "
          << formatNumber(policy.ambiguity_delta_rwp_percent_points, 2) << " п.п.)";
