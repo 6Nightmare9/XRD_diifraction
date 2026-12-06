@@ -215,6 +215,7 @@ private:
     QPushButton* reset_anchors_button_ = nullptr;
     QPushButton* reset_peaks_button_ = nullptr;
     QPushButton* undo_button_ = nullptr;
+    QPushButton* load_project_button_ = nullptr;
     QAction* action_open_profile_ = nullptr;
     QAction* action_open_model_ = nullptr;
     QAction* action_open_database_ = nullptr;
@@ -240,6 +241,12 @@ private:
     bool updating_fwhm_ = false;   ///< защита от обратной записи в поле FWHM
     QString last_profile_;
     QString last_project_;
+    // Снимок состояния, для которого запущена текущая фоновая задача, и
+    // результат этой задачи: ответ применяется только к тому же образцу и
+    // той же ревизии настроек.
+    xrdqt::TaskRequest task_request_;
+    xrd::ProfileComputation task_computation_;
+    xrd::RankingSession task_session_;
 };
 
 }  // namespace xrdqt

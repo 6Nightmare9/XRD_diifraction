@@ -1,0 +1,25 @@
+{
+  "name": "overlapping_pair",
+  "description": "перекрывающиеся пики, шаг 0.005°",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.005,
+  "background": {
+    "level": 35.0,
+    "slope": 0.0
+  },
+  "noise": 0.0,
+  "noise_seed": 3,
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 200.0,
+      "fwhm": 0.25
+    },
+    {
+      "two_theta": 30.6,
+      "area": 160.0,
+      "fwhm": 0.25
+    }
+  ]
+}

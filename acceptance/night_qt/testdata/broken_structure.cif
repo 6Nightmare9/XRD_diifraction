@@ -1,0 +1,7 @@
+this is not a CIF file
+data_broken
+_cell_length_a  
+_cell_angle_alpha ???
+loop_
+_symmetry_equiv_pos_as_xyz
+garbage garbage garbage

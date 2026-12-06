@@ -118,9 +118,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                     return;
                 }
                 switch (kind) {
-                    case TaskKind::Refine:
+                    case TaskKind::Refine: {
+                        // Ответ применяется только к тому образцу и той ревизии
+                        // настроек, для которых он был посчитан.
+                        std::string error;
+                        if (!bridge_->applyRefinement(task_request_, task_computation_,
+                                                      error)) {
+                            setStatus(tr("Результат не применён: %1")
+                                          .arg(QString::fromStdString(error)));
+                            refreshAll();
+                            break;
+                        }
                         showRefinementResult();
                         break;
+                    }
                     case TaskKind::RefinePhase:
                         showRefinementResult();
                         showProperties(tr("Активная фаза"),
@@ -130,28 +141,39 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                                       .arg(task_phase_id_));
                         break;
                     case TaskKind::Rank:
-                        refreshCandidateList();
-                        if (!bridge_->sample.candidates.empty()) {
-                            const xrd::CandidateEvaluation& best =
-                                bridge_->sample.candidates.front();
-                            showProperties(tr("Рекомендованная фаза"),
-                                           candidateDetails(best.phase_id));
-                        }
-                        setStatus(tr("Оценено кандидатов: %1")
-                                      .arg(bridge_->sample.candidates.size()));
-                        break;
                     case TaskKind::RankAll:
+                    case TaskKind::RankOne: {
+                        // Ответ применяется только к тому образцу и той ревизии
+                        // настроек, для которых он был посчитан: поздняя
+                        // оценка не должна попасть в другой образец.
+                        std::string error;
+                        if (!bridge_->applyRanking(task_request_, task_session_, error)) {
+                            setStatus(tr("Результат не применён: %1")
+                                          .arg(QString::fromStdString(error)));
+                            refreshAll();
+                            break;
+                        }
                         refreshCandidateList();
-                        setStatus(tr("Оценено кандидатов: %1 из %2 в базе")
-                                      .arg(bridge_->sample.candidates.size())
-                                      .arg(bridge_->sample.candidates_pool.size()));
+                        if (kind == TaskKind::RankAll) {
+                            setStatus(tr("Оценено кандидатов: %1 из %2 в базе")
+                                          .arg(bridge_->sample.candidates.size())
+                                          .arg(bridge_->sample.candidates_pool.size()));
+                        } else if (kind == TaskKind::RankOne) {
+                            showProperties(tr("Кандидат"),
+                                           candidateDetails(task_phase_id_.toStdString()));
+                            setStatus(tr("Кандидат %1 оценён").arg(task_phase_id_));
+                        } else {
+                            if (!bridge_->sample.candidates.empty()) {
+                                const xrd::CandidateEvaluation& best =
+                                    bridge_->sample.candidates.front();
+                                showProperties(tr("Рекомендованная фаза"),
+                                               candidateDetails(best.phase_id));
+                            }
+                            setStatus(tr("Оценено кандидатов: %1")
+                                          .arg(bridge_->sample.candidates.size()));
+                        }
                         break;
-                    case TaskKind::RankOne:
-                        refreshCandidateList();
-                        showProperties(tr("Кандидат"),
-                                       candidateDetails(task_phase_id_.toStdString()));
-                        setStatus(tr("Кандидат %1 оценён").arg(task_phase_id_));
-                        break;
+                    }
                     case TaskKind::None:
                         refreshAll();
                         break;
@@ -392,7 +414,7 @@ void MainWindow::buildUi() {
     cancel_button_->setToolTip(tr("Прервать фоновую задачу: уточнение или "
                                   "оценку кандидатов."));
     save_project_button_ = new QPushButton(tr("Сохранить проект…"), actions_box);
-    QPushButton* load_project_button = new QPushButton(tr("Загрузить проект…"),
+    load_project_button_ = new QPushButton(tr("Загрузить проект…"),
                                                         actions_box);
     export_button_ = new QPushButton(tr("Экспорт отчёта…"), actions_box);
     actions_layout->addWidget(refine_button_);
@@ -401,7 +423,7 @@ void MainWindow::buildUi() {
     actions_layout->addWidget(add_phase_button_);
     actions_layout->addWidget(cancel_button_);
     actions_layout->addWidget(save_project_button_);
-    actions_layout->addWidget(load_project_button);
+    actions_layout->addWidget(load_project_button_);
     actions_layout->addWidget(export_button_);
     undo_button_ = new QPushButton(tr("Отменить правку"), actions_box);
     undo_button_->setToolTip(tr("Вернуть состояние до последней ручной правки "
@@ -420,7 +442,9 @@ void MainWindow::buildUi() {
     right_scroll->setMinimumWidth(340);
     right_scroll->setMaximumWidth(560);
     // Горизонтальная прокрутка не нужна: содержимое переносится по словам.
-    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // Горизонтальная прокрутка доступна: при 1280×800 содержимое шире
+    // вьюпорта, и подписи кнопок уходили за край (кнопки выглядели пустыми).
+    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
     QSplitter* side = new QSplitter(Qt::Horizontal, this);
     side->addWidget(left);
@@ -473,7 +497,7 @@ void MainWindow::buildUi() {
     });
     connect(save_project_button_, &QPushButton::clicked, this,
             &MainWindow::onSaveProject);
-    connect(load_project_button, &QPushButton::clicked, this,
+    connect(load_project_button_, &QPushButton::clicked, this,
             &MainWindow::onLoadProject);
     connect(reset_anchors_button_, &QPushButton::clicked, this,
             &MainWindow::onResetAnchors);
@@ -612,6 +636,7 @@ void MainWindow::buildUi() {
                        refine_button_,       evaluate_button_,
                        evaluate_all_button_, add_phase_button_,
                        export_button_,       save_project_button_,
+                       load_project_button_,
                        candidate_tree_};
     // Панель фаз на время фоновой задачи тоже блокируется: мостом в это
     // время владеет поток задачи.
@@ -702,6 +727,60 @@ void MainWindow::buildMenus() {
     connect(action_decimation_, &QAction::toggled, this, [this](bool checked) {
         plot_->setDecimationEnabled(checked);
     });
+
+    // Что показывать основной кривой: исходное измерение с фоном или
+    // обработанный эксперимент (сигнал за вычетом фона). Переключение —
+    // ТОЛЬКО показ: значения интенсивностей и расчёт от него не зависят.
+    QMenu* display_menu = view_menu->addMenu(tr("Основная кривая"));
+    QAction* measured_action = display_menu->addAction(tr("Измерение с фоном"));
+    measured_action->setCheckable(true);
+    measured_action->setChecked(true);
+    QAction* corrected_action =
+        display_menu->addAction(tr("Обработанный эксперимент (I_corr)"));
+    corrected_action->setCheckable(true);
+    connect(measured_action, &QAction::triggered, this,
+            [this, measured_action, corrected_action]() {
+                plot_->setDisplayMode(xrdqt::DisplayMode::Measured);
+                measured_action->setChecked(true);
+                corrected_action->setChecked(false);
+            });
+    connect(corrected_action, &QAction::triggered, this,
+            [this, measured_action, corrected_action]() {
+                plot_->setDisplayMode(xrdqt::DisplayMode::Corrected);
+                measured_action->setChecked(false);
+                corrected_action->setChecked(true);
+            });
+    // Наложение точек I_corr на обработанный эксперимент — тоже только
+    // показ: численный фильтр от него не зависит.
+    QAction* corrected_points = view_menu->addAction(tr("Точки I_corr"));
+    corrected_points->setCheckable(true);
+    corrected_points->setToolTip(tr("Наложить точки сигнала за вычетом фона "
+                                    "на обработанный эксперимент. На расчёт и "
+                                    "на экспорт отчёта не влияет."));
+    connect(corrected_points, &QAction::toggled, this, [this](bool checked) {
+        plot_->setCorrectedPointsVisible(checked);
+    });
+    // Какой остаток показывает разностная кривая: по измерению (ΔI_raw) или
+    // по обработанной кривой (ΔI_smooth).
+    QMenu* difference_kind_menu =
+        view_menu->addMenu(tr("Разностная кривая: остаток"));
+    QAction* raw_kind = difference_kind_menu->addAction(tr("ΔI_raw (по измерению)"));
+    raw_kind->setCheckable(true);
+    raw_kind->setChecked(true);
+    QAction* smooth_kind =
+        difference_kind_menu->addAction(tr("ΔI_smooth (по обработанной кривой)"));
+    smooth_kind->setCheckable(true);
+    connect(raw_kind, &QAction::triggered, this, [this, raw_kind, smooth_kind]() {
+        plot_->setDifferenceResidualKind("raw");
+        raw_kind->setChecked(true);
+        smooth_kind->setChecked(false);
+    });
+    connect(smooth_kind, &QAction::triggered, this,
+            [this, raw_kind, smooth_kind]() {
+                plot_->setDifferenceResidualKind("smooth");
+                raw_kind->setChecked(false);
+                smooth_kind->setChecked(true);
+            });
 
     // Действия, меняющие образец, фон или набор фаз, на время фоновой
     // задачи блокируются.
@@ -890,15 +969,24 @@ void MainWindow::onRefine() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    // Снимок состояния снимается в потоке окна: он привязывает ответ
+    // фоновой задачи к этому образцу и к этой ревизии настроек.
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRefine(request, error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     // Уточнение считается в фоне: ядро работает с образцом целиком, а окно
     // остаётся живым (прогресс, отмена).
     startTask(TaskKind::Refine, tr("Уточнение"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(5, "Подготовка данных образца");
                   if (sink.cancelled()) return;
-                  if (!bridge_->refine(error)) {
-                      sink.fail(error);
+                  task_computation_ = bridge_->computeRefinement(request);
+                  if (!task_computation_.ok()) {
+                      sink.fail(task_computation_.error);
                       return;
                   }
                   sink.report(100, "Уточнение завершено");
@@ -968,16 +1056,22 @@ void MainWindow::onEvaluateCandidates() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    // Снимок состояния снимается до запуска фоновой задачи: ответ
+    // применяется только к этому образцу и этой ревизии настроек.
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::Preselected,
+                              std::string(), error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     // Пробная подгонка кандидатов считается в фоне.
     startTask(TaskKind::Rank, tr("Оценка кандидатов"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(10, "Оценка кандидатов: пробная подгонка");
                   if (sink.cancelled()) return;
-                  if (!bridge_->rank(error)) {
-                      sink.fail(error);
-                      return;
-                  }
+                  task_session_ = bridge_->computeRanking(request);
                   sink.report(100, "Оценка завершена");
               });
 }
@@ -996,15 +1090,19 @@ void MainWindow::onEvaluateAllCandidates() {
         setStatus(tr("Дождитесь окончания фоновой задачи."));
         return;
     }
+    xrdqt::TaskRequest request;
+    std::string error;
+    if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::All, std::string(),
+                              error)) {
+        setStatus(QString::fromStdString(error));
+        return;
+    }
+    task_request_ = request;
     startTask(TaskKind::RankAll, tr("Оценка всех кандидатов"),
-              [this](xrdqt::ProgressSink& sink) {
-                  std::string error;
+              [this, request](xrdqt::ProgressSink& sink) {
                   sink.report(10, "Оценка всех кандидатов: пробная подгонка");
                   if (sink.cancelled()) return;
-                  if (!bridge_->rankAll(error)) {
-                      sink.fail(error);
-                      return;
-                  }
+                  task_session_ = bridge_->computeRanking(request);
                   sink.report(100, "Оценка завершена");
               });
 }
@@ -1138,6 +1236,12 @@ void MainWindow::onSaveProject() {
 }
 
 void MainWindow::onLoadProject() {
+    // Пока идёт фоновая задача, проект не грузится: иначе её ответ
+    // пришлось бы применять к уже сменённому образцу.
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
     const QString path = QFileDialog::getOpenFileName(
         this, tr("Загрузить проект"), QString(), tr("Проект (*.json)"));
     if (path.isEmpty()) return;
@@ -1194,6 +1298,9 @@ void MainWindow::onLoadProject() {
         bridge_->refine(refine_error);
     }
     refreshAll();
+    // Метка образца обновляется: без этого на экране остаётся
+    // предыдущий образец, хотя загружен другой.
+    syncUiWithSample();
     setStatus(tr("Проект загружен: %1").arg(path));
 }
 
@@ -1499,16 +1606,20 @@ void MainWindow::onCandidateActivated(QTreeWidgetItem* item, int column) {
             return;
         }
         task_phase_id_ = item->text(0);
+        xrdqt::TaskRequest request;
+        std::string error;
+        if (!bridge_->prepareRank(request, xrdqt::Bridge::RankScope::OnePhase, id,
+                                  error)) {
+            setStatus(QString::fromStdString(error));
+            return;
+        }
+        task_request_ = request;
         startTask(TaskKind::RankOne, tr("Оценка кандидата %1").arg(task_phase_id_),
-                  [this, id](xrdqt::ProgressSink& sink) {
-                      std::string error;
+                  [this, id, request](xrdqt::ProgressSink& sink) {
                       sink.report(10, "Пробная подгонка кандидата " +
                                            QString::fromStdString(id).toStdString());
                       if (sink.cancelled()) return;
-                      if (!bridge_->rankOne(id, error)) {
-                          sink.fail(error);
-                          return;
-                      }
+                      task_session_ = bridge_->computeRanking(request);
                       sink.report(100, "Оценка завершена");
                   });
         return;
@@ -1578,10 +1689,11 @@ void MainWindow::refreshCandidateList() {
                                "из них сильных (выше порога): %2")
                               .arg(evaluation.n_expected_lines)
                               .arg(evaluation.n_expected_strong_lines));
-        item->setToolTip(4, tr("Совпадений с пиками: %1, уникальных: %2, "
-                               "новых объяснённых: %3")
-                              .arg(evaluation.n_matched)
-                              .arg(evaluation.n_exclusive)
+        item->setToolTip(4, tr("Совпавших теоретических отражений: %1, "
+                               "разных пиков образца: %2, независимых свидетельств "
+                               "(разных новых пиков): %3")
+                              .arg(evaluation.n_matched_reflections)
+                              .arg(evaluation.n_matched_peaks)
                               .arg(evaluation.n_newly_explained));
         item->setToolTip(5, tr("Сильные линии эталона, для которых нет пика: %1")
                               .arg(evaluation.n_unmatched_ref));
@@ -1722,8 +1834,9 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                 ? &bridge_->sample.diagnostics[i]
                 : nullptr;
         QString text = tr("Фаза: %1\nРешение: %2\nRwp до: %3, после: %4\n"
-                          "Улучшение: %5 п.п.\nСовпадений с пиками: %6 "
-                          "(уникальных %7), новых объяснённых пиков: %8\n"
+                          "Улучшение: %5 п.п.\nСовпавших теоретических отражений: %6, "
+                          "разных пиков образца: %7\n"
+                          "Независимых свидетельств (разных новых пиков): %8\n"
                           "Ожидаемые линии эталона в диапазоне: %9 (сильных %10)\n"
                           "Сильных линий эталона без пика: %11; "
                           "необъяснённых пиков образца: %12\nИсточник структуры: %13")
@@ -1732,8 +1845,8 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                           .arg(number(evaluation.rwp_before, 5))
                           .arg(number(evaluation.rwp_after, 5))
                           .arg(number(evaluation.delta_rwp_percent_points, 2))
-                          .arg(evaluation.n_matched)
-                          .arg(evaluation.n_exclusive)
+                          .arg(evaluation.n_matched_reflections)
+                          .arg(evaluation.n_matched_peaks)
                           .arg(evaluation.n_newly_explained)
                           .arg(evaluation.n_expected_lines)
                           .arg(evaluation.n_expected_strong_lines)
@@ -1972,7 +2085,17 @@ void MainWindow::showImportSummary(const ImportSummary& summary) {
     // Подробный отчёт по каждому файлу показывается, когда файлов было
     // несколько или хотя бы один не принят (ошибка либо дубликат).
     if (summary.results.size() > 1 || summary.errors > 0 || summary.duplicates > 0) {
-        QMessageBox::information(this, tr("Импорт файлов"), text + "\n\n" + total);
+        // Диалог не должен быть выше экрана: при импорте каталога список
+        // занимал больше высоты дисплея, и кнопку «OK» было не нажать.
+        constexpr std::size_t kMaxShown = 20;
+        QString shown = text;
+        if (summary.results.size() > kMaxShown) {
+            QStringList lines = text.split('\n');
+            shown = lines.mid(0, static_cast<int>(kMaxShown)).join('\n');
+            shown += tr("\n… и ещё %1 файлов (полный список — в журнале импорта)")
+                         .arg(summary.results.size() - kMaxShown);
+        }
+        QMessageBox::information(this, tr("Импорт файлов"), shown + "\n\n" + total);
     }
 }
 

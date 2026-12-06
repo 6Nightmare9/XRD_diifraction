@@ -1,0 +1,14 @@
+{
+  "name": "without_peaks",
+  "description": "профиль без выраженных пиков (только фон и шум)",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "level": 55.0,
+    "slope": 0.1
+  },
+  "noise": 1.0,
+  "noise_seed": 13,
+  "peaks": []
+}

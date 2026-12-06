@@ -272,8 +272,160 @@ std::vector<std::vector<double>> legendreDesign(const std::vector<double>& x, in
 }
 
 // ---------------------------------------------------------------------------
+// Общий путь разрешения весов
+// ---------------------------------------------------------------------------
+
+}  // namespace
+
+namespace {
+
+/// Пригоден ли набор весов: длина совпадает с числом точек, все значения
+/// конечны и строго положительны.
+bool weightsUsable(const std::vector<double>& weights, std::size_t n) {
+    if (n == 0 || weights.size() != n) return false;
+    for (double w : weights) {
+        if (!std::isfinite(w) || w <= 0.0) return false;
+    }
+    return true;
+}
+
+/// Совпадают ли два набора весов (с допуском по относительной величине).
+bool weightsEqual(const std::vector<double>& a, const std::vector<double>& b) {
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        const double scale = std::max(std::fabs(a[i]), std::fabs(b[i]));
+        if (scale <= 0.0) continue;
+        if (std::fabs(a[i] - b[i]) > 1e-12 * scale) return false;
+    }
+    return true;
+}
+
+/// Дисперсия пуассоновской модели счётчиков по точкам.
+///
+/// Сигнал для статистики счёта — weights_source (по умолчанию сам сигнал),
+/// к нему добавляется вычтенный на предобработке фон: в шкале R-факторов
+/// наблюдаемая интенсивность равна Iсигнал + Δфона.
+std::vector<double> countsVariance(const std::vector<double>& y,
+                                    const std::vector<double>* weights_source,
+                                    const std::vector<double>* background_offset,
+                                    double noise_gain) {
+    const std::size_t n = y.size();
+    std::vector<double> variance(n, 1.0);
+    const double gain2 = noise_gain * noise_gain;
+    for (std::size_t i = 0; i < n; ++i) {
+        double counts = y[i];
+        if (weights_source != nullptr && weights_source->size() == n) counts = (*weights_source)[i];
+        if (background_offset != nullptr && i < background_offset->size()) {
+            counts += (*background_offset)[i];
+        }
+        variance[i] = std::max(counts, 1.0) * gain2;
+    }
+    return variance;
+}
+
+}  // namespace
+
+ResolvedWeights resolveWeights(const std::vector<double>& y,
+                                const std::vector<double>* explicit_weights,
+                                const std::vector<double>* sigma,
+                                const std::vector<double>* weights_source,
+                                const std::vector<double>* background_offset,
+                                const RefineConfig& cfg,
+                                double noise_gain) {
+    const std::size_t n = y.size();
+    ResolvedWeights out;
+    if (n == 0) {
+        out.values.clear();
+        out.scheme = kWeightsUnit;
+        out.source = "unit";
+        return out;
+    }
+    const bool counts_branch = cfg.counts || cfg.weights_scheme == kWeightsFromCounts;
+
+    // --- 1) явные веса: высший приоритет -------------------------------
+    //
+    // Если состояние измерения задаёт веса явно, это решение пользователя:
+    // молча подменять его моделью неопределённостей нельзя. Схема при этом
+    // определяется по совпадению с модельными весами, чтобы статистические
+    // величины (χ², GOF, Rexp) остались доступны там, где модель
+    // неопределённостей действительно подтверждена.
+    if (explicit_weights != nullptr && weightsUsable(*explicit_weights, n)) {
+        out.values = *explicit_weights;
+        out.source = "weights";
+        if (sigma != nullptr && sigma->size() == n) {
+            std::vector<double> from_sigma(n, 0.0);
+            bool sigma_ok = true;
+            for (std::size_t i = 0; i < n; ++i) {
+                const double s = (*sigma)[i];
+                if (!std::isfinite(s) || s <= 0.0) { sigma_ok = false; break; }
+                from_sigma[i] = 1.0 / (s * s);
+            }
+            if (sigma_ok && weightsEqual(out.values, from_sigma)) {
+                out.scheme = kWeightsFromSigma;
+                out.note =
+                    "явные веса совпадают с 1/σᵢ² — применена схема «poisson_from_sigma»";
+                return out;
+            }
+        }
+        if (counts_branch) {
+            const std::vector<double> variance =
+                countsVariance(y, weights_source, background_offset, noise_gain);
+            std::vector<double> from_counts(n, 0.0);
+            for (std::size_t i = 0; i < n; ++i) from_counts[i] = 1.0 / variance[i];
+            if (weightsEqual(out.values, from_counts)) {
+                out.scheme = kWeightsFromCounts;
+                out.counts_variance = variance;
+                out.note =
+                    "явные веса совпадают с 1/Var(Iᵢ) — применена схема «poisson_from_counts»";
+                return out;
+            }
+        }
+        out.scheme = kWeightsExplicit;
+        out.note =
+            "применены явно заданные веса (input.weights); они имеют приоритет над σ";
+        return out;
+    }
+
+    // --- 2) σ → 1/σᵢ² ---------------------------------------------------
+    if (sigma != nullptr && sigma->size() == n) {
+        bool sigma_ok = true;
+        for (double s : *sigma) {
+            if (!std::isfinite(s) || s <= 0.0) { sigma_ok = false; break; }
+        }
+        if (sigma_ok) {
+            out.values.assign(n, 0.0);
+            for (std::size_t i = 0; i < n; ++i) out.values[i] = 1.0 / ((*sigma)[i] * (*sigma)[i]);
+            out.scheme = kWeightsFromSigma;
+            out.source = "sigma";
+            out.note = "веса 1/σᵢ² (столбец неопределённостей интенсивности)";
+            return out;
+        }
+    }
+
+    // --- 3) пуассоновская модель счётчиков → 1/Var(Iᵢ) ------------------
+    if (counts_branch) {
+        out.counts_variance = countsVariance(y, weights_source, background_offset, noise_gain);
+        out.values.assign(n, 0.0);
+        for (std::size_t i = 0; i < n; ++i) out.values[i] = 1.0 / out.counts_variance[i];
+        out.scheme = kWeightsFromCounts;
+        out.source = "counts";
+        out.note = "веса 1/Var(Iᵢ) (пуассоновская модель счётчиков)";
+        return out;
+    }
+
+    // --- 4) равные веса --------------------------------------------------
+    out.values.assign(n, 1.0);
+    out.scheme = kWeightsUnit;
+    out.source = "unit";
+    out.note = "равные веса (wᵢ = 1)";
+    return out;
+}
+
+// ---------------------------------------------------------------------------
 // Движок уточнения
 // ---------------------------------------------------------------------------
+
+namespace {
 
 class Engine {
 public:
@@ -286,7 +438,8 @@ public:
            const std::vector<double>* background,
            const std::vector<double>* background_offset,
            const std::vector<double>* weights_source,
-           double noise_gain);
+           double noise_gain,
+           const ResolvedWeights* weights);
 
     RefineResult run();
 
@@ -329,6 +482,8 @@ private:
     std::vector<double> background_offset_;
     std::vector<double> weights_source_;
     std::vector<double> weights_;
+    /// Явно разрешённые веса (если заданы вызывающим кодом).
+    ResolvedWeights explicit_weights_;
     std::vector<double> counts_variance_;
     std::string weights_scheme_ = kWeightsUnit;
     std::string weights_requested_;  ///< схема весов, запрошенная конфигурацией
@@ -353,7 +508,8 @@ Engine::Engine(std::vector<double> x,
                const std::vector<double>* background,
                const std::vector<double>* background_offset,
                const std::vector<double>* weights_source,
-               double noise_gain)
+               double noise_gain,
+               const ResolvedWeights* weights)
     : x_(std::move(x)), y_(std::move(y)), phases_(std::move(phases)),
       spectrum_(std::move(spectrum)), cfg_(std::move(cfg)) {
     if (x_.size() != y_.size()) {
@@ -388,6 +544,9 @@ Engine::Engine(std::vector<double> x,
     if (weights_source != nullptr) weights_source_ = *weights_source;
     if (noise_gain <= 0.0) noise_gain = 1.0;
     noise_gain_ = noise_gain;
+    // Явно разрешённые веса (общий путь разрешения — resolveWeights):
+    // они приходят уже разобранными, вместе со схемой и пояснением.
+    if (weights != nullptr) explicit_weights_ = *weights;
 
     // Режим "auto" (как в эталоне): остаточный фон, если фон не задан заранее.
     if (cfg_.background_mode == "auto") {
@@ -547,37 +706,21 @@ void Engine::buildParams() {
 }
 
 void Engine::buildWeights() {
-    // Порядок выбора — как в _make_weights эталона: схему весов определяет
-    // наличие подтверждённой модели неопределённостей. При известных σ
-    // оптимизатор получает веса 1/σ², при счётчиках — 1/Var(Iᵢ), иначе
-    // веса единичные.
+    // Схему весов определяет общий путь разрешения (xrd::resolveWeights):
+    // явные веса → σ → счётчики → равные. Тот же путь использует ранжирование,
+    // поэтому Rwp фоновой, активной и совместной моделей считаются в одной
+    // шкале.
     weights_requested_ = cfg_.weights_scheme.empty() ? std::string(kWeightsUnit)
                                                    : cfg_.weights_scheme;
-    bool sigma_ok = !sigma_.empty() && sigma_.size() == y_.size();
-    if (sigma_ok) {
-        for (double s : sigma_) {
-            if (!std::isfinite(s) || s <= 0.0) { sigma_ok = false; break; }
-        }
-    }
-    if (sigma_ok) {
-        weights_.assign(sigma_.size(), 0.0);
-        for (std::size_t i = 0; i < sigma_.size(); ++i) weights_[i] = 1.0 / (sigma_[i] * sigma_[i]);
-        weights_scheme_ = kWeightsFromSigma;
-    } else if (cfg_.counts || cfg_.weights_scheme == kWeightsFromCounts) {
-        weights_.assign(y_.size(), 0.0);
-        counts_variance_.assign(y_.size(), 0.0);
-        const double gain2 = noise_gain_ * noise_gain_;
-        for (std::size_t i = 0; i < y_.size(); ++i) {
-            const double counts = weights_source_[i] + background_offset_[i];
-            const double variance = std::max(counts, 1.0) * gain2;
-            counts_variance_[i] = variance;
-            weights_[i] = 1.0 / variance;
-        }
-        weights_scheme_ = kWeightsFromCounts;
-    } else {
-        weights_.assign(y_.size(), 1.0);
-        weights_scheme_ = kWeightsUnit;
-    }
+    const std::vector<double>* sigma_ptr = sigma_.empty() ? nullptr : &sigma_;
+    const std::vector<double>* explicit_ptr =
+        explicit_weights_.values.empty() ? nullptr : &explicit_weights_.values;
+    const ResolvedWeights resolved = resolveWeights(
+        y_, explicit_ptr, sigma_ptr, &weights_source_, &background_offset_, cfg_, noise_gain_);
+    weights_ = resolved.values;
+    weights_scheme_ = resolved.scheme;
+    counts_variance_ = resolved.counts_variance;
+    if (weights_.size() != y_.size()) weights_.assign(y_.size(), 1.0);
     // Расхождение с запрошенной схемой фиксируется явно: веса уточнения
     // определяются моделью неопределённостей, а не только пожеланием.
     if (weights_requested_ != weights_scheme_) {
@@ -591,6 +734,10 @@ void Engine::buildWeights() {
             weights_note_ = "запрошенная схема весов «" + weights_requested_ +
                             "» не применена: столбца σ в данных нет, применена "
                             "схема «poisson_from_counts» (веса 1/Var(Iᵢ))";
+        } else if (weights_scheme_ == kWeightsExplicit) {
+            weights_note_ = "запрошенная схема весов «" + weights_requested_ +
+                            "» не применена: применены явно заданные веса "
+                            "(input.weights) — они имеют приоритет над σ";
         } else {
             weights_note_ = "запрошенная схема весов «" + weights_requested_ +
                             "» не применена: в данных нет столбца σ и данные не "
@@ -1661,6 +1808,8 @@ RefineResult Engine::run() {
                 const bool is_independent =
                     std::find(independent.begin(), independent.end(), name) != independent.end();
                 item.independent = is_independent;
+                item.unit = cellParameterUnit(name);
+                item.linked_to = cellSymmetryLink(phase.system, name);
                 if (!is_independent) {
                     // Параметр запрещён симметрией: значение задано системой.
                     // Начальное значение — приведённое к виду системы, конечное —
@@ -1670,6 +1819,10 @@ RefineResult Engine::run() {
                     item.final_value = cellValue(fit.cell, name);
                     item.status = "fixed";
                     item.reason = symmetryReason(phase.system, name);
+                    item.initial_source = "symmetry";
+                    item.fix_cause = "symmetry";
+                    item.refined = false;
+                    fit.symmetry_fixed_parameters.push_back(name);
                     fit.cell_parameters.push_back(item);
                     continue;
                 }
@@ -1700,13 +1853,27 @@ RefineResult Engine::run() {
                 item.final_value = final_value;
                 item.lower = lower;
                 item.upper = upper;
+                // Источник начального значения: файл CIF или модель фазы.
+                // Значение параметра берётся из ячейки фазы, а не из отчёта
+                // об уточнении, поэтому источник один на все параметры фазы.
+                item.initial_source =
+                    (phase.source.rfind("cif:", 0) == 0) ? "cif" : "model";
                 if (!refine) {
                     item.status = "fixed";
                     item.reason = (has_spec && !spec_refine)
                                       ? "по спецификации фазы параметр не уточняется"
                                       : "уточнение ячейки выключено для этой фазы";
+                    item.fix_cause = (has_spec && !spec_refine) ? "phase_spec" : "user";
+                    item.refined = false;
+                    if (item.fix_cause == "phase_spec") {
+                        fit.phase_spec_fixed_parameters.push_back(name);
+                    } else {
+                        fit.user_fixed_parameters.push_back(name);
+                    }
                 } else {
                     item.status = "refined";
+                    item.refined = true;
+                    fit.refined_parameters.push_back(name);
                     ++fit.n_refined_parameters;
                     // Параметр, упёршийся в границу оптимизатора, нельзя
                     // считать определённым устойчиво: он держится границей,
@@ -1830,6 +1997,13 @@ RefineResult Engine::run() {
     // --- фактическая схема весов уточнения ---------------------------------
     result.weights_scheme = weights_scheme_;
     result.weights_scheme_label = weightsSchemeLabel(weights_scheme_);
+    if (weights_scheme_ == kWeightsExplicit) {
+        // Схема «явные веса» — не пустая строка: подпись должна называть
+        // источник весов, иначе в отчёте она не читается.
+        result.weights_scheme_label =
+            "явные веса (input.weights) — приоритет над столбцом σ";
+        metrics.weights_scheme_label = result.weights_scheme_label;
+    }
     result.weights_scheme_note = weightsNoteForReport();
     // --- согласованность остатка и метрик (этап 4) --------------------------
     result.r_factor_scale = r_factor_scale;
@@ -1988,9 +2162,10 @@ RefineResult refinePattern(const std::vector<double>& x,
                             const std::vector<double>* background,
                             const std::vector<double>* background_offset,
                             const std::vector<double>* weights_source,
-                            double noise_gain) {
+                            double noise_gain,
+                            const ResolvedWeights* weights) {
     Engine engine(x, y, phases, spectrum, cfg, sigma, background, background_offset,
-                  weights_source, noise_gain);
+                  weights_source, noise_gain, weights);
     return engine.run();
 }
 
@@ -2058,6 +2233,55 @@ double backgroundOnlyRwp(const std::vector<double>& x,
 }
 
 }  // namespace ranking
+
+/// Единица измерения параметра ячейки.
+std::string cellParameterUnit(const std::string& name) {
+    if (name == "alpha" || name == "beta" || name == "gamma") return "°";
+    return "Å";
+}
+
+/// С каким параметром данный параметр связан симметрией.
+///
+/// Пустая строка — связи нет: значение задано самим определением системы
+/// (например, γ = 120° у гексагональной или α = β = γ = 90° у ортромбической).
+std::string cellSymmetryLink(CrystalSystem system, const std::string& name) {
+    switch (system) {
+        case CrystalSystem::Cubic:
+            if (name == "b" || name == "c") return "a";
+            return "";
+        case CrystalSystem::Tetragonal:
+            if (name == "b") return "a";
+            return "";
+        case CrystalSystem::Hexagonal:
+            if (name == "b") return "a";
+            return "";
+        case CrystalSystem::Rhombohedral:
+            if (name == "b" || name == "c") return "a";
+            if (name == "beta" || name == "gamma") return "alpha";
+            return "";
+        case CrystalSystem::Orthorhombic:
+        case CrystalSystem::Monoclinic:
+        case CrystalSystem::Triclinic:
+            break;
+    }
+    return "";
+}
+
+/// Подпись причины фиксации параметра (человекочитаемая).
+std::string cellFixCauseLabel(const std::string& cause) {
+    if (cause == "symmetry") return "задан симметрией";
+    if (cause == "user") return "зафиксирован пользователем (уточнение ячейки выключено)";
+    if (cause == "phase_spec") return "зафиксирован спецификацией фазы";
+    return "";
+}
+
+/// Подпись источника начального значения параметра (человекочитаемая).
+std::string cellSourceLabel(const std::string& source) {
+    if (source == "cif") return "файл CIF";
+    if (source == "model") return "модель фазы";
+    if (source == "symmetry") return "соотношение симметрии";
+    return "не указан";
+}
 
 std::vector<std::string> cellParameterNames(CrystalSystem system) {
     return cellParamNames(system);

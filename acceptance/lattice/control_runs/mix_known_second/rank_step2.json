@@ -1,0 +1,90 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-06T08:44:44Z",
+  "program": "xrd-core",
+  "program_version": "2.1.0",
+  "candidates": [
+    {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/15_Co3O4_spinel.cif",
+      "decision": "rejected",
+      "decision_reason": "совместная подгонка ухудшила Rwp на -0,05 п.п. — кандидат не подтверждается",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 0.05149630893052716,
+        "rwp_after": 0.05197266919848973,
+        "delta_rwp": -0.00047636026796257086,
+        "delta_rwp_percent_points": -0.047636026796257086,
+        "n_newly_explained": 0,
+        "n_matched": 1,
+        "n_matched_reflections": 1,
+        "n_matched_peaks": 1,
+        "n_exclusive": 0,
+        "n_expected_lines": 14,
+        "n_expected_strong_lines": 4,
+        "n_unmatched_ref": 2,
+        "n_unmatched_obs": 0
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 74.13988541177812,
+          "observed_two_theta_deg": 74.12,
+          "deviation_deg": 0.019885411778119533,
+          "intensity": 0.09516126801148318,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#6,2,0",
+          "group_id": "g26",
+          "observed_peak_index": 10,
+          "exclusive": false,
+          "overlap": true,
+          "redistributed": false
+        }
+      ],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 36.85512666467314,
+          "intensity": 0.0417485538035964,
+          "deviation_deg": 0.2848733353268571
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            2
+          ],
+          "two_theta_deg": 78.4268634853291,
+          "intensity": 0.07111765449779729,
+          "deviation_deg": 0.08313651467091177
+        }
+      ],
+      "unmatched_obs": []
+    }
+  ],
+  "stop_rule": {
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) независимых свидетельств (разных новых пиков, впервые объяснённых кандидатом) ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.); ни один кандидат не проходит условия одновременно — подбор остановлен",
+    "has_recommended": false,
+    "reason": "ни один кандидат не проходит условия одновременно — подбор остановлен"
+  },
+  "spectrum": [
+    {
+      "wavelength_A": 1.5406,
+      "intensity_ratio": 1,
+      "role": "primary",
+      "source": "default"
+    }
+  ]
+}

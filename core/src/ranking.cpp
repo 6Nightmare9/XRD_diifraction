@@ -198,6 +198,80 @@ double nearestPeakDistance(const std::vector<ObservedPeak>& peaks,
     return best;
 }
 
+/// Отражение УТОЧНЁННОЙ модели: одна запись на hkl и компонент спектра.
+///
+/// Положение берётся из общего результата движка, поэтому в нём уже учтены
+/// ячейка (уточнённая), спектр излучения и нулевой сдвиг. Компоненты
+/// Kα1/Kα2 одного hkl различаются положением, но имеют общий
+/// reflection_id — группировка компонентов сохраняется.
+struct ModelLine {
+    double two_theta = 0.0;            ///< положение с учётом ячейки, спектра и сдвига, ° 2θ
+    double relative_intensity = 1.0;   ///< относительная интенсивность в модели
+    double intensity = 0.0;            ///< площадь отражения в модели
+    std::string phase_id;              ///< фаза-владелец
+    Hkl hkl;
+    std::string reflection_id;         ///< общий для компонентов спектра одного hkl
+    std::string group_id;              ///< группа перекрытия в модели
+};
+
+/// Линии уточнённой модели по результату движка.
+std::vector<ModelLine> modelLines(const RefineResult& result) {
+    std::vector<ModelLine> lines;
+    lines.reserve(result.reflections.size());
+    for (const Reflection& refl : result.reflections) {
+        ModelLine line;
+        line.two_theta = refl.two_theta_deg;
+        line.relative_intensity = refl.relative_intensity;
+        line.intensity = refl.intensity;
+        line.phase_id = refl.phase_id;
+        line.hkl = refl.hkl;
+        line.reflection_id = refl.reflection_id;
+        line.group_id = refl.group_id;
+        lines.push_back(line);
+    }
+    return lines;
+}
+
+/// Сопоставление линии модели с наблюдаемым пиком.
+struct LineMatch {
+    std::size_t line = 0;          ///< индекс линии в массиве линий
+    int peak = -1;                 ///< индекс наблюдаемого пика (−1 — нет совпадения)
+    double deviation = 0.0;        ///< |наблюдаемое − расчётное|, °
+    double observed_two_theta = 0.0;
+};
+
+/// Сопоставление линий модели с наблюдаемыми пиками.
+///
+/// Для каждой линии ищется ближайший пик в пределах допуска. НЕСКОЛЬКО линий
+/// могут сопоставиться с ОДНИМ и тем же пиком (перекрытие линий) — это
+/// отдельный случай, поэтому дедупликация по пику выполняется позже и
+/// явно: свидетельством считается РАЗНЫЙ пик.
+std::vector<LineMatch> matchModelLines(const std::vector<ObservedPeak>& peaks,
+                                        const std::vector<ModelLine>& lines) {
+    std::vector<LineMatch> matches;
+    matches.reserve(lines.size());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        int best = -1;
+        double best_distance = 0.0;
+        for (std::size_t p = 0; p < peaks.size(); ++p) {
+            const double distance = std::abs(peaks[p].two_theta - lines[i].two_theta);
+            const double tolerance = std::max(kMatchToleranceDeg, 0.5 * peaks[p].fwhm_deg);
+            if (distance <= tolerance && (best < 0 || distance < best_distance)) {
+                best = static_cast<int>(p);
+                best_distance = distance;
+            }
+        }
+        if (best < 0) continue;
+        LineMatch match;
+        match.line = i;
+        match.peak = best;
+        match.deviation = best_distance;
+        match.observed_two_theta = peaks[static_cast<std::size_t>(best)].two_theta;
+        matches.push_back(match);
+    }
+    return matches;
+}
+
 /// Форматирование числа с запятой в качестве десятичного разделителя.
 std::string formatNumber(double value, int precision) {
     std::ostringstream stream;
@@ -291,60 +365,62 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
     const std::size_t n = y.size();
     if (n < 5) return evaluations;
 
-    // --- веса (та же схема, что и в движке) ---
-    std::vector<double> weights(n, 1.0);
-    bool weights_from_state =
-        options.weights != nullptr && options.weights->size() == n;
-    if (weights_from_state) {
-        weights = *options.weights;
-    } else {
-        bool sigma_ok = (sigma != nullptr) && sigma->size() == n;
-        if (sigma_ok) {
-            for (double s : *sigma) {
-                if (!std::isfinite(s) || s <= 0.0) { sigma_ok = false; break; }
-            }
-        }
-        if (sigma_ok) {
-            for (std::size_t i = 0; i < n; ++i) weights[i] = 1.0 / ((*sigma)[i] * (*sigma)[i]);
-        } else if (cfg.counts) {
-            const double gain2 = 1.0;
-            for (std::size_t i = 0; i < n; ++i) {
-                weights[i] = 1.0 / (std::max(y[i], 1.0) * gain2);
-            }
-        }
-    }
+    // --- фон, вычтенный на предобработке (шкала R-факторов) -------------
     std::vector<double> background_offset(n, 0.0);
     if (options.background_offset != nullptr && options.background_offset->size() == n) {
         background_offset = *options.background_offset;
     }
+
+    // --- веса: один набор для фоновой, активной и совместной моделей ---
+    //
+    // Схема весов разрешается ОДИН раз общим путём xrd::resolveWeights и
+    // передаётся во все три расчёта Rwp (фон, активная модель, совместная
+    // модель). Иначе улучшение Rwp сравнивало бы разные шкалы R-факторов.
+    // Приоритет источников (явные веса → σ → счётчики → равные) — в
+    // xrd::resolveWeights.
+    const ResolvedWeights resolved_weights = resolveWeights(
+        y, options.weights, sigma, &y, &background_offset, cfg);
+    const std::vector<double> weights = resolved_weights.values;
 
     // --- наблюдаемые пики ---
     const std::vector<ObservedPeak> peaks =
         observedPeaksOf(x, y, sigma, options.observed_peaks, cfg);
 
     // --- активная смесь ---
-    std::vector<PhaseLine> active_lines;
-    for (const ReferencePhase& phase : active) {
-        const std::vector<PhaseLine> lines = phaseLines(phase, spectrum);
-        active_lines.insert(active_lines.end(), lines.begin(), lines.end());
-    }
-    std::vector<bool> active_explains(peaks.size(), false);
-    for (const PhaseLine& line : active_lines) {
-        const int index = matchPeak(peaks, line);
-        if (index >= 0) active_explains[static_cast<std::size_t>(index)] = true;
-    }
+    //
+    // Исходные (входные) положения линий активных фаз нужны только для
+    // ПРЕДВАРИТЕЛЬНОГО отбора: они показывают, какие линии вообще попадают
+    // в измеряемый диапазон. Итоговое сопоставление делается по уточнённой
+    // модели (см. ниже).
 
     // --- подгонка активных фаз (rwp_before) ---
+    //
+    // Результат этой подгонки нужен не только для Rwp: из него берутся
+    // положения отражений УТОЧНЁННОЙ активной модели — это модель «до».
     double rwp_before = 0.0;
     bool have_before = false;
+    RefineResult active_result;
     if (!active.empty()) {
-        const RefineResult active_result =
+        active_result =
             refinePattern(x, y, active, spectrum, cfg, sigma, options.background,
-                          options.background_offset);
+                          options.background_offset, nullptr, 1.0, &resolved_weights);
         rwp_before = active_result.metrics.Rwp;
         have_before = true;
     }
     const double rwp_base = backgroundOnlyRwp(x, y, weights, background_offset, cfg);
+
+    // --- модель «до»: отражения уточнённой активной модели -------------
+    //
+    // Пики, которые объясняет активная модель «до», не могут быть
+    // независимым свидетельством в пользу кандидата: активная фаза уже
+    // объясняла этот пик.
+    std::vector<bool> peak_explained_by_active_before(peaks.size(), false);
+    if (have_before) {
+        const std::vector<ModelLine> before_lines = modelLines(active_result);
+        for (const LineMatch& match : matchModelLines(peaks, before_lines)) {
+            peak_explained_by_active_before[static_cast<std::size_t>(match.peak)] = true;
+        }
+    }
 
     // --- пробная подгонка каждого кандидата ---
     for (const ReferencePhase& candidate : candidates) {
@@ -379,27 +455,95 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
             continue;
         }
 
+        bool already_active = false;
+        for (const ReferencePhase& phase : active) {
+            if (phase.phase_id == candidate.phase_id) already_active = true;
+        }
+        if (already_active) {
+            // Фаза уже в активном наборе: повторная оценка не проводилась.
+            ev.decision = "active";
+            ev.decision_reason =
+                "фаза уже включена в активный набор — повторная оценка не проводилась";
+            ev.rwp_after = ev.rwp_before;
+            ev.delta_rwp = 0.0;
+            ev.delta_rwp_percent_points = 0.0;
+            evaluations.push_back(ev);
+            order.push_back(evaluations.size() - 1);
+            all_refs.push_back(refs_local);
+            all_obs.push_back(obs_local);
+            continue;
+        }
+
         std::vector<ReferencePhase> joint = active;
         joint.push_back(candidate);
         const RefineResult joint_result =
             refinePattern(x, y, joint, spectrum, cfg, sigma, options.background,
-                          options.background_offset);
+                          options.background_offset, nullptr, 1.0, &resolved_weights);
         ev.rwp_after = joint_result.metrics.Rwp;
         ev.rwp_before = have_before ? rwp_before : rwp_base;
         ev.delta_rwp = ev.rwp_before - ev.rwp_after;
         ev.delta_rwp_percent_points = 100.0 * ev.delta_rwp;
 
-        // --- сопоставление с наблюдаемыми пиками ---
+        // --- сопоставление с наблюдаемыми пиками по уточнённым моделям ---
         //
-        // Счётчики карточки кандидата РАЗНЫЕ и по определению не сводятся
-        // друг к другу:
-        //   n_expected_lines        — линии эталона в измеренном диапазоне;
-        //   n_expected_strong_lines — из них сильные (интенсивность выше
-        //                             порога output_threshold);
-        //   n_matched               — совпавшие с пиками линии эталона;
-        //   n_unmatched_ref         — сильные линии эталона без пика;
-        //   n_unmatched_obs         — пики образца, которые никто не объяснил.
-        std::vector<bool> candidate_explains(peaks.size(), false);
+        // Подтверждающие линии берутся из общего результата движка:
+        //   «до»   — отражения УТОЧНЁННОЙ активной модели;
+        //   «после» — отражения СОВМЕСТНОЙ модели (активные фазы + кандидат).
+        // Положения в них уже учли ячейку (уточнённую), спектр излучения и
+        // нулевой сдвиг.
+        //
+        // ТРИ РАЗНЫЕ ВЕЛИЧИНЫ (по определению не сводятся друг к другу):
+        //   (а) n_matched_reflections — совпавшие ТЕОРЕТИЧЕСКИЕ отражения
+        //       (запись на hkl и компонент спектра): два hkl, попавшие в один
+        //       пик, дают здесь 2;
+        //   (б) n_matched_peaks — РАЗНЫЕ экспериментальные пики, с которыми
+        //       эти отражения сопоставлены: для тех же двух hkl — 1;
+        //   (в) n_newly_explained — РАЗНЫЕ пики, впервые объяснённые
+        //       кандидатом относительно активной модели. Именно (в) —
+        //       число независимых свидетельств, по которому принимается
+        //       решение.
+        const std::vector<ModelLine> after_lines = modelLines(joint_result);
+        std::vector<ModelLine> candidate_lines;
+        std::vector<ModelLine> active_lines_after;
+        for (const ModelLine& line : after_lines) {
+            if (line.phase_id == candidate.phase_id) {
+                candidate_lines.push_back(line);
+            } else {
+                active_lines_after.push_back(line);
+            }
+        }
+        const std::vector<LineMatch> candidate_matches =
+            matchModelLines(peaks, candidate_lines);
+        std::vector<bool> line_matched(candidate_lines.size(), false);
+        std::vector<bool> peak_explained_by_candidate(peaks.size(), false);
+        for (const LineMatch& match : candidate_matches) {
+            line_matched[match.line] = true;
+            peak_explained_by_candidate[static_cast<std::size_t>(match.peak)] = true;
+        }
+        std::vector<bool> peak_explained_by_active_after(peaks.size(), false);
+        for (const LineMatch& match : matchModelLines(peaks, active_lines_after)) {
+            peak_explained_by_active_after[static_cast<std::size_t>(match.peak)] = true;
+        }
+        // Пик, объяснённый активной фазой «после», но не «до», — это
+        // перераспределение: активная фаза сдвинулась на этот пик при
+        // совместном уточнении. Само по себе такое совпадение независимым
+        // свидетельством не является.
+        std::vector<bool> peak_is_evidence(peaks.size(), false);
+        int n_evidence = 0;
+        for (std::size_t p = 0; p < peaks.size(); ++p) {
+            if (!peak_explained_by_candidate[p]) continue;
+            if (peak_explained_by_active_before[p]) continue;  // пик объяснён активной фазой
+            if (peak_explained_by_active_after[p]) continue;   // активная фаза сдвинулась на пик
+            peak_is_evidence[p] = true;
+            ++n_evidence;
+        }
+        int n_candidate_peaks = 0;
+        for (bool value : peak_explained_by_candidate) {
+            if (value) ++n_candidate_peaks;
+        }
+
+        // Предварительный отбор (исходные положения): сколько линий эталона
+        // кандидата попадает в измеренный диапазон и сколько из них сильные.
         double max_rel = 0.0;
         for (const PhaseLine& line : visible) max_rel = std::max(max_rel, line.rel_intensity);
         ev.n_expected_lines = static_cast<int>(visible.size());
@@ -408,39 +552,60 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
                 ++ev.n_expected_strong_lines;
             }
         }
+
         std::vector<MatchedRef> matched_local;
-        for (const PhaseLine& line : visible) {
-            double observed = 0.0;
-            double theoretical = 0.0;
-            double deviation = 0.0;
-            const int index = matchPeak(peaks, line, &observed, &theoretical, &deviation);
-            if (index < 0) {
-                if (isStrongLine(line.rel_intensity, max_rel, cfg.output_threshold)) {
-                    UnmatchedRef ref;
-                    ref.hkl = line.hkl;
-                    ref.two_theta_deg = line.two_thetas.front();
-                    ref.intensity = line.rel_intensity;
-                    ref.deviation_deg = nearestPeakDistance(peaks, line.two_thetas);
-                    refs_local.push_back(ref);
-                }
-                continue;
-            }
-            ++ev.n_matched;
-            candidate_explains[static_cast<std::size_t>(index)] = true;
-            if (!active_explains[static_cast<std::size_t>(index)]) ++ev.n_exclusive;
-            MatchedRef matched;
-            matched.hkl = line.hkl;
-            matched.two_theta_deg = theoretical;
-            matched.observed_two_theta_deg = observed;
-            matched.deviation_deg = deviation;
-            matched.intensity = line.rel_intensity;
-            matched_local.push_back(matched);
+        for (const LineMatch& match : candidate_matches) {
+            const ModelLine& line = candidate_lines[match.line];
+            const std::size_t peak = static_cast<std::size_t>(match.peak);
+            MatchedRef item;
+            item.hkl = line.hkl;
+            item.two_theta_deg = line.two_theta;
+            item.observed_two_theta_deg = match.observed_two_theta;
+            item.deviation_deg = match.deviation;
+            item.intensity = line.relative_intensity;
+            item.phase_id = line.phase_id;
+            item.reflection_id = line.reflection_id;
+            item.group_id = line.group_id;
+            item.observed_peak_index = match.peak;
+            item.exclusive = peak_is_evidence[peak];
+            item.overlap = peak_explained_by_active_before[peak] ||
+                           peak_explained_by_active_after[peak];
+            item.redistributed = peak_explained_by_active_after[peak] &&
+                                 !peak_explained_by_active_before[peak];
+            matched_local.push_back(item);
         }
         ev.matched_ref = matched_local;
+        ev.n_matched_reflections = static_cast<int>(candidate_matches.size());
+        ev.n_matched = ev.n_matched_reflections;
+        ev.n_matched_peaks = n_candidate_peaks;
+        ev.n_newly_explained = n_evidence;
+        ev.n_exclusive = n_evidence;
+
+        // Сильные линии эталона кандидата без наблюдаемого пика — из той же
+        // уточнённой модели, что и совпавшие линии.
+        double max_rel_model = 0.0;
+        for (const ModelLine& line : candidate_lines) {
+            max_rel_model = std::max(max_rel_model, line.relative_intensity);
+        }
+        for (std::size_t i = 0; i < candidate_lines.size(); ++i) {
+            if (line_matched[i]) continue;
+            if (!isStrongLine(candidate_lines[i].relative_intensity, max_rel_model,
+                               cfg.output_threshold)) {
+                continue;
+            }
+            UnmatchedRef ref;
+            ref.hkl = candidate_lines[i].hkl;
+            ref.two_theta_deg = candidate_lines[i].two_theta;
+            ref.intensity = candidate_lines[i].relative_intensity;
+            const std::vector<double> single{candidate_lines[i].two_theta};
+            ref.deviation_deg = nearestPeakDistance(peaks, single);
+            refs_local.push_back(ref);
+        }
         ev.n_unmatched_ref = static_cast<int>(refs_local.size());
         for (std::size_t i = 0; i < peaks.size(); ++i) {
-            if (candidate_explains[i] && !active_explains[i]) ++ev.n_newly_explained;
-            if (!candidate_explains[i] && !active_explains[i]) {
+            if (!peak_explained_by_candidate[i] &&
+                !peak_explained_by_active_before[i] &&
+                !peak_explained_by_active_after[i]) {
                 UnmatchedObs obs;
                 obs.two_theta_deg = peaks[i].two_theta;
                 obs.intensity = peaks[i].intensity;
@@ -452,16 +617,20 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
         ev.source = candidate.source;
 
         // --- решение ---
+        //
+        // Порог независимых свидетельств проверяется по (в) — числу РАЗНЫХ
+        // пиков, впервые объяснённых кандидатом. Число совпавших отражений
+        // (а) порогом не является: два hkl, попавшие в один пик, — это одно
+        // свидетельство, а не два.
         const std::string improvement = formatNumber(ev.delta_rwp_percent_points, 2);
         const std::string threshold = formatNumber(min_delta_rwp_percent_points, 2);
-        bool already_active = false;
-        for (const ReferencePhase& phase : active) {
-            if (phase.phase_id == candidate.phase_id) already_active = true;
-        }
-        if (already_active) {
-            ev.decision = "active";
-            ev.decision_reason = "фаза уже включена в активный набор — повторная оценка не проводилась";
-        } else if (ev.delta_rwp_percent_points < 0.0) {
+        const std::string evidence_note =
+            "разных новых пиков, впервые объяснённых кандидатом, " +
+            std::to_string(ev.n_newly_explained) + " (минимум " +
+            std::to_string(min_exclusive_matches) + "); совпавших отражений " +
+            std::to_string(ev.n_matched_reflections) + " сопоставлено с " +
+            std::to_string(ev.n_matched_peaks) + " разными пиками образца";
+        if (ev.delta_rwp_percent_points < 0.0) {
             ev.decision = "rejected";
             ev.decision_reason = "совместная подгонка ухудшила Rwp на " + improvement +
                                  " п.п. — кандидат не подтверждается";
@@ -469,19 +638,15 @@ std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,
             ev.decision = "ambiguous";
             ev.decision_reason = "улучшение " + improvement + " п.п. ниже порога " +
                                  threshold + " п.п.";
-        } else if (ev.n_exclusive < min_exclusive_matches) {
+        } else if (ev.n_newly_explained < min_exclusive_matches) {
             ev.decision = "ambiguous";
             ev.decision_reason =
                 "улучшение " + improvement +
-                " п.п. получено перераспределением площади перекрывающихся линий: "
-                "уникальных совпадений " + std::to_string(ev.n_exclusive) + " (минимум " +
-                std::to_string(min_exclusive_matches) + ")";
+                " п.п. не подтверждено независимыми свидетельствами: " + evidence_note;
         } else {
             ev.decision = "recommended";
             ev.decision_reason = "улучшение " + improvement + " п.п. выше порога " +
-                                 threshold + " п.п.; уникальных совпадений " +
-                                 std::to_string(ev.n_exclusive) + ", вновь объяснённых пиков " +
-                                 std::to_string(ev.n_newly_explained);
+                                 threshold + " п.п.; " + evidence_note;
         }
         evaluations.push_back(ev);
         order.push_back(evaluations.size() - 1);
@@ -633,6 +798,8 @@ RankingSession rankWithFitInput(const FitInput& input,
         suggestion.delta_rwp_percent_points = ev.delta_rwp_percent_points;
         suggestion.rwp_base = ev.rwp_base;
         suggestion.n_matched = ev.n_matched;
+        suggestion.n_matched_reflections = ev.n_matched_reflections;
+        suggestion.n_matched_peaks = ev.n_matched_peaks;
         suggestion.n_exclusive = ev.n_exclusive;
         suggestion.n_newly_explained = ev.n_newly_explained;
         suggestion.n_expected_lines = ev.n_expected_lines;
@@ -670,7 +837,8 @@ StopRule stopRule(const std::vector<CandidateEvaluation>& evaluations,
     std::ostringstream text;
     text << "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ "
          << formatNumber(policy.min_delta_rwp_percent_points, 2)
-         << " п.п., (2) улучшение положительно, (3) уникальных линий ≥ "
+         << " п.п., (2) улучшение положительно, (3) независимых свидетельств (разных "
+         << "новых пиков, впервые объяснённых кандидатом) ≥ "
          << policy.min_exclusive_matches
          << ", (4) кандидат не неразличим с другим (порог "
          << formatNumber(policy.ambiguity_delta_rwp_percent_points, 2) << " п.п.)";
@@ -775,12 +943,16 @@ std::vector<PhaseProperties> phaseProperties(const FitInput& input,
             props.cell_parameter_details = fit.cell_parameters;
             props.n_reflections = fit.n_reflections;
             props.n_refined_parameters = fit.n_refined_parameters;
+            // Что уточнялось ДЕЙСТВИТЕЛЬНО — только по факту прогона, а не по
+            // списку независимых параметров: параметр, зафиксированный
+            // спецификацией фазы, уточнённым не был.
+            props.refined_cell_parameters = fit.refined_parameters;
+            props.symmetry_fixed_cell_parameters = fit.symmetry_fixed_parameters;
+            props.user_fixed_cell_parameters = fit.user_fixed_parameters;
+            props.phase_spec_fixed_cell_parameters = fit.phase_spec_fixed_parameters;
             break;
         }
         props.cell_refined = cell_refined;
-        if (cell_refined) {
-            props.refined_cell_parameters = props.cell_parameters;
-        }
         // Устойчивость: параметр ячейки определяется, только если у фазы есть
         // не менее двух независимых сильных линий в измеренном диапазоне.
         // Иначе подгонка ячейки неоднозначна, и такой параметр помечается.

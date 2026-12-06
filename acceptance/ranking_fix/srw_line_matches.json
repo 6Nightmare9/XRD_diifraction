@@ -1,0 +1,362 @@
+{
+ "measurement": "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi",
+ "step": "оценка второй фазы при активном наборе из первой фазы (rank_step1)",
+ "before_source": "acceptance/ranking_fix/srw_mono_before/steps/rank_step1.json",
+ "before_archive_source": "acceptance/lattice/srw_search/steps/rank_step1.json",
+ "after_source": "acceptance/ranking_fix/srw_mono/steps/rank_step1.json",
+ "doublet_source": "acceptance/ranking_fix/srw_doublet_refine_cell/steps/rank_step1.json",
+ "phases": {
+  "COD-1526955": {
+   "before": {
+    "phase_id": "COD-1526955",
+    "name": "1526955",
+    "decision": "recommended",
+    "decision_reason": "улучшение 9,61 п.п. выше порога 1,00 п.п.; уникальных совпадений 2, вновь объяснённых пиков 1",
+    "counters": {
+     "n_matched": 14,
+     "n_matched_reflections": 14,
+     "n_matched_peaks": null,
+     "n_exclusive": 2,
+     "n_newly_explained": 1,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.15384737503536322,
+     "delta_rwp_percent_points": 9.606723422151935
+    },
+    "distinct_new_peaks": [
+     {
+      "observed_peak_index": null,
+      "observed_two_theta_deg": 35.52,
+      "n_lines": 2,
+      "lines": [
+       {
+        "hkl": [
+         2,
+         -1,
+         3
+        ],
+        "two_theta_deg": 35.48250754773364,
+        "deviation_deg": 0.037492452266356224,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       },
+       {
+        "hkl": [
+         2,
+         0,
+         -1
+        ],
+        "two_theta_deg": 35.51308222192102,
+        "deviation_deg": 0.0069177780789786425,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       }
+      ]
+     },
+     {
+      "observed_peak_index": null,
+      "observed_two_theta_deg": 57.04,
+      "n_lines": 2,
+      "lines": [
+       {
+        "hkl": [
+         3,
+         -1,
+         -5
+        ],
+        "two_theta_deg": 57.0241261249999,
+        "deviation_deg": 0.015873875000096405,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       },
+       {
+        "hkl": [
+         3,
+         0,
+         3
+        ],
+        "two_theta_deg": 57.066442486916,
+        "deviation_deg": 0.026442486916003816,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       }
+      ]
+     },
+     {
+      "observed_peak_index": null,
+      "observed_two_theta_deg": 30.16,
+      "n_lines": 2,
+      "lines": [
+       {
+        "hkl": [
+         1,
+         0,
+         4
+        ],
+        "two_theta_deg": 30.082289689585483,
+        "deviation_deg": 0.07771031041451693,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       },
+       {
+        "hkl": [
+         2,
+         -1,
+         0
+        ],
+        "two_theta_deg": 30.153053503554336,
+        "deviation_deg": 0.006946496445664252,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       }
+      ]
+     },
+     {
+      "observed_peak_index": null,
+      "observed_two_theta_deg": 18.28,
+      "n_lines": 2,
+      "lines": [
+       {
+        "hkl": [
+         1,
+         0,
+         1
+        ],
+        "two_theta_deg": 18.32356893790055,
+        "deviation_deg": 0.04356893790054883,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       },
+       {
+        "hkl": [
+         0,
+         0,
+         3
+        ],
+        "two_theta_deg": 18.267012612215325,
+        "deviation_deg": 0.01298738778467623,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       }
+      ]
+     },
+     {
+      "observed_peak_index": null,
+      "observed_two_theta_deg": 74.12,
+      "n_lines": 2,
+      "lines": [
+       {
+        "hkl": [
+         4,
+         -1,
+         5
+        ],
+        "two_theta_deg": 74.1178738757532,
+        "deviation_deg": 0.002126124246800032,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       },
+       {
+        "hkl": [
+         4,
+         0,
+         1
+        ],
+        "two_theta_deg": 74.17324166934483,
+        "deviation_deg": 0.053241669344828324,
+        "reflection_id": null,
+        "group_id": null,
+        "observed_peak_index": null,
+        "exclusive": null,
+        "overlap": null,
+        "redistributed": null
+       }
+      ]
+     }
+    ]
+   },
+   "after": {
+    "phase_id": "COD-1526955",
+    "name": "1526955",
+    "decision": "ambiguous",
+    "decision_reason": "улучшение 9,61 п.п. не подтверждено независимыми свидетельствами: разных новых пиков, впервые объяснённых кандидатом, 1 (минимум 2); совпавших отражений 14 сопоставлено с 9 разными пиками образца",
+    "counters": {
+     "n_matched": 14,
+     "n_matched_reflections": 14,
+     "n_matched_peaks": 9,
+     "n_exclusive": 1,
+     "n_newly_explained": 1,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.15384737503536322,
+     "delta_rwp_percent_points": 9.606723422151935
+    },
+    "distinct_new_peaks": [
+     {
+      "observed_peak_index": 23,
+      "observed_two_theta_deg": 57.04,
+      "n_lines": 1,
+      "lines": [
+       {
+        "hkl": [
+         3,
+         -1,
+         -5
+        ],
+        "two_theta_deg": 57.0241261249999,
+        "deviation_deg": 0.015873875000096405,
+        "reflection_id": "COD-1526955#3,-1,-5",
+        "group_id": "g76",
+        "observed_peak_index": 23,
+        "exclusive": true,
+        "overlap": false,
+        "redistributed": false
+       }
+      ]
+     }
+    ]
+   },
+   "doublet_refine_cell": {
+    "phase_id": "COD-1526955",
+    "name": "1526955",
+    "decision": "ambiguous",
+    "decision_reason": "улучшение 11,49 п.п. не подтверждено независимыми свидетельствами: разных новых пиков, впервые объяснённых кандидатом, 0 (минимум 2); совпавших отражений 29 сопоставлено с 10 разными пиками образца",
+    "counters": {
+     "n_matched": 29,
+     "n_matched_reflections": 29,
+     "n_matched_peaks": 10,
+     "n_exclusive": 0,
+     "n_newly_explained": 0,
+     "rwp_before": 0.2329741710539119,
+     "rwp_after": 0.11806642223560043,
+     "delta_rwp_percent_points": 11.490774881831149
+    },
+    "distinct_new_peaks": []
+   },
+   "before_archive": {
+    "decision": "recommended",
+    "rwp_before": 0.24991460925688258,
+    "rwp_after": 0.15384737503536322,
+    "n_exclusive": 2,
+    "n_newly_explained": 1
+   }
+  },
+  "COD-1011082": {
+   "before": {
+    "phase_id": "COD-1011082",
+    "name": "Magnetoplumbite 5H",
+    "decision": "ambiguous",
+    "decision_reason": "улучшение 10,23 п.п. получено перераспределением площади перекрывающихся линий: уникальных совпадений 1 (минимум 2)",
+    "counters": {
+     "n_matched": 14,
+     "n_matched_reflections": 14,
+     "n_matched_peaks": null,
+     "n_exclusive": 1,
+     "n_newly_explained": 1,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.14763231788603723,
+     "delta_rwp_percent_points": 10.228229137084535
+    },
+    "distinct_new_peaks": []
+   },
+   "after": {
+    "phase_id": "COD-1011082",
+    "name": "Magnetoplumbite 5H",
+    "decision": "ambiguous",
+    "decision_reason": "улучшение 10,23 п.п. не подтверждено независимыми свидетельствами: разных новых пиков, впервые объяснённых кандидатом, 1 (минимум 2); совпавших отражений 14 сопоставлено с 14 разными пиками образца",
+    "counters": {
+     "n_matched": 14,
+     "n_matched_reflections": 14,
+     "n_matched_peaks": 14,
+     "n_exclusive": 1,
+     "n_newly_explained": 1,
+     "rwp_before": 0.24991460925688258,
+     "rwp_after": 0.14763231788603723,
+     "delta_rwp_percent_points": 10.228229137084535
+    },
+    "distinct_new_peaks": [
+     {
+      "observed_peak_index": 31,
+      "observed_two_theta_deg": 74.76,
+      "n_lines": 1,
+      "lines": [
+       {
+        "hkl": [
+         4,
+         0,
+         1
+        ],
+        "two_theta_deg": 74.71692598512564,
+        "deviation_deg": 0.0430740148743638,
+        "reflection_id": "COD-1011082#4,0,1",
+        "group_id": "g155",
+        "observed_peak_index": 31,
+        "exclusive": true,
+        "overlap": false,
+        "redistributed": false
+       }
+      ]
+     }
+    ]
+   },
+   "doublet_refine_cell": {
+    "phase_id": "COD-1011082",
+    "name": "Magnetoplumbite 5H",
+    "decision": "ambiguous",
+    "decision_reason": "улучшение 11,33 п.п. не подтверждено независимыми свидетельствами: разных новых пиков, впервые объяснённых кандидатом, 0 (минимум 2); совпавших отражений 33 сопоставлено с 21 разными пиками образца",
+    "counters": {
+     "n_matched": 33,
+     "n_matched_reflections": 33,
+     "n_matched_peaks": 21,
+     "n_exclusive": 0,
+     "n_newly_explained": 0,
+     "rwp_before": 0.2329741710539119,
+     "rwp_after": 0.11971784561208526,
+     "delta_rwp_percent_points": 11.325632544182666
+    },
+    "distinct_new_peaks": []
+   },
+   "before_archive": {
+    "decision": "ambiguous",
+    "rwp_before": 0.24991460925688258,
+    "rwp_after": 0.14763231788603723,
+    "n_exclusive": 1,
+    "n_newly_explained": 1
+   }
+  }
+ }
+}
