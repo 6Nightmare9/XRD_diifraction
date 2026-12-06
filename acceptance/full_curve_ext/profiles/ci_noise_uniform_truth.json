@@ -1,0 +1,70 @@
+{
+  "name": "ci_noise_uniform",
+  "description": "шум типа uniform",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 250.0,
+      "fwhm": 0.12,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.12,
+      "fwhm_left": 0.12,
+      "fwhm_right": 0.12,
+      "area_truth_numeric": 249.90052821237535,
+      "area_window30": 248.67383159183868,
+      "fwhm_moment": 0.7125042786789836
+    },
+    {
+      "two_theta": 30.5,
+      "area": 150.0,
+      "fwhm": 0.12,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.12,
+      "fwhm_left": 0.12,
+      "fwhm_right": 0.12,
+      "area_truth_numeric": 149.94031692742521,
+      "area_window30": 149.2042989551032,
+      "fwhm_moment": 0.7125042786789836
+    }
+  ],
+  "noise": "uniform",
+  "noise_sigma": 1.5,
+  "noise_seed": 131,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "pair",
+  "group": "R2",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [
+    0,
+    0
+  ],
+  "regime": "R2_разрешена",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 4.166666666666667,
+  "area_ratio": 0.6,
+  "profile_points": 4001,
+  "noise_std_measured": 1.5185716711629718
+}

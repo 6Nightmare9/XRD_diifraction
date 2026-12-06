@@ -1,0 +1,55 @@
+{
+  "name": "ext_step_020",
+  "description": "одиночный пик FWHM 0.12°, шаг сетки 0.020°",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.02,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 250.0,
+      "fwhm": 0.12,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.12,
+      "fwhm_left": 0.12,
+      "fwhm_right": 0.12,
+      "area_truth_numeric": 249.90052821237535,
+      "area_window30": 248.67383159183868,
+      "fwhm_moment": 0.7125042786789836
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "noise_seed": 263,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "single",
+  "group": "R_step",
+  "cli": {},
+  "n_points": 2001,
+  "group_id": [
+    0
+  ],
+  "regime": "R1_одиночный",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": null,
+  "area_ratio": 1.0,
+  "profile_points": 2001,
+  "noise_std_measured": 0.5079402501497468
+}

@@ -1,0 +1,70 @@
+{
+  "name": "ext_fwhm_005",
+  "description": "пара Δ/FWHM = 0.80, FWHM = 0.05°",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 200.0,
+      "fwhm": 0.05,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.05,
+      "fwhm_left": 0.05,
+      "fwhm_right": 0.05,
+      "area_truth_numeric": 199.92042256990032,
+      "area_window30": 198.93906527347093,
+      "fwhm_moment": 0.29687678278290985
+    },
+    {
+      "two_theta": 30.04,
+      "area": 160.0,
+      "fwhm": 0.05,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.05,
+      "fwhm_left": 0.05,
+      "fwhm_right": 0.05,
+      "area_truth_numeric": 159.93633805592023,
+      "area_window30": 159.15125221877673,
+      "fwhm_moment": 0.2968767827829099
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "noise_seed": 290,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "pair",
+  "group": "R_fwhm",
+  "cli": {},
+  "n_points": 5001,
+  "group_id": [
+    0,
+    0
+  ],
+  "regime": "R4_перекрытие",
+  "split": "tune",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 0.799999999999983,
+  "area_ratio": 0.7999999999999998,
+  "profile_points": 5001,
+  "noise_std_measured": 0.501068771920849
+}
