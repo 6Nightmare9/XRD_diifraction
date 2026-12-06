@@ -45,6 +45,7 @@ class QTreeWidgetItem;
 #include "core_bridge.hpp"
 #include "dragdrop.hpp"
 #include "panels/denoise_panel.hpp"
+#include "panels/groups_panel.hpp"
 #include "panels/phases_panel.hpp"
 #include "panels/theory_panel.hpp"
 #include "worker.hpp"
@@ -66,6 +67,10 @@ public:
     bool openPhaseModelFile(const QString& path);
     /// Открывает структуру (CIF) и добавляет её в список кандидатов.
     bool openCif(const QString& path);
+    /// Сохраняет проект в указанный файл (тот же путь, что и меню «Файл»).
+    bool saveProjectTo(const QString& path);
+    /// Открывает проект из указанного файла (тот же путь, что и меню «Файл»).
+    bool loadProjectFrom(const QString& path);
 
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
@@ -78,6 +83,14 @@ private slots:
     void onOpenDatabase();
     void onOpenCif();
     void onRefine();
+    /// Совместная подгонка по всей кривой (фон → I_corr → I_smooth → пики →
+    /// I_fit): показывает, как какая часть кривой описана одной компонентой,
+    /// несколькими или неоднозначно.
+    void onFitWholeCurve();
+    /// Выбрана наблюдаемая группа: она выделяется на графике.
+    void onGroupSelected(int index);
+    /// Запрошены подробности группы: открывается карточка группы.
+    void onGroupDetails(int index);
     void onEvaluateCandidates();
     void onEvaluateAllCandidates();
     void onAddActivePhase();
@@ -119,6 +132,8 @@ private:
         Rank,        ///< оценка отобранных кандидатов
         RankAll,     ///< оценка всех кандидатов пула
         RankOne,     ///< оценка одного кандидата
+        Curve,       ///< совместная подгонка по всей кривой
+        Import,      ///< импорт файлов и каталогов
     };
 
     void buildUi();
@@ -166,6 +181,11 @@ private:
                    std::function<void(ProgressSink&)> job);
     /// Показывает результаты уточнения (метрики и массовые доли).
     void showRefinementResult();
+    /// Подробности наблюдаемой группы: центры, высоты, ширины, площади,
+    /// признаки надёжности и причина решения.
+    QString groupDetails(int index) const;
+    /// Показывает карточку выбранной группы.
+    void showGroupDetails(int index);
     /// Вертикальное смещение разностной кривой для показа: половина
     /// максимального модуля остатка — иначе кривая слилась бы с нулём.
     double differenceOffsetValue() const;
@@ -174,6 +194,7 @@ private:
     PlotPanel* plot_ = nullptr;
     PhasesPanel* phases_panel_ = nullptr;
     DenoisePanel* denoise_panel_ = nullptr;
+    GroupsPanel* groups_panel_ = nullptr;
     TheoryPanel* theory_panel_ = nullptr;
     Importer* importer_ = nullptr;
     TaskRunner* runner_ = nullptr;
@@ -205,6 +226,7 @@ private:
     QListWidget* file_list_ = nullptr;
     QProgressBar* progress_ = nullptr;
     QPushButton* refine_button_ = nullptr;
+    QPushButton* curve_button_ = nullptr;
     QPushButton* evaluate_button_ = nullptr;
     QPushButton* evaluate_all_button_ = nullptr;
     QPushButton* add_phase_button_ = nullptr;
@@ -247,6 +269,8 @@ private:
     xrdqt::TaskRequest task_request_;
     xrd::ProfileComputation task_computation_;
     xrd::RankingSession task_session_;
+    /// Результат фонового импорта: сводка по каждому файлу.
+    ImportSummary task_import_summary_;
 };
 
 }  // namespace xrdqt

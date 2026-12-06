@@ -118,7 +118,7 @@ std::vector<std::string> Importer::collectDirectory(const std::string& path,
     return files;
 }
 
-ImportResult Importer::importFile(const std::string& path) {
+ImportResult Importer::importFile(const std::string& path, bool load_measurement) {
     ImportResult result;
     result.path = path;
 
@@ -149,17 +149,35 @@ ImportResult Importer::importFile(const std::string& path) {
     }
 
     if (kind == ImportKind::Measurement) {
-        std::string error;
-        if (!bridge_.loadProfile(path, error)) {
+        if (load_measurement) {
+            // Профиль читается и кладётся в мост: мост хранит один текущий
+            // образец.
+            std::string error;
+            if (!bridge_.loadProfile(path, error)) {
+                result.ok = false;
+                result.message = error.empty() ? kUnknownError : error;
+                return result;
+            }
+            measurement_queue_.push_back(path);
+            imported_paths_.push_back(canonical);
+            result.ok = true;
+            result.message = "профиль загружен: " +
+                             std::to_string(bridge_.sample.x.size()) + " точек";
+            return result;
+        }
+        // Профиль в мост не кладётся (импорт идёт в фоновой задаче, а мост
+        // принадлежит потоку окна): проверяется только доступность файла.
+        const QFileInfo info(QString::fromStdString(path));
+        if (!info.isReadable()) {
             result.ok = false;
-            result.message = error.empty() ? kUnknownError : error;
+            result.message = "файл недоступен для чтения";
             return result;
         }
         measurement_queue_.push_back(path);
-        imported_paths_.push_back(canonical);
+        // Пометка «импортирован» ставится после успешной загрузки профиля
+        // (Importer::markImported): непрочитанный файл можно повторить.
         result.ok = true;
-        result.message = "профиль загружен: " +
-                         std::to_string(bridge_.sample.x.size()) + " точек";
+        result.message = "профиль принят в очередь (загрузится после импорта)";
         return result;
     }
 
@@ -195,8 +213,15 @@ ImportResult Importer::importFile(const std::string& path) {
 }
 
 ImportSummary Importer::importPaths(const std::vector<std::string>& paths,
-                                     bool recursive) {
+                                     bool recursive,
+                                     bool load_measurement,
+                                     const ProgressCallback& progress,
+                                     const CancelCallback& cancelled) {
     ImportSummary summary;
+    // Список файлов готовится заранее: по нему считается доля выполнения и
+    // проверяется отмена между файлами. Отмена кооперативная — она
+    // проверяется между файлами, а не внутри чтения одного файла.
+    std::vector<std::string> files;
     for (const std::string& raw : paths) {
         if (raw.empty()) continue;
         const QFileInfo info(QString::fromStdString(raw));
@@ -211,41 +236,12 @@ ImportSummary Importer::importPaths(const std::vector<std::string>& paths,
             continue;
         }
         if (!info.isDir()) {
-            const ImportResult result = importFile(raw);
-            if (result.duplicate) {
-                summary.duplicates += 1;
-            } else if (result.ok) {
-                if (result.kind == ImportKind::Reference) {
-                    summary.references += 1;
-                } else {
-                    summary.measurements += 1;
-                }
-            } else {
-                summary.errors += 1;
-            }
-            summary.results.push_back(result);
+            files.push_back(raw);
             continue;
         }
         // Каталог: раскрываем в список файлов и импортируем каждый.
-        const std::vector<std::string> files = collectDirectory(raw, recursive);
-        std::size_t accepted = 0;
-        for (const std::string& file : files) {
-            const ImportResult result = importFile(file);
-            if (result.duplicate) {
-                summary.duplicates += 1;
-            } else if (result.ok) {
-                if (result.kind == ImportKind::Reference) {
-                    summary.references += 1;
-                } else {
-                    summary.measurements += 1;
-                }
-                accepted += 1;
-            } else {
-                summary.errors += 1;
-            }
-            summary.results.push_back(result);
-        }
-        if (accepted == 0) {
+        const std::vector<std::string> entries = collectDirectory(raw, recursive);
+        if (entries.empty()) {
             ImportResult result;
             result.path = raw;
             result.kind = ImportKind::Measurement;
@@ -253,9 +249,48 @@ ImportSummary Importer::importPaths(const std::vector<std::string>& paths,
             result.message = "в каталоге нет поддерживаемых файлов";
             summary.errors += 1;
             summary.results.push_back(result);
+            continue;
+        }
+        files.insert(files.end(), entries.begin(), entries.end());
+    }
+    const std::size_t total = files.size();
+    std::size_t done = 0;
+    for (const std::string& file : files) {
+        if (cancelled && cancelled()) return summary;
+        const ImportResult result = importFile(file, load_measurement);
+        if (result.duplicate) {
+            summary.duplicates += 1;
+        } else if (result.ok) {
+            if (result.kind == ImportKind::Reference) {
+                summary.references += 1;
+            } else {
+                summary.measurements += 1;
+            }
+        } else {
+            summary.errors += 1;
+        }
+        summary.results.push_back(result);
+        ++done;
+        if (progress) {
+            const int percent = total > 0
+                                ? static_cast<int>(100.0 * static_cast<double>(done) /
+                                                   static_cast<double>(total))
+                                : 100;
+            progress(percent, file);
         }
     }
     return summary;
+}
+
+void Importer::markImported(const std::string& path) {
+    // Путь запоминается один раз: повторная пометка того же файла ничего
+    // не меняет.
+    const std::string canonical = canonicalPath(path);
+    if (std::find(imported_paths_.begin(), imported_paths_.end(), canonical) !=
+        imported_paths_.end()) {
+        return;
+    }
+    imported_paths_.push_back(canonical);
 }
 
 const std::vector<std::string>& Importer::measurementQueue() const {

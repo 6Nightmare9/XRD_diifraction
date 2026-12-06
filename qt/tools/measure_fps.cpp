@@ -62,6 +62,7 @@ struct Options {
     std::string mode = "both";
     bool decimation = false;
     bool refine = false;
+    bool curve = false;
     bool no_antialias = false;
     std::string screenshot;
 };
@@ -99,6 +100,8 @@ Options parseArguments(int argc, char** argv) {
             options.decimation = true;
         } else if (argument == "--refine") {
             options.refine = true;
+        } else if (argument == "--curve") {
+            options.curve = true;
         } else if (argument == "--no-antialias") {
             options.no_antialias = true;
         } else if (argument == "--screenshot") {
@@ -213,6 +216,26 @@ int main(int argc, char** argv) {
             }
         } else {
             std::cerr << "предупреждение: CIF не прочитан: " << error << "\n";
+        }
+    }
+
+    if (options.curve) {
+        // Совместная подгонка по всей кривой: на графике появляются расчётная
+        // кривая, оба остатка и серии групп — измеряется отзывчивость именно
+        // этого состояния.
+        xrdqt::TaskRequest request;
+        if (!bridge.prepareCurve(request, error)) {
+            std::cerr << "предупреждение: подгонка не подготовлена: " << error << "\n";
+        } else {
+            const xrd::ProfileComputation computation = bridge.computeCurve(request);
+            if (!computation.ok()) {
+                std::cerr << "предупреждение: подгонка не выполнена: "
+                          << computation.error << "\n";
+            } else if (!bridge.applyCurve(request, computation, error)) {
+                std::cerr << "предупреждение: результат не применён: " << error << "\n";
+            } else {
+                std::cout << "групп: " << bridge.sample.groups.size() << "\n";
+            }
         }
     }
 

@@ -26,6 +26,7 @@
 #include "xrd/full_curve.hpp"
 #include "xrd/json.hpp"
 #include "xrd/engine.hpp"
+#include "group_view.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
 #include "xrd/quantify.hpp"
@@ -117,6 +118,9 @@ struct UndoState {
     std::vector<Anchor> anchors;
     std::vector<ManualPeak> manual_peaks;
     std::vector<PeakWidth> peak_widths;
+    /// Режим фона на момент снимка: отмена правки возвращает и его, иначе
+    /// образец остаётся в ручном режиме с пустым набором опорных точек.
+    bool background_manual = false;
 };
 
 struct Sample {
@@ -214,7 +218,17 @@ struct Sample {
     /// Предупреждения при загрузке проекта (например, «структура не найдена,
     /// фаза восстановлена из данных проекта»).
     std::vector<std::string> load_warnings;
+    /// Наблюдаемые группы: что измерено, чем описано и почему принято
+    /// именно такое решение (см. qt/src/group_view.hpp и общий контракт
+    /// docs/CONTRACT_GROUPS_RU.md).
+    std::vector<ObservedGroupView> groups;
+    /// Группы построены по текущему состоянию образца.
+    bool has_groups = false;
     // --- устаревание результатов ---
+    /// Единый результат расчёта не соответствует текущему состоянию:
+    /// после правки фона или пиков прежняя подгонка больше не применима, и
+    /// график не должен показывать её как актуальную.
+    bool computation_stale = false;
     bool refinement_stale = false;   ///< уточнение не соответствует текущему состоянию
     bool candidates_stale = false;   ///< оценка кандидатов не соответствует состоянию
     std::vector<std::string> stale_reasons;   ///< почему результаты устарели
@@ -252,6 +266,10 @@ struct TaskRequest {
     xrd::RankingPolicy policy;
     /// Конфигурация уточнения на момент запуска.
     xrd::RefineConfig config;
+    /// Запрос совместной подгонки по всей кривой (фон → I_corr → I_smooth →
+    /// пики → I_fit). Собирается в потоке окна, чтобы фоновая задача считала
+    /// по снимку, а не по изменяемому состоянию.
+    xrd::CurveRequest curve;
 };
 
 /// Обёртка над ядром: состояние образца и операции над ним.
@@ -422,6 +440,27 @@ public:
     void updateSpectrum();
     /// Помечает зависимые результаты устаревшими (с причиной).
     void markStale(const std::string& reason);
+    /// Наблюдаемые группы по текущему состоянию образца.
+    ///
+    /// Группы собираются из результатов ядра: компонент совместной подгонки
+    /// и найденных пиков. Расчёта в окне нет — числа только читаются.
+    std::vector<ObservedGroupView> observedGroups() const;
+    /// Пересобирает группы по текущему состоянию (после расчёта).
+    void rebuildGroups();
+    /// Спектральные линии отражений активных фаз: связь Kα1/Kα2.
+    ///
+    /// Положения линий считает ядро (xrd::dSpacing, xrd::twoThetaBragg) по
+    /// спектру излучения образца.
+    std::vector<SpectralLine> spectralLines() const;
+    /// Готовит снимок состояния для совместной подгонки по всей кривой.
+    bool prepareCurve(TaskRequest& request, std::string& error) const;
+    /// Совместная подгонка по всей кривой (фон → I_corr → I_smooth → пики →
+    /// I_fit). Расчёт выполняет ядро (xrd::AnalysisService::compute_curve).
+    xrd::ProfileComputation computeCurve(const TaskRequest& request) const;
+    /// Применяет результат совместной подгонки: только если он посчитан для
+    /// текущего образца и текущей ревизии настроек.
+    bool applyCurve(const TaskRequest& request,
+                    const xrd::ProfileComputation& computation, std::string& error);
     /// Эталонные линии фазы при текущем спектре.
     std::vector<PhaseLineView> phaseLines(const PhaseModel& model) const;
     /// Диагностика кандидата по результату ядра (core/src/ranking.cpp).
@@ -478,6 +517,11 @@ public:
     xrd::Json project_root_;
 
 private:
+    /// Восстанавливает единый результат расчёта из блока profile проекта.
+    ///
+    /// Массивы читаются как есть: без этого открытый проект не показывал бы
+    /// расчётную кривую и остаток, и экспорт отличался бы от сохранённого.
+    bool restoreComputation(const xrd::Json& profile);
     /// Применяет состояние проекта к уже загруженному образцу.
     ///
     /// Отдельно от чтения файла проекта: так же восстанавливается ссылка на
