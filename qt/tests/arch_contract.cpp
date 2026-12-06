@@ -462,15 +462,17 @@ int main(int argc, char** argv) {
                     break;
                 }
             }
-            // По какому массиву ищутся пики: по сглаженному сигналу детекции
-            // (без сглаживания — по исходному).
+            // По какому массиву ищутся пики: по сглаженному сигналу детекции.
+            // Порядок обработки: фон → I_corr → I_smooth, поэтому без
+            // сглаживания сигнал детекции равен сигналу за вычетом фона
+            // (I_corr) — без скрытой фильтрации.
             for (std::size_t i = 0; i < box.sample.smoothed.size(); ++i) {
                 const double expected = combo.smooth ? box.sample.smoothed[i]
-                                                      : box.sample.raw[i];
+                                                      : box.sample.corrected[i];
                 if (!combo.smooth &&
-                    std::fabs(box.sample.smoothed[i] - box.sample.raw[i]) > 1e-12) {
+                    std::fabs(box.sample.smoothed[i] - box.sample.corrected[i]) > 1e-12) {
                     check(false, std::string(combo.name) +
-                                   ": без сглаживания сигнал детекции не исходный");
+                                   ": без сглаживания сигнал детекции не равен I_corr");
                     break;
                 }
                 (void)expected;

@@ -166,6 +166,36 @@ add_test(NAME xrdtoolkit_qt_arch_contract
             ${CMAKE_SOURCE_DIR}/examples/models/model_mix.json
             ${CMAKE_CURRENT_BINARY_DIR}/build/arch-contract)
 
+# --- Контракт полной кривой ---------------------------------------------------
+#
+# Программа проверяет порядок обработки в окне (фон → I_corr → I_smooth →
+# пики), независимость показа от фильтра и восстановление проекта. Графику
+# нужна отрисовка, поэтому программа идёт на платформе offscreen: дисплей не
+# требуется.
+add_executable(xrdtoolkit-qt-full-curve-contract)
+target_sources(xrdtoolkit-qt-full-curve-contract PRIVATE
+    tests/full_curve_contract.cpp
+    src/core_bridge.cpp
+    src/plotpanel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-full-curve-contract
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-full-curve-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-full-curve-contract
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_test(NAME xrdtoolkit_qt_full_curve_contract
+    COMMAND xrdtoolkit-qt-full-curve-contract
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_CURRENT_BINARY_DIR}/build/full-curve-contract)
+set_tests_properties(xrdtoolkit_qt_full_curve_contract PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # --- Измерение отзывчивости графика ------------------------------------------
 #
 # Отдельное окно с графиком: считает частоту кадров при масштабировании и

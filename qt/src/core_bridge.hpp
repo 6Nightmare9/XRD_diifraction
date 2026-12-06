@@ -23,6 +23,7 @@
 #include "xrd/analysis_service.hpp"
 #include "xrd/background.hpp"
 #include "xrd/denoise.hpp"
+#include "xrd/full_curve.hpp"
 #include "xrd/json.hpp"
 #include "xrd/engine.hpp"
 #include "xrd/peaks.hpp"
@@ -138,9 +139,33 @@ struct Sample {
     std::string weights_scheme = "unit";  ///< unit | poisson_from_sigma
     /// Уточнять ли параметры решётки (ячейки) активных фаз.
     bool refine_cell = true;
-    std::vector<double> smoothed;     ///< сглаженный сигнал детекции
+    std::vector<double> smoothed;     ///< сглаженный сигнал детекции I_smooth
     std::vector<double> background;   ///< вычтенный фон (всегда считается от raw)
     std::vector<double> corrected;    ///< сигнал за вычетом фона (raw − фон)
+    /// Настройки сглаживания, по которым построен I_smooth.
+    ///
+    /// Окно задаётся в градусах 2θ, а фактическое число точек показывается
+    /// в панели шумоподавления; при смене файла или шага сетки число точек
+    /// пересчитывается.
+    xrd::SmoothSettings smooth_settings;
+    /// Сегменты сигнала: непрерывные участки, не разорванные пропуском
+    /// измерения и не содержащие точек вне маски.
+    std::vector<xrd::CurveSegment> segments;
+    /// I_fit — сумма вкладов над фоном (разложение на компоненты или
+    /// сумма фазовых вкладов).
+    std::vector<double> fit_curve;
+    /// ΔI_raw = I_raw − (B + I_fit): согласие модели с измерением.
+    std::vector<double> residual_raw;
+    /// ΔI_smooth = I_smooth − I_fit: качество обработанной кривой.
+    std::vector<double> residual_smooth;
+    /// Параметры компонент разложения.
+    std::vector<xrd::CurveComponent> components;
+    /// Качество полной кривой по остатку ΔI_raw.
+    xrd::CurveQuality quality;
+    /// Качество обработанной кривой по остатку ΔI_smooth.
+    xrd::CurveQuality quality_smooth;
+    /// Режим модели: «empirical» — разложение, «phase» — фазовая модель.
+    std::string curve_mode = "empirical";
     bool subtract_background = false; ///< режим «Вычесть фон»
     std::vector<xrd::Peak> peaks;     ///< найденные пики
     std::vector<Anchor> anchors;      ///< ручные опорные точки фона
@@ -246,6 +271,19 @@ public:
     void setDenoiseOptions(const xrd::DenoiseOptions& options);
     /// Настройки шумоподавления, действующие в образце.
     const xrd::DenoiseOptions& denoiseOptions() const { return denoise_options_; }
+    /// Ширина окна сглаживания в градусах 2θ (0 — окно задано в точках).
+    double smoothWindowDeg() const { return smooth_window_deg_; }
+    /// Задаёт ширину окна сглаживания в градусах 2θ.
+    ///
+    /// Число точек окна пересчитывается по шагу сетки образца, поэтому
+    /// угловой охват фильтра остаётся заданным при смене файла или шага.
+    void setSmoothWindowDeg(double width_deg);
+    /// Строит эмпирическое разложение полной кривой по I_smooth.
+    ///
+    /// Компоненты уточняются совместно по всему выбранному диапазону;
+    /// результат кладётся в образец (I_fit, компоненты, качество) и
+    /// используется графиком, экспортом и отчётом.
+    bool computeEmpiricalCurve(std::string& error);
 
     /// Запомнить текущее состояние ручных правок (опорные точки, пики, ширины).
     ///
@@ -430,6 +468,8 @@ public:
     Sample sample;
     /// Настройки шумоподавления для поиска пиков.
     xrd::DenoiseOptions denoise_options_;
+    /// Ширина окна сглаживания в градусах 2θ (0 — окно задано в точках).
+    double smooth_window_deg_ = 0.0;
     /// История ручных правок: опорные точки, пики и их ширины.
     std::vector<UndoState> undo_states_;
     /// Путь загруженного проекта и его содержимое: по ним ссылка на

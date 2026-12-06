@@ -1,0 +1,20 @@
+{
+  "name": "weak_peak_low_snr",
+  "description": "слабый пик на уровне шума, шаг 0.01°",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "level": 100.0,
+    "slope": 0.0
+  },
+  "noise": 4.0,
+  "noise_seed": 11,
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 60.0,
+      "fwhm": 0.2
+    }
+  ]
+}

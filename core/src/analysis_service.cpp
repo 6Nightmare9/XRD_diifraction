@@ -20,6 +20,8 @@
 
 #include "xrd/analysis_service.hpp"
 
+#include "xrd/denoise.hpp"
+#include "xrd/full_curve.hpp"
 #include "xrd/ranking.hpp"
 
 #include <algorithm>
@@ -140,6 +142,53 @@ double primaryWavelength(const std::vector<SpectrumComponent>& spectrum) {
     return spectrum.front().wavelength_A;
 }
 
+/// Средний шаг угловой сетки, ° 2θ.
+double gridStep(const std::vector<double>& x) {
+    if (x.size() < 2) return 0.0;
+    return (x.back() - x.front()) / static_cast<double>(x.size() - 1);
+}
+
+/// Параметры оценки качества по умолчанию для данной сетки.
+///
+/// Окно локального RMSE — 1° 2θ; минимальная ширина компоненты — три шага
+/// сетки (пик не может быть уже трёх точек), максимальная — четверть
+/// диапазона.
+CurveFitOptions defaultCurveFitOptions(const std::vector<double>& x) {
+    CurveFitOptions options;
+    options.local_window_deg = 1.0;
+    options.n_worst = 5;
+    const double step = gridStep(x);
+    if (step > 0.0) options.fwhm_min = std::max(options.fwhm_min, 3.0 * step);
+    if (x.size() > 1) {
+        options.fwhm_max = std::min(options.fwhm_max,
+                                     0.25 * (x.back() - x.front()));
+    }
+    return options;
+}
+
+/// Окно сглаживания в градусах, пересчитанное в точки по шагу сетки.
+///
+/// Ширина окна в градусах не зависит от шага: при смене файла или шага
+/// меняется только число точек окна, а угловой охват фильтра остаётся
+/// заданным.
+SmoothSettings smoothSettingsFor(const PreparationOptions& options,
+                                  const std::vector<double>& x) {
+    SmoothSettings settings;
+    settings.enabled = options.smooth;
+    settings.window_deg = options.smooth_window_deg;
+    settings.window_points = options.peaks.smoothing_window_points;
+    settings.poly_order = options.peaks.smoothing_polyorder;
+    settings.method = options.smooth_method;
+    if (settings.window_points < 3) settings.window_points = 3;
+    if (settings.window_points % 2 == 0) settings.window_points += 1;
+    const double step = gridStep(x);
+    if (options.smooth_window_deg > 0.0 && step > 0.0) {
+        settings.window_points = denoiseWindowPoints(options.smooth_window_deg, step,
+                                                      settings.window_points);
+    }
+    return settings;
+}
+
 }  // namespace
 
 // --- Типы входа подгонки -----------------------------------------------------
@@ -166,6 +215,8 @@ FitInput sliceFitInput(const FitInput& input) {
         }
         if (input.has_sigma) out.sigma.push_back(at(input.sigma, i));
         if (!input.weights.empty()) out.weights.push_back(at(input.weights, i));
+        if (!input.corrected.empty()) out.corrected.push_back(at(input.corrected, i));
+        if (!input.smoothed.empty()) out.smoothed.push_back(at(input.smoothed, i));
         out.source_index.push_back(i);
     }
     out.has_sigma = input.has_sigma && out.sigma.size() == out.y.size();
@@ -290,6 +341,9 @@ FitInput PreparedProfile::make_fit_input(const std::string& profile_id,
     input.sigma = sigma;
     input.has_sigma = has_sigma;
     input.mask = mask;
+    input.corrected = corrected;
+    input.smoothed = smoothed;
+    input.smooth_settings = smooth_settings;
     input.spectrum = spectrum;
     input.weights_scheme =
         weights_scheme.empty() ? default_weights_scheme() : weights_scheme;
@@ -359,25 +413,58 @@ PreparedProfile AnalysisService::prepare_profile(const Measurement& measurement,
     }
     prepared.background_method = background.method;
 
+    // Маска точек: по умолчанию все точки входят в анализ. Маска
+    // определяется ДО сглаживания: точки вне маски разрывают сигнал на
+    // сегменты, и фильтр не переносит интенсивность через такой разрыв.
+    prepared.mask.assign(prepared.x.size(), 1);
+    if (options.use_mask_range && options.mask_from_deg < options.mask_to_deg) {
+        for (std::size_t i = 0; i < prepared.x.size(); ++i) {
+            prepared.mask[i] = (prepared.x[i] >= options.mask_from_deg &&
+                                 prepared.x[i] <= options.mask_to_deg)
+                                   ? 1
+                                   : 0;
+        }
+    }
+
+    // I_corr = I_raw − B: сигнал за вычетом фона.
     prepared.corrected.resize(prepared.raw.size());
     for (std::size_t i = 0; i < prepared.corrected.size(); ++i) {
         prepared.corrected[i] =
             prepared.raw[i] - (i < prepared.background.size() ? prepared.background[i] : 0.0);
     }
 
-    // Сигнал детекции — сглаженный исходный сигнал (как в окне и в команде peaks).
+    // I_smooth = Smooth(I_corr): сглаживание идёт ПОСЛЕ вычитания фона и
+    // ПО СЕГМЕНТАМ сигнала. Выключенное сглаживание — это отсутствие
+    // фильтра: в сигнал детекции идёт I_corr без скрытой фильтрации.
+    prepared.smooth_settings = smoothSettingsFor(options, prepared.x);
+    prepared.segments = signalSegments(prepared.x, prepared.mask);
     if (options.smooth) {
         try {
             prepared.smoothed =
-                savgolSmooth(prepared.raw, options.peaks.smoothing_window_points,
-                             options.peaks.smoothing_polyorder);
+                smoothSegmented(prepared.corrected, prepared.x, prepared.segments,
+                                prepared.smooth_settings);
         } catch (const std::exception& error) {
             prepared.error = error.what();
             return prepared;
         }
+        prepared.smooth_settings.applied = true;
+        int used = prepared.smooth_settings.window_points;
+        for (const CurveSegment& segment : prepared.segments) {
+            used = std::min(used, effectiveSmoothWindow(prepared.smooth_settings,
+                                                         segment.size()));
+        }
+        prepared.smooth_settings.window_points_used = used;
+        prepared.smooth_settings.note =
+            "сглаживание по сегментам: фильтр не переносит интенсивность через "
+            "разрыв измерения и через точки вне маски";
     } else {
-        prepared.smoothed = prepared.raw;
+        prepared.smoothed = prepared.corrected;
+        prepared.smooth_settings.applied = false;
+        prepared.smooth_settings.window_points_used = 0;
+        prepared.smooth_settings.note =
+            "сглаживание выключено: I_smooth = I_corr (без скрытой фильтрации)";
     }
+    // Подавление шума фильтром: по исходному сигналу и по сигналу детекции.
     prepared.noise_gain = estimateNoiseGain(prepared.raw, prepared.smoothed);
 
     // Спектр излучения: из настроек, иначе из файла измерения.
@@ -393,17 +480,6 @@ PreparedProfile AnalysisService::prepare_profile(const Measurement& measurement,
         return prepared;
     }
     applyManualEdits(prepared, edits);
-
-    // Маска точек: по умолчанию все точки входят в анализ.
-    prepared.mask.assign(prepared.x.size(), 1);
-    if (options.use_mask_range && options.mask_from_deg < options.mask_to_deg) {
-        for (std::size_t i = 0; i < prepared.x.size(); ++i) {
-            prepared.mask[i] = (prepared.x[i] >= options.mask_from_deg &&
-                                 prepared.x[i] <= options.mask_to_deg)
-                                   ? 1
-                                   : 0;
-        }
-    }
     return prepared;
 }
 
@@ -509,6 +585,245 @@ ProfileComputation AnalysisService::compute_profile(
     for (const PhaseModel& model : active_phases) {
         computation.phase_ids.push_back(model.phase_id());
     }
+
+    // --- полная кривая: I_corr → I_smooth → I_fit → два остатка ---------
+    //
+    // В фазовом режиме I_fit — сумма фазовых вкладов над фоном; тот же
+    // массив используется и для ΔI_raw, и для ΔI_smooth. Точки вне маски
+    // помечаются NaN: они не входят ни в один из остатков.
+    computation.curve_mode = "phase";
+    computation.peaks = input.peaks;
+    computation.smooth_settings = input.smooth_settings;
+    computation.segments = signalSegments(full_x, computation.mask);
+    computation.corrected = expandToFullGrid(slice.corrected, full_x, slice.source_index);
+    computation.smoothed = expandToFullGrid(slice.smoothed, full_x, slice.source_index);
+    if (slice.corrected.empty() || slice.smoothed.empty()) {
+        // Вход не содержал подготовленной кривой: I_corr и I_smooth
+        // достраиваются здесь, по тому же общему порядку (фон → I_corr →
+        // I_smooth по сегментам), чтобы полная кривая была посчитана
+        // одинаково при любом вызывающем коде.
+        std::vector<double> corrected_full(full_x.size(), 0.0);
+        for (std::size_t i = 0; i < full_x.size(); ++i) {
+            // I_corr = I_raw − B: исходный сигнал и фон берутся из того же
+            // результата расчёта, поэтому оба массива согласованы и в
+            // режиме «фон вычтен».
+            corrected_full[i] = computation.raw[i] - computation.background[i];
+        }
+        SmoothSettings settings = input.smooth_settings;
+        if (settings.window_points < 3) settings.window_points = 3;
+        if (settings.window_points % 2 == 0) settings.window_points += 1;
+        std::vector<double> smoothed_full;
+        if (settings.enabled) {
+            smoothed_full = smoothSegmented(corrected_full, full_x, computation.segments,
+                                             settings);
+            settings.applied = true;
+        } else {
+            smoothed_full = corrected_full;
+            settings.applied = false;
+        }
+        computation.smooth_settings = settings;
+        computation.corrected = corrected_full;
+        computation.smoothed = smoothed_full;
+    }
+    computation.fit_curve = computation.phase_sum;
+    computation.residual_raw.assign(full_x.size(), std::numeric_limits<double>::quiet_NaN());
+    computation.residual_smooth.assign(full_x.size(), std::numeric_limits<double>::quiet_NaN());
+    for (std::size_t i = 0; i < full_x.size(); ++i) {
+        if (!std::isfinite(computation.raw[i])) continue;
+        if (!std::isfinite(computation.fit_curve[i])) continue;
+        computation.residual_raw[i] =
+            computation.raw[i] - (computation.background[i] + computation.fit_curve[i]);
+    }
+    for (std::size_t i = 0; i < full_x.size(); ++i) {
+        if (!std::isfinite(computation.smoothed[i])) continue;
+        if (!std::isfinite(computation.fit_curve[i])) continue;
+        computation.residual_smooth[i] = computation.smoothed[i] - computation.fit_curve[i];
+    }
+    const std::vector<double>* sigma_ptr =
+        (input.has_sigma && input.sigma.size() == input.x.size()) ? &input.sigma : nullptr;
+    const CurveFitOptions curve_options = defaultCurveFitOptions(full_x);
+    computation.quality =
+        computeCurveQuality(full_x, computation.residual_raw, computation.raw,
+                            computation.mask, sigma_ptr, input.weights_scheme, curve_options,
+                            "raw");
+    computation.quality_smooth =
+        computeCurveQuality(full_x, computation.residual_smooth, computation.smoothed,
+                            computation.mask, sigma_ptr, input.weights_scheme, curve_options,
+                            "smooth");
+    return computation;
+}
+
+// --- Полная кривая ---------------------------------------------------------
+
+ProfileComputation AnalysisService::compute_curve(const CurveRequest& request) const {
+    ProfileComputation computation;
+    computation.sample_id = request.sample_id;
+    computation.profile_id = request.profile_id;
+    computation.source_path = request.source_path;
+    computation.settings_revision = request.settings_revision;
+    const std::size_t n = request.x.size();
+    if (n == 0) {
+        computation.error = "профиль пуст: нет точек для расчёта";
+        return computation;
+    }
+    if (request.raw.size() != n) {
+        computation.error = "число интенсивностей не совпадает с числом углов";
+        return computation;
+    }
+
+    // --- 1. Фон: считается от исходного сигнала I_raw ---------------------
+    std::vector<double> background = request.background;
+    if (background.size() != n) {
+        const std::vector<double> no_weights;
+        try {
+            background = computeBackground(request.x, request.raw, no_weights,
+                                           request.background_config,
+                                           request.background_anchors);
+        } catch (const std::exception& error) {
+            computation.error = error.what();
+            return computation;
+        }
+    }
+    if (background.size() != n) {
+        computation.error = "фон рассчитан не на всех точках профиля";
+        return computation;
+    }
+
+    // --- 2. I_corr = I_raw − B ---------------------------------------------
+    std::vector<double> corrected(n, 0.0);
+    for (std::size_t i = 0; i < n; ++i) corrected[i] = request.raw[i] - background[i];
+
+    // --- 3. Маска и сегменты сигнала ---------------------------------------
+    std::vector<char> mask = request.mask;
+    if (mask.size() != n) mask.assign(n, 1);
+
+    // --- 4. I_smooth = Smooth(I_corr), по сегментам -------------------------
+    SmoothSettings settings = request.smooth;
+    if (settings.window_points < 3) settings.window_points = 3;
+    if (settings.window_points % 2 == 0) settings.window_points += 1;
+    if (settings.window_deg > 0.0) {
+        const double step = gridStep(request.x);
+        if (step > 0.0) {
+            settings.window_points =
+                denoiseWindowPoints(settings.window_deg, step, settings.window_points);
+        }
+    }
+    const std::vector<CurveSegment> segments = signalSegments(request.x, mask);
+    std::vector<double> smoothed;
+    if (settings.enabled) {
+        smoothed = smoothSegmented(corrected, request.x, segments, settings);
+        settings.applied = true;
+        int used = settings.window_points;
+        for (const CurveSegment& segment : segments) {
+            used = std::min(used, effectiveSmoothWindow(settings, segment.size()));
+        }
+        settings.window_points_used = used;
+        settings.note =
+            "сглаживание по сегментам: фильтр не переносит интенсивность через "
+            "разрыв измерения и через точки вне маски";
+    } else {
+        // Выключенное сглаживание — это отсутствие фильтра.
+        smoothed = corrected;
+        settings.applied = false;
+        settings.window_points_used = 0;
+        settings.note = "сглаживание выключено: I_smooth = I_corr (без скрытой фильтрации)";
+    }
+
+    // --- 5. Пики ищутся по I_smooth ------------------------------------------
+    std::vector<Peak> peaks = request.initial_peaks;
+    if (peaks.empty()) {
+        try {
+            peaks = detectPeaks(request.x, request.raw, corrected, smoothed, background,
+                                 request.peaks, request.wavelength_A);
+        } catch (const std::exception& error) {
+            computation.error = error.what();
+            return computation;
+        }
+    }
+
+    // --- 6. Режим модели -----------------------------------------------------
+    if (request.mode == CurveMode::Phase) {
+        // Фазовый режим: тот же вход подгонки, что и уточнение, — поэтому
+        // числа окна и командной строки совпадают.
+        FitInput input;
+        input.sample_id = request.sample_id;
+        input.profile_id = request.profile_id;
+        input.source_path = request.source_path;
+        input.settings_revision = request.settings_revision;
+        input.x = request.x;
+        input.y = request.raw;
+        input.background = background;
+        input.background_offset.assign(n, 0.0);
+        input.corrected = corrected;
+        input.smoothed = smoothed;
+        input.smooth_settings = settings;
+        input.mask = mask;
+        input.sigma = request.sigma;
+        input.has_sigma = request.has_sigma && request.sigma.size() == n;
+        input.weights.assign(n, 1.0);
+        input.peaks = peaks;
+        input.spectrum = request.spectrum;
+        input.config = request.refinement.config;
+        input.intensity_source = IntensitySource::Raw;
+        input.weights_scheme = request.weights_scheme;
+        return compute_profile(input, request.phases, request.refinement);
+    }
+
+    // Эмпирический режим: совместная подгонка компонент по всему диапазону.
+    std::vector<double> weights(n, 1.0);
+    if (request.has_sigma && request.sigma.size() == n) {
+        for (std::size_t i = 0; i < n; ++i) {
+            const double value = request.sigma[i];
+            weights[i] = (std::isfinite(value) && value > 0.0) ? 1.0 / (value * value) : 1.0;
+        }
+    }
+    CurveFitOptions fit_options = request.fit;
+    if (fit_options.local_window_deg <= 0.0) {
+        fit_options = defaultCurveFitOptions(request.x);
+    }
+    std::string fit_error;
+    const CurveFit fit = fitEmpiricalCurve(request.x, smoothed, mask, peaks, weights,
+                                           fit_options, fit_error);
+    if (!fit_error.empty()) {
+        computation.error = fit_error;
+        return computation;
+    }
+
+    computation.x = request.x;
+    computation.raw = request.raw;
+    computation.background = background;
+    computation.mask = mask;
+    computation.corrected = corrected;
+    computation.smoothed = smoothed;
+    computation.fit_curve = fit.fit;
+    computation.observed = request.raw;
+    computation.phase_sum = fit.fit;
+    computation.calculated.resize(n, 0.0);
+    for (std::size_t i = 0; i < n; ++i) {
+        computation.calculated[i] = background[i] + fit.fit[i];
+    }
+    computation.residual_raw.assign(n, std::numeric_limits<double>::quiet_NaN());
+    computation.residual_smooth.assign(n, std::numeric_limits<double>::quiet_NaN());
+    for (std::size_t i = 0; i < n; ++i) {
+        if (mask[i] == 0) continue;
+        computation.residual_raw[i] = request.raw[i] - computation.calculated[i];
+        computation.residual_smooth[i] = smoothed[i] - fit.fit[i];
+    }
+    computation.residual = computation.residual_raw;
+    computation.curve_mode = "empirical";
+    computation.smooth_settings = settings;
+    computation.segments = segments;
+    computation.components = fit.components;
+    computation.peaks = peaks;
+    const std::vector<double>* sigma_ptr =
+        (request.has_sigma && request.sigma.size() == n) ? &request.sigma : nullptr;
+    computation.quality =
+        computeCurveQuality(request.x, computation.residual_raw, request.raw, mask,
+                            sigma_ptr, request.weights_scheme, fit_options, "raw");
+    computation.quality_smooth =
+        computeCurveQuality(request.x, computation.residual_smooth, smoothed, mask,
+                            sigma_ptr, request.weights_scheme, fit_options, "smooth");
+    computation.has_metrics = false;
     return computation;
 }
 

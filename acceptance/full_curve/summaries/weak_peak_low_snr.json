@@ -1,0 +1,1786 @@
+{
+  "mode": "empirical",
+  "n_points": 4001,
+  "n_selected": 4001,
+  "smooth": {
+    "enabled": false,
+    "applied": false,
+    "method": "savgol",
+    "window_points": 11,
+    "window_points_used": 0,
+    "window_deg": 0,
+    "poly_order": 3,
+    "note": "сглаживание выключено: I_smooth = I_corr (без скрытой фильтрации)"
+  },
+  "segments": [
+    {
+      "begin": 0,
+      "end": 4001,
+      "n_points": 4001
+    }
+  ],
+  "peaks": [
+    {
+      "two_theta_deg": 30,
+      "height": 235.59927277395084,
+      "fwhm_deg": 0.18672660871496305,
+      "area": 36.464304928529934,
+      "source": "detected",
+      "prominence": 213.74288252312795
+    }
+  ],
+  "components": [
+    {
+      "two_theta_deg": 29.9999538210542,
+      "height": 236.05318377043707,
+      "fwhm_deg": 0.19931305623354237,
+      "area": 59.70403350447852,
+      "mixing": 0.5,
+      "parameter_source": "detected",
+      "ambiguous": false,
+      "ambiguity_reason": null,
+      "center_sigma": 0.00016139106423587225,
+      "area_sigma": 0.09743433668713915,
+      "fwhm_sigma": 0.00041193929023690705
+    }
+  ],
+  "quality_raw": {
+    "Rp": 0.0098111168520636,
+    "RMSE": 1.157833601193574,
+    "mean_bias": -0.0651799785760184,
+    "SSE": 5363.6551708595725,
+    "n_points": 4001,
+    "weights_scheme": "unit",
+    "weights_scheme_label": "равные веса (wᵢ = 1)",
+    "chi2": null,
+    "chi2_reason": "Недоступно: в файле нет столбца неопределённостей интенсивностей (σ) — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+    "residual_kind": "raw",
+    "residual_note": "ΔI_raw = I_raw − (B + I_fit): согласие модели с измерением",
+    "local_window_deg": 1,
+    "local_windows": [
+      {
+        "from_deg": 10,
+        "to_deg": 11,
+        "n_points": 101,
+        "rmse": 1.1768193430355134,
+        "sse": 139.87528038039628,
+        "max_abs_delta": 2.0465458180769787,
+        "max_abs_delta_at_deg": 10.66,
+        "share_of_sse": 0.026078350662870828
+      },
+      {
+        "from_deg": 10.5,
+        "to_deg": 11.5,
+        "n_points": 101,
+        "rmse": 1.166134412540442,
+        "sse": 137.34681627921523,
+        "max_abs_delta": 2.1205192430401496,
+        "max_abs_delta_at_deg": 11.2,
+        "share_of_sse": 0.02560694375458969
+      },
+      {
+        "from_deg": 11,
+        "to_deg": 12,
+        "n_points": 101,
+        "rmse": 1.1196989949525868,
+        "sse": 126.62630976908115,
+        "max_abs_delta": 2.148006927115574,
+        "max_abs_delta_at_deg": 11.86,
+        "share_of_sse": 0.023608212261115244
+      },
+      {
+        "from_deg": 11.5,
+        "to_deg": 12.5,
+        "n_points": 101,
+        "rmse": 1.1822507895704055,
+        "sse": 141.1694098734246,
+        "max_abs_delta": 2.148006927115574,
+        "max_abs_delta_at_deg": 11.86,
+        "share_of_sse": 0.026319628196903824
+      },
+      {
+        "from_deg": 12,
+        "to_deg": 13,
+        "n_points": 101,
+        "rmse": 1.148961942128229,
+        "sse": 133.3314679903663,
+        "max_abs_delta": 2.103384090994197,
+        "max_abs_delta_at_deg": 12.07,
+        "share_of_sse": 0.0248583221223371
+      },
+      {
+        "from_deg": 12.5,
+        "to_deg": 13.5,
+        "n_points": 101,
+        "rmse": 1.0674805004307983,
+        "sse": 115.09097649879875,
+        "max_abs_delta": 2.0249751152097417,
+        "max_abs_delta_at_deg": 13.46,
+        "share_of_sse": 0.021457564446737992
+      },
+      {
+        "from_deg": 13,
+        "to_deg": 14,
+        "n_points": 101,
+        "rmse": 1.0794718243259502,
+        "sse": 117.6912013708731,
+        "max_abs_delta": 2.0249751152097417,
+        "max_abs_delta_at_deg": 13.46,
+        "share_of_sse": 0.02194235043488302
+      },
+      {
+        "from_deg": 13.5,
+        "to_deg": 14.5,
+        "n_points": 101,
+        "rmse": 1.1027108619701689,
+        "sse": 122.81309575580629,
+        "max_abs_delta": 1.9786297385709872,
+        "max_abs_delta_at_deg": 13.86,
+        "share_of_sse": 0.02289727654809778
+      },
+      {
+        "from_deg": 14,
+        "to_deg": 15,
+        "n_points": 101,
+        "rmse": 1.138235869470055,
+        "sse": 130.85367034937343,
+        "max_abs_delta": 2.0289461697486217,
+        "max_abs_delta_at_deg": 14.61,
+        "share_of_sse": 0.02439636147012094
+      },
+      {
+        "from_deg": 14.5,
+        "to_deg": 15.5,
+        "n_points": 101,
+        "rmse": 1.1198949550405046,
+        "sse": 126.67063574284259,
+        "max_abs_delta": 2.0289461697486217,
+        "max_abs_delta_at_deg": 14.61,
+        "share_of_sse": 0.023616476396737213
+      },
+      {
+        "from_deg": 15,
+        "to_deg": 16,
+        "n_points": 101,
+        "rmse": 1.0536928892001292,
+        "sse": 112.13713917984248,
+        "max_abs_delta": 2.025574720863844,
+        "max_abs_delta_at_deg": 15.73,
+        "share_of_sse": 0.02090685094542935
+      },
+      {
+        "from_deg": 15.5,
+        "to_deg": 16.5,
+        "n_points": 101,
+        "rmse": 1.103272608454965,
+        "sse": 122.9382553052693,
+        "max_abs_delta": 2.051771124021613,
+        "max_abs_delta_at_deg": 16.49,
+        "share_of_sse": 0.022920611297531895
+      },
+      {
+        "from_deg": 16,
+        "to_deg": 17,
+        "n_points": 101,
+        "rmse": 1.1068378028826957,
+        "sse": 123.73408211090953,
+        "max_abs_delta": 2.051771124021613,
+        "max_abs_delta_at_deg": 16.49,
+        "share_of_sse": 0.02306898526645591
+      },
+      {
+        "from_deg": 16.5,
+        "to_deg": 17.5,
+        "n_points": 101,
+        "rmse": 1.0885846985361531,
+        "sse": 119.6866812345918,
+        "max_abs_delta": 2.0296422822894584,
+        "max_abs_delta_at_deg": 16.77,
+        "share_of_sse": 0.0223143877490191
+      },
+      {
+        "from_deg": 17,
+        "to_deg": 18,
+        "n_points": 101,
+        "rmse": 1.104227473314269,
+        "sse": 123.15114959502347,
+        "max_abs_delta": 1.9630478544954855,
+        "max_abs_delta_at_deg": 17.24,
+        "share_of_sse": 0.02296030331407144
+      },
+      {
+        "from_deg": 17.5,
+        "to_deg": 18.5,
+        "n_points": 101,
+        "rmse": 1.0813836934762682,
+        "sse": 118.10845994415395,
+        "max_abs_delta": 1.9404194444747702,
+        "max_abs_delta_at_deg": 17.61,
+        "share_of_sse": 0.022020144133394398
+      },
+      {
+        "from_deg": 18,
+        "to_deg": 19,
+        "n_points": 101,
+        "rmse": 1.121240674080523,
+        "sse": 126.97524557046712,
+        "max_abs_delta": 1.944124857230193,
+        "max_abs_delta_at_deg": 18.8,
+        "share_of_sse": 0.023673267860379293
+      },
+      {
+        "from_deg": 18.5,
+        "to_deg": 19.5,
+        "n_points": 101,
+        "rmse": 1.1138220382583335,
+        "sse": 125.30055282390481,
+        "max_abs_delta": 2.0007391399012135,
+        "max_abs_delta_at_deg": 19.46,
+        "share_of_sse": 0.023361038104137536
+      },
+      {
+        "from_deg": 19,
+        "to_deg": 20,
+        "n_points": 101,
+        "rmse": 1.1134502044135826,
+        "sse": 125.21690712857354,
+        "max_abs_delta": 2.0007391399012135,
+        "max_abs_delta_at_deg": 19.46,
+        "share_of_sse": 0.023345443198673495
+      },
+      {
+        "from_deg": 19.5,
+        "to_deg": 20.5,
+        "n_points": 101,
+        "rmse": 1.1378808258584252,
+        "sse": 130.7720501594814,
+        "max_abs_delta": 2.0687903074787215,
+        "max_abs_delta_at_deg": 20.41,
+        "share_of_sse": 0.024381144199940065
+      },
+      {
+        "from_deg": 20,
+        "to_deg": 21,
+        "n_points": 101,
+        "rmse": 1.1308037539145392,
+        "sse": 129.1504301165886,
+        "max_abs_delta": 2.0841529612474403,
+        "max_abs_delta_at_deg": 20.86,
+        "share_of_sse": 0.024078809319856245
+      },
+      {
+        "from_deg": 20.5,
+        "to_deg": 21.5,
+        "n_points": 101,
+        "rmse": 1.1929224741408335,
+        "sse": 143.72946696033907,
+        "max_abs_delta": 2.0841529612474403,
+        "max_abs_delta_at_deg": 20.86,
+        "share_of_sse": 0.026796925302210502
+      },
+      {
+        "from_deg": 21,
+        "to_deg": 22,
+        "n_points": 101,
+        "rmse": 1.2038120223513424,
+        "sse": 146.36550190092052,
+        "max_abs_delta": 2.0910693762350974,
+        "max_abs_delta_at_deg": 21.51,
+        "share_of_sse": 0.027288387720395563
+      },
+      {
+        "from_deg": 21.5,
+        "to_deg": 22.5,
+        "n_points": 101,
+        "rmse": 1.1837491289807096,
+        "sse": 141.52746203662144,
+        "max_abs_delta": 2.0910693762350974,
+        "max_abs_delta_at_deg": 21.51,
+        "share_of_sse": 0.02638638345088475
+      },
+      {
+        "from_deg": 22,
+        "to_deg": 23,
+        "n_points": 101,
+        "rmse": 1.1362851241994283,
+        "sse": 130.4055322311679,
+        "max_abs_delta": 2.062520028693527,
+        "max_abs_delta_at_deg": 22.56,
+        "share_of_sse": 0.02431281058850569
+      },
+      {
+        "from_deg": 22.5,
+        "to_deg": 23.5,
+        "n_points": 101,
+        "rmse": 1.179817206509301,
+        "sse": 140.58883271831647,
+        "max_abs_delta": 2.062520028693527,
+        "max_abs_delta_at_deg": 22.56,
+        "share_of_sse": 0.026211385378039857
+      },
+      {
+        "from_deg": 23,
+        "to_deg": 24,
+        "n_points": 101,
+        "rmse": 1.2319711569184377,
+        "sse": 153.29304607937436,
+        "max_abs_delta": 1.9743071382316373,
+        "max_abs_delta_at_deg": 23.42,
+        "share_of_sse": 0.02857995922485968
+      },
+      {
+        "from_deg": 23.5,
+        "to_deg": 24.5,
+        "n_points": 101,
+        "rmse": 1.1414799218004403,
+        "sse": 131.6006175992275,
+        "max_abs_delta": 1.9724008727066291,
+        "max_abs_delta_at_deg": 24.41,
+        "share_of_sse": 0.024535622333479976
+      },
+      {
+        "from_deg": 24,
+        "to_deg": 25,
+        "n_points": 101,
+        "rmse": 1.099137088846715,
+        "sse": 122.01833634792158,
+        "max_abs_delta": 2.027835297082518,
+        "max_abs_delta_at_deg": 24.78,
+        "share_of_sse": 0.02274910158483717
+      },
+      {
+        "from_deg": 24.5,
+        "to_deg": 25.5,
+        "n_points": 101,
+        "rmse": 1.0764140968791163,
+        "sse": 117.02539810396843,
+        "max_abs_delta": 2.027835297082518,
+        "max_abs_delta_at_deg": 24.78,
+        "share_of_sse": 0.021818218057670938
+      },
+      {
+        "from_deg": 25,
+        "to_deg": 26,
+        "n_points": 101,
+        "rmse": 1.151082648240523,
+        "sse": 133.82411757112197,
+        "max_abs_delta": 2.1113243404383013,
+        "max_abs_delta_at_deg": 25.65,
+        "share_of_sse": 0.02495017172210858
+      },
+      {
+        "from_deg": 25.5,
+        "to_deg": 26.5,
+        "n_points": 101,
+        "rmse": 1.1922531917078614,
+        "sse": 143.56823498689582,
+        "max_abs_delta": 2.232377284221741,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.026766865209175584
+      },
+      {
+        "from_deg": 26,
+        "to_deg": 27,
+        "n_points": 101,
+        "rmse": 1.2758585803870564,
+        "sse": 164.40932683187472,
+        "max_abs_delta": 2.232377284221741,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.030652478877669292
+      },
+      {
+        "from_deg": 26.5,
+        "to_deg": 27.5,
+        "n_points": 101,
+        "rmse": 1.2482345011082758,
+        "sse": 157.36702634545964,
+        "max_abs_delta": 2.276633511731589,
+        "max_abs_delta_at_deg": 27.31,
+        "share_of_sse": 0.029339512204368687
+      },
+      {
+        "from_deg": 27,
+        "to_deg": 28,
+        "n_points": 101,
+        "rmse": 1.200079075176669,
+        "sse": 145.45916845436582,
+        "max_abs_delta": 2.322111096406104,
+        "max_abs_delta_at_deg": 27.84,
+        "share_of_sse": 0.02711941089066222
+      },
+      {
+        "from_deg": 27.5,
+        "to_deg": 28.5,
+        "n_points": 101,
+        "rmse": 1.2334983910660289,
+        "sse": 153.67334635701067,
+        "max_abs_delta": 2.322111096406104,
+        "max_abs_delta_at_deg": 27.84,
+        "share_of_sse": 0.028650862417835706
+      },
+      {
+        "from_deg": 28,
+        "to_deg": 29,
+        "n_points": 101,
+        "rmse": 1.2094528638684297,
+        "sse": 147.74039922187418,
+        "max_abs_delta": 2.325978731412661,
+        "max_abs_delta_at_deg": 28.9,
+        "share_of_sse": 0.027544723610223715
+      },
+      {
+        "from_deg": 28.5,
+        "to_deg": 29.5,
+        "n_points": 101,
+        "rmse": 1.2247352213199065,
+        "sse": 151.49761259649358,
+        "max_abs_delta": 2.3777980613556906,
+        "max_abs_delta_at_deg": 29.35,
+        "share_of_sse": 0.02824521856281353
+      },
+      {
+        "from_deg": 29,
+        "to_deg": 30,
+        "n_points": 101,
+        "rmse": 1.258926538276704,
+        "sse": 160.07449890651392,
+        "max_abs_delta": 2.3777980613556906,
+        "max_abs_delta_at_deg": 29.35,
+        "share_of_sse": 0.029844293454245416
+      },
+      {
+        "from_deg": 29.5,
+        "to_deg": 30.5,
+        "n_points": 101,
+        "rmse": 1.2721630205706052,
+        "sse": 163.45827384163994,
+        "max_abs_delta": 2.313844517680522,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030475164535128815
+      },
+      {
+        "from_deg": 30,
+        "to_deg": 31,
+        "n_points": 101,
+        "rmse": 1.2759681464179418,
+        "sse": 164.43756577799707,
+        "max_abs_delta": 2.313844517680522,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030657743747468484
+      },
+      {
+        "from_deg": 30.5,
+        "to_deg": 31.5,
+        "n_points": 101,
+        "rmse": 1.2315358972640895,
+        "sse": 153.18474729125668,
+        "max_abs_delta": 2.395160009831713,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.02855976799617927
+      },
+      {
+        "from_deg": 31,
+        "to_deg": 32,
+        "n_points": 101,
+        "rmse": 1.282401133462759,
+        "sse": 166.09981937776345,
+        "max_abs_delta": 2.395160009831713,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.030967654348880245
+      },
+      {
+        "from_deg": 31.5,
+        "to_deg": 32.5,
+        "n_points": 101,
+        "rmse": 1.30054049252582,
+        "sse": 170.8319628426295,
+        "max_abs_delta": 2.370011501469236,
+        "max_abs_delta_at_deg": 31.81,
+        "share_of_sse": 0.03184991529111522
+      },
+      {
+        "from_deg": 32,
+        "to_deg": 33,
+        "n_points": 101,
+        "rmse": 1.2039633586199694,
+        "sse": 146.40230465884716,
+        "max_abs_delta": 2.367826598645266,
+        "max_abs_delta_at_deg": 32.18,
+        "share_of_sse": 0.027295249227475022
+      },
+      {
+        "from_deg": 32.5,
+        "to_deg": 33.5,
+        "n_points": 101,
+        "rmse": 1.1300216948758144,
+        "sse": 128.9718521198908,
+        "max_abs_delta": 2.3326803945937797,
+        "max_abs_delta_at_deg": 32.84,
+        "share_of_sse": 0.024045515233825508
+      },
+      {
+        "from_deg": 33,
+        "to_deg": 34,
+        "n_points": 101,
+        "rmse": 1.1153173448962612,
+        "sse": 125.63721076247101,
+        "max_abs_delta": 2.246791436457599,
+        "max_abs_delta_at_deg": 33.73,
+        "share_of_sse": 0.023423804618360012
+      },
+      {
+        "from_deg": 33.5,
+        "to_deg": 34.5,
+        "n_points": 101,
+        "rmse": 1.1548288216751696,
+        "sse": 134.69659034453773,
+        "max_abs_delta": 2.246791436457599,
+        "max_abs_delta_at_deg": 33.73,
+        "share_of_sse": 0.025112835567121558
+      },
+      {
+        "from_deg": 34,
+        "to_deg": 35,
+        "n_points": 101,
+        "rmse": 1.1681346582419736,
+        "sse": 137.81839655839534,
+        "max_abs_delta": 2.1168165574030695,
+        "max_abs_delta_at_deg": 34.65,
+        "share_of_sse": 0.025694865193264974
+      },
+      {
+        "from_deg": 34.5,
+        "to_deg": 35.5,
+        "n_points": 101,
+        "rmse": 1.2175994143901052,
+        "sse": 149.73738172623587,
+        "max_abs_delta": 2.136617972082206,
+        "max_abs_delta_at_deg": 35.21,
+        "share_of_sse": 0.027917041076717677
+      },
+      {
+        "from_deg": 35,
+        "to_deg": 36,
+        "n_points": 101,
+        "rmse": 1.1587570471527135,
+        "sse": 135.6145073269337,
+        "max_abs_delta": 2.136617972082206,
+        "max_abs_delta_at_deg": 35.21,
+        "share_of_sse": 0.025283972031557782
+      },
+      {
+        "from_deg": 35.5,
+        "to_deg": 36.5,
+        "n_points": 101,
+        "rmse": 1.1531864219110906,
+        "sse": 134.3137312916905,
+        "max_abs_delta": 2.069352594206748,
+        "max_abs_delta_at_deg": 35.78,
+        "share_of_sse": 0.025041455316033214
+      },
+      {
+        "from_deg": 36,
+        "to_deg": 37,
+        "n_points": 101,
+        "rmse": 1.2030857596180797,
+        "sse": 146.188949844577,
+        "max_abs_delta": 2.0070028673778637,
+        "max_abs_delta_at_deg": 36.25,
+        "share_of_sse": 0.02725547135073356
+      },
+      {
+        "from_deg": 36.5,
+        "to_deg": 37.5,
+        "n_points": 101,
+        "rmse": 1.2026989114724296,
+        "sse": 146.09495183735365,
+        "max_abs_delta": 1.9640853885469198,
+        "max_abs_delta_at_deg": 36.77,
+        "share_of_sse": 0.027237946359989555
+      },
+      {
+        "from_deg": 37,
+        "to_deg": 38,
+        "n_points": 101,
+        "rmse": 1.1967728749972353,
+        "sse": 144.65879674724397,
+        "max_abs_delta": 1.9760101833558963,
+        "max_abs_delta_at_deg": 37.84,
+        "share_of_sse": 0.026970189570195865
+      },
+      {
+        "from_deg": 37.5,
+        "to_deg": 38.5,
+        "n_points": 101,
+        "rmse": 1.1275288657470537,
+        "sse": 128.4034556523766,
+        "max_abs_delta": 1.9760101833558963,
+        "max_abs_delta_at_deg": 37.84,
+        "share_of_sse": 0.023939543382651654
+      },
+      {
+        "from_deg": 38,
+        "to_deg": 39,
+        "n_points": 101,
+        "rmse": 1.086850191802616,
+        "sse": 119.30557728155974,
+        "max_abs_delta": 1.92720282440267,
+        "max_abs_delta_at_deg": 38.35,
+        "share_of_sse": 0.02224333471878282
+      },
+      {
+        "from_deg": 38.5,
+        "to_deg": 39.5,
+        "n_points": 101,
+        "rmse": 1.0986847186199737,
+        "sse": 121.91791920383412,
+        "max_abs_delta": 2.072109343255292,
+        "max_abs_delta_at_deg": 39.14,
+        "share_of_sse": 0.022730379810060704
+      },
+      {
+        "from_deg": 39,
+        "to_deg": 40,
+        "n_points": 101,
+        "rmse": 1.1984172409916367,
+        "sse": 145.05659223410666,
+        "max_abs_delta": 2.072109343255292,
+        "max_abs_delta_at_deg": 39.14,
+        "share_of_sse": 0.02704435457040391
+      },
+      {
+        "from_deg": 39.5,
+        "to_deg": 40.5,
+        "n_points": 101,
+        "rmse": 1.1725493769245279,
+        "sse": 138.86207617393595,
+        "max_abs_delta": 2.0367322300703137,
+        "max_abs_delta_at_deg": 39.96,
+        "share_of_sse": 0.025889448846071528
+      },
+      {
+        "from_deg": 40,
+        "to_deg": 41,
+        "n_points": 101,
+        "rmse": 1.1001882932619547,
+        "sse": 122.25184234369591,
+        "max_abs_delta": 2.0413477038169674,
+        "max_abs_delta_at_deg": 40.79,
+        "share_of_sse": 0.022792636448346473
+      },
+      {
+        "from_deg": 40.5,
+        "to_deg": 41.5,
+        "n_points": 101,
+        "rmse": 1.117278633053506,
+        "sse": 126.079465931669,
+        "max_abs_delta": 2.0413477038169674,
+        "max_abs_delta_at_deg": 40.79,
+        "share_of_sse": 0.023506258682819775
+      },
+      {
+        "from_deg": 41,
+        "to_deg": 42,
+        "n_points": 101,
+        "rmse": 1.0515070530393558,
+        "sse": 111.67237534174258,
+        "max_abs_delta": 1.9253609199773933,
+        "max_abs_delta_at_deg": 41.8,
+        "share_of_sse": 0.0208202003641942
+      },
+      {
+        "from_deg": 41.5,
+        "to_deg": 42.5,
+        "n_points": 101,
+        "rmse": 0.9919681015874752,
+        "sse": 99.384072171273,
+        "max_abs_delta": 1.945006166137503,
+        "max_abs_delta_at_deg": 42.41,
+        "share_of_sse": 0.018529168823383894
+      },
+      {
+        "from_deg": 42,
+        "to_deg": 43,
+        "n_points": 101,
+        "rmse": 1.063418877816431,
+        "sse": 114.2168306793321,
+        "max_abs_delta": 1.9705367252015549,
+        "max_abs_delta_at_deg": 42.75,
+        "share_of_sse": 0.021294588678978755
+      },
+      {
+        "from_deg": 42.5,
+        "to_deg": 43.5,
+        "n_points": 101,
+        "rmse": 1.131225754678304,
+        "sse": 129.24684251279734,
+        "max_abs_delta": 1.9705367252015549,
+        "max_abs_delta_at_deg": 42.75,
+        "share_of_sse": 0.02409678444934118
+      },
+      {
+        "from_deg": 43,
+        "to_deg": 44,
+        "n_points": 101,
+        "rmse": 1.1108710448960082,
+        "sse": 124.63748231722326,
+        "max_abs_delta": 1.910541345793078,
+        "max_abs_delta_at_deg": 43.68,
+        "share_of_sse": 0.023237415222807662
+      },
+      {
+        "from_deg": 43.5,
+        "to_deg": 44.5,
+        "n_points": 101,
+        "rmse": 1.1789178207752484,
+        "sse": 140.37457004228753,
+        "max_abs_delta": 1.9934041534164777,
+        "max_abs_delta_at_deg": 44.2,
+        "share_of_sse": 0.026171438239530092
+      },
+      {
+        "from_deg": 44,
+        "to_deg": 45,
+        "n_points": 101,
+        "rmse": 1.2996244665237906,
+        "sse": 170.591399152712,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.031805064590938875
+      },
+      {
+        "from_deg": 44.5,
+        "to_deg": 45.5,
+        "n_points": 101,
+        "rmse": 1.2258564910563419,
+        "sse": 151.7751378031617,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.02829696036906832
+      },
+      {
+        "from_deg": 45,
+        "to_deg": 46,
+        "n_points": 101,
+        "rmse": 1.11056092098786,
+        "sse": 124.5679014817658,
+        "max_abs_delta": 1.9980118340417192,
+        "max_abs_delta_at_deg": 45.68,
+        "share_of_sse": 0.023224442570159244
+      },
+      {
+        "from_deg": 45.5,
+        "to_deg": 46.5,
+        "n_points": 101,
+        "rmse": 1.1218519295713139,
+        "sse": 127.11372694017086,
+        "max_abs_delta": 1.9980118340417192,
+        "max_abs_delta_at_deg": 45.68,
+        "share_of_sse": 0.02369908633030184
+      },
+      {
+        "from_deg": 46,
+        "to_deg": 47,
+        "n_points": 101,
+        "rmse": 1.1083185864730212,
+        "sse": 124.06537900127714,
+        "max_abs_delta": 1.9650313399487374,
+        "max_abs_delta_at_deg": 46.53,
+        "share_of_sse": 0.023130752266722353
+      },
+      {
+        "from_deg": 46.5,
+        "to_deg": 47.5,
+        "n_points": 101,
+        "rmse": 1.1423151424977092,
+        "sse": 131.79327236273573,
+        "max_abs_delta": 2.0370078651739334,
+        "max_abs_delta_at_deg": 47.36,
+        "share_of_sse": 0.02457154089225589
+      },
+      {
+        "from_deg": 47,
+        "to_deg": 48,
+        "n_points": 101,
+        "rmse": 1.1148168827346476,
+        "sse": 125.52448488504989,
+        "max_abs_delta": 2.0370078651739334,
+        "max_abs_delta_at_deg": 47.36,
+        "share_of_sse": 0.023402788003042616
+      },
+      {
+        "from_deg": 47.5,
+        "to_deg": 48.5,
+        "n_points": 101,
+        "rmse": 1.139271815375143,
+        "sse": 131.0919672001256,
+        "max_abs_delta": 2.062491259559465,
+        "max_abs_delta_at_deg": 48.02,
+        "share_of_sse": 0.024440789540748378
+      },
+      {
+        "from_deg": 48,
+        "to_deg": 49,
+        "n_points": 101,
+        "rmse": 1.1508155908651452,
+        "sse": 133.7620289420076,
+        "max_abs_delta": 2.062491259559465,
+        "max_abs_delta_at_deg": 48.02,
+        "share_of_sse": 0.02493859591659228
+      },
+      {
+        "from_deg": 48.5,
+        "to_deg": 49.5,
+        "n_points": 101,
+        "rmse": 1.1036053414148572,
+        "sse": 123.01241970953976,
+        "max_abs_delta": 2.021225610193568,
+        "max_abs_delta_at_deg": 49.3,
+        "share_of_sse": 0.02293443851086086
+      },
+      {
+        "from_deg": 49,
+        "to_deg": 50,
+        "n_points": 101,
+        "rmse": 1.1614338951356835,
+        "sse": 136.24179796977464,
+        "max_abs_delta": 2.0864758388852778,
+        "max_abs_delta_at_deg": 49.52,
+        "share_of_sse": 0.025400924114206375
+      },
+      {
+        "from_deg": 49.5,
+        "to_deg": 50,
+        "n_points": 51,
+        "rmse": 1.2366661944860937,
+        "sse": 77.99650710582057,
+        "max_abs_delta": 2.0864758388852778,
+        "max_abs_delta_at_deg": 49.52,
+        "share_of_sse": 0.014541670674425728
+      }
+    ],
+    "worst_intervals": [
+      {
+        "from_deg": 26,
+        "to_deg": 27,
+        "n_points": 101,
+        "rmse": 1.2758585803870564,
+        "sse": 164.40932683187472,
+        "max_abs_delta": 2.232377284221741,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.030652478877669292
+      },
+      {
+        "from_deg": 30,
+        "to_deg": 31,
+        "n_points": 101,
+        "rmse": 1.2759681464179418,
+        "sse": 164.43756577799707,
+        "max_abs_delta": 2.313844517680522,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030657743747468484
+      },
+      {
+        "from_deg": 31,
+        "to_deg": 32,
+        "n_points": 101,
+        "rmse": 1.282401133462759,
+        "sse": 166.09981937776345,
+        "max_abs_delta": 2.395160009831713,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.030967654348880245
+      },
+      {
+        "from_deg": 31.5,
+        "to_deg": 32.5,
+        "n_points": 101,
+        "rmse": 1.30054049252582,
+        "sse": 170.8319628426295,
+        "max_abs_delta": 2.370011501469236,
+        "max_abs_delta_at_deg": 31.81,
+        "share_of_sse": 0.03184991529111522
+      },
+      {
+        "from_deg": 44,
+        "to_deg": 45,
+        "n_points": 101,
+        "rmse": 1.2996244665237906,
+        "sse": 170.591399152712,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.031805064590938875
+      }
+    ],
+    "worst_note": "интервалы с наибольшим остатком — только диагностика; из подгонки они автоматически не исключаются"
+  },
+  "quality_smooth": {
+    "Rp": 0.41915951496498066,
+    "RMSE": 1.1578336011935737,
+    "mean_bias": -0.06517997857601827,
+    "SSE": 5363.655170859571,
+    "n_points": 4001,
+    "weights_scheme": "unit",
+    "weights_scheme_label": "равные веса (wᵢ = 1)",
+    "chi2": null,
+    "chi2_reason": "Недоступно: в файле нет столбца неопределённостей интенсивностей (σ) — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+    "residual_kind": "smooth",
+    "residual_note": "ΔI_smooth = I_smooth − I_fit: качество обработанной кривой",
+    "local_window_deg": 1,
+    "local_windows": [
+      {
+        "from_deg": 10,
+        "to_deg": 11,
+        "n_points": 101,
+        "rmse": 1.1768193430355134,
+        "sse": 139.87528038039628,
+        "max_abs_delta": 2.0465458180769787,
+        "max_abs_delta_at_deg": 10.66,
+        "share_of_sse": 0.026078350662870838
+      },
+      {
+        "from_deg": 10.5,
+        "to_deg": 11.5,
+        "n_points": 101,
+        "rmse": 1.166134412540442,
+        "sse": 137.34681627921523,
+        "max_abs_delta": 2.1205192430401496,
+        "max_abs_delta_at_deg": 11.2,
+        "share_of_sse": 0.0256069437545897
+      },
+      {
+        "from_deg": 11,
+        "to_deg": 12,
+        "n_points": 101,
+        "rmse": 1.1196989949525868,
+        "sse": 126.62630976908115,
+        "max_abs_delta": 2.148006927115574,
+        "max_abs_delta_at_deg": 11.86,
+        "share_of_sse": 0.023608212261115254
+      },
+      {
+        "from_deg": 11.5,
+        "to_deg": 12.5,
+        "n_points": 101,
+        "rmse": 1.1822507895704055,
+        "sse": 141.1694098734246,
+        "max_abs_delta": 2.148006927115574,
+        "max_abs_delta_at_deg": 11.86,
+        "share_of_sse": 0.02631962819690383
+      },
+      {
+        "from_deg": 12,
+        "to_deg": 13,
+        "n_points": 101,
+        "rmse": 1.148961942128229,
+        "sse": 133.3314679903663,
+        "max_abs_delta": 2.103384090994197,
+        "max_abs_delta_at_deg": 12.07,
+        "share_of_sse": 0.024858322122337108
+      },
+      {
+        "from_deg": 12.5,
+        "to_deg": 13.5,
+        "n_points": 101,
+        "rmse": 1.0674805004307983,
+        "sse": 115.09097649879875,
+        "max_abs_delta": 2.0249751152097417,
+        "max_abs_delta_at_deg": 13.46,
+        "share_of_sse": 0.021457564446738
+      },
+      {
+        "from_deg": 13,
+        "to_deg": 14,
+        "n_points": 101,
+        "rmse": 1.0794718243259502,
+        "sse": 117.6912013708731,
+        "max_abs_delta": 2.0249751152097417,
+        "max_abs_delta_at_deg": 13.46,
+        "share_of_sse": 0.021942350434883028
+      },
+      {
+        "from_deg": 13.5,
+        "to_deg": 14.5,
+        "n_points": 101,
+        "rmse": 1.1027108619701689,
+        "sse": 122.81309575580629,
+        "max_abs_delta": 1.9786297385709872,
+        "max_abs_delta_at_deg": 13.86,
+        "share_of_sse": 0.02289727654809779
+      },
+      {
+        "from_deg": 14,
+        "to_deg": 15,
+        "n_points": 101,
+        "rmse": 1.138235869470055,
+        "sse": 130.85367034937343,
+        "max_abs_delta": 2.0289461697486217,
+        "max_abs_delta_at_deg": 14.61,
+        "share_of_sse": 0.02439636147012095
+      },
+      {
+        "from_deg": 14.5,
+        "to_deg": 15.5,
+        "n_points": 101,
+        "rmse": 1.1198949550405046,
+        "sse": 126.67063574284259,
+        "max_abs_delta": 2.0289461697486217,
+        "max_abs_delta_at_deg": 14.61,
+        "share_of_sse": 0.02361647639673722
+      },
+      {
+        "from_deg": 15,
+        "to_deg": 16,
+        "n_points": 101,
+        "rmse": 1.0536928892001292,
+        "sse": 112.13713917984248,
+        "max_abs_delta": 2.025574720863844,
+        "max_abs_delta_at_deg": 15.73,
+        "share_of_sse": 0.020906850945429357
+      },
+      {
+        "from_deg": 15.5,
+        "to_deg": 16.5,
+        "n_points": 101,
+        "rmse": 1.103272608454965,
+        "sse": 122.9382553052693,
+        "max_abs_delta": 2.051771124021613,
+        "max_abs_delta_at_deg": 16.49,
+        "share_of_sse": 0.022920611297531906
+      },
+      {
+        "from_deg": 16,
+        "to_deg": 17,
+        "n_points": 101,
+        "rmse": 1.1068378028826957,
+        "sse": 123.73408211090953,
+        "max_abs_delta": 2.051771124021613,
+        "max_abs_delta_at_deg": 16.49,
+        "share_of_sse": 0.023068985266455917
+      },
+      {
+        "from_deg": 16.5,
+        "to_deg": 17.5,
+        "n_points": 101,
+        "rmse": 1.0885846985361531,
+        "sse": 119.6866812345918,
+        "max_abs_delta": 2.0296422822894584,
+        "max_abs_delta_at_deg": 16.77,
+        "share_of_sse": 0.02231438774901911
+      },
+      {
+        "from_deg": 17,
+        "to_deg": 18,
+        "n_points": 101,
+        "rmse": 1.104227473314269,
+        "sse": 123.15114959502347,
+        "max_abs_delta": 1.9630478544954855,
+        "max_abs_delta_at_deg": 17.24,
+        "share_of_sse": 0.02296030331407145
+      },
+      {
+        "from_deg": 17.5,
+        "to_deg": 18.5,
+        "n_points": 101,
+        "rmse": 1.0813836934762682,
+        "sse": 118.10845994415395,
+        "max_abs_delta": 1.9404194444747702,
+        "max_abs_delta_at_deg": 17.61,
+        "share_of_sse": 0.022020144133394405
+      },
+      {
+        "from_deg": 18,
+        "to_deg": 19,
+        "n_points": 101,
+        "rmse": 1.121240674080523,
+        "sse": 126.97524557046712,
+        "max_abs_delta": 1.944124857230193,
+        "max_abs_delta_at_deg": 18.8,
+        "share_of_sse": 0.0236732678603793
+      },
+      {
+        "from_deg": 18.5,
+        "to_deg": 19.5,
+        "n_points": 101,
+        "rmse": 1.1138220382583335,
+        "sse": 125.30055282390481,
+        "max_abs_delta": 2.0007391399012135,
+        "max_abs_delta_at_deg": 19.46,
+        "share_of_sse": 0.023361038104137546
+      },
+      {
+        "from_deg": 19,
+        "to_deg": 20,
+        "n_points": 101,
+        "rmse": 1.1134502044135826,
+        "sse": 125.21690712857354,
+        "max_abs_delta": 2.0007391399012135,
+        "max_abs_delta_at_deg": 19.46,
+        "share_of_sse": 0.023345443198673505
+      },
+      {
+        "from_deg": 19.5,
+        "to_deg": 20.5,
+        "n_points": 101,
+        "rmse": 1.1378808258584252,
+        "sse": 130.7720501594814,
+        "max_abs_delta": 2.0687903074787215,
+        "max_abs_delta_at_deg": 20.41,
+        "share_of_sse": 0.024381144199940075
+      },
+      {
+        "from_deg": 20,
+        "to_deg": 21,
+        "n_points": 101,
+        "rmse": 1.1308037539145392,
+        "sse": 129.1504301165886,
+        "max_abs_delta": 2.0841529612474403,
+        "max_abs_delta_at_deg": 20.86,
+        "share_of_sse": 0.024078809319856252
+      },
+      {
+        "from_deg": 20.5,
+        "to_deg": 21.5,
+        "n_points": 101,
+        "rmse": 1.1929224741408335,
+        "sse": 143.72946696033907,
+        "max_abs_delta": 2.0841529612474403,
+        "max_abs_delta_at_deg": 20.86,
+        "share_of_sse": 0.02679692530221051
+      },
+      {
+        "from_deg": 21,
+        "to_deg": 22,
+        "n_points": 101,
+        "rmse": 1.2038120223513424,
+        "sse": 146.36550190092052,
+        "max_abs_delta": 2.0910693762350974,
+        "max_abs_delta_at_deg": 21.51,
+        "share_of_sse": 0.02728838772039557
+      },
+      {
+        "from_deg": 21.5,
+        "to_deg": 22.5,
+        "n_points": 101,
+        "rmse": 1.1837491289807096,
+        "sse": 141.52746203662144,
+        "max_abs_delta": 2.0910693762350974,
+        "max_abs_delta_at_deg": 21.51,
+        "share_of_sse": 0.02638638345088476
+      },
+      {
+        "from_deg": 22,
+        "to_deg": 23,
+        "n_points": 101,
+        "rmse": 1.1362851241994283,
+        "sse": 130.4055322311679,
+        "max_abs_delta": 2.062520028693527,
+        "max_abs_delta_at_deg": 22.56,
+        "share_of_sse": 0.0243128105885057
+      },
+      {
+        "from_deg": 22.5,
+        "to_deg": 23.5,
+        "n_points": 101,
+        "rmse": 1.179817206509301,
+        "sse": 140.58883271831647,
+        "max_abs_delta": 2.062520028693527,
+        "max_abs_delta_at_deg": 22.56,
+        "share_of_sse": 0.026211385378039867
+      },
+      {
+        "from_deg": 23,
+        "to_deg": 24,
+        "n_points": 101,
+        "rmse": 1.2319711569184377,
+        "sse": 153.29304607937436,
+        "max_abs_delta": 1.9743071382316373,
+        "max_abs_delta_at_deg": 23.42,
+        "share_of_sse": 0.02857995922485969
+      },
+      {
+        "from_deg": 23.5,
+        "to_deg": 24.5,
+        "n_points": 101,
+        "rmse": 1.1414799218004406,
+        "sse": 131.60061759922755,
+        "max_abs_delta": 1.972400872706628,
+        "max_abs_delta_at_deg": 24.41,
+        "share_of_sse": 0.024535622333479997
+      },
+      {
+        "from_deg": 24,
+        "to_deg": 25,
+        "n_points": 101,
+        "rmse": 1.0991370888467147,
+        "sse": 122.01833634792148,
+        "max_abs_delta": 2.0278352970825155,
+        "max_abs_delta_at_deg": 24.78,
+        "share_of_sse": 0.02274910158483716
+      },
+      {
+        "from_deg": 24.5,
+        "to_deg": 25.5,
+        "n_points": 101,
+        "rmse": 1.0764140968791158,
+        "sse": 117.02539810396836,
+        "max_abs_delta": 2.0278352970825155,
+        "max_abs_delta_at_deg": 24.78,
+        "share_of_sse": 0.02181821805767093
+      },
+      {
+        "from_deg": 25,
+        "to_deg": 26,
+        "n_points": 101,
+        "rmse": 1.1510826482405225,
+        "sse": 133.82411757112186,
+        "max_abs_delta": 2.1113243404382978,
+        "max_abs_delta_at_deg": 25.65,
+        "share_of_sse": 0.024950171722108568
+      },
+      {
+        "from_deg": 25.5,
+        "to_deg": 26.5,
+        "n_points": 101,
+        "rmse": 1.1922531917078611,
+        "sse": 143.56823498689576,
+        "max_abs_delta": 2.2323772842217453,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.026766865209175584
+      },
+      {
+        "from_deg": 26,
+        "to_deg": 27,
+        "n_points": 101,
+        "rmse": 1.275858580387056,
+        "sse": 164.40932683187464,
+        "max_abs_delta": 2.2323772842217453,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.030652478877669285
+      },
+      {
+        "from_deg": 26.5,
+        "to_deg": 27.5,
+        "n_points": 101,
+        "rmse": 1.2482345011082754,
+        "sse": 157.36702634545952,
+        "max_abs_delta": 2.276633511731594,
+        "max_abs_delta_at_deg": 27.31,
+        "share_of_sse": 0.029339512204368673
+      },
+      {
+        "from_deg": 27,
+        "to_deg": 28,
+        "n_points": 101,
+        "rmse": 1.200079075176669,
+        "sse": 145.4591684543658,
+        "max_abs_delta": 2.3221110964061,
+        "max_abs_delta_at_deg": 27.84,
+        "share_of_sse": 0.027119410890662225
+      },
+      {
+        "from_deg": 27.5,
+        "to_deg": 28.5,
+        "n_points": 101,
+        "rmse": 1.2334983910660295,
+        "sse": 153.67334635701084,
+        "max_abs_delta": 2.3221110964061,
+        "max_abs_delta_at_deg": 27.84,
+        "share_of_sse": 0.028650862417835748
+      },
+      {
+        "from_deg": 28,
+        "to_deg": 29,
+        "n_points": 101,
+        "rmse": 1.20945286386843,
+        "sse": 147.74039922187424,
+        "max_abs_delta": 2.3259787314126594,
+        "max_abs_delta_at_deg": 28.9,
+        "share_of_sse": 0.027544723610223736
+      },
+      {
+        "from_deg": 28.5,
+        "to_deg": 29.5,
+        "n_points": 101,
+        "rmse": 1.2247352213199068,
+        "sse": 151.4976125964936,
+        "max_abs_delta": 2.3777980613556933,
+        "max_abs_delta_at_deg": 29.35,
+        "share_of_sse": 0.028245218562813545
+      },
+      {
+        "from_deg": 29,
+        "to_deg": 30,
+        "n_points": 101,
+        "rmse": 1.2589265382767036,
+        "sse": 160.0744989065138,
+        "max_abs_delta": 2.3777980613556933,
+        "max_abs_delta_at_deg": 29.35,
+        "share_of_sse": 0.029844293454245406
+      },
+      {
+        "from_deg": 29.5,
+        "to_deg": 30.5,
+        "n_points": 101,
+        "rmse": 1.2721630205706052,
+        "sse": 163.45827384163994,
+        "max_abs_delta": 2.3138445176805185,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030475164535128826
+      },
+      {
+        "from_deg": 30,
+        "to_deg": 31,
+        "n_points": 101,
+        "rmse": 1.2759681464179429,
+        "sse": 164.4375657779973,
+        "max_abs_delta": 2.3138445176805185,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030657743747468536
+      },
+      {
+        "from_deg": 30.5,
+        "to_deg": 31.5,
+        "n_points": 101,
+        "rmse": 1.2315358972640895,
+        "sse": 153.18474729125666,
+        "max_abs_delta": 2.395160009831708,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.028559767996179278
+      },
+      {
+        "from_deg": 31,
+        "to_deg": 32,
+        "n_points": 101,
+        "rmse": 1.2824011334627592,
+        "sse": 166.09981937776354,
+        "max_abs_delta": 2.395160009831708,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.030967654348880273
+      },
+      {
+        "from_deg": 31.5,
+        "to_deg": 32.5,
+        "n_points": 101,
+        "rmse": 1.3005404925258202,
+        "sse": 170.8319628426296,
+        "max_abs_delta": 2.370011501469235,
+        "max_abs_delta_at_deg": 31.81,
+        "share_of_sse": 0.03184991529111524
+      },
+      {
+        "from_deg": 32,
+        "to_deg": 33,
+        "n_points": 101,
+        "rmse": 1.203963358619969,
+        "sse": 146.40230465884707,
+        "max_abs_delta": 2.3678265986452645,
+        "max_abs_delta_at_deg": 32.18,
+        "share_of_sse": 0.027295249227475015
+      },
+      {
+        "from_deg": 32.5,
+        "to_deg": 33.5,
+        "n_points": 101,
+        "rmse": 1.130021694875814,
+        "sse": 128.97185211989074,
+        "max_abs_delta": 2.332680394593778,
+        "max_abs_delta_at_deg": 32.84,
+        "share_of_sse": 0.024045515233825504
+      },
+      {
+        "from_deg": 33,
+        "to_deg": 34,
+        "n_points": 101,
+        "rmse": 1.1153173448962612,
+        "sse": 125.63721076247101,
+        "max_abs_delta": 2.2467914364575994,
+        "max_abs_delta_at_deg": 33.73,
+        "share_of_sse": 0.02342380461836002
+      },
+      {
+        "from_deg": 33.5,
+        "to_deg": 34.5,
+        "n_points": 101,
+        "rmse": 1.1548288216751694,
+        "sse": 134.69659034453767,
+        "max_abs_delta": 2.2467914364575994,
+        "max_abs_delta_at_deg": 33.73,
+        "share_of_sse": 0.025112835567121555
+      },
+      {
+        "from_deg": 34,
+        "to_deg": 35,
+        "n_points": 101,
+        "rmse": 1.1681346582419734,
+        "sse": 137.81839655839528,
+        "max_abs_delta": 2.1168165574030633,
+        "max_abs_delta_at_deg": 34.65,
+        "share_of_sse": 0.025694865193264974
+      },
+      {
+        "from_deg": 34.5,
+        "to_deg": 35.5,
+        "n_points": 101,
+        "rmse": 1.2175994143901057,
+        "sse": 149.73738172623592,
+        "max_abs_delta": 2.1366179720822065,
+        "max_abs_delta_at_deg": 35.21,
+        "share_of_sse": 0.027917041076717698
+      },
+      {
+        "from_deg": 35,
+        "to_deg": 36,
+        "n_points": 101,
+        "rmse": 1.1587570471527135,
+        "sse": 135.61450732693368,
+        "max_abs_delta": 2.1366179720822065,
+        "max_abs_delta_at_deg": 35.21,
+        "share_of_sse": 0.025283972031557786
+      },
+      {
+        "from_deg": 35.5,
+        "to_deg": 36.5,
+        "n_points": 101,
+        "rmse": 1.15318642191109,
+        "sse": 134.31373129169037,
+        "max_abs_delta": 2.0693525942067414,
+        "max_abs_delta_at_deg": 35.78,
+        "share_of_sse": 0.025041455316033204
+      },
+      {
+        "from_deg": 36,
+        "to_deg": 37,
+        "n_points": 101,
+        "rmse": 1.2030857596180797,
+        "sse": 146.188949844577,
+        "max_abs_delta": 2.0070028673778637,
+        "max_abs_delta_at_deg": 36.25,
+        "share_of_sse": 0.02725547135073357
+      },
+      {
+        "from_deg": 36.5,
+        "to_deg": 37.5,
+        "n_points": 101,
+        "rmse": 1.2026989114724296,
+        "sse": 146.09495183735365,
+        "max_abs_delta": 1.9640853885469198,
+        "max_abs_delta_at_deg": 36.77,
+        "share_of_sse": 0.027237946359989565
+      },
+      {
+        "from_deg": 37,
+        "to_deg": 38,
+        "n_points": 101,
+        "rmse": 1.1967728749972353,
+        "sse": 144.65879674724397,
+        "max_abs_delta": 1.9760101833558963,
+        "max_abs_delta_at_deg": 37.84,
+        "share_of_sse": 0.026970189570195875
+      },
+      {
+        "from_deg": 37.5,
+        "to_deg": 38.5,
+        "n_points": 101,
+        "rmse": 1.1275288657470537,
+        "sse": 128.4034556523766,
+        "max_abs_delta": 1.9760101833558963,
+        "max_abs_delta_at_deg": 37.84,
+        "share_of_sse": 0.02393954338265166
+      },
+      {
+        "from_deg": 38,
+        "to_deg": 39,
+        "n_points": 101,
+        "rmse": 1.086850191802616,
+        "sse": 119.30557728155974,
+        "max_abs_delta": 1.92720282440267,
+        "max_abs_delta_at_deg": 38.35,
+        "share_of_sse": 0.02224333471878283
+      },
+      {
+        "from_deg": 38.5,
+        "to_deg": 39.5,
+        "n_points": 101,
+        "rmse": 1.0986847186199737,
+        "sse": 121.91791920383412,
+        "max_abs_delta": 2.072109343255292,
+        "max_abs_delta_at_deg": 39.14,
+        "share_of_sse": 0.02273037981006071
+      },
+      {
+        "from_deg": 39,
+        "to_deg": 40,
+        "n_points": 101,
+        "rmse": 1.1984172409916367,
+        "sse": 145.05659223410666,
+        "max_abs_delta": 2.072109343255292,
+        "max_abs_delta_at_deg": 39.14,
+        "share_of_sse": 0.02704435457040392
+      },
+      {
+        "from_deg": 39.5,
+        "to_deg": 40.5,
+        "n_points": 101,
+        "rmse": 1.1725493769245279,
+        "sse": 138.86207617393595,
+        "max_abs_delta": 2.0367322300703137,
+        "max_abs_delta_at_deg": 39.96,
+        "share_of_sse": 0.025889448846071538
+      },
+      {
+        "from_deg": 40,
+        "to_deg": 41,
+        "n_points": 101,
+        "rmse": 1.1001882932619547,
+        "sse": 122.25184234369591,
+        "max_abs_delta": 2.0413477038169674,
+        "max_abs_delta_at_deg": 40.79,
+        "share_of_sse": 0.02279263644834648
+      },
+      {
+        "from_deg": 40.5,
+        "to_deg": 41.5,
+        "n_points": 101,
+        "rmse": 1.117278633053506,
+        "sse": 126.079465931669,
+        "max_abs_delta": 2.0413477038169674,
+        "max_abs_delta_at_deg": 40.79,
+        "share_of_sse": 0.023506258682819782
+      },
+      {
+        "from_deg": 41,
+        "to_deg": 42,
+        "n_points": 101,
+        "rmse": 1.0515070530393558,
+        "sse": 111.67237534174258,
+        "max_abs_delta": 1.9253609199773933,
+        "max_abs_delta_at_deg": 41.8,
+        "share_of_sse": 0.020820200364194207
+      },
+      {
+        "from_deg": 41.5,
+        "to_deg": 42.5,
+        "n_points": 101,
+        "rmse": 0.9919681015874752,
+        "sse": 99.384072171273,
+        "max_abs_delta": 1.945006166137503,
+        "max_abs_delta_at_deg": 42.41,
+        "share_of_sse": 0.0185291688233839
+      },
+      {
+        "from_deg": 42,
+        "to_deg": 43,
+        "n_points": 101,
+        "rmse": 1.063418877816431,
+        "sse": 114.2168306793321,
+        "max_abs_delta": 1.9705367252015549,
+        "max_abs_delta_at_deg": 42.75,
+        "share_of_sse": 0.021294588678978762
+      },
+      {
+        "from_deg": 42.5,
+        "to_deg": 43.5,
+        "n_points": 101,
+        "rmse": 1.131225754678304,
+        "sse": 129.24684251279734,
+        "max_abs_delta": 1.9705367252015549,
+        "max_abs_delta_at_deg": 42.75,
+        "share_of_sse": 0.024096784449341185
+      },
+      {
+        "from_deg": 43,
+        "to_deg": 44,
+        "n_points": 101,
+        "rmse": 1.1108710448960082,
+        "sse": 124.63748231722326,
+        "max_abs_delta": 1.910541345793078,
+        "max_abs_delta_at_deg": 43.68,
+        "share_of_sse": 0.02323741522280767
+      },
+      {
+        "from_deg": 43.5,
+        "to_deg": 44.5,
+        "n_points": 101,
+        "rmse": 1.1789178207752484,
+        "sse": 140.37457004228753,
+        "max_abs_delta": 1.9934041534164777,
+        "max_abs_delta_at_deg": 44.2,
+        "share_of_sse": 0.026171438239530102
+      },
+      {
+        "from_deg": 44,
+        "to_deg": 45,
+        "n_points": 101,
+        "rmse": 1.2996244665237906,
+        "sse": 170.591399152712,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.03180506459093889
+      },
+      {
+        "from_deg": 44.5,
+        "to_deg": 45.5,
+        "n_points": 101,
+        "rmse": 1.2258564910563419,
+        "sse": 151.7751378031617,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.02829696036906833
+      },
+      {
+        "from_deg": 45,
+        "to_deg": 46,
+        "n_points": 101,
+        "rmse": 1.11056092098786,
+        "sse": 124.5679014817658,
+        "max_abs_delta": 1.9980118340417192,
+        "max_abs_delta_at_deg": 45.68,
+        "share_of_sse": 0.02322444257015925
+      },
+      {
+        "from_deg": 45.5,
+        "to_deg": 46.5,
+        "n_points": 101,
+        "rmse": 1.1218519295713139,
+        "sse": 127.11372694017086,
+        "max_abs_delta": 1.9980118340417192,
+        "max_abs_delta_at_deg": 45.68,
+        "share_of_sse": 0.023699086330301846
+      },
+      {
+        "from_deg": 46,
+        "to_deg": 47,
+        "n_points": 101,
+        "rmse": 1.1083185864730212,
+        "sse": 124.06537900127714,
+        "max_abs_delta": 1.9650313399487374,
+        "max_abs_delta_at_deg": 46.53,
+        "share_of_sse": 0.023130752266722364
+      },
+      {
+        "from_deg": 46.5,
+        "to_deg": 47.5,
+        "n_points": 101,
+        "rmse": 1.1423151424977092,
+        "sse": 131.79327236273573,
+        "max_abs_delta": 2.0370078651739334,
+        "max_abs_delta_at_deg": 47.36,
+        "share_of_sse": 0.024571540892255897
+      },
+      {
+        "from_deg": 47,
+        "to_deg": 48,
+        "n_points": 101,
+        "rmse": 1.1148168827346476,
+        "sse": 125.52448488504989,
+        "max_abs_delta": 2.0370078651739334,
+        "max_abs_delta_at_deg": 47.36,
+        "share_of_sse": 0.023402788003042622
+      },
+      {
+        "from_deg": 47.5,
+        "to_deg": 48.5,
+        "n_points": 101,
+        "rmse": 1.139271815375143,
+        "sse": 131.0919672001256,
+        "max_abs_delta": 2.062491259559465,
+        "max_abs_delta_at_deg": 48.02,
+        "share_of_sse": 0.024440789540748388
+      },
+      {
+        "from_deg": 48,
+        "to_deg": 49,
+        "n_points": 101,
+        "rmse": 1.1508155908651452,
+        "sse": 133.7620289420076,
+        "max_abs_delta": 2.062491259559465,
+        "max_abs_delta_at_deg": 48.02,
+        "share_of_sse": 0.024938595916592286
+      },
+      {
+        "from_deg": 48.5,
+        "to_deg": 49.5,
+        "n_points": 101,
+        "rmse": 1.1036053414148572,
+        "sse": 123.01241970953976,
+        "max_abs_delta": 2.021225610193568,
+        "max_abs_delta_at_deg": 49.3,
+        "share_of_sse": 0.022934438510860865
+      },
+      {
+        "from_deg": 49,
+        "to_deg": 50,
+        "n_points": 101,
+        "rmse": 1.1614338951356835,
+        "sse": 136.24179796977464,
+        "max_abs_delta": 2.0864758388852778,
+        "max_abs_delta_at_deg": 49.52,
+        "share_of_sse": 0.025400924114206386
+      },
+      {
+        "from_deg": 49.5,
+        "to_deg": 50,
+        "n_points": 51,
+        "rmse": 1.2366661944860937,
+        "sse": 77.99650710582057,
+        "max_abs_delta": 2.0864758388852778,
+        "max_abs_delta_at_deg": 49.52,
+        "share_of_sse": 0.014541670674425734
+      }
+    ],
+    "worst_intervals": [
+      {
+        "from_deg": 26,
+        "to_deg": 27,
+        "n_points": 101,
+        "rmse": 1.275858580387056,
+        "sse": 164.40932683187464,
+        "max_abs_delta": 2.2323772842217453,
+        "max_abs_delta_at_deg": 26.37,
+        "share_of_sse": 0.030652478877669285
+      },
+      {
+        "from_deg": 30,
+        "to_deg": 31,
+        "n_points": 101,
+        "rmse": 1.2759681464179429,
+        "sse": 164.4375657779973,
+        "max_abs_delta": 2.3138445176805185,
+        "max_abs_delta_at_deg": 30.31,
+        "share_of_sse": 0.030657743747468536
+      },
+      {
+        "from_deg": 31,
+        "to_deg": 32,
+        "n_points": 101,
+        "rmse": 1.2824011334627592,
+        "sse": 166.09981937776354,
+        "max_abs_delta": 2.395160009831708,
+        "max_abs_delta_at_deg": 31.16,
+        "share_of_sse": 0.030967654348880273
+      },
+      {
+        "from_deg": 31.5,
+        "to_deg": 32.5,
+        "n_points": 101,
+        "rmse": 1.3005404925258202,
+        "sse": 170.8319628426296,
+        "max_abs_delta": 2.370011501469235,
+        "max_abs_delta_at_deg": 31.81,
+        "share_of_sse": 0.03184991529111524
+      },
+      {
+        "from_deg": 44,
+        "to_deg": 45,
+        "n_points": 101,
+        "rmse": 1.2996244665237906,
+        "sse": 170.591399152712,
+        "max_abs_delta": 2.0624948767515576,
+        "max_abs_delta_at_deg": 44.62,
+        "share_of_sse": 0.03180506459093889
+      }
+    ],
+    "worst_note": "интервалы с наибольшим остатком — только диагностика; из подгонки они автоматически не исключаются"
+  },
+  "arrays_csv": "acceptance/full_curve/profiles/weak_peak_low_snr_arrays.csv"
+}

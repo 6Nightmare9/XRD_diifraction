@@ -1,0 +1,145 @@
+[
+  {
+    "name": "flat_background_isolated",
+    "description": "постоянный фон, изолированные пики, шума нет",
+    "from_deg": 10.0,
+    "to_deg": 60.0,
+    "step_deg": 0.01,
+    "background": {
+      "level": 40.0,
+      "slope": 0.0
+    },
+    "noise": 0.0,
+    "noise_seed": 1,
+    "peaks": [
+      {
+        "two_theta": 20.0,
+        "area": 300.0,
+        "fwhm": 0.18
+      },
+      {
+        "two_theta": 32.5,
+        "area": 180.0,
+        "fwhm": 0.22
+      },
+      {
+        "two_theta": 45.0,
+        "area": 90.0,
+        "fwhm": 0.25
+      }
+    ]
+  },
+  {
+    "name": "sloped_background_noisy",
+    "description": "наклонный фон, шум 1.5 counts, шаг 0.02°",
+    "from_deg": 10.0,
+    "to_deg": 70.0,
+    "step_deg": 0.02,
+    "background": {
+      "level": 20.0,
+      "slope": 0.5
+    },
+    "noise": 1.5,
+    "noise_seed": 7,
+    "peaks": [
+      {
+        "two_theta": 22.0,
+        "area": 260.0,
+        "fwhm": 0.2
+      },
+      {
+        "two_theta": 41.0,
+        "area": 140.0,
+        "fwhm": 0.16
+      }
+    ]
+  },
+  {
+    "name": "weak_peak_low_snr",
+    "description": "слабый пик на уровне шума, шаг 0.01°",
+    "from_deg": 10.0,
+    "to_deg": 50.0,
+    "step_deg": 0.01,
+    "background": {
+      "level": 100.0,
+      "slope": 0.0
+    },
+    "noise": 4.0,
+    "noise_seed": 11,
+    "peaks": [
+      {
+        "two_theta": 30.0,
+        "area": 60.0,
+        "fwhm": 0.2
+      }
+    ]
+  },
+  {
+    "name": "overlapping_pair",
+    "description": "перекрывающиеся пики, шаг 0.005°",
+    "from_deg": 10.0,
+    "to_deg": 60.0,
+    "step_deg": 0.005,
+    "background": {
+      "level": 35.0,
+      "slope": 0.0
+    },
+    "noise": 0.0,
+    "noise_seed": 3,
+    "peaks": [
+      {
+        "two_theta": 30.0,
+        "area": 200.0,
+        "fwhm": 0.25
+      },
+      {
+        "two_theta": 30.6,
+        "area": 160.0,
+        "fwhm": 0.25
+      }
+    ]
+  },
+  {
+    "name": "without_peaks",
+    "description": "профиль без выраженных пиков (только фон и шум)",
+    "from_deg": 10.0,
+    "to_deg": 50.0,
+    "step_deg": 0.01,
+    "background": {
+      "level": 55.0,
+      "slope": 0.1
+    },
+    "noise": 1.0,
+    "noise_seed": 13,
+    "peaks": []
+  },
+  {
+    "name": "measurement_gap",
+    "description": "пропуск измерения: сегменты обрабатываются раздельно",
+    "from_deg": 10.0,
+    "to_deg": 60.0,
+    "step_deg": 0.01,
+    "background": {
+      "level": 30.0,
+      "slope": 0.0
+    },
+    "noise": 0.0,
+    "noise_seed": 5,
+    "gap": [
+      33.0,
+      35.0
+    ],
+    "peaks": [
+      {
+        "two_theta": 25.0,
+        "area": 220.0,
+        "fwhm": 0.18
+      },
+      {
+        "two_theta": 40.0,
+        "area": 150.0,
+        "fwhm": 0.2
+      }
+    ]
+  }
+]

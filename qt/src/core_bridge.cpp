@@ -268,24 +268,46 @@ bool Bridge::detectPeaks(std::string& error) {
         error = "профиль не загружен";
         return false;
     }
-    // Сглаживание для детекции пиков берётся из настроек панели
-    // шумоподавления: раньше здесь были жёстко зашиты 11 точек и порядок 3,
-    // и параметры панели в расчёт не попадали.
-    // Выключенное сглаживание — это отсутствие фильтра: сигнал детекции
-    // равен исходному сигналу (так же, как в модуле шумоподавления ядра).
-    // Раньше здесь всё равно применялся фильтр в три точки, и режим
-    // «сглаживание выключено» не был отличим от режима «окно 3 точки».
-    int window_points = denoise_options_.window_points;
-    int poly_order = denoise_options_.poly_order;
-    if (!denoise_options_.enabled) {
-        sample.smoothed = sample.raw;
-    } else {
-        if (window_points < 3) window_points = 3;
-        if (window_points % 2 == 0) window_points += 1;
-        if (poly_order < 1) poly_order = 1;
-        if (poly_order >= window_points) poly_order = window_points - 1;
-        sample.smoothed = xrd::savgolSmooth(sample.raw, window_points, poly_order);
+    // Порядок обработки: фон → I_corr = I_raw − B → I_smooth = Smooth(I_corr)
+    // → пики по I_smooth.
+    //
+    // Сглаживание применяется к сигналу ЗА ВЫЧЕТОМ ФОНА и ПО СЕГМЕНТАМ:
+    // фильтр не переносит интенсивность через разрыв измерения и через
+    // точки вне маски. Выключенное сглаживание — это отсутствие фильтра:
+    // сигнал детекции равен I_corr без скрытой фильтрации.
+    xrd::SmoothSettings settings;
+    settings.enabled = denoise_options_.enabled;
+    settings.window_deg = smooth_window_deg_;
+    settings.window_points = denoise_options_.window_points;
+    settings.poly_order = denoise_options_.poly_order;
+    if (settings.window_points < 3) settings.window_points = 3;
+    if (settings.window_points % 2 == 0) settings.window_points += 1;
+    if (settings.poly_order < 1) settings.poly_order = 1;
+    if (settings.poly_order >= settings.window_points) {
+        settings.poly_order = settings.window_points - 1;
     }
+    sample.segments = xrd::signalSegments(sample.x, sample.mask);
+    if (settings.enabled) {
+        sample.smoothed = xrd::smoothSegmented(sample.corrected, sample.x,
+                                                sample.segments, settings);
+        settings.applied = true;
+        int used = settings.window_points;
+        for (const xrd::CurveSegment& segment : sample.segments) {
+            used = std::min(used, xrd::effectiveSmoothWindow(settings, segment.size()));
+        }
+        settings.window_points_used = used;
+        settings.note =
+            "сглаживание по сегментам: фильтр не переносит интенсивность через "
+            "разрыв измерения и через точки вне маски";
+    } else {
+        sample.smoothed = sample.corrected;
+        settings.applied = false;
+        settings.window_points_used = 0;
+        settings.note = "сглаживание выключено: I_smooth = I_corr (без скрытой фильтрации)";
+    }
+    sample.smooth_settings = settings;
+    int window_points = settings.window_points;
+    int poly_order = settings.poly_order;
     xrd::PeakConfig config;
     config.threshold_mode = "fraction";
     config.min_height_fraction = 0.02;
@@ -311,6 +333,66 @@ bool Bridge::detectPeaks(std::string& error) {
         }
         sample.peaks = kept;
     }
+    return true;
+}
+
+void Bridge::setSmoothWindowDeg(double width_deg) {
+    // Ширина окна в градусах не зависит от шага сетки: меняется только
+    // число точек окна, а угловой охват фильтра остаётся заданным.
+    smooth_window_deg_ = (width_deg > 0.0) ? width_deg : 0.0;
+    if (smooth_window_deg_ > 0.0 && sample.x.size() > 1) {
+        const double step = (sample.x.back() - sample.x.front()) /
+                            static_cast<double>(sample.x.size() - 1);
+        if (step > 0.0) {
+            denoise_options_.window_points = xrd::denoiseWindowPoints(
+                smooth_window_deg_, step, denoise_options_.window_points);
+        }
+    }
+}
+
+bool Bridge::computeEmpiricalCurve(std::string& error) {
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    const std::size_t n = sample.x.size();
+    std::vector<char> mask = sample.mask;
+    if (mask.size() != n) mask.assign(n, 1);
+    xrd::CurveFitOptions options;
+    options.local_window_deg = 1.0;
+    options.n_worst = 5;
+    const std::vector<double> weights(n, 1.0);
+    std::string fit_error;
+    const xrd::CurveFit fit = xrd::fitEmpiricalCurve(sample.x, sample.smoothed, mask,
+                                                      sample.peaks, weights, options,
+                                                      fit_error);
+    if (!fit_error.empty()) {
+        error = fit_error;
+        return false;
+    }
+    sample.fit_curve = fit.fit;
+    sample.components = fit.components;
+    sample.curve_mode = "empirical";
+    sample.residual_raw.assign(n, std::numeric_limits<double>::quiet_NaN());
+    sample.residual_smooth.assign(n, std::numeric_limits<double>::quiet_NaN());
+    for (std::size_t i = 0; i < n; ++i) {
+        if (mask[i] == 0) continue;
+        const double background =
+            (i < sample.background.size()) ? sample.background[i] : 0.0;
+        const double smoothed =
+            (i < sample.smoothed.size()) ? sample.smoothed[i] : 0.0;
+        const double fit_value = (i < fit.fit.size()) ? fit.fit[i] : 0.0;
+        sample.residual_raw[i] = sample.raw[i] - (background + fit_value);
+        sample.residual_smooth[i] = smoothed - fit_value;
+    }
+    const std::vector<double>* sigma =
+        (sample.has_sigma && sample.sigma.size() == n) ? &sample.sigma : nullptr;
+    sample.quality = xrd::computeCurveQuality(sample.x, sample.residual_raw, sample.raw,
+                                               mask, sigma, sample.weights_scheme, options,
+                                               "raw");
+    sample.quality_smooth =
+        xrd::computeCurveQuality(sample.x, sample.residual_smooth, sample.smoothed, mask,
+                                  sigma, sample.weights_scheme, options, "smooth");
     return true;
 }
 
@@ -693,6 +775,35 @@ xrd::Json profileJsonBlock(const Sample& sample) {
         profile_json.set("calculated", calculated_json);
         profile_json.set("background", background_points);
         profile_json.set("phase_sum", phase_sum_json);
+        // Полная кривая: те же массивы, что и в команде curve CLI, —
+        // I_corr, I_smooth, I_fit и оба остатка. Точки вне маски помечены
+        // null, как и остальные массивы блока.
+        xrd::Json corrected_json = xrd::Json::array();
+        for (const double value : sample.computation.corrected) {
+            corrected_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("corrected", corrected_json);
+        xrd::Json smoothed_json = xrd::Json::array();
+        for (const double value : sample.computation.smoothed) {
+            smoothed_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("smoothed", smoothed_json);
+        xrd::Json fit_json = xrd::Json::array();
+        for (const double value : sample.computation.fit_curve) {
+            fit_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("fit", fit_json);
+        xrd::Json residual_smooth_json = xrd::Json::array();
+        for (const double value : sample.computation.residual_smooth) {
+            residual_smooth_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("residual_smooth", residual_smooth_json);
+        xrd::Json residual_raw_json = xrd::Json::array();
+        for (const double value : sample.computation.residual_raw) {
+            residual_raw_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("residual_raw", residual_raw_json);
+        profile_json.set("curve_mode", xrd::Json::string(sample.computation.curve_mode));
         profile_json.set("background_offset", offset_json);
         profile_json.set("residual", residual_json);
         profile_json.set("mask", mask_json);
@@ -853,6 +964,19 @@ bool Bridge::applyRefinement(const TaskRequest& request,
     sample.computation = computation;
     sample.has_computation = true;
     sample.has_refinement = true;
+    // Полная кривая: I_fit и оба остатка берутся из ЕДИНОГО результата
+    // расчёта, поэтому график, метрики и экспорт показывают одно и то же.
+    sample.curve_mode = "phase";
+    sample.fit_curve = computation.fit_curve;
+    sample.residual_raw = computation.residual_raw;
+    sample.residual_smooth = computation.residual_smooth;
+    sample.components = computation.components;
+    sample.quality = computation.quality;
+    sample.quality_smooth = computation.quality_smooth;
+    if (!sample.smooth_settings.applied && !sample.smooth_settings.enabled) {
+        // Выключенное сглаживание: сигнал детекции равен I_corr.
+        sample.smoothed = sample.corrected;
+    }
     sample.refinement_stale = false;
     if (!sample.candidates_stale) sample.stale_reasons.clear();
     // Количественный анализ по Хиллу–Хоуарду: массовые доли по масштабному
@@ -1611,6 +1735,47 @@ bool projectFileExists(const std::filesystem::path& path) {
     return std::filesystem::exists(path, code);
 }
 
+/// Восстанавливает показатели качества из блока проекта.
+xrd::CurveQuality readQualityBlock(const xrd::Json& json) {
+    xrd::CurveQuality quality;
+    if (json.isNull()) return quality;
+    quality.Rp = json["Rp"].asNumber(0.0);
+    quality.RMSE = json["RMSE"].asNumber(0.0);
+    quality.mean_bias = json["mean_bias"].asNumber(0.0);
+    quality.SSE = json["SSE"].asNumber(0.0);
+    quality.n_points = static_cast<int>(json["n_points"].asInt(0));
+    quality.weights_scheme = json["weights_scheme"].asString(xrd::kWeightsUnit);
+    quality.weights_scheme_label =
+        json["weights_scheme_label"].asString(xrd::weightsSchemeLabel(quality.weights_scheme));
+    if (json["chi2"].isNumber()) {
+        quality.has_chi2 = true;
+        quality.chi2 = json["chi2"].asNumber(0.0);
+    } else {
+        quality.chi2_reason = json["chi2_reason"].asString("");
+    }
+    quality.residual_kind = json["residual_kind"].asString("raw");
+    quality.local_window_deg = json["local_window_deg"].asNumber(0.0);
+    const auto readIntervals = [](const xrd::Json& array) {
+        std::vector<xrd::CurveInterval> intervals;
+        for (std::size_t i = 0; i < array.size(); ++i) {
+            const xrd::Json& item = array.at(i);
+            xrd::CurveInterval interval;
+            interval.from_deg = item["from_deg"].asNumber(0.0);
+            interval.to_deg = item["to_deg"].asNumber(0.0);
+            interval.n_points = static_cast<int>(item["n_points"].asInt(0));
+            interval.rmse = item["rmse"].asNumber(0.0);
+            interval.max_abs_delta = item["max_abs_delta"].asNumber(0.0);
+            interval.max_abs_delta_at_deg = item["max_abs_delta_at_deg"].asNumber(0.0);
+            interval.share_of_sse = item["share_of_sse"].asNumber(0.0);
+            intervals.push_back(interval);
+        }
+        return intervals;
+    };
+    quality.local_windows = readIntervals(json["local_windows"]);
+    quality.worst = readIntervals(json["worst_intervals"]);
+    return quality;
+}
+
 }  // namespace
 
 bool Bridge::saveProject(const std::string& path, std::string& error) const {
@@ -1720,7 +1885,111 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
         widths.push(item);
     }
     peaks_json.set("widths", widths);
+    // Найденные пики: они восстанавливаются вместе с проектом (кроме
+    // случая, когда пики пересчитываются по восстановленным настройкам).
+    xrd::Json detected = xrd::Json::array();
+    for (const xrd::Peak& peak : sample.peaks) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(peak.two_theta_deg));
+        item.set("intensity", xrd::Json::number(peak.intensity));
+        item.set("intensity_raw", xrd::Json::number(peak.intensity_raw));
+        item.set("fwhm_deg", xrd::Json::number(peak.fwhm_deg));
+        item.set("prominence", xrd::Json::number(peak.prominence));
+        item.set("left_base_two_theta_deg",
+                 xrd::Json::number(peak.left_base_two_theta_deg));
+        item.set("right_base_two_theta_deg",
+                 xrd::Json::number(peak.right_base_two_theta_deg));
+        detected.push(item);
+    }
+    peaks_json.set("detected", detected);
     root.set("peaks", peaks_json);
+
+    // Полная кривая: суммарная кривая I_fit, оба остатка, компоненты
+    // разложения и качество по всему диапазону. По этому блоку проект
+    // восстанавливает результат без повторного уточнения.
+    xrd::Json curve_json = xrd::Json::object();
+    curve_json.set("mode", xrd::Json::string(sample.curve_mode));
+    curve_json.set("mode_note", xrd::Json::string(
+        "режим указан явно: эмпирическое разложение описывает форму кривой, "
+        "фазовая модель — её состав"));
+    const auto numbersJson = [](const std::vector<double>& values) {
+        xrd::Json array = xrd::Json::array();
+        for (const double value : values) array.push(xrd::Json::number(value));
+        return array;
+    };
+    curve_json.set("fit", numbersJson(sample.fit_curve));
+    curve_json.set("residual_raw", numbersJson(sample.residual_raw));
+    curve_json.set("residual_smooth", numbersJson(sample.residual_smooth));
+    xrd::Json segments_json = xrd::Json::array();
+    for (const xrd::CurveSegment& segment : sample.segments) {
+        xrd::Json item = xrd::Json::object();
+        item.set("begin", xrd::Json::integer(static_cast<long long>(segment.begin)));
+        item.set("end", xrd::Json::integer(static_cast<long long>(segment.end)));
+        segments_json.push(item);
+    }
+    curve_json.set("segments", segments_json);
+    xrd::Json components_json = xrd::Json::array();
+    for (const xrd::CurveComponent& component : sample.components) {
+        xrd::Json item = xrd::Json::object();
+        item.set("two_theta_deg", xrd::Json::number(component.two_theta_deg));
+        item.set("height", xrd::Json::number(component.height));
+        item.set("fwhm_deg", xrd::Json::number(component.fwhm_deg));
+        item.set("area", xrd::Json::number(component.area));
+        item.set("mixing", xrd::Json::number(component.mixing));
+        item.set("parameter_source", xrd::Json::string(component.parameter_source));
+        item.set("ambiguous", xrd::Json::boolean(component.ambiguous));
+        item.set("ambiguity_reason", component.ambiguity_reason.empty()
+                                         ? xrd::Json::null()
+                                         : xrd::Json::string(component.ambiguity_reason));
+        components_json.push(item);
+    }
+    curve_json.set("components", components_json);
+    const auto qualityJson = [](const xrd::CurveQuality& quality) {
+        xrd::Json json = xrd::Json::object();
+        json.set("Rp", xrd::Json::number(quality.Rp));
+        json.set("RMSE", xrd::Json::number(quality.RMSE));
+        json.set("mean_bias", xrd::Json::number(quality.mean_bias));
+        json.set("SSE", xrd::Json::number(quality.SSE));
+        json.set("n_points", xrd::Json::integer(quality.n_points));
+        json.set("weights_scheme", xrd::Json::string(quality.weights_scheme));
+        json.set("weights_scheme_label",
+                 xrd::Json::string(quality.weights_scheme_label));
+        if (quality.has_chi2) {
+            json.set("chi2", xrd::Json::number(quality.chi2));
+            json.set("chi2_reason", xrd::Json::null());
+        } else {
+            json.set("chi2", xrd::Json::null());
+            json.set("chi2_reason", xrd::Json::string(quality.chi2_reason));
+        }
+        json.set("residual_kind", xrd::Json::string(quality.residual_kind));
+        json.set("local_window_deg", xrd::Json::number(quality.local_window_deg));
+        const auto intervalJson = [](const xrd::CurveInterval& interval) {
+            xrd::Json item = xrd::Json::object();
+            item.set("from_deg", xrd::Json::number(interval.from_deg));
+            item.set("to_deg", xrd::Json::number(interval.to_deg));
+            item.set("n_points", xrd::Json::integer(interval.n_points));
+            item.set("rmse", xrd::Json::number(interval.rmse));
+            item.set("max_abs_delta", xrd::Json::number(interval.max_abs_delta));
+            item.set("max_abs_delta_at_deg",
+                     xrd::Json::number(interval.max_abs_delta_at_deg));
+            item.set("share_of_sse", xrd::Json::number(interval.share_of_sse));
+            return item;
+        };
+        xrd::Json local = xrd::Json::array();
+        for (const xrd::CurveInterval& interval : quality.local_windows) {
+            local.push(intervalJson(interval));
+        }
+        json.set("local_windows", local);
+        xrd::Json worst = xrd::Json::array();
+        for (const xrd::CurveInterval& interval : quality.worst) {
+            worst.push(intervalJson(interval));
+        }
+        json.set("worst_intervals", worst);
+        return json;
+    };
+    curve_json.set("quality_raw", qualityJson(sample.quality));
+    curve_json.set("quality_smooth", qualityJson(sample.quality_smooth));
+    root.set("curve", curve_json);
 
     xrd::Json mask_json = xrd::Json::object();
     mask_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
@@ -1919,7 +2188,8 @@ bool Bridge::applyProjectState(const xrd::Json& root,
         denoise_options_.poly_order = denoise["poly_order"].asInt(denoise_options_.poly_order);
         denoise_options_.window_points =
             denoise["window_points"].asInt(denoise_options_.window_points);
-        const double width_deg = denoise["window_width_deg"].asNumber(0.0);
+        double width_deg = denoise["window_deg"].asNumber(0.0);
+        if (!(width_deg > 0.0)) width_deg = denoise["window_width_deg"].asNumber(0.0);
         const double step = sample.x.size() > 1
                                 ? (sample.x.back() - sample.x.front()) /
                                       static_cast<double>(sample.x.size() - 1)
@@ -1927,6 +2197,7 @@ bool Bridge::applyProjectState(const xrd::Json& root,
         if (width_deg > 0.0 && step > 0.0) {
             denoise_options_.window_points = xrd::denoiseWindowPoints(
                 width_deg, step, denoise_options_.window_points);
+            smooth_window_deg_ = width_deg;
         }
     }
 
@@ -2057,6 +2328,69 @@ bool Bridge::applyProjectState(const xrd::Json& root,
         error = "состояние проекта восстановлено, но фон и пики не пересчитаны: " +
                 recompute_error;
         return false;
+    }
+    // Полная кривая восстанавливается из проекта: суммарная кривая I_fit,
+    // оба остатка, компоненты разложения и показатели качества. Пересчёт
+    // фона и пиков выше этого не отменяет — он приводит обработку к
+    // восстановленным настройкам.
+    const xrd::Json& curve = root["curve"];
+    if (!curve.isNull()) {
+        const auto readNumbers = [](const xrd::Json& array) {
+            std::vector<double> values;
+            values.reserve(array.size());
+            for (std::size_t i = 0; i < array.size(); ++i) {
+                values.push_back(array.at(i).asNumber(0.0));
+            }
+            return values;
+        };
+        sample.curve_mode = curve["mode"].asString(sample.curve_mode);
+        sample.fit_curve = readNumbers(curve["fit"]);
+        sample.residual_raw = readNumbers(curve["residual_raw"]);
+        sample.residual_smooth = readNumbers(curve["residual_smooth"]);
+        sample.segments.clear();
+        const xrd::Json& segments = curve["segments"];
+        for (std::size_t i = 0; i < segments.size(); ++i) {
+            const xrd::Json& item = segments.at(i);
+            xrd::CurveSegment segment;
+            segment.begin = static_cast<std::size_t>(item["begin"].asInt(0));
+            segment.end = static_cast<std::size_t>(item["end"].asInt(0));
+            sample.segments.push_back(segment);
+        }
+        sample.components.clear();
+        const xrd::Json& components = curve["components"];
+        for (std::size_t i = 0; i < components.size(); ++i) {
+            const xrd::Json& item = components.at(i);
+            xrd::CurveComponent component;
+            component.two_theta_deg = item["two_theta_deg"].asNumber(0.0);
+            component.height = item["height"].asNumber(0.0);
+            component.fwhm_deg = item["fwhm_deg"].asNumber(0.0);
+            component.area = item["area"].asNumber(0.0);
+            component.mixing = item["mixing"].asNumber(0.5);
+            component.parameter_source = item["parameter_source"].asString("detected");
+            component.ambiguous = item["ambiguous"].asBool(false);
+            component.ambiguity_reason = item["ambiguity_reason"].asString("");
+            sample.components.push_back(component);
+        }
+        sample.quality = readQualityBlock(curve["quality_raw"]);
+        sample.quality_smooth = readQualityBlock(curve["quality_smooth"]);
+    }
+    // Найденные пики: если пересчёт по восстановленным настройкам ничего не
+    // дал, берутся пики, сохранённые в проекте.
+    if (sample.peaks.empty()) {
+        const xrd::Json& detected = peaks["detected"];
+        for (std::size_t i = 0; i < detected.size(); ++i) {
+            const xrd::Json& item = detected.at(i);
+            xrd::Peak peak;
+            peak.index = static_cast<int>(i);
+            peak.two_theta_deg = item["two_theta_deg"].asNumber(0.0);
+            peak.intensity = item["intensity"].asNumber(0.0);
+            peak.intensity_raw = item["intensity_raw"].asNumber(0.0);
+            peak.fwhm_deg = item["fwhm_deg"].asNumber(0.0);
+            peak.prominence = item["prominence"].asNumber(0.0);
+            peak.left_base_two_theta_deg = item["left_base_two_theta_deg"].asNumber(0.0);
+            peak.right_base_two_theta_deg = item["right_base_two_theta_deg"].asNumber(0.0);
+            sample.peaks.push_back(peak);
+        }
     }
     markStale("загружен проект");
     return true;

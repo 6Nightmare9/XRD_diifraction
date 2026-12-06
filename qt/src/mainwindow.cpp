@@ -728,6 +728,60 @@ void MainWindow::buildMenus() {
         plot_->setDecimationEnabled(checked);
     });
 
+    // Что показывать основной кривой: исходное измерение с фоном или
+    // обработанный эксперимент (сигнал за вычетом фона). Переключение —
+    // ТОЛЬКО показ: значения интенсивностей и расчёт от него не зависят.
+    QMenu* display_menu = view_menu->addMenu(tr("Основная кривая"));
+    QAction* measured_action = display_menu->addAction(tr("Измерение с фоном"));
+    measured_action->setCheckable(true);
+    measured_action->setChecked(true);
+    QAction* corrected_action =
+        display_menu->addAction(tr("Обработанный эксперимент (I_corr)"));
+    corrected_action->setCheckable(true);
+    connect(measured_action, &QAction::triggered, this,
+            [this, measured_action, corrected_action]() {
+                plot_->setDisplayMode(xrdqt::DisplayMode::Measured);
+                measured_action->setChecked(true);
+                corrected_action->setChecked(false);
+            });
+    connect(corrected_action, &QAction::triggered, this,
+            [this, measured_action, corrected_action]() {
+                plot_->setDisplayMode(xrdqt::DisplayMode::Corrected);
+                measured_action->setChecked(false);
+                corrected_action->setChecked(true);
+            });
+    // Наложение точек I_corr на обработанный эксперимент — тоже только
+    // показ: численный фильтр от него не зависит.
+    QAction* corrected_points = view_menu->addAction(tr("Точки I_corr"));
+    corrected_points->setCheckable(true);
+    corrected_points->setToolTip(tr("Наложить точки сигнала за вычетом фона "
+                                    "на обработанный эксперимент. На расчёт и "
+                                    "на экспорт отчёта не влияет."));
+    connect(corrected_points, &QAction::toggled, this, [this](bool checked) {
+        plot_->setCorrectedPointsVisible(checked);
+    });
+    // Какой остаток показывает разностная кривая: по измерению (ΔI_raw) или
+    // по обработанной кривой (ΔI_smooth).
+    QMenu* difference_kind_menu =
+        view_menu->addMenu(tr("Разностная кривая: остаток"));
+    QAction* raw_kind = difference_kind_menu->addAction(tr("ΔI_raw (по измерению)"));
+    raw_kind->setCheckable(true);
+    raw_kind->setChecked(true);
+    QAction* smooth_kind =
+        difference_kind_menu->addAction(tr("ΔI_smooth (по обработанной кривой)"));
+    smooth_kind->setCheckable(true);
+    connect(raw_kind, &QAction::triggered, this, [this, raw_kind, smooth_kind]() {
+        plot_->setDifferenceResidualKind("raw");
+        raw_kind->setChecked(true);
+        smooth_kind->setChecked(false);
+    });
+    connect(smooth_kind, &QAction::triggered, this,
+            [this, raw_kind, smooth_kind]() {
+                plot_->setDifferenceResidualKind("smooth");
+                raw_kind->setChecked(false);
+                smooth_kind->setChecked(true);
+            });
+
     // Действия, меняющие образец, фон или набор фаз, на время фоновой
     // задачи блокируются.
     locked_actions_ = {action_open_profile_, action_open_model_,

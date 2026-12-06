@@ -68,6 +68,7 @@ void printCliUsage() {
       "  cif         эталонная фаза по файлу CIF (структура → линии)\n"
       "  refine      полнопрофильное уточнение по набору эталонов\n"
       "  rank        оценка кандидатов по пробной подгонке\n"
+      "  curve       полная кривая: фон → I_corr → I_smooth → пики → I_fit\n"
       "  help        эта справка\n\n"
       "Общие опции:\n"
       "  --out ФАЙЛ     записать JSON в файл (иначе — в stdout)\n"
@@ -170,6 +171,38 @@ void printCommandUsage(const std::string& command) {
         "                       subtract (по умолчанию) — фон вычитается из сигнала;\n"
         "                       model — фон остаётся в модели (та же шкала Rwp,\n"
         "                       что и в окне при выключенном «вычесть фон»)\n";
+  } else if (command == "curve") {
+    std::cout <<
+        "xrd-core curve --input ФАЙЛ [--mode empirical|phase] [--phases ФАЙЛ]\n\n"
+        "Опции:\n"
+        "  --input ФАЙЛ            исходный профиль\n"
+        "  --mode M                empirical (по умолчанию) — разложение на\n"
+        "                         компоненты; phase — фазовая модель\n"
+        "  --phases ФАЙЛ           JSON со списком фаз (режим phase)\n"
+        "  --background-method M   метод фона (polynomial)\n"
+        "  --background-degree N   степень полинома фона (8)\n"
+        "  --anchors СПИСОК        ручные опоры фона: 12.4:95,30.1:120\n"
+        "  --threshold-mode M      fraction | absolute (fraction)\n"
+        "  --min-height X          порог высоты пика (0.02 от максимума)\n"
+        "  --min-prominence X      порог значимости пика (0.02)\n"
+        "  --min-distance X        минимальное расстояние между пиками, ° (0.3)\n"
+        "  --smooth-window N       окно сглаживания, точек (11)\n"
+        "  --smooth-window-deg X   окно сглаживания в градусах 2θ; число точек\n"
+        "                         пересчитывается по шагу сетки образца\n"
+        "  --no-smooth             сглаживание выключено: I_smooth = I_corr\n"
+        "  --smooth-poly N         порядок полинома сглаживания (3)\n"
+        "  --local-window-deg X    ширина окна локального RMSE, ° 2θ (1.0)\n"
+        "  --worst-intervals N     сколько интервалов с наибольшим остатком\n"
+        "                         выделять (5)\n"
+        "  --mask-from X           нижняя граница диапазона 2θ, °\n"
+        "  --mask-to X             верхняя граница диапазона 2θ, °\n"
+        "  --weights W             схема весов (unit)\n"
+        "  --wavelength A          длина волны, Å (из заголовка файла)\n"
+        "\n"
+        "Порядок обработки: фон → I_corr = I_raw − B → I_smooth = Smooth(I_corr)\n"
+        "(по сегментам) → пики по I_smooth → I_fit. Остатки ΔI_smooth и ΔI_raw\n"
+        "считаются на одной сетке и одной маске; основное сравнение вариантов\n"
+        "обработки — по ΔI_raw.\n";
   } else if (command == "metrics") {
     std::cout <<
         "xrd-core metrics --observed ФАЙЛ --calculated ФАЙЛ [--sigma ФАЙЛ]\n\n"
@@ -422,6 +455,36 @@ xrd::PeakConfig peakConfig(const Options& opts) {
   cfg.smoothing_window_points = optInt(opts, "smooth-window", cfg.smoothing_window_points);
   cfg.smoothing_polyorder = optInt(opts, "smooth-poly", cfg.smoothing_polyorder);
   return cfg;
+}
+
+/// Общий путь подготовки профиля для команд командной строки.
+///
+/// Фон → I_corr → I_smooth (по сегментам) → пики по I_smooth: тот же
+/// порядок, что и в нативном окне, потому что используется один и тот же
+/// код ядра (xrd::AnalysisService::prepare_profile). Вторая копия расчёта
+/// в командной строке не заводится.
+xrd::PreparedProfile prepareProfileForCli(const xrd::Profile& profile,
+                                          const Options& opts,
+                                          const xrd::BackgroundConfig& background,
+                                          const xrd::PeakConfig& peaks_config,
+                                          bool smooth_enabled) {
+  xrd::Measurement measurement;
+  measurement.profile = profile;
+  xrd::PreparationOptions options;
+  options.background = background;
+  options.peaks = peaks_config;
+  options.smooth = smooth_enabled;
+  if (has(opts, "smooth-window-deg")) {
+    options.smooth_window_deg = optDouble(opts, "smooth-window-deg", 0.0);
+  }
+  std::string spectrum_note;
+  options.spectrum = cliSpectrum(profile, opts, spectrum_note);
+  xrd::ManualEdits edits;
+  if (has(opts, "anchors")) {
+    parseAnchors(optString(opts, "anchors", ""), edits.background_anchors);
+  }
+  const xrd::AnalysisService service;
+  return service.prepare_profile(measurement, options, edits);
 }
 
 /// Площадь пика интегралом сигнала после вычитания фона.
@@ -909,18 +972,6 @@ int commandPeaks(const Options& opts) {
   xrd::BackgroundConfig bg = backgroundConfig(opts);
   bg.method = optString(opts, "background-method", bg.method);
   bg.degree = optInt(opts, "background-degree", bg.degree);
-  std::vector<xrd::BackgroundAnchor> anchors;
-  if (has(opts, "anchors")) {
-    parseAnchors(optString(opts, "anchors", ""), anchors);
-  }
-  std::vector<double> weights;
-  const std::vector<double> background =
-      xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, bg, anchors);
-
-  std::vector<double> corrected(profile.intensity.size(), 0.0);
-  for (std::size_t i = 0; i < corrected.size() && i < background.size(); ++i) {
-    corrected[i] = profile.intensity[i] - background[i];
-  }
 
   xrd::PeakConfig cfg = peakConfig(opts);
   // Окно сглаживания можно задать в градусах 2θ — тогда число точек
@@ -935,20 +986,22 @@ int commandPeaks(const Options& opts) {
                       std::to_string(step) + "°");
       return 1;
     }
-    cfg.smoothing_window_points =
-        xrd::denoiseWindowPoints(width_deg, step, cfg.smoothing_window_points);
   }
   // Сглаживание — независимая операция: без него сигнал детекции равен
-  // исходному сигналу, а фон считается и вычитается как обычно.
+  // сигналу за вычетом фона (I_corr) без скрытой фильтрации.
   const bool smooth_enabled = !has(opts, "no-smooth");
-  const std::vector<double> detection =
-      smooth_enabled
-          ? xrd::savgolSmooth(profile.intensity, cfg.smoothing_window_points,
-                               cfg.smoothing_polyorder)
-          : profile.intensity;
+  // Подготовка идёт общим кодом ядра: тот же порядок «фон → I_corr →
+  // I_smooth → пики», что и в нативном окне.
+  const xrd::PreparedProfile prepared =
+      prepareProfileForCli(profile, opts, bg, cfg, smooth_enabled);
+  if (!prepared.ok()) {
+    reportError("не удалось подготовить профиль", prepared.error);
+    return 1;
+  }
+  const std::vector<double>& background = prepared.background;
+  const std::vector<double>& corrected = prepared.corrected;
+  const std::vector<xrd::Peak>& peaks = prepared.peaks;
   const double wavelength = primaryWavelength(profile, opts);
-  const std::vector<xrd::Peak> peaks = xrd::detectPeaks(
-      profile.two_theta_deg, profile.intensity, corrected, detection, background, cfg, wavelength);
 
   xrd::Json root = envelope("peaks");
   xrd::Json arr = xrd::Json::array();
@@ -987,12 +1040,15 @@ int commandPeaks(const Options& opts) {
   root.set("two_theta_deg", numberArray(profile.two_theta_deg));
   root.set("background_intensity", numberArray(background));
   root.set("corrected_intensity", numberArray(corrected));
+  // Сглаженный сигнал детекции — по этому массиву ищутся пики.
+  root.set("smoothed_intensity", numberArray(prepared.smoothed));
   xrd::Json config = xrd::Json::object();
   config.set("threshold_mode", xrd::Json::string(cfg.threshold_mode));
   config.set("min_height_fraction", xrd::Json::number(cfg.min_height_fraction));
   config.set("min_prominence_fraction", xrd::Json::number(cfg.min_prominence_fraction));
   config.set("min_distance_deg", xrd::Json::number(cfg.min_distance_deg));
-  config.set("smoothing_window_points", xrd::Json::integer(cfg.smoothing_window_points));
+  config.set("smoothing_window_points",
+               xrd::Json::integer(prepared.smooth_settings.window_points));
   config.set("smoothing_polyorder", xrd::Json::integer(cfg.smoothing_polyorder));
   // Единицы окон показаны явно: окно сглаживания задано в точках, его
   // угловой охват — в градусах 2θ; минимальное расстояние между пиками —
@@ -1001,8 +1057,18 @@ int commandPeaks(const Options& opts) {
   {
     const double step = profile.step_mean();
     config.set("step_deg", xrd::Json::number(step));
-    config.set("smoothing_window_deg",
-                xrd::Json::number(step > 0.0 ? step * cfg.smoothing_window_points : 0.0));
+    config.set("smoothing_window_deg", xrd::Json::number(
+        prepared.smooth_settings.window_deg > 0.0
+            ? prepared.smooth_settings.window_deg
+            : (step > 0.0 ? step * prepared.smooth_settings.window_points : 0.0)));
+    config.set("smoothing_window_points_used",
+               xrd::Json::integer(prepared.smooth_settings.window_points_used));
+    config.set("smoothing_note", xrd::Json::string(prepared.smooth_settings.note));
+    config.set("n_segments", xrd::Json::integer(
+        static_cast<long long>(prepared.segments.size())));
+    config.set("order", xrd::Json::string(
+        "фон → I_corr = I_raw − B → I_smooth = Smooth(I_corr) (по сегментам) → "
+        "пики по I_smooth"));
     config.set("units", xrd::Json::string(
         "smoothing_window_points — точки; smoothing_window_deg и min_distance_deg — "
         "градусы 2θ; snip_window — градусы 2θ"));
@@ -1761,12 +1827,15 @@ int commandRefine(const Options& opts) {
     fit_input.intensity_source = xrd::IntensitySource::Raw;
     fit_input.weights_scheme = cfg.weights_scheme;
     const xrd::PeakConfig peak_cfg = peakConfig(opts);
-    const std::vector<double> detection = xrd::savgolSmooth(
-        profile.intensity, peak_cfg.smoothing_window_points,
-        peak_cfg.smoothing_polyorder);
-    fit_input.peaks = xrd::detectPeaks(
-        profile.two_theta_deg, profile.intensity, profile.intensity, detection,
-        background, peak_cfg, primaryWavelength(profile, opts));
+    // Пики — те же, что и в окне: общий порядок «фон → I_corr → I_smooth →
+    // пики» и те же настройки сглаживания.
+    const xrd::PreparedProfile prepared =
+        prepareProfileForCli(profile, opts, bg_config, peak_cfg, !has(opts, "no-smooth"));
+    if (!prepared.ok()) {
+      reportError("не удалось подготовить профиль", prepared.error);
+      return 1;
+    }
+    fit_input.peaks = prepared.peaks;
     // Свойства фаз считаются по тому же срезу, что и сама подгонка.
     const xrd::FitInput sliced_input = xrd::sliceFitInput(fit_input);
     std::vector<xrd::PhaseMassFraction> masses;
@@ -2002,13 +2071,15 @@ int commandRank(const Options& opts) {
     trial_options.background = &background_model;
     // Найденные пики — те же, что и в окне: без них совпадения линий
     // считаются иначе, и решение о расхождении расходится с окном.
+    // Порядок общий: фон → I_corr → I_smooth (по сегментам) → пики.
     const xrd::PeakConfig peak_cfg = peakConfig(opts);
-    const std::vector<double> detection = xrd::savgolSmooth(
-        profile.intensity, peak_cfg.smoothing_window_points,
-        peak_cfg.smoothing_polyorder);
-    detected = xrd::detectPeaks(
-        profile.two_theta_deg, profile.intensity, corrected, detection, background,
-        peak_cfg, primaryWavelength(profile, opts));
+    const xrd::PreparedProfile prepared =
+        prepareProfileForCli(profile, opts, bg_config, peak_cfg, !has(opts, "no-smooth"));
+    if (!prepared.ok()) {
+      reportError("не удалось подготовить профиль", prepared.error);
+      return 1;
+    }
+    detected = prepared.peaks;
     if (!detected.empty()) {
       trial_options.observed_peaks = &detected;
     }
@@ -2179,6 +2250,292 @@ int commandRank(const Options& opts) {
   return 0;
 }
 
+/// Команда curve: полная кривая по измерению.
+///
+/// Считает цепочку «фон → I_corr → I_smooth → пики → I_fit» и выводит все
+/// массивы (в том числе машинночитаемые I_raw, B, I_corr, I_smooth, I_fit,
+/// ΔI_smooth, ΔI_raw) вместе с оценкой качества по всему диапазону.
+int commandCurve(const Options& opts) {
+  const std::string input =
+      optString(opts, "input", opts.positional.empty() ? "" : opts.positional[0]);
+  if (input.empty()) {
+    printCommandUsage("curve");
+    return 2;
+  }
+  const xrd::ProfileRead read = xrd::readProfileFile(input);
+  if (!read.error.empty()) {
+    reportError("не удалось прочитать профиль", read.error);
+    return 1;
+  }
+  const xrd::Profile& profile = read.profile;
+  const std::size_t n = profile.two_theta_deg.size();
+
+  // Режим модели: разложение на компоненты или фазовая модель. Режим
+  // указывается явно: хороший профильный фит сам по себе не устанавливает
+  // фазовый состав.
+  const std::string mode_name = optString(opts, "mode", "empirical");
+  xrd::CurveMode mode = xrd::CurveMode::Empirical;
+  std::vector<xrd::ReferencePhase> phases;
+  if (mode_name == "phase") {
+    mode = xrd::CurveMode::Phase;
+    const std::string phases_path = optString(opts, "phases", "");
+    if (phases_path.empty()) {
+      reportError("режим phase требует список фаз", "--phases ФАЙЛ");
+      return 2;
+    }
+    std::string error;
+    if (!loadPhases(phases_path, phases, error)) {
+      reportError("не удалось прочитать эталоны", error);
+      return 1;
+    }
+  } else if (mode_name != "empirical") {
+    reportError("неизвестный режим", mode_name + " (допустимо: empirical, phase)");
+    return 2;
+  }
+
+  // Фон и пики — теми же настройками, что и в командах peaks и refine.
+  xrd::BackgroundConfig bg = backgroundConfig(opts);
+  bg.method = optString(opts, "background-method", bg.method);
+  bg.degree = optInt(opts, "background-degree", bg.degree);
+  std::vector<xrd::BackgroundAnchor> anchors;
+  if (has(opts, "anchors")) {
+    parseAnchors(optString(opts, "anchors", ""), anchors);
+  }
+  xrd::PeakConfig peak_cfg = peakConfig(opts);
+  if (has(opts, "smooth-window-deg")) {
+    const double width_deg = optDouble(opts, "smooth-window-deg", 0.0);
+    const double step = profile.step_mean();
+    if (!(width_deg > 0.0) || !(step > 0.0)) {
+      reportError("не удалось пересчитать окно сглаживания в градусах",
+                  "окно: " + std::to_string(width_deg) + "°, шаг сетки: " +
+                      std::to_string(step) + "°");
+      return 1;
+    }
+  }
+  const bool smooth_enabled = !has(opts, "no-smooth");
+
+  // Маска диапазона 2θ — тот же набор точек, что и в окне и в refine.
+  std::vector<char> mask(n, 1);
+  if (has(opts, "mask-from") || has(opts, "mask-to")) {
+    const double mask_from = optDouble(opts, "mask-from", -1e30);
+    const double mask_to = optDouble(opts, "mask-to", 1e30);
+    for (std::size_t i = 0; i < n; ++i) {
+      if (profile.two_theta_deg[i] < mask_from || profile.two_theta_deg[i] > mask_to) {
+        mask[i] = 0;
+      }
+    }
+  }
+
+  xrd::CurveRequest request;
+  request.sample_id = input;
+  request.profile_id = input;
+  request.source_path = input;
+  request.x = profile.two_theta_deg;
+  request.raw = profile.intensity;
+  request.background_config = bg;
+  request.background_anchors = anchors;
+  request.mask = mask;
+  request.has_sigma = profile.has_sigma && profile.sigma.size() == n;
+  if (request.has_sigma) request.sigma = profile.sigma;
+  request.weights_scheme = optString(opts, "weights", "unit");
+  request.smooth.enabled = smooth_enabled;
+  request.smooth.window_deg = optDouble(opts, "smooth-window-deg", 0.0);
+  request.smooth.window_points = peak_cfg.smoothing_window_points;
+  request.smooth.poly_order = peak_cfg.smoothing_polyorder;
+  request.peaks = peak_cfg;
+  request.fit.local_window_deg = optDouble(opts, "local-window-deg", 1.0);
+  request.fit.n_worst = optInt(opts, "worst-intervals", 5);
+  request.wavelength_A = primaryWavelength(profile, opts);
+  request.mode = mode;
+  request.spectrum = engineSpectrum(profile, opts);
+  request.refinement.config = refineConfig(opts);
+  for (const xrd::ReferencePhase& phase : phases) {
+    xrd::PhaseModel model;
+    model.phase = phase;
+    model.label = phase.name.empty() ? phase.phase_id : phase.name;
+    request.phases.push_back(model);
+  }
+
+  const xrd::AnalysisService service;
+  const xrd::ProfileComputation computation = service.compute_curve(request);
+  if (!computation.ok()) {
+    reportError("полная кривая не рассчитана", computation.error);
+    return 1;
+  }
+
+  // Блок качества: показатели по всему диапазону и локальный RMSE.
+  const auto qualityJson = [](const xrd::CurveQuality& quality) {
+    xrd::Json json = xrd::Json::object();
+    json.set("Rp", xrd::Json::number(quality.Rp));
+    json.set("RMSE", xrd::Json::number(quality.RMSE));
+    json.set("mean_bias", xrd::Json::number(quality.mean_bias));
+    json.set("SSE", xrd::Json::number(quality.SSE));
+    json.set("n_points", xrd::Json::integer(quality.n_points));
+    json.set("weights_scheme", xrd::Json::string(quality.weights_scheme));
+    json.set("weights_scheme_label", xrd::Json::string(quality.weights_scheme_label));
+    if (quality.has_chi2) {
+      json.set("chi2", xrd::Json::number(quality.chi2));
+      json.set("chi2_reason", xrd::Json::null());
+    } else {
+      json.set("chi2", xrd::Json::null());
+      json.set("chi2_reason", xrd::Json::string(quality.chi2_reason));
+    }
+    json.set("residual_kind", xrd::Json::string(quality.residual_kind));
+    json.set("residual_note", xrd::Json::string(quality.residual_note));
+    json.set("local_window_deg", xrd::Json::number(quality.local_window_deg));
+    const auto intervalJson = [](const xrd::CurveInterval& interval) {
+      xrd::Json item = xrd::Json::object();
+      item.set("from_deg", xrd::Json::number(interval.from_deg));
+      item.set("to_deg", xrd::Json::number(interval.to_deg));
+      item.set("n_points", xrd::Json::integer(interval.n_points));
+      item.set("rmse", xrd::Json::number(interval.rmse));
+      item.set("sse", xrd::Json::number(interval.sse));
+      item.set("max_abs_delta", xrd::Json::number(interval.max_abs_delta));
+      item.set("max_abs_delta_at_deg", xrd::Json::number(interval.max_abs_delta_at_deg));
+      item.set("share_of_sse", xrd::Json::number(interval.share_of_sse));
+      return item;
+    };
+    xrd::Json local = xrd::Json::array();
+    for (const xrd::CurveInterval& interval : quality.local_windows) {
+      local.push(intervalJson(interval));
+    }
+    json.set("local_windows", local);
+    xrd::Json worst = xrd::Json::array();
+    for (const xrd::CurveInterval& interval : quality.worst) {
+      worst.push(intervalJson(interval));
+    }
+    json.set("worst_intervals", worst);
+    json.set("worst_note", xrd::Json::string(
+        "интервалы с наибольшим остатком — только диагностика; из подгонки "
+        "они автоматически не исключаются"));
+    return json;
+  };
+
+  xrd::Json root = envelope("curve");
+  root.set("mode", xrd::Json::string(computation.curve_mode));
+  root.set("mode_note", xrd::Json::string(
+      "режим указан явно: эмпирическое разложение описывает форму кривой, "
+      "фазовая модель — её состав; хороший профильный фит сам по себе "
+      "не устанавливает фазовый состав"));
+  root.set("n_points", xrd::Json::integer(static_cast<long long>(n)));
+  root.set("n_selected", xrd::Json::integer(
+      static_cast<long long>(computation.n_selected())));
+  root.set("two_theta_deg", numberArray(computation.x));
+  root.set("raw", numberArray(computation.raw));
+  root.set("background", numberArray(computation.background));
+  root.set("corrected", numberArray(computation.corrected));
+  root.set("smoothed", numberArray(computation.smoothed));
+  root.set("fit", numberArray(computation.fit_curve));
+  root.set("residual_smooth", numberArray(computation.residual_smooth));
+  root.set("residual_raw", numberArray(computation.residual_raw));
+  xrd::Json mask_json = xrd::Json::array();
+  for (const char flag : computation.mask) {
+    mask_json.push(xrd::Json::boolean(flag != 0));
+  }
+  root.set("mask", mask_json);
+  xrd::Json segments_json = xrd::Json::array();
+  for (const xrd::CurveSegment& segment : computation.segments) {
+    xrd::Json item = xrd::Json::object();
+    item.set("begin", xrd::Json::integer(static_cast<long long>(segment.begin)));
+    item.set("end", xrd::Json::integer(static_cast<long long>(segment.end)));
+    item.set("n_points", xrd::Json::integer(static_cast<long long>(segment.size())));
+    segments_json.push(item);
+  }
+  root.set("segments", segments_json);
+
+  xrd::Json smooth_json = xrd::Json::object();
+  smooth_json.set("enabled", xrd::Json::boolean(computation.smooth_settings.enabled));
+  smooth_json.set("applied", xrd::Json::boolean(computation.smooth_settings.applied));
+  smooth_json.set("method", xrd::Json::string(computation.smooth_settings.method));
+  smooth_json.set("window_points", xrd::Json::integer(computation.smooth_settings.window_points));
+  smooth_json.set("window_points_used",
+                  xrd::Json::integer(computation.smooth_settings.window_points_used));
+  smooth_json.set("window_deg", xrd::Json::number(computation.smooth_settings.window_deg));
+  smooth_json.set("poly_order", xrd::Json::integer(computation.smooth_settings.poly_order));
+  smooth_json.set("note", xrd::Json::string(computation.smooth_settings.note));
+  root.set("smooth", smooth_json);
+
+  // Найденные пики: центр, высота, ширина, площадь и источник параметров.
+  xrd::Json peaks_json = xrd::Json::array();
+  for (const xrd::Peak& peak : computation.peaks) {
+    xrd::Json item = xrd::Json::object();
+    item.set("two_theta_deg", xrd::Json::number(peak.two_theta_deg));
+    item.set("height", xrd::Json::number(peak.intensity));
+    item.set("fwhm_deg", xrd::Json::number(peak.fwhm_deg));
+    item.set("area", xrd::Json::number(peakArea(
+        computation.x, computation.corrected, peak.left_base_two_theta_deg,
+        peak.right_base_two_theta_deg)));
+    item.set("source", xrd::Json::string("detected"));
+    item.set("prominence", xrd::Json::number(peak.prominence));
+    peaks_json.push(item);
+  }
+  root.set("peaks", peaks_json);
+
+  // Компоненты разложения: параметры и их неопределённость.
+  xrd::Json components_json = xrd::Json::array();
+  for (const xrd::CurveComponent& component : computation.components) {
+    xrd::Json item = xrd::Json::object();
+    item.set("two_theta_deg", xrd::Json::number(component.two_theta_deg));
+    item.set("height", xrd::Json::number(component.height));
+    item.set("fwhm_deg", xrd::Json::number(component.fwhm_deg));
+    item.set("area", xrd::Json::number(component.area));
+    item.set("mixing", xrd::Json::number(component.mixing));
+    item.set("parameter_source", xrd::Json::string(component.parameter_source));
+    item.set("ambiguous", xrd::Json::boolean(component.ambiguous));
+    item.set("ambiguity_reason", component.ambiguity_reason.empty()
+                                     ? xrd::Json::null()
+                                     : xrd::Json::string(component.ambiguity_reason));
+    item.set("center_sigma", xrd::Json::number(component.center_sigma));
+    item.set("area_sigma", xrd::Json::number(component.area_sigma));
+    item.set("fwhm_sigma", xrd::Json::number(component.fwhm_sigma));
+    components_json.push(item);
+  }
+  root.set("components", components_json);
+  root.set("quality_raw", qualityJson(computation.quality));
+  root.set("quality_smooth", qualityJson(computation.quality_smooth));
+
+  if (!emitJson(opts, root)) return 1;
+
+  const std::string csvPath = optString(opts, "csv", "");
+  if (!csvPath.empty()) {
+    std::vector<std::string> header;
+    header.push_back("two_theta_deg");
+    header.push_back("raw");
+    header.push_back("background");
+    header.push_back("corrected");
+    header.push_back("smoothed");
+    header.push_back("fit");
+    header.push_back("residual_smooth");
+    header.push_back("residual_raw");
+    header.push_back("mask");
+    std::vector<std::vector<std::string>> rows;
+    for (std::size_t i = 0; i < computation.x.size(); ++i) {
+      const auto value = [&](const std::vector<double>& array) {
+        return (i < array.size()) ? num(array[i]) : std::string("");
+      };
+      std::vector<std::string> row;
+      row.push_back(value(computation.x));
+      row.push_back(value(computation.raw));
+      row.push_back(value(computation.background));
+      row.push_back(value(computation.corrected));
+      row.push_back(value(computation.smoothed));
+      row.push_back(value(computation.fit_curve));
+      row.push_back(value(computation.residual_smooth));
+      row.push_back(value(computation.residual_raw));
+      row.push_back(i < computation.mask.size() ? std::string(computation.mask[i] ? "1" : "0")
+                                                : std::string(""));
+      rows.push_back(row);
+    }
+    try {
+      xrd::writeCsvFile(csvPath, header, rows);
+    } catch (const std::exception& e) {
+      reportError("не удалось записать CSV", e.what());
+      return 1;
+    }
+  }
+  return 0;
+}
+
 #endif  // XRD_WITH_ENGINE
 
 }  // namespace
@@ -2204,6 +2561,7 @@ int runCli(int argc, char** argv) {
 #ifdef XRD_WITH_ENGINE
   if (command == "refine") return commandRefine(opts);
   if (command == "rank") return commandRank(opts);
+  if (command == "curve") return commandCurve(opts);
 #endif
   std::cerr << "Неизвестная команда: " << command << "\n";
   printCliUsage();

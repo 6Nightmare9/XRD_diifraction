@@ -218,15 +218,17 @@ TEST(smoothing_and_background_are_independent_operations) {
     for (std::size_t i = 0; i < smoothed.raw.size(); ++i) {
         CHECK_NEAR(smoothed.raw[i], plain.raw[i], 1e-12);
     }
-    // Выключенное сглаживание оставляет сигнал детекции исходным.
-    REQUIRE(plain.smoothed.size() == plain.raw.size());
+    // Выключенное сглаживание — это отсутствие фильтра: сигнал детекции
+    // равен сигналу за вычетом фона (I_corr), а не исходному сигналу.
+    // Порядок обработки: фон → I_corr → I_smooth → пики.
+    REQUIRE(plain.smoothed.size() == plain.corrected.size());
     for (std::size_t i = 0; i < plain.smoothed.size(); ++i) {
-        CHECK_NEAR(plain.smoothed[i], plain.raw[i], 1e-12);
+        CHECK_NEAR(plain.smoothed[i], plain.corrected[i], 1e-12);
     }
     // Включённое сглаживание меняет сигнал детекции, но не фон.
     bool differs = false;
     for (std::size_t i = 0; i < smoothed.smoothed.size(); ++i) {
-        if (std::fabs(smoothed.smoothed[i] - smoothed.raw[i]) > 1e-9) differs = true;
+        if (std::fabs(smoothed.smoothed[i] - smoothed.corrected[i]) > 1e-9) differs = true;
     }
     CHECK(differs);
     // Вычитание фона — тоже независимая операция: сигнал за вычетом фона

@@ -21,6 +21,7 @@
 
 #include "xrd/background.hpp"
 #include "xrd/engine.hpp"
+#include "xrd/full_curve.hpp"
 #include "xrd/metrics.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
@@ -133,6 +134,12 @@ struct FitInput {
     /// Неопределённости интенсивностей (пусто — столбца σ нет).
     std::vector<double> sigma;
     bool has_sigma = false;
+    /// Сигнал за вычетом фона I_corr = I_raw − B (полная сетка).
+    std::vector<double> corrected;
+    /// Сглаженный сигнал детекции I_smooth (полная сетка).
+    std::vector<double> smoothed;
+    /// Настройки сглаживания, по которым получен I_smooth.
+    SmoothSettings smooth_settings;
     /// Веса точек (пусто — равные).
     std::vector<double> weights;
     /// Маска полной сетки: 1 — точка входит в анализ (пусто — все точки).
@@ -202,6 +209,14 @@ struct PreparationOptions {
     std::vector<SpectrumComponent> spectrum;  ///< спектр излучения (пусто — из профиля)
     bool use_manual_background = true;  ///< опорные точки имеют приоритет над методом
     bool smooth = true;                 ///< сглаживать сигнал детекции
+    /// Ширина окна сглаживания в градусах 2θ (0 — окно задано в точках).
+    ///
+    /// Окно в градусах не зависит от шага сетки: при смене файла или шага
+    /// число точек окна пересчитывается, угловой охват фильтра остаётся
+    /// заданным.
+    double smooth_window_deg = 0.0;
+    /// Метод сглаживания («savgol»).
+    std::string smooth_method = "savgol";
     bool use_mask_range = false;        ///< ограничить анализ диапазоном 2θ
     double mask_from_deg = 0.0;         ///< начало диапазона, ° 2θ
     double mask_to_deg = 0.0;           ///< конец диапазона, ° 2θ
@@ -225,6 +240,21 @@ struct PreparedProfile {
     std::string sigma_reason;           ///< почему неопределённостей нет
     std::string background_method;      ///< применённый метод фона
     double noise_gain = 1.0;            ///< во сколько раз сглаживание подавило шум
+    /// Настройки сглаживания, по которым построен smoothed.
+    SmoothSettings smooth_settings;
+    /// Сегменты сигнала: непрерывные участки, не разорванные пропуском
+    /// измерения и не содержащие точек вне маски.
+    ///
+    /// Фильтр сглаживания применяется к сегментам отдельно, поэтому
+    /// интенсивность не переносится через разрыв.
+    std::vector<CurveSegment> segments;
+    /// I_fit — сумма вкладов компонент над фоном (эмпирическое
+    /// разложение по всему выбранному диапазону).
+    std::vector<double> fit_curve;
+    /// Параметры компонент разложения.
+    std::vector<CurveComponent> components;
+    /// Качество полной кривой по остатку ΔI_raw.
+    CurveQuality quality;
     std::vector<std::string> warnings;  ///< предупреждения подготовки
     std::string error;                  ///< непусто — подготовка не выполнена
     /// Подготовка выполнена.
@@ -267,6 +297,18 @@ struct PreparedProfile {
 ///   * phase_sum  — сумма фазовых вкладов в шкале calculated;
 ///   * residual   — ΔI = observed − calculated (точки вне маски — NaN).
 ///
+/// Полная кривая (те же точки, та же маска) описывается дополнительными
+/// массивами:
+///
+///   * corrected       — I_corr = I_raw − B;
+///   * smoothed        — I_smooth = Smooth(I_corr) (по сегментам);
+///   * fit_curve       — I_fit: сумма вкладов над фоном;
+///   * residual_smooth — ΔI_smooth = I_smooth − I_fit;
+///   * residual_raw    — ΔI_raw = I_raw − (B + I_fit).
+///
+/// Основное сравнение вариантов обработки идёт по ΔI_raw: именно он
+/// сравнивает модель с ИЗМЕРЕНИЕМ, а не с его обработанной версией.
+///
 /// Тождество, которое обязано выполняться поточечно (проверяется
 /// xrd::checkResidualIdentity):
 ///
@@ -293,6 +335,34 @@ struct ProfileComputation {
     std::vector<double> calculated;  ///< полный расчёт (counts)
     std::vector<double> phase_sum;   ///< сумма фазовых вкладов (counts)
     std::vector<double> residual;    ///< ΔI = observed − calculated (counts)
+
+    // --- полная кривая: фон → I_corr → I_smooth → пики → I_fit ---------
+    //
+    // Эти массивы описывают ВСЮ экспериментальную кривую, а не только
+    // фазовую модель. Они заполняются и в фазовом режиме, и в эмпирическом
+    // (разложение на компоненты), поэтому график, метрики, экспорт и
+    // отчёт всегда читают одни и те же числа.
+    std::vector<double> corrected;      ///< I_corr = I_raw − B (counts)
+    std::vector<double> smoothed;       ///< I_smooth = Smooth(I_corr) (counts)
+    std::vector<double> fit_curve;      ///< I_fit: сумма вкладов над фоном (counts)
+    std::vector<double> residual_smooth;///< ΔI_smooth = I_smooth − I_fit (counts)
+    std::vector<double> residual_raw;   ///< ΔI_raw = I_raw − (B + I_fit) (counts)
+    /// Режим модели: «phase» — фазовая модель, «empirical» — разложение
+    /// на компоненты. Хороший профильный фит сам по себе не устанавливает
+    /// фазовый состав, поэтому режим указывается явно.
+    std::string curve_mode = "phase";
+    /// Настройки сглаживания, по которым получен I_smooth.
+    SmoothSettings smooth_settings;
+    /// Сегменты сигнала (для отчёта и диагностики).
+    std::vector<CurveSegment> segments;
+    /// Параметры компонент разложения (эмпирический режим).
+    std::vector<CurveComponent> components;
+    /// Пики, найденные по I_smooth (начальные оценки компонент).
+    std::vector<Peak> peaks;
+    /// Качество полной кривой по остатку ΔI_raw.
+    CurveQuality quality;
+    /// Качество обработанной кривой по остатку ΔI_smooth.
+    CurveQuality quality_smooth;
 
     /// Фазы в порядке расчёта: этот порядок сохраняется при сохранении
     /// проекта, и по нему же печатаются фазовые вклады.
