@@ -364,7 +364,7 @@ def evaluate_case(case: dict, report: dict, tolerance_factor: float = 0.45):
 # ---------------------------------------------------------------------------
 
 def build_command(binary: str, profile: str, out_json: str, out_csv: str,
-                  case: dict, config: str) -> list:
+                  case: dict, config: str, extra: list = None) -> list:
     """Команда запуска ядра для случая в выбранной конфигурации."""
     command = [binary, "curve", "--input", profile, "--mode", "empirical",
                "--out", out_json, "--csv", out_csv]
@@ -384,7 +384,8 @@ def build_command(binary: str, profile: str, out_json: str, out_csv: str,
 def run_core(binary: str, profile: str, out_json: str, out_csv: str,
              case: dict, config: str, extra: list = None):
     """Прогон ядра и чтение отчёта. Возвращает (отчёт, время, команда)."""
-    command = build_command(binary, profile, out_json, out_csv, case, config)
+    command = build_command(binary, profile, out_json, out_csv, case, config,
+                                extra)
     if extra:
         command += extra
     started = time.perf_counter()
@@ -598,6 +599,8 @@ def main() -> int:
                         help="подмножество для проверки устойчивости "
                              "(префикс через запятую либо all)")
     parser.add_argument("--no-stability", action="store_true")
+    parser.add_argument("--extra-arg", action="append", default=[],
+                        help="дополнительный флаг ядра (можно указать несколько раз)")
     parser.add_argument("--keep-arrays", action="store_true",
                         help="сохранять полные отчёты ядра и CSV массивов "
                              "в каталоге результатов")
@@ -636,7 +639,8 @@ def main() -> int:
         out_json = os.path.join(work_dir, name + ".json")
         out_csv = os.path.join(work_dir, name + "_arrays.csv")
         report, elapsed, command, error = run_core(
-            arguments.binary, profile, out_json, out_csv, case, arguments.config)
+            arguments.binary, profile, out_json, out_csv, case, arguments.config,
+            arguments.extra_arg)
         commands[name] = {"command": " ".join(command), "seconds": elapsed}
         if report is None:
             print("ошибка прогона %s: %s" % (name, error), file=sys.stderr)
