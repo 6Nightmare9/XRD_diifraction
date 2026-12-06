@@ -471,6 +471,9 @@ std::vector<ObservedGroupEvidence> buildGroups(const std::vector<GroupedLine>& l
         if (it == group_of_root.end()) {
             it = group_of_root.emplace(root, groups.size()).first;
             groups.emplace_back();
+            // Номер группы в порядке 2θ — иначе в отчёте все группы имели бы
+            // индекс 0 и их нельзя было бы различать.
+            groups.back().index = groups.size() - 1;
         }
         group_of_line[i] = it->second;
     }
@@ -531,6 +534,18 @@ std::vector<ObservedGroupEvidence> buildGroups(const std::vector<GroupedLine>& l
             group.status = "new";
         }
         group.vote = group.is_new ? 1.0 : 0.0;
+    }
+    // Группы нумеруются в порядке 2θ — так карточка читается как ход
+    // графика, а не в порядке появления сопоставлений.
+    std::sort(groups.begin(), groups.end(),
+              [](const ObservedGroupEvidence& a, const ObservedGroupEvidence& b) {
+                  if (a.two_theta_deg != b.two_theta_deg) {
+                      return a.two_theta_deg < b.two_theta_deg;
+                  }
+                  return a.index < b.index;
+              });
+    for (std::size_t g = 0; g < groups.size(); ++g) {
+        groups[g].index = g;
     }
     return groups;
 }

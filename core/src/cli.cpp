@@ -2189,6 +2189,53 @@ int commandRank(const Options& opts) {
     trial.set("n_unmatched_ref", xrd::Json::integer(ev.n_unmatched_ref));
     trial.set("n_unmatched_obs", xrd::Json::integer(ev.n_unmatched_obs));
     item.set("trial", trial);
+    // --- Независимые свидетельства: наблюдаемые группы -------------------
+    // Единица свидетельства — НАБЛЮДАЕМАЯ ГРУППА (измеренный максимум).
+    // Разложение одного максимума (Kα1/Kα2, перекрытие отражений) не
+    // создаёт дополнительных голосов в пользу фазы.
+    {
+      const xrd::EvidenceCounters counters =
+          xrd::ranking::evidenceCounters(ev.matched_ref);
+      xrd::Json evidence = xrd::Json::object();
+      evidence.set("n_matched_hkl", xrd::Json::integer(counters.n_matched_hkl));
+      evidence.set("n_observed_groups",
+                   xrd::Json::integer(counters.n_observed_groups));
+      evidence.set("n_new_evidence", xrd::Json::integer(counters.n_new_evidence));
+      evidence.set("n_spectral_duplicates",
+                   xrd::Json::integer(counters.n_spectral_duplicates));
+      evidence.set("n_shared_groups", xrd::Json::integer(counters.n_shared_groups));
+      evidence.set("evidence_score", xrd::Json::number(counters.evidence_score));
+      xrd::Json groups = xrd::Json::array();
+      for (const xrd::ObservedGroupEvidence& group : counters.groups) {
+        xrd::Json entry = xrd::Json::object();
+        entry.set("index", xrd::Json::integer(static_cast<long long>(group.index)));
+        entry.set("origin", xrd::Json::string(group.origin));
+        entry.set("origin_reason", xrd::Json::string(group.origin_reason));
+        entry.set("status", xrd::Json::string(group.status));
+        entry.set("is_new", xrd::Json::boolean(group.is_new));
+        entry.set("is_shared", xrd::Json::boolean(group.is_shared));
+        entry.set("n_claimants", xrd::Json::integer(group.n_claimants));
+        entry.set("vote", xrd::Json::number(group.vote));
+        entry.set("n_reflections", xrd::Json::integer(group.n_reflections));
+        entry.set("n_components", xrd::Json::integer(group.n_components));
+        entry.set("n_removed_votes", xrd::Json::integer(group.n_removed_votes));
+        entry.set("two_theta_deg", xrd::Json::number(group.two_theta_deg));
+        entry.set("span_deg", xrd::Json::number(group.span_deg));
+        xrd::Json peaks = xrd::Json::array();
+        for (int peak : group.observed_peak_indices) {
+          peaks.push(xrd::Json::integer(peak));
+        }
+        entry.set("observed_peak_indices", peaks);
+        xrd::Json reflections = xrd::Json::array();
+        for (const std::string& reflection : group.reflection_ids) {
+          reflections.push(xrd::Json::string(reflection));
+        }
+        entry.set("reflection_ids", reflections);
+        groups.push(entry);
+      }
+      evidence.set("groups", groups);
+      item.set("evidence", evidence);
+    }
     xrd::Json matched = xrd::Json::array();
     for (const xrd::MatchedRef& line : ev.matched_ref) {
       xrd::Json entry = xrd::Json::object();
