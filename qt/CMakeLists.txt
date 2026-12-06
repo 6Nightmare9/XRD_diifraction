@@ -28,11 +28,13 @@ target_sources(xrdtoolkit-qt PRIVATE
     src/main.cpp
     src/version.hpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/plotpanel.cpp
     src/mainwindow.cpp
     src/dragdrop.cpp
     src/worker.cpp
     src/panels/denoise_panel.cpp
+    src/panels/groups_panel.cpp
     src/panels/phases_panel.cpp
     src/panels/theory_panel.cpp
 )
@@ -63,6 +65,7 @@ add_executable(xrdtoolkit-qt-selftest)
 target_sources(xrdtoolkit-qt-selftest PRIVATE
     tools/selftest_modules.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/dragdrop.cpp
     src/worker.cpp
 )
@@ -87,6 +90,7 @@ add_executable(xrdtoolkit-qt-acceptance-state)
 target_sources(xrdtoolkit-qt-acceptance-state PRIVATE
     tests/acceptance_state_candidates.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
 )
 
 target_link_libraries(xrdtoolkit-qt-acceptance-state PRIVATE xrdcore)
@@ -117,6 +121,7 @@ add_executable(xrdtoolkit-qt-metrics-contract)
 target_sources(xrdtoolkit-qt-metrics-contract PRIVATE
     tests/metrics_contract_gui.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
 )
 
 target_link_libraries(xrdtoolkit-qt-metrics-contract PRIVATE xrdcore)
@@ -147,6 +152,7 @@ add_executable(xrdtoolkit-qt-arch-contract)
 target_sources(xrdtoolkit-qt-arch-contract PRIVATE
     tests/arch_contract.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
 )
 
 target_link_libraries(xrdtoolkit-qt-arch-contract PRIVATE xrdcore)
@@ -176,6 +182,7 @@ add_executable(xrdtoolkit-qt-full-curve-contract)
 target_sources(xrdtoolkit-qt-full-curve-contract PRIVATE
     tests/full_curve_contract.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/plotpanel.cpp
 )
 
@@ -204,6 +211,7 @@ add_executable(xrdtoolkit-qt-fps)
 target_sources(xrdtoolkit-qt-fps PRIVATE
     tools/measure_fps.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/plotpanel.cpp
 )
 

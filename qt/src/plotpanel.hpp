@@ -96,6 +96,20 @@ public:
     int displayedPointCount() const;
     /// Выделяет пик по индексу в списке пиков.
     void selectPeak(int index);
+    /// Выделяет наблюдаемую группу (по индексу в списке групп).
+    ///
+    /// Выделенная группа показывается отдельно: её компоненты (простая,
+    /// расширенная или неоднозначная модель) и точки исходного измерения
+    /// внутри группы. Это только показ: расчёт и экспорт не меняются.
+    void setSelectedGroup(int index);
+    /// Индекс выделенной группы (-1 — не выделена).
+    int selectedGroup() const { return selected_group_; }
+    /// Число точек в серии групп указанного вида.
+    ///
+    /// Вид: "single" (одна компонента), "extended" (несколько
+    /// компонент), "ambiguous" (неоднозначно), "selected" (компоненты
+    /// выделенной группы). Это только показ: расчёт и экспорт не меняются.
+    int groupSeriesPointCount(const std::string& kind) const;
     /// Что показывать основной кривой: измерение с фоном или обработанный
     /// эксперимент (I_corr).
     ///
@@ -132,6 +146,7 @@ private:
     void rebuildPhases(const Bridge& bridge);
     void rebuildDifference(const Bridge& bridge);
     void rebuildAnchors(const Bridge& bridge);
+    void rebuildGroups(const Bridge& bridge);
     /// Положение графика в координатах 2θ/интенсивность.
     QPointF mapToValue(const QPoint& position) const;
     /// Обновить режим сглаживания под текущее число точек.
@@ -165,9 +180,19 @@ private:
     QLineSeries* calculated_ = nullptr;
     QLineSeries* theory_ = nullptr;
     QLineSeries* residual_ = nullptr;
+    /// Второй остаток полной кривой: ΔI_smooth = I_smooth − I_fit.
+    QLineSeries* residual_smooth_ = nullptr;
     QValueAxis* residual_axis_ = nullptr;
     QScatterSeries* peaks_ = nullptr;
     QScatterSeries* anchors_ = nullptr;
+    /// Компоненты групп: одна компонента (простая модель), несколько
+    /// компонент (расширенная модель) и неоднозначные группы.
+    QScatterSeries* group_single_ = nullptr;
+    QScatterSeries* group_extended_ = nullptr;
+    QScatterSeries* group_ambiguous_ = nullptr;
+    /// Компоненты и точки измерения выделенной группы.
+    QScatterSeries* group_selected_ = nullptr;
+    QScatterSeries* group_points_ = nullptr;
     QVector<QLineSeries*> phase_lines_;
     QChartView* difference_view_ = nullptr;
     QChart* difference_chart_ = nullptr;
@@ -200,6 +225,8 @@ private:
     bool antialiasing_enabled_ = true; ///< сглаживание сейчас включено
     /// Образец, с которым работает график (правки идут прямо в него).
     Bridge* bridge_ = nullptr;
+    /// Индекс выделенной наблюдаемой группы (-1 — не выделена).
+    int selected_group_ = -1;
 };
 
 }  // namespace xrdqt

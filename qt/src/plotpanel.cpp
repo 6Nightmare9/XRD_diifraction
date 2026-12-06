@@ -164,6 +164,17 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     residual_->setVisible(false);
     residual_axis_->setVisible(false);
 
+    // Второй остаток: ΔI_smooth = I_smooth − I_fit. Показываются оба —
+    // ΔI_raw сравнивает модель с измерением, ΔI_smooth — с обработанной
+    // кривой; по ним видно, чем вызвано расхождение.
+    residual_smooth_ = new QLineSeries();
+    residual_smooth_->setName("ΔI_smooth = I_smooth − I_fit");
+    residual_smooth_->setPen(QPen(QColor(200, 120, 40), 1.0, Qt::DotLine));
+    chart_->addSeries(residual_smooth_);
+    residual_smooth_->attachAxis(axis_x_);
+    residual_smooth_->attachAxis(residual_axis_);
+    residual_smooth_->setVisible(false);
+
     peaks_ = new QScatterSeries();
     peaks_->setName("пики");
     peaks_->setMarkerSize(7.0);
@@ -179,6 +190,49 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     chart_->addSeries(anchors_);
     anchors_->attachAxis(axis_x_);
     anchors_->attachAxis(axis_y_);
+
+    // Наблюдаемые группы: по решению группы показываются разными сериями,
+    // чтобы было видно, какая часть кривой описана одной компонентой,
+    // какая — несколькими, а какая оставлена неоднозначной.
+    group_single_ = new QScatterSeries();
+    group_single_->setName("группы: одна компонента (простая модель)");
+    group_single_->setMarkerSize(6.0);
+    group_single_->setColor(QColor(20, 130, 90));
+    chart_->addSeries(group_single_);
+    group_single_->attachAxis(axis_x_);
+    group_single_->attachAxis(axis_y_);
+
+    group_extended_ = new QScatterSeries();
+    group_extended_->setName("группы: несколько компонент (расширенная модель)");
+    group_extended_->setMarkerSize(6.0);
+    group_extended_->setColor(QColor(40, 100, 200));
+    chart_->addSeries(group_extended_);
+    group_extended_->attachAxis(axis_x_);
+    group_extended_->attachAxis(axis_y_);
+
+    group_ambiguous_ = new QScatterSeries();
+    group_ambiguous_->setName("группы: неоднозначно");
+    group_ambiguous_->setMarkerSize(8.0);
+    group_ambiguous_->setColor(QColor(215, 105, 15));
+    chart_->addSeries(group_ambiguous_);
+    group_ambiguous_->attachAxis(axis_x_);
+    group_ambiguous_->attachAxis(axis_y_);
+
+    group_selected_ = new QScatterSeries();
+    group_selected_->setName("выделенная группа: компоненты");
+    group_selected_->setMarkerSize(11.0);
+    group_selected_->setColor(QColor(170, 30, 130));
+    chart_->addSeries(group_selected_);
+    group_selected_->attachAxis(axis_x_);
+    group_selected_->attachAxis(axis_y_);
+
+    group_points_ = new QScatterSeries();
+    group_points_->setName("выделенная группа: точки измерения");
+    group_points_->setMarkerSize(4.0);
+    group_points_->setColor(QColor(60, 60, 60));
+    chart_->addSeries(group_points_);
+    group_points_->attachAxis(axis_x_);
+    group_points_->attachAxis(axis_y_);
 
     // Разностная кривая — отдельный график под основным (как в Jana2006):
     // своя ось, нулевая линия и симметричный диапазон по остатку.
@@ -261,6 +315,7 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
     QList<QPointF> background_points;
     QList<QPointF> calculated_points;
     QList<QPointF> residual_points;
+    QList<QPointF> residual_smooth_points;
     QList<QPointF> corrected_points;
     QList<QPointF> corrected_scatter;
     QList<QPointF> smoothed_points;
@@ -273,6 +328,9 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
     corrected_scatter.reserve(static_cast<int>(sample.x.size()));
     smoothed_points.reserve(static_cast<int>(keep.size()));
     fit_points.reserve(static_cast<int>(keep.size()));
+    // Устаревший результат расчёта не показывается как актуальный: иначе на
+    // экране осталась бы прежняя подгонка, не соответствующая текущему фону.
+    const bool stale = sample.computation_stale;
     for (const std::size_t i : keep) {
         if (i >= sample.x.size()) break;
         measured_points.append(QPointF(sample.x[i], sample.y[i]));
@@ -291,7 +349,10 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
         // Расчётная кривая и остаток берутся из ЕДИНОГО результата
         // расчёта: тот же массив, что и в отчёте, поэтому график и экспорт
         // не могут разойтись.
-        if (sample.has_computation) {
+        if (stale) {
+            calculated_points.clear();
+            residual_points.clear();
+        } else if (sample.has_computation) {
             const std::vector<double>& calculated = sample.computation.calculated;
             if (i < calculated.size()) {
                 calculated_points.append(QPointF(sample.x[i], calculated[i]));
@@ -310,6 +371,17 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
                 residual_points.append(QPointF(sample.x[i], residual[i]));
             }
         }
+        // Второй остаток: ΔI_smooth = I_smooth − I_fit. Он показывается
+        // вместе с ΔI_raw: по разнице видно, что именно даёт сглаживание.
+        const std::vector<double>* smooth_residual = nullptr;
+        if (sample.has_computation && !sample.computation.residual_smooth.empty()) {
+            smooth_residual = &sample.computation.residual_smooth;
+        } else if (!sample.residual_smooth.empty()) {
+            smooth_residual = &sample.residual_smooth;
+        }
+        if (smooth_residual != nullptr && i < smooth_residual->size()) {
+            residual_smooth_points.append(QPointF(sample.x[i], (*smooth_residual)[i]));
+        }
     }
     for (std::size_t i = 0; i < sample.x.size(); ++i) {
         if (i >= sample.corrected.size()) break;
@@ -319,6 +391,11 @@ void PlotPanel::rebuildProfile(const Bridge& bridge) {
     background_->replace(background_points);
     calculated_->replace(calculated_points);
     residual_->replace(residual_points);
+    // Устаревший расчёт скрывается: он описывает прежнее состояние.
+    calculated_->setVisible(!stale);
+    residual_->setVisible(!stale && residual_visible_);
+    residual_smooth_->replace(residual_smooth_points);
+    residual_smooth_->setVisible(!stale && residual_visible_);
     corrected_->replace(corrected_points);
     corrected_points_->replace(corrected_scatter);
     smoothed_->replace(smoothed_points);
@@ -366,6 +443,53 @@ void PlotPanel::rebuildAnchors(const Bridge& bridge) {
         points.append(QPointF(anchor.two_theta_deg, anchor.intensity));
     }
     anchors_->replace(points);
+}
+
+void PlotPanel::rebuildGroups(const Bridge& bridge) {
+    // Серии по решению группы: простая модель, расширенная модель и
+    // неоднозначные группы. Значения не пересчитываются: показываются
+    // центры и высоты компонент, посчитанные ядром.
+    QList<QPointF> single;
+    QList<QPointF> extended;
+    QList<QPointF> ambiguous;
+    const Sample& sample = bridge.sample;
+    for (const ObservedGroupView& group : sample.groups) {
+        QList<QPointF>* target = &single;
+        if (group.ambiguous) {
+            target = &ambiguous;
+        } else if (group.components.size() > 1) {
+            target = &extended;
+        }
+        for (const GroupComponentView& component : group.components) {
+            target->append(QPointF(component.two_theta_deg, component.height));
+        }
+    }
+    group_single_->replace(single);
+    group_extended_->replace(extended);
+    group_ambiguous_->replace(ambiguous);
+    group_single_->setVisible(!single.isEmpty());
+    group_extended_->setVisible(!extended.isEmpty());
+    group_ambiguous_->setVisible(!ambiguous.isEmpty());
+
+    // Выделенная группа: её компоненты и точки исходного измерения.
+    QList<QPointF> selected;
+    QList<QPointF> points;
+    if (selected_group_ >= 0 &&
+        selected_group_ < static_cast<int>(sample.groups.size())) {
+        const ObservedGroupView& group =
+            sample.groups[static_cast<std::size_t>(selected_group_)];
+        for (const GroupComponentView& component : group.components) {
+            selected.append(QPointF(component.two_theta_deg, component.height));
+        }
+        for (const std::size_t index : group.points) {
+            if (index >= sample.x.size() || index >= sample.raw.size()) continue;
+            points.append(QPointF(sample.x[index], sample.raw[index]));
+        }
+    }
+    group_selected_->replace(selected);
+    group_points_->replace(points);
+    group_selected_->setVisible(!selected.isEmpty());
+    group_points_->setVisible(!points.isEmpty());
 }
 
 void PlotPanel::rebuildPhases(const Bridge& bridge) {
@@ -446,6 +570,7 @@ void PlotPanel::rebuildDifference(const Bridge& bridge) {
             residual_source = &sample.refinement.residual;
         }
     }
+    if (sample.computation_stale) residual_source = nullptr;
     if (residual_source != nullptr) {
         // Масштаб и смещение — только для показа: экспортируемые остатки
         // (результат расчёта) от них не зависят.
@@ -481,6 +606,7 @@ void PlotPanel::refresh(const Bridge& bridge) {
     rebuildProfile(bridge);
     rebuildPeaks(bridge);
     rebuildAnchors(bridge);
+    rebuildGroups(bridge);
     rebuildPhases(bridge);
     rebuildDifference(bridge);
 }
@@ -588,6 +714,28 @@ void PlotPanel::setCorrectedPointsVisible(bool visible) {
 void PlotPanel::setDifferenceResidualKind(const std::string& kind) {
     difference_kind_ = kind.empty() ? "raw" : kind;
     if (bridge_ != nullptr) rebuildDifference(*bridge_);
+}
+
+int PlotPanel::groupSeriesPointCount(const std::string& kind) const {
+    const QScatterSeries* series = nullptr;
+    if (kind == "single") {
+        series = group_single_;
+    } else if (kind == "extended") {
+        series = group_extended_;
+    } else if (kind == "ambiguous") {
+        series = group_ambiguous_;
+    } else if (kind == "selected") {
+        series = group_selected_;
+    } else if (kind == "points") {
+        series = group_points_;
+    }
+    if (series == nullptr) return 0;
+    return static_cast<int>(series->count());
+}
+
+void PlotPanel::setSelectedGroup(int index) {
+    selected_group_ = index;
+    if (bridge_ != nullptr) rebuildGroups(*bridge_);
 }
 
 void PlotPanel::selectPeak(int index) {

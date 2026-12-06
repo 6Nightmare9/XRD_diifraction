@@ -14,6 +14,7 @@
 // каждому файлу: успех, ошибка с причиной или дубликат (файл уже был
 // импортирован). Ни один файл не обрабатывается «молча».
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -69,11 +70,25 @@ public:
     explicit Importer(Bridge& bridge);
     ~Importer();
 
+    /// Отчёт о ходе импорта (процент выполнения и сообщение).
+    using ProgressCallback = std::function<void(int percent, const std::string& message)>;
+    /// Проверка отмены импорта: вызывается между файлами.
+    using CancelCallback = std::function<bool()>;
+
     /// Импортирует файлы и каталоги.
-    /// @param paths      пути (файлы или каталоги)
-    /// @param recursive  обходить ли каталоги рекурсивно
+    ///
+    /// @param paths            пути (файлы или каталоги)
+    /// @param recursive        обходить ли каталоги рекурсивно
+    /// @param load_measurement загружать ли измерение в мост сразу. При
+    ///        импорте в фоновой задаче мост трогает только поток окна, и
+    ///        измерение загружается уже после завершения задачи.
+    /// @param progress         отчёт о ходе импорта (необязательно)
+    /// @param cancelled        проверка отмены между файлами (необязательно)
     /// @return сводка с результатом по каждому файлу
-    ImportSummary importPaths(const std::vector<std::string>& paths, bool recursive);
+    ImportSummary importPaths(const std::vector<std::string>& paths, bool recursive,
+                              bool load_measurement = true,
+                              const ProgressCallback& progress = ProgressCallback(),
+                              const CancelCallback& cancelled = CancelCallback());
 
     /// Очередь измерений: пути принятых профилей, в порядке импорта.
     const std::vector<std::string>& measurementQueue() const;
@@ -81,10 +96,18 @@ public:
     const std::vector<PhaseModel>& referenceLibrary() const;
     /// Очищает очередь измерений, библиотеку эталонов и список дубликатов.
     void clear();
+    /// Помечает файл как уже импортированный.
+    ///
+    /// Список восстанавливается при запуске окна из постоянной базы
+    /// пользователя: тогда тот же файл после перезапуска считается
+    /// дубликатом, а не новым файлом.
+    void markImported(const std::string& path);
+    /// Канонические пути уже импортированных файлов.
+    const std::vector<std::string>& importedPaths() const { return imported_paths_; }
 
 private:
     /// Импортирует один файл (файл уже проверен на существование).
-    ImportResult importFile(const std::string& path);
+    ImportResult importFile(const std::string& path, bool load_measurement);
     /// Раскрывает каталог в список файлов (с сортировкой по имени).
     std::vector<std::string> collectDirectory(const std::string& path, bool recursive) const;
     /// Канонический путь для сравнения (одинаковые файлы из разных папок — разные пути).
