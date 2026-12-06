@@ -307,11 +307,15 @@ TEST(ranking_evidence_doublet_components_keep_hkl_grouping) {
     REQUIRE(evaluations.size() == 1);
     const xrd::CandidateEvaluation& evaluation = evaluations[0];
 
-    // Одно hkl, две компоненты спектра: два совпавших отражения, два
-    // РАЗНЫХ пика, два независимых свидетельства.
+    // Одно hkl, две компоненты спектра: два совпавших отражения (Kα1 и Kα2),
+    // два РАЗНЫХ наблюдаемых максимума, но НЕ ДВА независимых свидетельства.
+    //
+    // Правило контракта: спектральные компоненты одного отражения — одна
+    // группа и одно свидетельство. Математическое разложение максимума не
+    // создаёт дополнительного голоса в пользу фазы.
     CHECK_EQ(evaluation.n_matched_reflections, 2);
     CHECK_EQ(evaluation.n_matched_peaks, 2);
-    CHECK_EQ(evaluation.n_newly_explained, 2);
+    CHECK_EQ(evaluation.n_newly_explained, 1);
     REQUIRE(evaluation.matched_ref.size() == 2);
     // ГРУППИРОВКА: обе компоненты относятся к ОДНОМУ hkl — общий
     // reflection_id, но разные положения и разные пики.
@@ -322,6 +326,18 @@ TEST(ranking_evidence_doublet_components_keep_hkl_grouping) {
           evaluation.matched_ref[1].observed_peak_index);
     CHECK(std::fabs(evaluation.matched_ref[0].two_theta_deg - peak_first) < 1e-6);
     CHECK(std::fabs(evaluation.matched_ref[1].two_theta_deg - peak_second) < 1e-6);
+
+    // Явные счётчики по типам свидетельств: одно отражение — одна группа.
+    const xrd::EvidenceCounters counters = xrd::ranking::evidenceCounters(evaluation.matched_ref);
+    CHECK_EQ(counters.n_matched_hkl, 1);
+    CHECK_EQ(counters.n_observed_groups, 1);
+    CHECK_EQ(counters.n_new_evidence, 1);
+    CHECK_EQ(counters.n_spectral_duplicates, 1);
+    REQUIRE(counters.groups.size() == 1);
+    CHECK_STR_EQ(counters.groups[0].origin, "spectral");
+    CHECK_EQ(counters.groups[0].n_reflections, 1);
+    CHECK_EQ(counters.groups[0].n_components, 2);
+    CHECK_EQ(counters.groups[0].n_removed_votes, 1);
 }
 
 // --- 5. Подтверждающие линии — из фактически уточнённой модели -------------
