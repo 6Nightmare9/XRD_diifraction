@@ -749,6 +749,55 @@ TEST(full_curve_group_contract_fields_are_filled) {
     CHECK(computation.group_components.size() > 0);
 }
 
+
+TEST(full_curve_group_does_not_cross_measurement_gap) {
+    // Разрыв измерения: сигнал состоит из двух сегментов, и ни одна
+    // наблюдаемая группа не пересекает разрыв.
+    std::vector<double> x;
+    std::vector<double> y;
+    for (int i = 0; i < 300; ++i) {
+        const double angle = 10.0 + 0.02 * i;
+        x.push_back(angle);
+        y.push_back(40.0 + 300.0 * xrd::pseudoVoigt(angle, 12.0, 0.20, 0.5));
+    }
+    for (int i = 0; i < 300; ++i) {
+        const double angle = 30.0 + 0.02 * i;
+        x.push_back(angle);
+        y.push_back(40.0 + 180.0 * xrd::pseudoVoigt(angle, 32.0, 0.25, 0.5));
+    }
+
+    const xrd::AnalysisService service;
+    xrd::CurveRequest request;
+    request.x = x;
+    request.raw = y;
+    request.background.assign(x.size(), 40.0);
+    request.mask.assign(x.size(), 1);
+    request.smooth.enabled = true;
+    request.smooth.window_points = 11;
+    request.smooth.poly_order = 3;
+    xrd::PeakConfig peaks;
+    peaks.min_height_fraction = 0.02;
+    peaks.min_prominence_fraction = 0.02;
+    peaks.min_distance_deg = 0.3;
+    request.peaks = peaks;
+    request.fit.local_window_deg = 1.0;
+    request.fit.n_worst = 3;
+
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(computation.observed_groups.size() == 2);
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        CHECK(group.first_point < group.last_point);
+        bool crosses_gap = false;
+        for (std::size_t i = group.first_point; i < group.last_point; ++i) {
+            if (i + 1 < x.size() && x[i + 1] - x[i] > 0.1) crosses_gap = true;
+        }
+        CHECK(!crosses_gap);
+    }
+    CHECK_NEAR(computation.observed_groups[0].two_theta_deg, 12.0, 0.05);
+    CHECK_NEAR(computation.observed_groups[1].two_theta_deg, 32.0, 0.05);
+}
+
 TEST(full_curve_group_spectral_pair_is_one_reflection) {
     // Спектральная пара Kα1/Kα2 — одно отражение: компоненты делят общий
     // reflection_id и нормированы отношением, а число наблюдаемых групп
