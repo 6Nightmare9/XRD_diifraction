@@ -198,6 +198,25 @@ void printCommandUsage(const std::string& command) {
         "  --mask-to X             верхняя граница диапазона 2θ, °\n"
         "  --weights W             схема весов (unit)\n"
         "  --wavelength A          длина волны, Å (из заголовка файла)\n"
+        "  --extended              экспериментальный режим: расширенная модель\n"
+        "                         группы выбирается принудительно, правило\n"
+        "                         принятия не проверяется\n"
+        "  --group-details         подробный отчёт по группам: в JSON добавляется\n"
+        "                         блок group_details (сводка по каждой группе)\n"
+        "  --no-groups              разбор перекрывающихся профилей не выполняется\n"
+        "  --model-sse-threshold X  порог улучшения по SSE для расширенной модели\n"
+        "                         (0.05)\n"
+        "  --model-separation X     минимальное разделение центров расширенной\n"
+        "                         модели, ° 2θ (0.02)\n"
+        "  --model-penalty-k X      штраф за лишние параметры k в условии\n"
+        "                         ΔSSE/SSE > k·Δp/N (2.0)\n"
+        "  --model-starts N         число стартов подгонки для оценки устойчивости\n"
+        "                         решения (3)\n"
+        "  --model-min-snr X        порог сигнал/шум для детекции группы (3.0)\n"
+        "  --model-stability X      допустимый относительный разброс площадей между\n"
+        "                         стартами (0.15)\n"
+        "  --spectral-pair          спектральная пара Kα1/Kα2 внутри групп: одно\n"
+        "                         отражение с общим reflection_id\n"
         "\n"
         "Порядок обработки: фон → I_corr = I_raw − B → I_smooth = Smooth(I_corr)\n"
         "(по сегментам) → пики по I_smooth → I_fit. Остатки ΔI_smooth и ΔI_raw\n"
@@ -2345,6 +2364,24 @@ int commandCurve(const Options& opts) {
   request.peaks = peak_cfg;
   request.fit.local_window_deg = optDouble(opts, "local-window-deg", 1.0);
   request.fit.n_worst = optInt(opts, "worst-intervals", 5);
+
+  // Разбор перекрывающихся профилей: пороги правила принятия и режимы.
+  // Все пороги — абсолютные величины, без привязки к образцу или углу.
+  request.groups.min_snr = optDouble(opts, "model-min-snr", request.groups.min_snr);
+  request.groups.min_separation_deg =
+      optDouble(opts, "model-separation", request.groups.min_separation_deg);
+  request.groups.sse_improvement_threshold =
+      optDouble(opts, "model-sse-threshold", request.groups.sse_improvement_threshold);
+  request.groups.parameter_penalty_k =
+      optDouble(opts, "model-penalty-k", request.groups.parameter_penalty_k);
+  request.groups.stability_area_rel =
+      optDouble(opts, "model-stability", request.groups.stability_area_rel);
+  const int model_starts = optInt(opts, "model-starts", request.groups.n_starts);
+  if (model_starts > 0) request.groups.n_starts = model_starts;
+  // Экспериментальный режим: расширенная модель выбирается принудительно.
+  request.groups.force_extended = has(opts, "extended");
+  request.spectral_pair = has(opts, "spectral-pair");
+  request.analyze_groups = !has(opts, "no-groups");
   request.wavelength_A = primaryWavelength(profile, opts);
   request.mode = mode;
   request.spectrum = engineSpectrum(profile, opts);
@@ -2491,6 +2528,122 @@ int commandCurve(const Options& opts) {
     components_json.push(item);
   }
   root.set("components", components_json);
+
+  // Наблюдаемые группы и решение по моделям: аддитивный блок отчёта.
+  xrd::Json groups_json = xrd::Json::array();
+  for (const xrd::ObservedGroup& group : computation.observed_groups) {
+    xrd::Json item = xrd::Json::object();
+    item.set("index", xrd::Json::integer(static_cast<long long>(group.index)));
+    item.set("two_theta_deg", xrd::Json::number(group.two_theta_deg));
+    item.set("intensity", xrd::Json::number(group.intensity));
+    item.set("fwhm_deg", xrd::Json::number(group.fwhm_deg));
+    item.set("first_point",
+             xrd::Json::integer(static_cast<long long>(group.first_point)));
+    item.set("last_point",
+             xrd::Json::integer(static_cast<long long>(group.last_point)));
+    item.set("n_points",
+             xrd::Json::integer(static_cast<long long>(group.points.size())));
+    item.set("chosen_model", xrd::Json::string(group.chosen_model));
+    item.set("alternative_model", group.alternative_model.empty()
+                                     ? xrd::Json::null()
+                                     : xrd::Json::string(group.alternative_model));
+    item.set("decision_reason", xrd::Json::string(group.decision_reason));
+    item.set("ambiguous", xrd::Json::boolean(group.ambiguous));
+    item.set("ambiguity_reason", group.ambiguity_reason.empty()
+                                     ? xrd::Json::null()
+                                     : xrd::Json::string(group.ambiguity_reason));
+    item.set("total_area", xrd::Json::number(group.total_area));
+    item.set("total_area_uncertainty",
+             xrd::Json::number(group.total_area_uncertainty));
+    xrd::Json group_components_json = xrd::Json::array();
+    for (const xrd::GroupComponent& component : group.components) {
+      xrd::Json component_item = xrd::Json::object();
+      component_item.set("id", xrd::Json::string(component.id));
+      component_item.set("two_theta_deg", xrd::Json::number(component.two_theta_deg));
+      component_item.set("height", xrd::Json::number(component.height));
+      component_item.set("fwhm_deg", xrd::Json::number(component.fwhm_deg));
+      component_item.set("area", xrd::Json::number(component.area));
+      component_item.set("parameter_source",
+                         xrd::Json::string(component.parameter_source));
+      component_item.set("reliable", xrd::Json::boolean(component.reliable));
+      component_item.set("reliability_reason", component.reliability_reason.empty()
+                                                  ? xrd::Json::null()
+                                                  : xrd::Json::string(component.reliability_reason));
+      component_item.set("reflection_id", component.reflection_id.empty()
+                                              ? xrd::Json::null()
+                                              : xrd::Json::string(component.reflection_id));
+      component_item.set("spectral_component",
+                         component.spectral_component.empty()
+                             ? xrd::Json::null()
+                             : xrd::Json::string(component.spectral_component));
+      component_item.set("spectral_ratio", xrd::Json::number(component.spectral_ratio));
+      component_item.set("phase_id", component.phase_id.empty()
+                                        ? xrd::Json::null()
+                                        : xrd::Json::string(component.phase_id));
+      component_item.set("hkl", xrd::Json::array());
+      group_components_json.push(component_item);
+    }
+    item.set("components", group_components_json);
+    groups_json.push(item);
+  }
+  root.set("groups", groups_json);
+
+  // Сводка решения по группам.
+  xrd::Json group_summary = xrd::Json::object();
+  group_summary.set("chosen_model", computation.chosen_model.empty()
+                                      ? xrd::Json::null()
+                                      : xrd::Json::string(computation.chosen_model));
+  group_summary.set("alternative_model", computation.alternative_model.empty()
+                                              ? xrd::Json::null()
+                                              : xrd::Json::string(computation.alternative_model));
+  group_summary.set("decision_reason", computation.decision_reason.empty()
+                                           ? xrd::Json::null()
+                                           : xrd::Json::string(computation.decision_reason));
+  group_summary.set("total_area", xrd::Json::number(computation.total_area));
+  group_summary.set("ambiguous", xrd::Json::boolean(computation.ambiguous));
+  group_summary.set("ambiguity_reason", computation.ambiguity_reason.empty()
+                                            ? xrd::Json::null()
+                                            : xrd::Json::string(computation.ambiguity_reason));
+  root.set("group_summary", group_summary);
+
+  // Диагностика разбора: время, число стартов и итераций, число
+  // отклонённых расширенных моделей.
+  xrd::Json group_selection = xrd::Json::object();
+  group_selection.set("n_groups",
+                      xrd::Json::integer(static_cast<long long>(
+                          computation.model_selection.n_groups)));
+  group_selection.set("n_extended_accepted",
+                      xrd::Json::integer(static_cast<long long>(
+                          computation.model_selection.n_extended_accepted)));
+  group_selection.set("n_extended_rejected",
+                      xrd::Json::integer(static_cast<long long>(
+                          computation.model_selection.n_extended_rejected)));
+  group_selection.set("n_starts",
+                      xrd::Json::integer(static_cast<long long>(
+                          computation.model_selection.n_starts)));
+  group_selection.set("n_iterations",
+                      xrd::Json::integer(static_cast<long long>(
+                          computation.model_selection.n_iterations)));
+  group_selection.set("elapsed_ms", xrd::Json::number(computation.model_selection.elapsed_ms));
+  group_selection.set("mode", xrd::Json::string(computation.model_selection.mode));
+  group_selection.set("note", xrd::Json::string(computation.model_selection.note));
+  root.set("group_selection", group_selection);
+
+  // Подробный отчёт по группам — по запросу.
+  if (has(opts, "group-details")) {
+    xrd::Json details = xrd::Json::array();
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+      std::string text = "группа " + std::to_string(group.index) + ": 2θ = " +
+                         num(group.two_theta_deg) + "°, ширина = " +
+                         num(group.fwhm_deg) + "°, модель = " + group.chosen_model +
+                         ", площадь = " + num(group.total_area) +
+                         (group.ambiguous ? ", индивидуальные параметры неоднозначны"
+                                           : "") +
+                         "; " + group.decision_reason;
+      details.push(xrd::Json::string(text));
+    }
+    root.set("group_details", details);
+  }
   root.set("quality_raw", qualityJson(computation.quality));
   root.set("quality_smooth", qualityJson(computation.quality_smooth));
 

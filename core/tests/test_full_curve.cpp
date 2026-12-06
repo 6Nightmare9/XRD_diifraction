@@ -116,6 +116,39 @@ const xrd::CurveComponent* nearestComponent(const std::vector<xrd::CurveComponen
     return best;
 }
 
+
+/// Компоненты групп в заданном диапазоне 2θ.
+///
+/// Инвариант проверяется по числу компонент в области, а не по тому, в
+/// скольких группах они оказались: одна группа с расширенной моделью и две
+/// группы с простой моделью описывают одно и то же разделение пары.
+std::vector<xrd::GroupComponent> componentsInRange(const xrd::ProfileComputation& computation,
+                                                    double from_deg, double to_deg) {
+    std::vector<xrd::GroupComponent> out;
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        if (group.two_theta_deg < from_deg || group.two_theta_deg > to_deg) continue;
+        for (const xrd::GroupComponent& component : group.components) {
+            out.push_back(component);
+        }
+    }
+    std::sort(out.begin(), out.end(),
+              [](const xrd::GroupComponent& a, const xrd::GroupComponent& b) {
+                  return a.two_theta_deg < b.two_theta_deg;
+              });
+    return out;
+}
+
+/// Группы в заданном диапазоне 2θ.
+std::vector<xrd::ObservedGroup> groupsInRange(const xrd::ProfileComputation& computation,
+                                               double from_deg, double to_deg) {
+    std::vector<xrd::ObservedGroup> out;
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        if (group.two_theta_deg < from_deg || group.two_theta_deg > to_deg) continue;
+        out.push_back(group);
+    }
+    return out;
+}
+
 }  // namespace
 
 TEST(full_curve_disabled_smoothing_gives_corrected_signal_without_filter) {
@@ -455,4 +488,354 @@ TEST(full_curve_comparison_shows_where_model_improved) {
     CHECK(comparison.n_windows > 0);
     CHECK(comparison.n_improved > 0);
     CHECK(comparison.rmse_after_total < comparison.rmse_before_total);
+}
+
+TEST(full_curve_group_single_peak_is_not_split) {
+    // Одиночный пик: разделять нечего, поэтому остаётся простая модель.
+    // Проверяется инвариант: одна компонента, устойчивая суммарная площадь,
+    // и причина решения заполнена всегда.
+    const std::vector<double> x = grid(10.0, 40.0, 0.01);
+    const std::vector<TruthPeak> truth = {{25.0, 300.0, 0.20}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(computation.observed_groups.size() == 1);
+
+    const xrd::ObservedGroup& group = computation.observed_groups.front();
+    CHECK_STR_EQ(group.chosen_model, "single");
+    // Альтернатива рассматривалась и была отклонена — с причиной.
+    CHECK_STR_EQ(group.alternative_model, "extended");
+    CHECK(!group.decision_reason.empty());
+    REQUIRE(group.components.size() == 1);
+    CHECK_NEAR(group.components.front().two_theta_deg, 25.0, 0.05);
+    CHECK(group.components.front().reliable);
+    CHECK(group.components.front().reliability_reason.empty());
+    CHECK(!group.ambiguous);
+    // Суммарная площадь группы близка к истинной и устойчива.
+    CHECK(group.total_area > 0.0);
+    CHECK_NEAR(group.total_area, 300.0, 0.1 * 300.0);
+}
+
+TEST(full_curve_group_close_pair_is_split_when_distinguishable) {
+    // Пара близких перекрывающихся пиков: в области этой пары должны быть
+    // ровно две компоненты с центрами у известных истинных значений.
+    // Как именно они разделены (две группы или одна расширенная) —
+    // несущественно: проверяется результат разбора, а не его форма.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<TruthPeak> truth = {{30.0, 200.0, 0.25},
+                                           {30.2, 160.0, 0.25}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+
+    const std::vector<xrd::GroupComponent> components =
+        componentsInRange(computation, 29.0, 31.0);
+    REQUIRE(components.size() == 2);
+    CHECK_NEAR(components[0].two_theta_deg, 30.0, 0.06);
+    CHECK_NEAR(components[1].two_theta_deg, 30.2, 0.06);
+    // Суммарная площадь пары близка к истинной сумме площадей.
+    const double total = components[0].area + components[1].area;
+    CHECK_NEAR(total, 360.0, 0.1 * 360.0);
+    // У каждой группы заполнено поле с причиной решения.
+    for (const xrd::ObservedGroup& group : groupsInRange(computation, 29.0, 31.0)) {
+        CHECK(!group.decision_reason.empty());
+        CHECK(group.total_area > 0.0);
+    }
+}
+
+TEST(full_curve_group_unresolved_pair_uses_extended_model) {
+    // Сильно перекрывающаяся пара не видна как два максимума: это одна
+    // наблюдаемая группа, и внутри неё должна быть выбрана расширенная
+    // модель — две перекрывающиеся компоненты.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<TruthPeak> truth = {{30.0, 300.0, 0.25},
+                                           {30.12, 120.0, 0.25}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+
+    const std::vector<xrd::ObservedGroup> groups =
+        groupsInRange(computation, 29.5, 30.6);
+    REQUIRE(groups.size() == 1);
+    const xrd::ObservedGroup& group = groups.front();
+    CHECK_STR_EQ(group.chosen_model, "extended");
+    CHECK_STR_EQ(group.alternative_model, "single");
+    REQUIRE(group.components.size() == 2);
+    CHECK_NEAR(group.components[0].two_theta_deg, 30.0, 0.06);
+    CHECK_NEAR(group.components[1].two_theta_deg, 30.12, 0.06);
+    // Компоненты расширенной модели устойчивы: разброс между стартами мал,
+    // поэтому индивидуальные оценки остаются надёжными.
+    CHECK(!group.ambiguous);
+    CHECK(group.components[0].reliable);
+    CHECK(group.components[1].reliable);
+    // Суммарная площадь группы близка к сумме площадей двух пиков.
+    CHECK_NEAR(group.total_area, 420.0, 0.1 * 420.0);
+    // Диагностика: число отклонённых расширенных моделей и число стартов.
+    CHECK(computation.model_selection.n_extended_accepted >= 1);
+    CHECK(computation.model_selection.n_starts >= 3);
+    CHECK(computation.model_selection.n_iterations > 0);
+}
+
+TEST(full_curve_group_triple_gives_three_simple_groups) {
+    // Три хорошо разделённых пика: три наблюдаемые группы, каждая с
+    // простой моделью. Ни одна группа не должна быть разбита надвое.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<TruthPeak> truth = {{20.0, 300.0, 0.18},
+                                           {32.5, 180.0, 0.22},
+                                           {45.0, 90.0, 0.25}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(computation.observed_groups.size() == 3);
+
+    for (const TruthPeak& expected : truth) {
+        const xrd::ObservedGroup* found = nullptr;
+        for (const xrd::ObservedGroup& group : computation.observed_groups) {
+            if (std::fabs(group.two_theta_deg - expected.two_theta) < 0.3) {
+                found = &group;
+                break;
+            }
+        }
+        REQUIRE(found != nullptr);
+        CHECK_STR_EQ(found->chosen_model, "single");
+        REQUIRE(found->components.size() == 1);
+        CHECK_NEAR(found->components.front().two_theta_deg, expected.two_theta, 0.05);
+        CHECK_NEAR(found->total_area, expected.area, 0.1 * expected.area);
+    }
+}
+
+TEST(full_curve_group_asymmetric_profile_reports_decision) {
+    // Асимметричный профиль: решение по группе принято и объяснено. Если
+    // индивидуальные параметры неоднозначны, они помечаются ненадёжными,
+    // но не выбрасываются, а суммарная площадь остаётся положительной.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<TruthPeak> truth = {{25.0, 300.0, 0.20},
+                                           {25.35, 90.0, 0.45}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(!computation.observed_groups.empty());
+
+    const xrd::ObservedGroup& group = computation.observed_groups.front();
+    CHECK(!group.decision_reason.empty());
+    CHECK(!group.components.empty());
+    CHECK(group.total_area > 0.0);
+    if (group.ambiguous) {
+        CHECK(!group.ambiguity_reason.empty());
+        for (const xrd::GroupComponent& component : group.components) {
+            CHECK(!component.reliable);
+            CHECK(!component.reliability_reason.empty());
+        }
+    }
+    // Суммарная площадь группы остаётся устойчивой величиной даже при
+    // неоднозначных индивидуальных оценках.
+    CHECK(group.total_area_uncertainty >= 0.0);
+}
+
+TEST(full_curve_group_peak_at_range_edge_is_found) {
+    // Пик у края диапазона: края сетки не должны мешать ни детекции группы,
+    // ни подгонке её модели.
+    const std::vector<double> x = grid(10.0, 40.0, 0.01);
+    const std::vector<TruthPeak> truth = {{39.85, 250.0, 0.20}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(!computation.observed_groups.empty());
+
+    const xrd::ObservedGroup& group = computation.observed_groups.back();
+    CHECK(group.two_theta_deg > 39.0);
+    CHECK_NEAR(group.two_theta_deg, 39.85, 0.1);
+    CHECK_STR_EQ(group.chosen_model, "single");
+    REQUIRE(group.components.size() == 1);
+    CHECK(group.total_area > 0.0);
+    CHECK(!group.decision_reason.empty());
+}
+
+TEST(full_curve_group_noise_does_not_create_strong_groups) {
+    // Шум без пиков: наблюдаемых групп с заметной площадью быть не должно.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<double> y = syntheticProfile(x, {}, 40.0, 0.0, 4.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        // Площадь шумовой группы ничтожна по сравнению с площадью пика.
+        CHECK(group.total_area < 5.0);
+        CHECK(group.intensity < 20.0);
+    }
+    // Плоский профиль без шума: групп нет вовсе.
+    const std::vector<double> flat = syntheticProfile(x, {}, 40.0, 0.0, 0.0);
+    const xrd::CurveRequest flat_request = makeRequest(x, flat, 40.0, true);
+    const xrd::ProfileComputation flat_computation =
+        service.compute_curve(flat_request);
+    REQUIRE(flat_computation.ok());
+    CHECK(flat_computation.observed_groups.empty());
+}
+
+TEST(full_curve_group_forced_extended_mode_is_marked) {
+    // Экспериментальный режим: расширенная модель выбрана принудительно, и
+    // это отражено в статусе решения.
+    const std::vector<double> x = grid(10.0, 40.0, 0.01);
+    const std::vector<TruthPeak> truth = {{25.0, 300.0, 0.20}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    request.groups.force_extended = true;
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(!computation.observed_groups.empty());
+    CHECK_STR_EQ(computation.observed_groups.front().chosen_model, "extended");
+    CHECK(computation.observed_groups.front().decision_reason.find(
+              "экспериментальный режим") != std::string::npos);
+    CHECK_STR_EQ(computation.model_selection.mode, "forced_extended");
+}
+
+TEST(full_curve_group_contract_fields_are_filled) {
+    // Контрактные поля (docs/CONTRACT_GROUPS_RU.md): у группы есть
+    // компоненты с идентификаторами, признаком надёжности, суммарной
+    // площадью и причиной решения; сводка по группам заполнена.
+    const std::vector<double> x = grid(10.0, 60.0, 0.01);
+    const std::vector<TruthPeak> truth = {{20.0, 300.0, 0.18},
+                                           {32.5, 180.0, 0.22}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    const xrd::AnalysisService service;
+    const xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(!computation.observed_groups.empty());
+
+    double area_sum = 0.0;
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        CHECK(group.chosen_model == "single" || group.chosen_model == "extended");
+        CHECK(!group.decision_reason.empty());
+        CHECK(group.points.size() > 0);
+        CHECK(group.last_point >= group.first_point);
+        area_sum += group.total_area;
+        for (const xrd::GroupComponent& component : group.components) {
+            CHECK(!component.id.empty());
+            CHECK(component.parameter_source == "detected");
+            CHECK(component.area >= 0.0);
+            CHECK(component.fwhm_deg > 0.0);
+        }
+    }
+    // Сводка: суммарная площадь равна сумме площадей групп, признак
+    // неоднозначности и причина решения заполнены.
+    CHECK_NEAR(computation.total_area, area_sum, 1e-9);
+    CHECK(!computation.decision_reason.empty());
+    CHECK(computation.chosen_model == "single" || computation.chosen_model == "extended" ||
+          computation.chosen_model == "mixed");
+    CHECK(computation.group_components.size() > 0);
+}
+
+
+TEST(full_curve_group_does_not_cross_measurement_gap) {
+    // Разрыв измерения: сигнал состоит из двух сегментов, и ни одна
+    // наблюдаемая группа не пересекает разрыв.
+    std::vector<double> x;
+    std::vector<double> y;
+    for (int i = 0; i < 300; ++i) {
+        const double angle = 10.0 + 0.02 * i;
+        x.push_back(angle);
+        y.push_back(40.0 + 300.0 * xrd::pseudoVoigt(angle, 12.0, 0.20, 0.5));
+    }
+    for (int i = 0; i < 300; ++i) {
+        const double angle = 30.0 + 0.02 * i;
+        x.push_back(angle);
+        y.push_back(40.0 + 180.0 * xrd::pseudoVoigt(angle, 32.0, 0.25, 0.5));
+    }
+
+    const xrd::AnalysisService service;
+    xrd::CurveRequest request;
+    request.x = x;
+    request.raw = y;
+    request.background.assign(x.size(), 40.0);
+    request.mask.assign(x.size(), 1);
+    request.smooth.enabled = true;
+    request.smooth.window_points = 11;
+    request.smooth.poly_order = 3;
+    xrd::PeakConfig peaks;
+    peaks.min_height_fraction = 0.02;
+    peaks.min_prominence_fraction = 0.02;
+    peaks.min_distance_deg = 0.3;
+    request.peaks = peaks;
+    request.fit.local_window_deg = 1.0;
+    request.fit.n_worst = 3;
+
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(computation.observed_groups.size() == 2);
+    for (const xrd::ObservedGroup& group : computation.observed_groups) {
+        CHECK(group.first_point < group.last_point);
+        bool crosses_gap = false;
+        for (std::size_t i = group.first_point; i < group.last_point; ++i) {
+            if (i + 1 < x.size() && x[i + 1] - x[i] > 0.1) crosses_gap = true;
+        }
+        CHECK(!crosses_gap);
+    }
+    CHECK_NEAR(computation.observed_groups[0].two_theta_deg, 12.0, 0.05);
+    CHECK_NEAR(computation.observed_groups[1].two_theta_deg, 32.0, 0.05);
+}
+
+TEST(full_curve_group_spectral_pair_is_one_reflection) {
+    // Спектральная пара Kα1/Kα2 — одно отражение: компоненты делят общий
+    // reflection_id и нормированы отношением, а число наблюдаемых групп
+    // не увеличивается.
+    const std::vector<double> x = grid(10.0, 40.0, 0.01);
+    const std::vector<TruthPeak> truth = {{25.0, 300.0, 0.20}};
+    const std::vector<double> y = syntheticProfile(x, truth, 40.0, 0.0, 0.0);
+
+    xrd::SpectrumComponent primary;
+    primary.wavelength_A = 1.5406;
+    primary.intensity_ratio = 1.0;
+    primary.role = "primary";
+    xrd::SpectrumComponent secondary;
+    secondary.wavelength_A = 1.54439;
+    secondary.intensity_ratio = 0.5;
+    secondary.role = "secondary";
+
+    const xrd::AnalysisService service;
+    xrd::CurveRequest request = makeRequest(x, y, 40.0, true);
+    request.spectrum = {primary, secondary};
+    request.spectral_pair = true;
+    const xrd::ProfileComputation computation = service.compute_curve(request);
+    REQUIRE(computation.ok());
+    REQUIRE(computation.observed_groups.size() == 1);
+
+    const xrd::ObservedGroup& group = computation.observed_groups.front();
+    REQUIRE(group.components.size() == 2);
+    CHECK_STR_EQ(group.components[0].spectral_component, "Kalpha1");
+    CHECK_STR_EQ(group.components[1].spectral_component, "Kalpha2");
+    // Общий reflection_id: спектральные компоненты одного отражения — одно
+    // свидетельство, а не два.
+    CHECK(!group.components[0].reflection_id.empty());
+    CHECK_STR_EQ(group.components[0].reflection_id, group.components[1].reflection_id);
+    CHECK_NEAR(group.components[0].spectral_ratio, 0.5, 1e-12);
+    CHECK_NEAR(group.components[1].spectral_ratio, 0.5, 1e-12);
+    // Отношение площадей компонент равно отношению интенсивностей спектра.
+    const double ratio = group.components[1].area / group.components[0].area;
+    CHECK_NEAR(ratio, 0.5, 1e-6);
+    // Суммарная площадь группы не изменилась.
+    CHECK(group.total_area > 0.0);
 }
