@@ -166,10 +166,34 @@ std::size_t parenDepthBefore(const std::string& text, std::size_t index) {
     return depth;
 }
 
+/// Число различных элементов в части формулы перед позицией index.
+///
+/// Учитываются элементы той части, в которой стоит точка: часть начинается
+/// после последнего безусловного разделителя («·», «*», «–», «—»).
+std::size_t distinctElementsBefore(const std::string& text, std::size_t index) {
+    std::size_t start = 0;
+    for (std::size_t i = index; i > 0; --i) {
+        if (text[i - 1] == kPartSeparator) {
+            start = i;
+            break;
+        }
+    }
+    std::set<std::string> elements;
+    for (std::size_t i = start; i < index && i < text.size(); ++i) {
+        if (!std::isupper(static_cast<unsigned char>(text[i]))) continue;
+        std::string symbol(1, text[i]);
+        if (i + 1 < text.size() && std::islower(static_cast<unsigned char>(text[i + 1]))) {
+            symbol.push_back(text[i + 1]);
+        }
+        elements.insert(symbol);
+    }
+    return elements.size();
+}
+
 /// Разбирает группу формулы (объявлено раньше определения: проверка «вода»
 /// использует тот же разбор, что и основной парсер).
 bool parseGroup(const std::string& text, std::size_t& index,
-                std::map<std::string, double>& counts, bool nested);
+                std::map<std::string, double>& counts, bool nested = false);
 
 /// Похоже ли содержимое части формулы на воду (H2O или кратное ему).
 ///
@@ -193,11 +217,18 @@ bool looksLikeWater(const std::string& part) {
 /// Классифицирует точку формулы.
 ///
 /// Правило (зафиксировано тестами formula_ascii_dot_rule,
-/// formula_ascii_dot_is_space_independent и formula_hydrate_dot_multiplier):
+/// formula_ascii_dot_is_space_independent, formula_hydrate_dot_multiplier,
+/// formula_legacy_hydrate_needs_two_elements, formula_hydrate_dot_subrules,
+/// formula_leading_zero_multiplier_is_decimal,
+/// formula_zero_coefficients_are_dropped и
+/// formula_coefficient_may_be_separated_by_space):
 ///   * точка внутри скобок — всегда десятичная: структура группы важнее;
 ///   * точка, после которой нет цифр, — разделитель частей формулы;
-///   * точка перед целым числом, за которым идёт вода (H2O), — разделитель
-///     частей: это legacy-запись гидрата («CaSO4.2H2O»);
+///   * точка перед ЦЕЛЫМ числом без ведущих нулей, за которым идёт вода
+///     (состав ровно H2O), — разделитель частей: это legacy-запись гидрата
+///     («CaSO4.2H2O»); при этом перед точой должно стоять не менее двух
+///     различных элементов, иначе запись («Co1.5H2O») читается как дробный
+///     коэффициент элемента;
 ///   * во всех остальных случаях точка десятичная: число относится к тому
 ///     же элементу («Co1.5Fe16.5O27Sr»).
 ///
@@ -210,6 +241,11 @@ DotKind classifyDot(const std::string& text, std::size_t dot) {
     if (digits_after == 0) return DotKind::Separator;
     // За цифрами идёт вторая точка — число не целое: это дробный коэффициент.
     if (after < text.size() && text[after] == '.') return DotKind::Decimal;
+    // Множитель должен быть целым числом без ведущих нулей: «.05» — дробь.
+    if (digits_after > 1 && text[dot + 1] == '0') return DotKind::Decimal;
+    // Legacy-запись гидрата узнаётся только по формуле из двух и более
+    // элементов: иначе («Co1.5H2O») точка — десятичная.
+    if (distinctElementsBefore(text, dot) < 2) return DotKind::Decimal;
     std::size_t part_end = after;
     while (part_end < text.size() && text[part_end] != kPartSeparator) ++part_end;
     if (looksLikeWater(text.substr(after, part_end - after))) return DotKind::Separator;
@@ -269,7 +305,7 @@ std::vector<std::string> splitFormulaParts(const std::string& text) {
 /// Коэффициенты — вещественные числа: дробные коэффициенты элементов и
 /// множители групп не округляются.
 bool parseGroup(const std::string& text, std::size_t& index,
-                std::map<std::string, double>& counts, bool nested = false) {
+                std::map<std::string, double>& counts, bool nested) {
     while (index < text.size()) {
         const char ch = text[index];
         if (ch == ' ' || ch == '\t') {
@@ -299,6 +335,11 @@ bool parseGroup(const std::string& text, std::size_t& index,
             ++index;
             if (index < text.size() && std::islower(static_cast<unsigned char>(text[index]))) {
                 symbol.push_back(text[index]);
+                ++index;
+            }
+            // Коэффициент может отделяться от элемента пробелом:
+            // «Fe 2 O 3» читается как Fe2O3.
+            while (index < text.size() && std::isspace(static_cast<unsigned char>(text[index]))) {
                 ++index;
             }
             double count = 1.0;
@@ -346,6 +387,19 @@ bool parseFormula(const std::string& formula, std::map<std::string, double>& cou
             error = "некорректный коэффициент элемента в формуле: " + item.first;
             return false;
         }
+    }
+    // Нулевые коэффициенты в состав не входят: «CaSO4.0H2O» — это CaSO4,
+    // а не гидрат с нулём молекул воды.
+    for (auto it = counts.begin(); it != counts.end();) {
+        if (it->second == 0.0) {
+            it = counts.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (counts.empty()) {
+        error = "не удалось разобрать формулу: " + formula;
+        return false;
     }
     return true;
 }
