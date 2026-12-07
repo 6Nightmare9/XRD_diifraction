@@ -51,9 +51,6 @@ constexpr double kFactorFloor = 1e-6;
 constexpr double kCompositionToleranceAbsolute = 0.25;
 constexpr double kCompositionToleranceRelative = 0.01;
 
-/// Верхняя граница множителя-гидрата, который ещё читается как целое число.
-constexpr double kMaxHydrateMultiplier = 20.0;
-
 /// Символ безусловного разделителя частей формулы (после нормализации).
 constexpr char kPartSeparator = '\x01';
 
@@ -159,38 +156,64 @@ enum class DotKind {
     Separator  ///< разделитель частей формулы (запись гидрата)
 };
 
-/// Классифицирует точку, стоящую между цифрами.
+/// Глубина вложенных скобок перед позицией index.
+std::size_t parenDepthBefore(const std::string& text, std::size_t index) {
+    std::size_t depth = 0;
+    for (std::size_t i = 0; i < index && i < text.size(); ++i) {
+        if (text[i] == '(') ++depth;
+        else if (text[i] == ')' && depth > 0) --depth;
+    }
+    return depth;
+}
+
+/// Разбирает группу формулы (объявлено раньше определения: проверка «вода»
+/// использует тот же разбор, что и основной парсер).
+bool parseGroup(const std::string& text, std::size_t& index,
+                std::map<std::string, double>& counts, bool nested);
+
+/// Похоже ли содержимое части формулы на воду (H2O или кратное ему).
 ///
-/// Правило зафиксировано тестом formula_ascii_dot_rule:
-///   * цифры после точки стоят отдельно (пробел, конец строки, «)») — точка
-///     десятичная, число является коэффициентом элемента;
-///   * целая часть перед точкой равна нулю («0.95») — точка десятичная;
-///   * цифры после точки образуют число больше 20 («1.95») — точка
-///     десятичная;
-///   * иначе точка разделяет части формулы, а цифры после неё — множитель
-///     следующей части («CaSO4.2H2O»).
+/// Часть разбирается тем же parseGroup, поэтому точки внутри неё читаются
+/// как десятичные, а рекурсии нет.
+bool looksLikeWater(const std::string& part) {
+    std::map<std::string, double> counts;
+    std::size_t index = 0;
+    if (!parseGroup(part, index, counts, true)) return false;
+    for (std::size_t i = index; i < part.size(); ++i) {
+        if (!std::isspace(static_cast<unsigned char>(part[i]))) return false;
+    }
+    if (counts.size() != 2) return false;
+    const auto hydrogen = counts.find("H");
+    const auto oxygen = counts.find("O");
+    if (hydrogen == counts.end() || oxygen == counts.end()) return false;
+    if (!(oxygen->second > 0.0)) return false;
+    return std::abs(hydrogen->second - 2.0 * oxygen->second) < 1e-9;
+}
+
+/// Классифицирует точку формулы.
+///
+/// Правило (зафиксировано тестами formula_ascii_dot_rule,
+/// formula_ascii_dot_is_space_independent и formula_hydrate_dot_multiplier):
+///   * точка внутри скобок — всегда десятичная: структура группы важнее;
+///   * точка, после которой нет цифр, — разделитель частей формулы;
+///   * точка перед целым числом, за которым идёт вода (H2O), — разделитель
+///     частей: это legacy-запись гидрата («CaSO4.2H2O»);
+///   * во всех остальных случаях точка десятичная: число относится к тому
+///     же элементу («Co1.5Fe16.5O27Sr»).
+///
+/// Пробелы и хвостовые нули на результат не влияют, числовых порогов нет.
 DotKind classifyDot(const std::string& text, std::size_t dot) {
+    if (parenDepthBefore(text, dot) > 0) return DotKind::Decimal;
     std::size_t after = dot + 1;
     while (after < text.size() && std::isdigit(static_cast<unsigned char>(text[after]))) ++after;
     const std::size_t digits_after = after - (dot + 1);
     if (digits_after == 0) return DotKind::Separator;
-    const bool standalone = after >= text.size() || text[after] == ' ' || text[after] == '\t' ||
-                            text[after] == ')';
-    if (standalone) return DotKind::Decimal;
-    std::size_t before = dot;
-    while (before > 0 && std::isdigit(static_cast<unsigned char>(text[before - 1]))) --before;
-    const std::string whole = text.substr(before, dot - before);
-    bool whole_is_zero = !whole.empty();
-    for (const char ch : whole) {
-        if (ch != '0') {
-            whole_is_zero = false;
-            break;
-        }
-    }
-    if (whole_is_zero) return DotKind::Decimal;
-    const double fraction = std::stod(text.substr(dot + 1, digits_after));
-    if (fraction > kMaxHydrateMultiplier) return DotKind::Decimal;
-    return DotKind::Separator;
+    // За цифрами идёт вторая точка — число не целое: это дробный коэффициент.
+    if (after < text.size() && text[after] == '.') return DotKind::Decimal;
+    std::size_t part_end = after;
+    while (part_end < text.size() && text[part_end] != kPartSeparator) ++part_end;
+    if (looksLikeWater(text.substr(after, part_end - after))) return DotKind::Separator;
+    return DotKind::Decimal;
 }
 
 /// Нормализует разделители частей формулы.
