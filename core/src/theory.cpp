@@ -34,6 +34,7 @@
 #include <cctype>
 #include <cmath>
 #include <functional>
+#include <iomanip>
 #include <map>
 #include <set>
 #include <sstream>
@@ -353,7 +354,7 @@ double lorentzPolarization(double theta_rad) {
 }
 
 /// Оценка интенсивности по модели «средней структуры»: I ∝ m·Z·Σf²·LP.
-double estimateIntensity(const std::map<std::string, int>& counts, int multiplicity,
+double estimateIntensity(const std::map<std::string, double>& counts, int multiplicity,
                          double z, double d_A, double wavelength) {
     if (!(d_A > 0.0)) return 0.0;
     const double s = 1.0 / (2.0 * d_A);
@@ -480,14 +481,24 @@ bool cellFromRequest(int number, double a, double c, Cell& cell,
     return true;
 }
 
-/// Формула состава в виде «Co2 Fe16 O27 Sr1».
-std::string formatCounts(const std::map<std::string, int>& counts) {
+/// Число в тексте: до четырёх знаков после запятой, без хвостовых нулей.
+std::string formatCount(double value) {
+    std::ostringstream text;
+    text << std::fixed << std::setprecision(4) << value;
+    std::string out = text.str();
+    while (!out.empty() && out.back() == '0') out.pop_back();
+    if (!out.empty() && out.back() == '.') out.pop_back();
+    return out;
+}
+
+/// Формула состава в виде «Co2.165 Fe15.835 O27 Sr1».
+std::string formatCounts(const std::map<std::string, double>& counts) {
     std::ostringstream text;
     bool first = true;
     for (const auto& item : counts) {
         if (!first) text << " ";
         first = false;
-        text << item.first << item.second;
+        text << item.first << formatCount(item.second);
     }
     return text.str();
 }
@@ -495,11 +506,11 @@ std::string formatCounts(const std::map<std::string, int>& counts) {
 /// Сравнивает составы по относительным долям атомов (Z не нужен).
 ///
 /// @return true, если составы согласуются (в пределах kCompositionTolerance)
-bool sameComposition(const std::map<std::string, int>& a,
-                     const std::map<std::string, int>& b,
+bool sameComposition(const std::map<std::string, double>& a,
+                     const std::map<std::string, double>& b,
                      std::string& detail) {
-    int total_a = 0;
-    int total_b = 0;
+    double total_a = 0.0;
+    double total_b = 0.0;
     for (const auto& item : a) total_a += item.second;
     for (const auto& item : b) total_b += item.second;
     if (total_a <= 0 || total_b <= 0) return true;
@@ -521,8 +532,8 @@ bool sameComposition(const std::map<std::string, int>& a,
             equal = false;
             if (!first) text << ", ";
             first = false;
-            text << element << ": " << (it_a == a.end() ? 0 : it_a->second) << " против "
-                 << (it_b == b.end() ? 0 : it_b->second);
+            text << element << ": " << formatCount(it_a == a.end() ? 0.0 : it_a->second)
+                 << " против " << formatCount(it_b == b.end() ? 0.0 : it_b->second);
         }
     }
     if (!equal) detail = text.str();
@@ -830,7 +841,7 @@ void calculateFromFormula(const TheoryRequest& request, TheoryResult& result) {
         result.error = "задайте химическую формулу";
         return;
     }
-    std::map<std::string, int> counts;
+    std::map<std::string, double> counts;
     if (!parseFormula(request.formula, counts, error)) {
         result.error = error;
         return;
@@ -1005,8 +1016,8 @@ void calculateFromFormula(const TheoryRequest& request, TheoryResult& result) {
 void checkConsistency(const TheoryRequest& request, const CifStructure& structure,
                       TheoryResult& result) {
     if (!request.formula.empty()) {
-        std::map<std::string, int> requested;
-        std::map<std::string, int> actual;
+        std::map<std::string, double> requested;
+        std::map<std::string, double> actual;
         std::string error;
         const bool parsed_request = parseFormula(request.formula, requested, error);
         const bool parsed_actual = parseFormula(structure.formula, actual, error);
@@ -1178,8 +1189,8 @@ void calculateFromTemplate(const TheoryRequest& request, TheoryResult& result) {
     }
 
     if (!request.formula.empty()) {
-        std::map<std::string, int> requested;
-        std::map<std::string, int> actual;
+        std::map<std::string, double> requested;
+        std::map<std::string, double> actual;
         std::string error;
         const bool parsed_request = parseFormula(request.formula, requested, error);
         const bool parsed_actual = parseFormula(tmpl->formula, actual, error);

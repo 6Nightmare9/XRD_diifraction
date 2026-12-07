@@ -123,16 +123,52 @@ PhaseScattering corundumReference(double wavelength = 1.5406,
 
 /// Разбирает химическую формулу в словарь «элемент → число атомов».
 ///
-/// Поддерживаются скобки (Ca(SO4)2) и гидраты (CaSO4·2H2O).
+/// Коэффициенты хранятся как double: дробные коэффициенты (Co2.165)
+/// сохраняются без округления до конечного расчёта. Поддерживаются скобки
+/// (Ca(SO4)2) и гидраты (CaSO4·2H2O, CaSO4.2H2O).
+///
+/// Правило чтения ASCII-точки (зафиксировано тестом):
+///   * точка десятичная, если цифры после неё стоят отдельно (пробел, конец
+///     строки, «)») — тогда число является коэффициентом элемента;
+///   * точка десятичная, если целая часть перед ней равна нулю («0.95») или
+///     цифры после неё образуют число больше 20 («1.95»);
+///   * иначе точка разделяет части формулы, а цифры после неё — множитель
+///     следующей части (запись гидрата «CaSO4.2H2O»).
 /// @param formula  формула
 /// @param counts   результат разбора
 /// @param error    сообщение об ошибке, если формулу разобрать не удалось
 /// @return true при успехе
-bool parseFormula(const std::string& formula, std::map<std::string, int>& counts,
+bool parseFormula(const std::string& formula, std::map<std::string, double>& counts,
                   std::string& error);
 
 /// Молярная масса формулы, г/моль (0, если формулу разобрать не удалось).
 double molarMass(const std::string& formula);
+
+/// Состав ячейки по развёрнутым позициям: сумма заселённостей по элементам.
+///
+/// Число позиций и число атомов — разные величины: смешанная позиция
+/// (Fe/Co) даёт две записи с суммарной заселённостью 1, а дробная
+/// заселённость даёт меньше одного атома.
+/// @param positions  позиции атомов в ячейке
+std::map<std::string, double> cellComposition(const std::vector<AtomPosition>& positions);
+
+/// Ожидаемый состав ячейки: доли формулы, умноженные на Z.
+/// @param counts  разбор формулы
+/// @param z       число формульных единиц в ячейке
+std::map<std::string, double> expectedCellComposition(const std::map<std::string, double>& counts,
+                                                        double z);
+
+/// Сравнивает ожидаемый и фактический состав ячейки.
+///
+/// @param expected             ожидаемый состав (формула × Z)
+/// @param actual               фактический состав (сумма заселённостей)
+/// @param absolute_tolerance   допуск в атомах на ячейку
+/// @param relative_tolerance   допуск в долях от большего из двух значений
+/// @return пустая строка, если расхождений нет; иначе их перечисление
+std::string compositionDiff(const std::map<std::string, double>& expected,
+                            const std::map<std::string, double>& actual,
+                            double absolute_tolerance,
+                            double relative_tolerance);
 
 /// Готовит эталонную фазу для уточнения из структуры.
 /// @param structure  разобранная структура
