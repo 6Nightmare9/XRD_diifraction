@@ -287,12 +287,12 @@ TEST(formula_fractional_coefficients_are_preserved) {
 
 TEST(formula_ascii_dot_rule) {
     // Зафиксированное правило чтения ASCII-точки:
-    //   * цифры после точки стоят отдельно (пробел, конец строки, «)») —
-    //     точка десятичная, число является коэффициентом элемента;
-    //   * целая часть перед точкой равна нулю («0.95») — точка десятичная;
-    //   * цифры после точки образуют число больше 20 («1.95») — десятичная;
-    //   * иначе точка разделяет части формулы, а цифры после неё — множитель
-    //     следующей части (запись гидрата).
+    //   * точка внутри скобок всегда десятичная — структура группы важнее;
+    //   * точка, после которой нет цифр, разделяет части формулы;
+    //   * точка перед целым числом, за которым идёт вода (H2O), разделяет
+    //     части: это legacy-запись гидрата;
+    //   * во всех остальных случаях точка десятичная, число относится к
+    //     тому же элементу.
     std::map<std::string, double> counts;
     std::string error;
 
@@ -337,6 +337,109 @@ TEST(formula_ascii_dot_rule) {
     CHECK_NEAR(counts["Zn"], 1.0, 1e-12);
     CHECK_NEAR(counts["Fe"], 2.0, 1e-12);
     CHECK_NEAR(counts["O"], 4.0, 1e-12);
+}
+
+TEST(formula_ascii_dot_is_space_independent) {
+    // Один и тот же состав, записанный по-разному, читается одинаково:
+    // ни пробелы, ни хвостовые нули на разбор ASCII-точки не влияют.
+    const char* const formulas[] = {"Co1.5 Fe16.5 O27 Sr", "Co1.50Fe16.50O27Sr",
+                                    "Co1.5Fe16.5O27Sr"};
+    for (const char* formula : formulas) {
+        std::map<std::string, double> counts;
+        std::string error;
+        REQUIRE(xrd::parseFormula(formula, counts, error));
+        CHECK_EQ(counts.size(), static_cast<std::size_t>(4));
+        CHECK_NEAR(counts["Co"], 1.5, 1e-12);
+        CHECK_NEAR(counts["Fe"], 16.5, 1e-12);
+        CHECK_NEAR(counts["O"], 27.0, 1e-12);
+        CHECK_NEAR(counts["Sr"], 1.0, 1e-12);
+        // Молярная масса одинакова для всех трёх записей: 1529,4396 г/моль.
+        CHECK_NEAR(xrd::molarMass(formula), 1529.4395916, 1e-4);
+    }
+}
+
+TEST(formula_hydrate_dot_multiplier) {
+    // Legacy-запись гидрата: точка перед целым множителем, за которым идёт
+    // вода. Числового порога («дробная часть больше 20») больше нет.
+    std::map<std::string, double> counts;
+    std::string error;
+    REQUIRE(xrd::parseFormula("CaSO4.1H2O", counts, error));
+    CHECK_NEAR(counts["Ca"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 5.0, 1e-12);
+    CHECK_NEAR(counts["H"], 2.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CaSO4.2H2O", counts, error));
+    CHECK_NEAR(counts["O"], 6.0, 1e-12);
+    CHECK_NEAR(counts["H"], 4.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CaSO4.10H2O", counts, error));
+    CHECK_NEAR(counts["O"], 14.0, 1e-12);
+    CHECK_NEAR(counts["H"], 20.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CaSO4.21H2O", counts, error));
+    CHECK_NEAR(counts["O"], 25.0, 1e-12);
+    CHECK_NEAR(counts["H"], 42.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CuSO4.5H2O", counts, error));
+    CHECK_NEAR(counts["Cu"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 9.0, 1e-12);
+    CHECK_NEAR(counts["H"], 10.0, 1e-12);
+
+    // Однозначная запись гидрата (средняя точка) читается так же.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CuSO4\xc2\xb7" "5H2O", counts, error));
+    CHECK_NEAR(counts["Cu"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 9.0, 1e-12);
+    CHECK_NEAR(counts["H"], 10.0, 1e-12);
+
+    // Точка-разделитель в середине формулы: части читаются как при «·».
+    counts.clear();
+    REQUIRE(xrd::parseFormula("K2SO4.Al2(SO4)3.24H2O", counts, error));
+    CHECK_NEAR(counts["K"], 2.0, 1e-12);
+    CHECK_NEAR(counts["S"], 4.0, 1e-12);
+    CHECK_NEAR(counts["O"], 40.0, 1e-12);
+    CHECK_NEAR(counts["Al"], 2.0, 1e-12);
+    CHECK_NEAR(counts["H"], 48.0, 1e-12);
+}
+
+TEST(formula_compact_decimal_and_group_multiplier) {
+    // Компактная запись без пробелов: точка десятичная, если после неё не
+    // начинается целый множитель с водой.
+    std::map<std::string, double> counts;
+    std::string error;
+    REQUIRE(xrd::parseFormula("Co1.5Fe2O3", counts, error));
+    CHECK_NEAR(counts["Co"], 1.5, 1e-12);
+    CHECK_NEAR(counts["Fe"], 2.0, 1e-12);
+    CHECK_NEAR(counts["O"], 3.0, 1e-12);
+
+    // Дробный множитель группы.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("(SO4)0.5", counts, error));
+    CHECK_NEAR(counts["S"], 0.5, 1e-12);
+    CHECK_NEAR(counts["O"], 2.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("(NH4)2.5", counts, error));
+    CHECK_NEAR(counts["N"], 2.5, 1e-12);
+    CHECK_NEAR(counts["H"], 10.0, 1e-12);
+
+    // Целый множитель группы не путается с десятичной точкой.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("Pb O (Fe2 O3)6", counts, error));
+    CHECK_NEAR(counts["Pb"], 1.0, 1e-12);
+    CHECK_NEAR(counts["Fe"], 12.0, 1e-12);
+    CHECK_NEAR(counts["O"], 19.0, 1e-12);
+
+    counts.clear();
+    REQUIRE(xrd::parseFormula("H2.5O", counts, error));
+    CHECK_NEAR(counts["H"], 2.5, 1e-12);
+    CHECK_NEAR(counts["O"], 1.0, 1e-12);
 }
 
 TEST(cif_fractional_composition_matches_structure) {
