@@ -73,7 +73,11 @@ from xrdtoolkit.cif import (  # noqa: E402
     read_cif,
     structure_from_cif,
 )
-from xrdtoolkit.chemistry import molar_mass  # noqa: E402
+from xrdtoolkit.chemistry import (  # noqa: E402
+    formula_counts,
+    format_formula,
+    molar_mass,
+)
 from xrdtoolkit.scattering_factor import rir_iic, scattering_from_structure  # noqa: E402
 
 COLUMNS = [
@@ -122,75 +126,15 @@ class Report:
     rir_comparison: list[dict] = field(default_factory=list)
 
 
-def _read_number(text: str, index: int) -> tuple[int, int]:
-    """Читает целое число, начиная с позиции ``index``; возвращает (значение, новая позиция)."""
-    start = index
-    while index < len(text) and text[index].isdigit():
-        index += 1
-    if index == start:
-        return 1, index
-    return int(text[start:index]), index
-
-
-def _parse_group(text: str) -> dict[str, int]:
-    """Разбирает группу формулы без множителя сегмента (скобки и элементы)."""
-    counts: dict[str, int] = {}
-    index = 0
-    while index < len(text):
-        char = text[index]
-        if char.isspace() or char == ".":
-            index += 1
-            continue
-        if char == "(":
-            depth = 1
-            end = index + 1
-            while end < len(text) and depth:
-                if text[end] == "(":
-                    depth += 1
-                elif text[end] == ")":
-                    depth -= 1
-                end += 1
-            inner = text[index + 1:end - 1] if end > index + 1 else ""
-            multiplier, position = _read_number(text, end)
-            for symbol, value in _parse_group(inner).items():
-                counts[symbol] = counts.get(symbol, 0) + value * multiplier
-            index = position
-            continue
-        if char.isdigit():
-            _, index = _read_number(text, index)
-            continue
-        if ("A" <= char <= "Z") or ("a" <= char <= "z"):
-            symbol = char
-            index += 1
-            if index < len(text) and "a" <= text[index] <= "z":
-                symbol += text[index]
-                index += 1
-            value, index = _read_number(text, index)
-            counts[symbol] = counts.get(symbol, 0) + value
-            continue
-        index += 1
-    return counts
-
-
-def _parse_formula(formula: str) -> dict[str, int]:
+def _parse_formula(formula: str) -> dict[str, float]:
     """Разбирает химическую формулу в словарь «элемент → число атомов».
 
-    Поддерживаются скобки ``Ca(SO4)2`` и гидраты ``CaSO4·2H2O`` /
-    ``CaSO4.2H2O`` / ``CaSO4*2H2O`` (множитель относится ко всей группе
-    после точки: ``2H2O`` → 4 атома H и 2 атома O).
+    Правило разбора — общее с пакетом (xrdtoolkit.chemistry): точка
+    десятичная, кроме legacy-записи гидрата («CaSO4.2H2O») и одиночной
+    точки без цифр. Здесь элементы не проверяются на известность —
+    офлайн-конвертер допускает нестандартные обозначения.
     """
-    text = str(formula or "")
-    for char in ("·", "*", "–", "—"):
-        text = text.replace(char, ".")
-    counts: dict[str, int] = {}
-    for segment in text.split("."):
-        segment = segment.strip()
-        if not segment:
-            continue
-        multiplier, position = _read_number(segment, 0)
-        for symbol, value in _parse_group(segment[position:]).items():
-            counts[symbol] = counts.get(symbol, 0) + value * multiplier
-    return counts
+    return formula_counts(formula)
 
 
 def cod_formula(formula: str) -> str:
@@ -203,11 +147,7 @@ def cod_formula(formula: str) -> str:
     counts = _parse_formula(formula)
     if not counts:
         return ""
-    parts = []
-    for symbol in sorted(counts):
-        value = counts[symbol]
-        parts.append(f"{symbol}{value if value != 1 else ''}")
-    return " ".join(parts)
+    return format_formula(counts)
 
 
 def _http_get(url: str, timeout: float = 60.0) -> bytes:

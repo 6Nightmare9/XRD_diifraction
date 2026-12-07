@@ -600,7 +600,7 @@ def gen_attenuation() -> None:
     add("}")
     add("")
     add("double phaseMuOverRho(const std::string& formula, double wavelength_A) {")
-    add("    std::map<std::string, int> counts;")
+    add("    std::map<std::string, double> counts;")
     add("    std::string error;")
     add("    if (!parseFormula(formula, counts, error) || counts.empty()) return 0.0;")
     add("    double total_mass = 0.0;")
