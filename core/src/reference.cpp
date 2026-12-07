@@ -22,6 +22,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iomanip>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 
 #include "xrd/crystal.hpp"
@@ -39,6 +42,20 @@ constexpr double kAvogadroCm3 = 0.602214076;
 constexpr double kLineTolerance = 2e-3;
 /// Порог отбрасывания отражений с пренебрежимо малым структурным фактором.
 constexpr double kFactorFloor = 1e-6;
+
+/// Допуск при сравнении составов ячейки: абсолютный (атомов на ячейку) и
+/// относительный (доля от большего из двух значений).
+///
+/// Абсолютный допуск покрывает накопленную погрешность округления
+/// заселённостей, записанных в CIF двумя-тремя знаками.
+constexpr double kCompositionToleranceAbsolute = 0.25;
+constexpr double kCompositionToleranceRelative = 0.01;
+
+/// Верхняя граница множителя-гидрата, который ещё читается как целое число.
+constexpr double kMaxHydrateMultiplier = 20.0;
+
+/// Символ безусловного разделителя частей формулы (после нормализации).
+constexpr char kPartSeparator = '\x01';
 
 /// Параметры ячейки эталонного корундума (Al₂O₃, R-3c, гексагональные оси).
 const Cell kCorundumCell = {4.7607, 4.7607, 12.9943, 90.0, 90.0, 120.0};
@@ -109,18 +126,127 @@ std::string trimCopy(const std::string& text) {
     return text.substr(begin, end - begin);
 }
 
-/// Читает число, стоящее в начале строки (для гидратов).
-std::size_t readLeadingNumber(const std::string& text, std::size_t index, double& value) {
+/// Читает число (целое или десятичное), стоящее в начале строки.
+///
+/// Десятичная точка читается вместе с дробной частью: «2.165» → 2,165.
+/// @param text   строка
+/// @param index  позиция, с которой начинается число
+/// @param value  считанное значение (1, если цифр нет)
+/// @return позиция за прочитанным числом
+std::size_t readNumber(const std::string& text, std::size_t index, double& value) {
     value = 1.0;
     const std::size_t start = index;
     while (index < text.size() && std::isdigit(static_cast<unsigned char>(text[index]))) ++index;
-    if (index > start) value = std::stod(text.substr(start, index - start));
+    if (index == start) return index;
+    double whole = std::stod(text.substr(start, index - start));
+    if (index + 1 < text.size() && text[index] == '.' &&
+        std::isdigit(static_cast<unsigned char>(text[index + 1]))) {
+        ++index;
+        const std::size_t fraction_start = index;
+        while (index < text.size() && std::isdigit(static_cast<unsigned char>(text[index]))) ++index;
+        const std::size_t digits = index - fraction_start;
+        double fraction = std::stod(text.substr(fraction_start, digits));
+        for (std::size_t i = 0; i < digits; ++i) fraction /= 10.0;
+        whole += fraction;
+    }
+    value = whole;
     return index;
 }
 
+/// Роль точки в формуле.
+enum class DotKind {
+    Decimal,   ///< десятичная точка внутри числа
+    Separator  ///< разделитель частей формулы (запись гидрата)
+};
+
+/// Классифицирует точку, стоящую между цифрами.
+///
+/// Правило зафиксировано тестом formula_ascii_dot_rule:
+///   * цифры после точки стоят отдельно (пробел, конец строки, «)») — точка
+///     десятичная, число является коэффициентом элемента;
+///   * целая часть перед точкой равна нулю («0.95») — точка десятичная;
+///   * цифры после точки образуют число больше 20 («1.95») — точка
+///     десятичная;
+///   * иначе точка разделяет части формулы, а цифры после неё — множитель
+///     следующей части («CaSO4.2H2O»).
+DotKind classifyDot(const std::string& text, std::size_t dot) {
+    std::size_t after = dot + 1;
+    while (after < text.size() && std::isdigit(static_cast<unsigned char>(text[after]))) ++after;
+    const std::size_t digits_after = after - (dot + 1);
+    if (digits_after == 0) return DotKind::Separator;
+    const bool standalone = after >= text.size() || text[after] == ' ' || text[after] == '\t' ||
+                            text[after] == ')';
+    if (standalone) return DotKind::Decimal;
+    std::size_t before = dot;
+    while (before > 0 && std::isdigit(static_cast<unsigned char>(text[before - 1]))) --before;
+    const std::string whole = text.substr(before, dot - before);
+    bool whole_is_zero = !whole.empty();
+    for (const char ch : whole) {
+        if (ch != '0') {
+            whole_is_zero = false;
+            break;
+        }
+    }
+    if (whole_is_zero) return DotKind::Decimal;
+    const double fraction = std::stod(text.substr(dot + 1, digits_after));
+    if (fraction > kMaxHydrateMultiplier) return DotKind::Decimal;
+    return DotKind::Separator;
+}
+
+/// Нормализует разделители частей формулы.
+///
+/// «·», «*», «–», «—» — однозначные разделители (запись гидрата), поэтому
+/// они заменяются на служебный символ, который всегда разделяет части.
+std::string normalizeSeparators(const std::string& formula) {
+    static const char* const kSeparators[] = {"\xc2\xb7", "*", "\xe2\x80\x93", "\xe2\x80\x94"};
+    std::string out;
+    out.reserve(formula.size());
+    std::size_t index = 0;
+    while (index < formula.size()) {
+        bool matched = false;
+        for (const char* separator : kSeparators) {
+            const std::size_t length = std::string(separator).size();
+            if (formula.compare(index, length, separator) == 0) {
+                out.push_back(kPartSeparator);
+                index += length;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            out.push_back(formula[index]);
+            ++index;
+        }
+    }
+    return out;
+}
+
+/// Разбивает формулу на части по разделителям.
+std::vector<std::string> splitFormulaParts(const std::string& text) {
+    std::vector<std::string> parts;
+    std::size_t start = 0;
+    for (std::size_t index = 0; index <= text.size(); ++index) {
+        bool cut = false;
+        if (index == text.size()) {
+            cut = true;
+        } else if (text[index] == kPartSeparator) {
+            cut = true;
+        } else if (text[index] == '.' && classifyDot(text, index) == DotKind::Separator) {
+            cut = true;
+        }
+        if (!cut) continue;
+        parts.push_back(text.substr(start, index - start));
+        start = index + 1;
+    }
+    return parts;
+}
+
 /// Разбирает группу формулы (рекурсивно, со скобками).
+///
+/// Коэффициенты — вещественные числа: дробные коэффициенты элементов и
+/// множители групп не округляются.
 bool parseGroup(const std::string& text, std::size_t& index,
-                std::map<std::string, int>& counts, bool nested = false) {
+                std::map<std::string, double>& counts, bool nested = false) {
     while (index < text.size()) {
         const char ch = text[index];
         if (ch == ' ' || ch == '\t') {
@@ -134,14 +260,14 @@ bool parseGroup(const std::string& text, std::size_t& index,
         }
         if (ch == '(') {
             ++index;
-            std::map<std::string, int> inner;
+            std::map<std::string, double> inner;
             if (!parseGroup(text, index, inner, true)) return false;
             if (index >= text.size() || text[index] != ')') return false;
             ++index;
             double multiplier = 1.0;
-            index = readLeadingNumber(text, index, multiplier);
+            index = readNumber(text, index, multiplier);
             for (const auto& item : inner) {
-                counts[item.first] += static_cast<int>(std::lround(item.second * multiplier));
+                counts[item.first] += item.second * multiplier;
             }
             continue;
         }
@@ -153,8 +279,8 @@ bool parseGroup(const std::string& text, std::size_t& index,
                 ++index;
             }
             double count = 1.0;
-            index = readLeadingNumber(text, index, count);
-            counts[symbol] += static_cast<int>(std::lround(count));
+            index = readNumber(text, index, count);
+            counts[symbol] += count;
             continue;
         }
         ++index;
@@ -166,39 +292,23 @@ bool parseGroup(const std::string& text, std::size_t& index,
 
 // --- разбор формулы ----------------------------------------------------------
 
-bool parseFormula(const std::string& formula, std::map<std::string, int>& counts,
+bool parseFormula(const std::string& formula, std::map<std::string, double>& counts,
                   std::string& error) {
     counts.clear();
-    std::string text = formula;
-    for (const char* symbol : {"\xc2\xb7", "*", "\xe2\x80\x93", "\xe2\x80\x94"}) {
-        std::string from(symbol);
-        std::string to = ".";
-        std::size_t position = text.find(from);
-        while (position != std::string::npos) {
-            text.replace(position, from.size(), to);
-            position = text.find(from, position + to.size());
+    const std::string text = normalizeSeparators(formula);
+    for (const std::string& raw_part : splitFormulaParts(text)) {
+        const std::string segment = trimCopy(raw_part);
+        if (segment.empty()) continue;
+        double multiplier = 1.0;
+        std::size_t index = readNumber(segment, 0, multiplier);
+        std::map<std::string, double> part;
+        if (!parseGroup(segment, index, part)) {
+            error = "не удалось разобрать формулу: " + formula;
+            return false;
         }
-    }
-    std::size_t start = 0;
-    while (start <= text.size()) {
-        const std::size_t dot = text.find('.', start);
-        const std::string segment =
-            trimCopy(text.substr(start, dot == std::string::npos ? std::string::npos
-                                                                : dot - start));
-        if (!segment.empty()) {
-            double multiplier = 1.0;
-            std::size_t index = readLeadingNumber(segment, 0, multiplier);
-            std::map<std::string, int> part;
-            if (!parseGroup(segment, index, part)) {
-                error = "не удалось разобрать формулу: " + formula;
-                return false;
-            }
-            for (const auto& item : part) {
-                counts[item.first] += static_cast<int>(std::lround(item.second * multiplier));
-            }
+        for (const auto& item : part) {
+            counts[item.first] += item.second * multiplier;
         }
-        if (dot == std::string::npos) break;
-        start = dot + 1;
     }
     if (counts.empty()) {
         error = "не удалось разобрать формулу: " + formula;
@@ -209,17 +319,77 @@ bool parseFormula(const std::string& formula, std::map<std::string, int>& counts
             error = "неизвестные элементы в формуле: " + item.first;
             return false;
         }
+        if (!std::isfinite(item.second) || item.second < 0.0) {
+            error = "некорректный коэффициент элемента в формуле: " + item.first;
+            return false;
+        }
     }
     return true;
 }
 
 double molarMass(const std::string& formula) {
-    std::map<std::string, int> counts;
+    std::map<std::string, double> counts;
     std::string error;
     if (!parseFormula(formula, counts, error)) return 0.0;
     double total = 0.0;
     for (const auto& item : counts) total += atomicMass(item.first) * item.second;
     return total;
+}
+
+// --- состав ячейки -----------------------------------------------------------
+
+namespace {
+
+/// Число в тексте: до четырёх знаков после запятой, без хвостовых нулей.
+std::string formatAmount(double value) {
+    std::ostringstream text;
+    text << std::fixed << std::setprecision(4) << value;
+    std::string out = text.str();
+    while (!out.empty() && out.back() == '0') out.pop_back();
+    if (!out.empty() && out.back() == '.') out.pop_back();
+    return out;
+}
+
+}  // namespace
+
+std::map<std::string, double> cellComposition(const std::vector<AtomPosition>& positions) {
+    std::map<std::string, double> composition;
+    for (const AtomPosition& atom : positions) {
+        composition[atom.element] += atom.occupancy;
+    }
+    return composition;
+}
+
+std::map<std::string, double> expectedCellComposition(const std::map<std::string, double>& counts,
+                                                        double z) {
+    std::map<std::string, double> expected;
+    for (const auto& item : counts) expected[item.first] = item.second * z;
+    return expected;
+}
+
+std::string compositionDiff(const std::map<std::string, double>& expected,
+                            const std::map<std::string, double>& actual,
+                            double absolute_tolerance,
+                            double relative_tolerance) {
+    std::set<std::string> elements;
+    for (const auto& item : expected) elements.insert(item.first);
+    for (const auto& item : actual) elements.insert(item.first);
+    std::ostringstream text;
+    bool first = true;
+    for (const std::string& element : elements) {
+        const auto it_expected = expected.find(element);
+        const auto it_actual = actual.find(element);
+        const double wanted = it_expected == expected.end() ? 0.0 : it_expected->second;
+        const double got = it_actual == actual.end() ? 0.0 : it_actual->second;
+        const double tolerance =
+            std::max(absolute_tolerance, relative_tolerance * std::max(wanted, got));
+        if (std::fabs(wanted - got) <= tolerance) continue;
+        if (!first) text << "; ";
+        first = false;
+        text << element << ": ожидалось " << formatAmount(wanted) << ", получено "
+             << formatAmount(got);
+    }
+    return text.str();
 }
 
 // --- позиции атомов ----------------------------------------------------------
@@ -412,27 +582,41 @@ PhaseScattering scatteringFromStructure(const CifStructure& structure, double wa
     result.name = structure.name;
     result.formula = structure.formula;
 
-    std::map<std::string, int> counts;
+    std::map<std::string, double> counts;
     std::string error;
     const bool has_counts = parseFormula(structure.formula, counts, error);
-    int per_formula = 0;
+    double per_formula = 0.0;
     if (has_counts) {
         for (const auto& item : counts) per_formula += item.second;
     }
+    // Фактический состав ячейки — сумма заселённостей: смешанная позиция
+    // (Fe/Co) даёт две записи с суммой 1, а дробная заселённость — меньше
+    // одного атома. Поэтому число позиций не равно числу атомов и сравнение
+    // «число позиций против Z × число атомов в формуле» некорректно.
+    const std::map<std::string, double> actual = cellComposition(positions);
+    double actual_total = 0.0;
+    for (const auto& item : actual) actual_total += item.second;
     const int atoms_per_cell = static_cast<int>(positions.size());
     double z_value = structure.has_z ? static_cast<double>(structure.z) : 0.0;
-    if (structure.has_z && per_formula > 0) {
-        const int expected = structure.z * per_formula;
-        if (std::abs(atoms_per_cell - expected) > 0.5) {
+    if (structure.has_z && has_counts && per_formula > 0.0) {
+        const std::map<std::string, double> expected =
+            expectedCellComposition(counts, static_cast<double>(structure.z));
+        const std::string diff = compositionDiff(expected, actual, kCompositionToleranceAbsolute,
+                                                 kCompositionToleranceRelative);
+        if (!diff.empty()) {
+            double expected_total = 0.0;
+            for (const auto& item : expected) expected_total += item.second;
+            const bool incomplete = actual_total + kCompositionToleranceAbsolute < expected_total;
             result.notes.push_back(
-                "в CIF указано Z = " + std::to_string(structure.z) + ", но в списке атомов " +
-                std::to_string(atoms_per_cell) + " позиций вместо " + std::to_string(expected) +
-                ": структура неполна, интенсивности и коэффициент рассеяния для этой фазы "
-                "недостоверны");
+                std::string(incomplete ? "структура неполна: "
+                                       : "состав ячейки не соответствует формуле: ") +
+                "формула «" + structure.formula + "» (Z = " + std::to_string(structure.z) +
+                "), в ячейке " + std::to_string(atoms_per_cell) + " позиций; " + diff +
+                "; интенсивности и коэффициент рассеяния для этой фазы недостоверны");
         }
     }
-    if (!(z_value > 0.0) && per_formula > 0) {
-        z_value = static_cast<double>(atoms_per_cell) / static_cast<double>(per_formula);
+    if (!(z_value > 0.0) && per_formula > 0.0 && actual_total > 0.0) {
+        z_value = actual_total / per_formula;
     }
     if (!(z_value > 0.0)) {
         result.notes.push_back("число формульных единиц Z не определено (нет разборной формулы)");

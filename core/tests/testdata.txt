@@ -15,3 +15,4 @@
 legacy_mdi/examples/SrW_N5_synthetic.mdi|legacy_mdi/examples/SrW_N5_synthetic.mdi
 examples/data/demo_mix_70_30.xy|examples/data/demo_mix_70_30.xy
 examples/models/model_mix.json|examples/models/model_mix.json
+data/cif/57_SrWCo2_Match.cif|data/cif/57_SrWCo2_Match.cif

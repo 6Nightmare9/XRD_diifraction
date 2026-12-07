@@ -4679,7 +4679,7 @@ double muOverRhoFromWavelength(const std::string& symbol, double wavelength_A) {
 }
 
 double phaseMuOverRho(const std::string& formula, double wavelength_A) {
-    std::map<std::string, int> counts;
+    std::map<std::string, double> counts;
     std::string error;
     if (!parseFormula(formula, counts, error) || counts.empty()) return 0.0;
     double total_mass = 0.0;

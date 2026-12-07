@@ -8,6 +8,7 @@
  */
 
 #include "test_main.hpp"
+#include "test_paths.hpp"
 
 #include "xrd/cif.hpp"
 #include "xrd/crystal.hpp"
@@ -15,6 +16,7 @@
 #include "xrd/scattering.hpp"
 #include "xrd/space_groups.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <string>
@@ -242,26 +244,156 @@ TEST(element_scattering_values) {
 }
 
 TEST(formula_parsing) {
-    std::map<std::string, int> counts;
+    std::map<std::string, double> counts;
     std::string error;
     CHECK(xrd::parseFormula("Al2 O3", counts, error));
     CHECK_EQ(counts.size(), static_cast<std::size_t>(2));
     if (counts.size() == 2) {
-        CHECK_EQ(counts["Al"], 2);
-        CHECK_EQ(counts["O"], 3);
+        CHECK_NEAR(counts["Al"], 2.0, 1e-12);
+        CHECK_NEAR(counts["O"], 3.0, 1e-12);
     }
     CHECK(xrd::parseFormula("Ca(SO4)2", counts, error));
-    CHECK_EQ(counts["Ca"], 1);
-    CHECK_EQ(counts["S"], 2);
-    CHECK_EQ(counts["O"], 8);
+    CHECK_NEAR(counts["Ca"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 2.0, 1e-12);
+    CHECK_NEAR(counts["O"], 8.0, 1e-12);
     CHECK(xrd::parseFormula("CaSO4.2H2O", counts, error));
-    CHECK_EQ(counts["Ca"], 1);
-    CHECK_EQ(counts["S"], 1);
-    CHECK_EQ(counts["O"], 6);
-    CHECK_EQ(counts["H"], 4);
+    CHECK_NEAR(counts["Ca"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 6.0, 1e-12);
+    CHECK_NEAR(counts["H"], 4.0, 1e-12);
     CHECK_NEAR(xrd::molarMass("Al2 O3"), 101.96007714, 1e-6);
     CHECK_NEAR(xrd::molarMass("NaCl"), 58.439769282, 1e-6);
     CHECK(!xrd::parseFormula("Xx2", counts, error));
+}
+
+TEST(formula_fractional_coefficients_are_preserved) {
+    // Состав W-гексаферрита из реального CIF: дробные коэффициенты должны
+    // дойти до молярной массы без округления.
+    std::map<std::string, double> counts;
+    std::string error;
+    REQUIRE(xrd::parseFormula("Co2.165 Fe15.835 O27 Sr", counts, error));
+    CHECK_EQ(counts.size(), static_cast<std::size_t>(4));
+    CHECK_NEAR(counts["Co"], 2.165, 1e-12);
+    CHECK_NEAR(counts["Fe"], 15.835, 1e-12);
+    CHECK_NEAR(counts["O"], 27.0, 1e-12);
+    CHECK_NEAR(counts["Sr"], 1.0, 1e-12);
+    // Молярная масса по таблице атомных масс ядра: 1531,4931 г/моль.
+    // Допуск учитывает округление таблицы (ожидаемое значение 1531,49).
+    CHECK_NEAR(xrd::molarMass("Co2.165 Fe15.835 O27 Sr"), 1531.493107876, 0.05);
+    // Формула без дробных коэффициентов считается по-старому: у неё
+    // своё соотношение Fe/Co, поэтому и своя молярная масса.
+    CHECK_NEAR(xrd::molarMass("SrCo2Fe16O27"), 1530.9835888, 0.05);
+}
+
+TEST(formula_ascii_dot_rule) {
+    // Зафиксированное правило чтения ASCII-точки:
+    //   * цифры после точки стоят отдельно (пробел, конец строки, «)») —
+    //     точка десятичная, число является коэффициентом элемента;
+    //   * целая часть перед точкой равна нулю («0.95») — точка десятичная;
+    //   * цифры после точки образуют число больше 20 («1.95») — десятичная;
+    //   * иначе точка разделяет части формулы, а цифры после неё — множитель
+    //     следующей части (запись гидрата).
+    std::map<std::string, double> counts;
+    std::string error;
+
+    // Неоднозначная запись: «5» читается как множитель следующей части,
+    // поэтому получается гидрат CuSO4·5H2O (O9, H10), а не дробный O4,5.
+    REQUIRE(xrd::parseFormula("CuSO4.5H2O", counts, error));
+    CHECK_NEAR(counts["Cu"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 9.0, 1e-12);
+    CHECK_NEAR(counts["H"], 10.0, 1e-12);
+
+    // Однозначная запись гидрата (средняя точка) читается так же.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("CuSO4\xc2\xb7" "5H2O", counts, error));
+    CHECK_NEAR(counts["Cu"], 1.0, 1e-12);
+    CHECK_NEAR(counts["S"], 1.0, 1e-12);
+    CHECK_NEAR(counts["O"], 9.0, 1e-12);
+    CHECK_NEAR(counts["H"], 10.0, 1e-12);
+
+    // Реальная дробная формула из CIF: точка десятичная.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("Co2.165 Fe15.835 O27 Sr", counts, error));
+    CHECK_NEAR(counts["Co"], 2.165, 1e-12);
+    CHECK_NEAR(counts["Fe"], 15.835, 1e-12);
+
+    // Дробная запись без пробела: целая часть 1, дробная 95 (> 20) —
+    // точка десятичная.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("Fe1.95Mn0.05", counts, error));
+    CHECK_NEAR(counts["Fe"], 1.95, 1e-12);
+    CHECK_NEAR(counts["Mn"], 0.05, 1e-12);
+
+    // Дробная запись с нулевой целой частью — тоже десятичная.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("Zn0.57 Fe0.43", counts, error));
+    CHECK_NEAR(counts["Zn"], 0.57, 1e-12);
+    CHECK_NEAR(counts["Fe"], 0.43, 1e-12);
+
+    // Дробные коэффициенты внутри скобок.
+    counts.clear();
+    REQUIRE(xrd::parseFormula("(Zn0.57 Fe0.43) (Zn0.43 Fe1.57) O4", counts, error));
+    CHECK_NEAR(counts["Zn"], 1.0, 1e-12);
+    CHECK_NEAR(counts["Fe"], 2.0, 1e-12);
+    CHECK_NEAR(counts["O"], 4.0, 1e-12);
+}
+
+TEST(cif_fractional_composition_matches_structure) {
+    // Реальный CIF W-гексаферрита: состав формулы и состав структуры
+    // (с учётом смешанных позиций Fe/Co и дробных заселённостей) должны
+    // совпадать — предупреждения о неполноте структуры быть не должно.
+    const std::string path = xrdtest::testDataFile("data/cif/57_SrWCo2_Match.cif").string();
+    xrd::CifBlock block;
+    std::string error;
+    REQUIRE(xrd::readCif(path, block, error));
+    const xrd::CifStructure structure = xrd::structureFromCif(block, path);
+    CHECK_STR_EQ(structure.formula, "Co2.165 Fe15.835 O27 Sr");
+    CHECK_EQ(structure.z, 2);
+
+    const std::vector<xrd::AtomPosition> positions = xrd::expandPositions(structure);
+    const std::map<std::string, double> actual = xrd::cellComposition(positions);
+    // Смешанная позиция Fe/Co учитывается по заселённости: Fe 31,67 и
+    // Co 4,33 атома на ячейку (15,835 и 2,165 на формульную единицу).
+    CHECK_NEAR(actual.at("Fe"), 31.67, 0.01);
+    CHECK_NEAR(actual.at("Co"), 4.33, 0.01);
+    CHECK_NEAR(actual.at("O"), 54.0, 0.01);
+    CHECK_NEAR(actual.at("Sr"), 2.0, 0.01);
+
+    std::map<std::string, double> counts;
+    REQUIRE(xrd::parseFormula(structure.formula, counts, error));
+    const std::map<std::string, double> expected =
+        xrd::expectedCellComposition(counts, static_cast<double>(structure.z));
+    CHECK(xrd::compositionDiff(expected, actual, 0.1, 0.01).empty());
+
+    const xrd::PhaseScattering phase = xrd::scatteringFromStructure(structure, 1.5406, 1.0, 24);
+    CHECK(phase.notes.empty());
+    CHECK_EQ(phase.z, 2);
+    CHECK_NEAR(phase.molar_mass, 1531.493107876, 0.05);
+    // Плотность: Z·M/(N_A·V) при V = 985,23 Å³.
+    CHECK_NEAR(phase.density, 5.1625, 0.01);
+}
+
+TEST(cif_incomplete_structure_is_reported) {
+    // Та же структура, но без одного сайта кислорода: предупреждение о
+    // неполноте структуры должно остаться.
+    const std::string path = xrdtest::testDataFile("data/cif/57_SrWCo2_Match.cif").string();
+    xrd::CifBlock block;
+    std::string error;
+    REQUIRE(xrd::readCif(path, block, error));
+    xrd::CifStructure structure = xrd::structureFromCif(block, path);
+    structure.atoms.erase(
+        std::remove_if(structure.atoms.begin(), structure.atoms.end(),
+                       [](const xrd::CifAtom& atom) { return atom.label == "O7"; }),
+        structure.atoms.end());
+    const xrd::PhaseScattering phase = xrd::scatteringFromStructure(structure, 1.5406, 1.0, 24);
+    bool warned = false;
+    for (const std::string& note : phase.notes) {
+        if (note.find("неполна") != std::string::npos && note.find("O") != std::string::npos) {
+            warned = true;
+        }
+    }
+    CHECK(warned);
 }
 
 TEST(crystal_system_by_cell) {
