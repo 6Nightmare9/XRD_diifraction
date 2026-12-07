@@ -28,7 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from .chemistry import molar_mass, parse_formula
+from .chemistry import ATOMIC_MASSES, FormulaError, parse_formula
 
 __all__ = [
     "DATA_PATH",
@@ -156,6 +156,9 @@ def phase_mu_over_rho(formula: str | Mapping[str, float] | None = None,
     элементов. Для формулы коэффициенты усредняются по массовым долям:
 
     ``μ/ρ = Σ w_i · (μ/ρ)_i``, где ``w_i`` — массовая доля элемента.
+
+    Дробные коэффициенты учитываются без округления: ``"Zn0.57 Fe0.43"``
+    читается как смесь, а не как целые числа.
     """
     if wavelength_A is not None:
         energy_keV = energy_from_wavelength(wavelength_A)
@@ -165,13 +168,22 @@ def phase_mu_over_rho(formula: str | Mapping[str, float] | None = None,
         element_counts = {k: float(v) for k, v in parse_formula(formula).items()}
     else:
         raise ValueError("нужно задать формулу или массовые доли")
-    total_mass = sum(molar_mass(f"{symbol}{int(round(count))}")
-                     for symbol, count in element_counts.items())
+    unknown = [symbol for symbol in element_counts if symbol not in ATOMIC_MASSES]
+    if unknown:
+        raise FormulaError("неизвестные элементы в формуле: " + ", ".join(sorted(unknown)))
+    # Массовые доли считаются по дробным коэффициентам — так же, как в ядре
+    # C++ (core/src/absorption.cpp, phaseMuOverRho): округление коэффициентов
+    # до целых искажало бы состав дробных формул.
+    masses = {symbol: ATOMIC_MASSES[symbol] * count
+              for symbol, count in element_counts.items()}
+    total_mass = 0.0
+    for symbol in sorted(masses):
+        total_mass += masses[symbol]
     if total_mass <= 0:
         raise ValueError("нулевая молярная масса")
     result = 0.0
-    for symbol, count in element_counts.items():
-        share = molar_mass(f"{symbol}{int(round(count))}") / total_mass
+    for symbol in sorted(masses):
+        share = masses[symbol] / total_mass
         result += share * mu_over_rho(symbol, energy_keV)
     return result
 

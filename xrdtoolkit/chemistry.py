@@ -195,8 +195,7 @@ def _parse_group(text: str, index: int = 0,
         if char == ")":
             if nested:
                 return counts, index
-            index += 1
-            continue
+            raise FormulaError("не удалось разобрать формулу: лишняя закрывающая скобка")
         if char == "(":
             index += 1
             inner, index = _parse_group(text, index, True)
@@ -215,6 +214,10 @@ def _parse_group(text: str, index: int = 0,
             index += 1
             if index < len(text) and "a" <= text[index] <= "z":
                 symbol += text[index]
+                index += 1
+            # Коэффициент может отделяться от элемента пробелом:
+            # «Fe 2 O 3» читается как Fe2O3.
+            while index < len(text) and text[index].isspace():
                 index += 1
             value, index = _read_number(text, index)
             counts[symbol] = counts.get(symbol, 0.0) + value
@@ -264,14 +267,41 @@ def _looks_like_water(part: str) -> bool:
     return abs(hydrogen - 2.0 * oxygen) < 1e-9
 
 
+def _distinct_elements_before(text: str, index: int) -> int:
+    """Число различных элементов в части формулы перед позицией ``index``.
+
+    Учитываются элементы той части, в которой стоит точка: часть начинается
+    после последнего безусловного разделителя («·», «*», «–», «—»).
+    """
+    start = 0
+    for position in range(index - 1, -1, -1):
+        if text[position] == _PART_SEPARATOR:
+            start = position + 1
+            break
+    elements: set[str] = set()
+    position = start
+    while position < index and position < len(text):
+        char = text[position]
+        if "A" <= char <= "Z":
+            symbol = char
+            if position + 1 < len(text) and "a" <= text[position + 1] <= "z":
+                symbol += text[position + 1]
+            elements.add(symbol)
+        position += 1
+    return len(elements)
+
+
 def _classify_dot(text: str, dot: int) -> str:
     """Роль точки в формуле: ``"decimal"`` или ``"separator"``.
 
     Правило (общее с ядром C++):
     * точка внутри скобок всегда десятичная — структура группы важнее;
     * точка, после которой нет цифр, разделяет части формулы;
-    * точка перед целым числом, за которым идёт вода (H2O), разделяет части:
-      это legacy-запись гидрата («CaSO4.2H2O»);
+    * точка перед ЦЕЛЫМ числом без ведущих нулей, за которым идёт вода
+      (состав ровно H2O), разделяет части: это legacy-запись гидрата
+      («CaSO4.2H2O»); при этом перед точой должно стоять не менее двух
+      различных элементов, иначе запись («Co1.5H2O») читается как дробный
+      коэффициент элемента;
     * во всех остальных случаях точка десятичная.
     """
     if _paren_depth_before(text, dot) > 0:
@@ -282,6 +312,13 @@ def _classify_dot(text: str, dot: int) -> str:
     if after == dot + 1:
         return "separator"
     if after < len(text) and text[after] == ".":
+        return "decimal"
+    # Множитель должен быть целым числом без ведущих нулей: «.05» — дробь.
+    if after - dot - 1 > 1 and text[dot + 1] == "0":
+        return "decimal"
+    # Legacy-запись гидрата узнаётся только по формуле из двух и более
+    # элементов: иначе («Co1.5H2O») точка — десятичная.
+    if _distinct_elements_before(text, dot) < 2:
         return "decimal"
     part_end = after
     while part_end < len(text) and text[part_end] != _PART_SEPARATOR:
@@ -329,7 +366,9 @@ def formula_counts(formula: str) -> dict[str, float]:
         part, _ = _parse_group(segment, position)
         for symbol, value in part.items():
             counts[symbol] = counts.get(symbol, 0.0) + value * multiplier
-    return counts
+    # Нулевые коэффициенты в состав не входят: «CaSO4.0H2O» — это CaSO4,
+    # а не гидрат с нулём молекул воды.
+    return {symbol: value for symbol, value in counts.items() if value != 0.0}
 
 
 def parse_formula(formula: str) -> dict[str, float]:
@@ -345,9 +384,16 @@ def parse_formula(formula: str) -> dict[str, float]:
     Правило чтения ASCII-точки (общее с ядром C++):
       * точка внутри скобок всегда десятичная — структура группы важнее;
       * точка, после которой нет цифр, разделяет части формулы;
-      * точка перед целым числом, за которым идёт вода (H2O), разделяет
-        части: это legacy-запись гидрата («CaSO4.2H2O»);
+      * точка перед ЦЕЛЫМ числом без ведущих нулей, за которым идёт вода
+        (состав ровно H2O), разделяет части: это legacy-запись гидрата
+        («CaSO4.2H2O»); при этом перед точкой должно стоять не менее двух
+        различных элементов, иначе запись («Co1.5H2O») читается как дробный
+        коэффициент элемента;
       * во всех остальных случаях точка десятичная («Co1.5Fe16.5O27Sr»).
+
+    Пробелы между частями формулы игнорируются; коэффициент элемента может
+    отделяться от элемента пробелом («Fe 2 O 3» → Fe2O3). Нулевые
+    коэффициенты в состав не входят («CaSO4.0H2O» → Ca1 S1 O4).
     """
     counts = formula_counts(formula)
     if not counts:
