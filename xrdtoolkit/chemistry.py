@@ -15,6 +15,7 @@ import re
 __all__ = [
     "ATOMIC_MASSES",
     "FormulaError",
+    "formula_counts",
     "parse_formula",
     "molar_mass",
     "cod_formula",
@@ -149,39 +150,61 @@ ATOMIC_MASSES: dict[str, float] = {
     "Uue": 315.0,}
 
 
-def _read_number(text: str, index: int) -> tuple[int, int]:
-    """Читает целое число, начиная с позиции ``index``; возвращает (значение, позиция)."""
+#: Служебный символ безусловного разделителя частей формулы.
+_PART_SEPARATOR = "\x01"
+
+#: Однозначные разделители частей формулы (запись гидрата).
+_SEPARATORS = ("·", "*", "–", "—")
+
+
+def _read_number(text: str, index: int) -> tuple[float, int]:
+    """Читает число (целое или десятичное) с позиции ``index``.
+
+    Возвращает пару (значение, позиция за прочитанным числом). Если цифр
+    нет, значение равно 1, а позиция не меняется.
+    """
     start = index
     while index < len(text) and text[index].isdigit():
         index += 1
     if index == start:
-        return 1, index
-    return int(text[start:index]), index
+        return 1.0, index
+    value = float(int(text[start:index]))
+    if (index + 1 < len(text) and text[index] == "."
+            and text[index + 1].isdigit()):
+        index += 1
+        fraction_start = index
+        while index < len(text) and text[index].isdigit():
+            index += 1
+        value += float("0." + text[fraction_start:index])
+    return value, index
 
 
-def _parse_group(text: str) -> dict[str, int]:
-    """Разбирает группу формулы (скобки и элементы) в счётчики атомов."""
-    counts: dict[str, int] = {}
-    index = 0
+def _parse_group(text: str, index: int = 0,
+                 nested: bool = False) -> tuple[dict[str, float], int]:
+    """Разбирает группу формулы (скобки и элементы) в счётчики атомов.
+
+    Возвращает пару (счётчики, позиция). Вложенная группа заканчивается на
+    закрывающей скобке: позиция указывает на неё.
+    """
+    counts: dict[str, float] = {}
     while index < len(text):
         char = text[index]
-        if char.isspace() or char == ".":
+        if char.isspace():
             index += 1
             continue
+        if char == ")":
+            if nested:
+                return counts, index
+            raise FormulaError("не удалось разобрать формулу: лишняя закрывающая скобка")
         if char == "(":
-            depth = 1
-            end = index + 1
-            while end < len(text) and depth:
-                if text[end] == "(":
-                    depth += 1
-                elif text[end] == ")":
-                    depth -= 1
-                end += 1
-            inner = text[index + 1:end - 1] if end > index + 1 else ""
-            multiplier, position = _read_number(text, end)
-            for symbol, value in _parse_group(inner).items():
-                counts[symbol] = counts.get(symbol, 0) + value * multiplier
-            index = position
+            index += 1
+            inner, index = _parse_group(text, index, True)
+            if index >= len(text) or text[index] != ")":
+                raise FormulaError("не удалось разобрать формулу: скобка не закрыта")
+            index += 1
+            multiplier, index = _read_number(text, index)
+            for symbol, value in inner.items():
+                counts[symbol] = counts.get(symbol, 0.0) + value * multiplier
             continue
         if char.isdigit():
             _, index = _read_number(text, index)
@@ -192,31 +215,187 @@ def _parse_group(text: str) -> dict[str, int]:
             if index < len(text) and "a" <= text[index] <= "z":
                 symbol += text[index]
                 index += 1
+            # Коэффициент может отделяться от элемента пробелом:
+            # «Fe 2 O 3» читается как Fe2O3.
+            while index < len(text) and text[index].isspace():
+                index += 1
             value, index = _read_number(text, index)
-            counts[symbol] = counts.get(symbol, 0) + value
+            counts[symbol] = counts.get(symbol, 0.0) + value
             continue
         index += 1
-    return counts
+    return counts, index
 
 
-def parse_formula(formula: str) -> dict[str, int]:
+def _normalize_separators(formula: str) -> str:
+    """Заменяет однозначные разделители частей на служебный символ."""
+    for char in _SEPARATORS:
+        formula = formula.replace(char, _PART_SEPARATOR)
+    return formula
+
+
+def _paren_depth_before(text: str, index: int) -> int:
+    """Глубина вложенных скобок перед позицией ``index``."""
+    depth = 0
+    for position in range(min(index, len(text))):
+        if text[position] == "(":
+            depth += 1
+        elif text[position] == ")" and depth > 0:
+            depth -= 1
+    return depth
+
+
+def _looks_like_water(part: str) -> bool:
+    """Похоже ли содержимое части формулы на воду (H2O или кратное ему).
+
+    Часть разбирается тем же разбором, что и основной парсер, поэтому
+    точки внутри неё читаются как десятичные.
+    """
+    try:
+        counts, index = _parse_group(part, 0, True)
+    except FormulaError:
+        return False
+    if part[index:].strip():
+        return False
+    if len(counts) != 2:
+        return False
+    hydrogen = counts.get("H")
+    oxygen = counts.get("O")
+    if hydrogen is None or oxygen is None:
+        return False
+    if oxygen <= 0.0:
+        return False
+    return abs(hydrogen - 2.0 * oxygen) < 1e-9
+
+
+def _distinct_elements_before(text: str, index: int) -> int:
+    """Число различных элементов в части формулы перед позицией ``index``.
+
+    Учитываются элементы той части, в которой стоит точка: часть начинается
+    после последнего безусловного разделителя («·», «*», «–», «—»).
+    """
+    start = 0
+    for position in range(index - 1, -1, -1):
+        if text[position] == _PART_SEPARATOR:
+            start = position + 1
+            break
+    elements: set[str] = set()
+    position = start
+    while position < index and position < len(text):
+        char = text[position]
+        if "A" <= char <= "Z":
+            symbol = char
+            if position + 1 < len(text) and "a" <= text[position + 1] <= "z":
+                symbol += text[position + 1]
+            elements.add(symbol)
+        position += 1
+    return len(elements)
+
+
+def _classify_dot(text: str, dot: int) -> str:
+    """Роль точки в формуле: ``"decimal"`` или ``"separator"``.
+
+    Правило (общее с ядром C++):
+    * точка внутри скобок всегда десятичная — структура группы важнее;
+    * точка, после которой нет цифр, разделяет части формулы;
+    * точка перед ЦЕЛЫМ числом без ведущих нулей, за которым идёт вода
+      (состав ровно H2O), разделяет части: это legacy-запись гидрата
+      («CaSO4.2H2O»); при этом перед точой должно стоять не менее двух
+      различных элементов, иначе запись («Co1.5H2O») читается как дробный
+      коэффициент элемента;
+    * во всех остальных случаях точка десятичная.
+    """
+    if _paren_depth_before(text, dot) > 0:
+        return "decimal"
+    after = dot + 1
+    while after < len(text) and text[after].isdigit():
+        after += 1
+    if after == dot + 1:
+        return "separator"
+    if after < len(text) and text[after] == ".":
+        return "decimal"
+    # Множитель должен быть целым числом без ведущих нулей: «.05» — дробь.
+    if after - dot - 1 > 1 and text[dot + 1] == "0":
+        return "decimal"
+    # Legacy-запись гидрата узнаётся только по формуле из двух и более
+    # элементов: иначе («Co1.5H2O») точка — десятичная.
+    if _distinct_elements_before(text, dot) < 2:
+        return "decimal"
+    part_end = after
+    while part_end < len(text) and text[part_end] != _PART_SEPARATOR:
+        part_end += 1
+    if _looks_like_water(text[after:part_end]):
+        return "separator"
+    return "decimal"
+
+
+def _split_parts(text: str) -> list[str]:
+    """Разбивает формулу на части по разделителям."""
+    parts: list[str] = []
+    start = 0
+    for index in range(len(text) + 1):
+        cut = (index == len(text)
+               or text[index] == _PART_SEPARATOR
+               or (text[index] == "." and _classify_dot(text, index) == "separator"))
+        if not cut:
+            continue
+        parts.append(text[start:index])
+        start = index + 1
+    return parts
+
+
+def _format_count(value: float) -> str:
+    """Число в тексте: до четырёх знаков после запятой, без хвостовых нулей."""
+    text = f"{float(value):.4f}".rstrip("0").rstrip(".")
+    return text
+
+
+def formula_counts(formula: str) -> dict[str, float]:
+    """Разбирает формулу в словарь «элемент → число атомов».
+
+    Элементы не проверяются на известность — функция предназначена для
+    офлайн-конвертеров, где допустимы нестандартные обозначения.
+    Пустой словарь означает, что формулу разобрать не удалось.
+    """
+    text = _normalize_separators(str(formula or ""))
+    counts: dict[str, float] = {}
+    for raw_part in _split_parts(text):
+        segment = raw_part.strip()
+        if not segment:
+            continue
+        multiplier, position = _read_number(segment, 0)
+        part, _ = _parse_group(segment, position)
+        for symbol, value in part.items():
+            counts[symbol] = counts.get(symbol, 0.0) + value * multiplier
+    # Нулевые коэффициенты в состав не входят: «CaSO4.0H2O» — это CaSO4,
+    # а не гидрат с нулём молекул воды.
+    return {symbol: value for symbol, value in counts.items() if value != 0.0}
+
+
+def parse_formula(formula: str) -> dict[str, float]:
     """Разбирает химическую формулу в словарь «элемент → число атомов».
 
     Поддерживаются скобки ``Ca(SO4)2`` и гидраты ``CaSO4·2H2O`` /
     ``CaSO4.2H2O`` / ``CaSO4*2H2O`` (множитель относится ко всей группе
     после точки: ``2H2O`` → 4 атома H и 2 атома O).
+
+    Коэффициенты — вещественные числа: дробные коэффициенты (Co2.165)
+    не округляются.
+
+    Правило чтения ASCII-точки (общее с ядром C++):
+      * точка внутри скобок всегда десятичная — структура группы важнее;
+      * точка, после которой нет цифр, разделяет части формулы;
+      * точка перед ЦЕЛЫМ числом без ведущих нулей, за которым идёт вода
+        (состав ровно H2O), разделяет части: это legacy-запись гидрата
+        («CaSO4.2H2O»); при этом перед точкой должно стоять не менее двух
+        различных элементов, иначе запись («Co1.5H2O») читается как дробный
+        коэффициент элемента;
+      * во всех остальных случаях точка десятичная («Co1.5Fe16.5O27Sr»).
+
+    Пробелы между частями формулы игнорируются; коэффициент элемента может
+    отделяться от элемента пробелом («Fe 2 O 3» → Fe2O3). Нулевые
+    коэффициенты в состав не входят («CaSO4.0H2O» → Ca1 S1 O4).
     """
-    text = str(formula or "")
-    for char in ("·", "*", "–", "—"):
-        text = text.replace(char, ".")
-    counts: dict[str, int] = {}
-    for segment in text.split("."):
-        segment = segment.strip()
-        if not segment:
-            continue
-        multiplier, position = _read_number(segment, 0)
-        for symbol, value in _parse_group(segment[position:]).items():
-            counts[symbol] = counts.get(symbol, 0) + value * multiplier
+    counts = formula_counts(formula)
     if not counts:
         raise FormulaError(f"не удалось разобрать формулу: {formula!r}")
     unknown = [s for s in counts if s not in ATOMIC_MASSES]
@@ -246,14 +425,14 @@ def cod_formula(formula: str) -> str:
     parts = []
     for symbol in sorted(counts):
         value = counts[symbol]
-        parts.append(f"{symbol}{value if value != 1 else ''}")
+        parts.append(symbol if value == 1 else symbol + _format_count(value))
     return " ".join(parts)
 
 
-def format_formula(counts: dict[str, int]) -> str:
+def format_formula(counts: dict[str, float]) -> str:
     """Формула из словаря «элемент → число» (элементы по алфавиту)."""
     parts = []
     for symbol in sorted(counts):
         value = counts[symbol]
-        parts.append(f"{symbol}{value if value != 1 else ''}")
+        parts.append(symbol if value == 1 else symbol + _format_count(value))
     return " ".join(parts)
