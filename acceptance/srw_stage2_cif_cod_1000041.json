@@ -1,0 +1,173 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "reference",
+  "created_utc": "2026-12-05T16:17:27Z",
+  "program": "xrd-core",
+  "program_version": "0.1.0",
+  "phase_id": "COD-1000041",
+  "name": "Sodium chloride",
+  "formula": "Cl Na",
+  "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/tests/data/cod_1000041.cif",
+  "system": "cubic",
+  "cell": {
+    "a": 5.62,
+    "b": 5.62,
+    "c": 5.62,
+    "alpha": 90,
+    "beta": 90,
+    "gamma": 90,
+    "volume_A3": 177.50432800000002
+  },
+  "space_group": {
+    "number": 225,
+    "symbol": "F m -3 m"
+  },
+  "reflections": [
+    {
+      "hkl": [
+        2,
+        0,
+        0
+      ],
+      "two_theta_deg": 31.846415897604917,
+      "d_A": 2.8100000000000005,
+      "intensity": 100,
+      "intensity_abs": 1037699.7214247667,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        0
+      ],
+      "two_theta_deg": 45.6586957181351,
+      "d_A": 1.9869700551341987,
+      "intensity": 65.72130614858935,
+      "intensity_abs": 681989.8108206297,
+      "multiplicity": 12
+    },
+    {
+      "hkl": [
+        4,
+        2,
+        0
+      ],
+      "two_theta_deg": 75.68056996183388,
+      "d_A": 1.2566702033548818,
+      "intensity": 24.79130440588001,
+      "intensity_abs": 257259.29675738275,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        2,
+        2,
+        2
+      ],
+      "two_theta_deg": 56.74291993436284,
+      "d_A": 1.6223542564228486,
+      "intensity": 21.16984400798807,
+      "intensity_abs": 219679.41229694983,
+      "multiplicity": 8
+    },
+    {
+      "hkl": [
+        4,
+        2,
+        2
+      ],
+      "two_theta_deg": 84.44546563948369,
+      "d_A": 1.147177696203455,
+      "intensity": 18.4302644359926,
+      "intensity_abs": 191250.8027101431,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        4,
+        0,
+        0
+      ],
+      "two_theta_deg": 66.55540489873896,
+      "d_A": 1.4050000000000002,
+      "intensity": 9.288541053088336,
+      "intensity_abs": 96387.16463232275,
+      "multiplicity": 6
+    },
+    {
+      "hkl": [
+        1,
+        1,
+        1
+      ],
+      "two_theta_deg": 27.489040317629595,
+      "d_A": 3.244708512845697,
+      "intensity": 8.124488561950061,
+      "intensity_abs": 84307.79517454281,
+      "multiplicity": 8
+    },
+    {
+      "hkl": [
+        3,
+        1,
+        1
+      ],
+      "two_theta_deg": 54.12419874741497,
+      "d_A": 1.6944937565270315,
+      "intensity": 1.9814280631730372,
+      "intensity_abs": 20561.273491778757,
+      "multiplicity": 24
+    },
+    {
+      "hkl": [
+        5,
+        1,
+        1
+      ],
+      "two_theta_deg": 90.92294471209325,
+      "d_A": 1.081569504281899,
+      "intensity": 1.1687550257274986,
+      "intensity_abs": 12128.167646112213,
+      "multiplicity": 32
+    },
+    {
+      "hkl": [
+        3,
+        3,
+        1
+      ],
+      "two_theta_deg": 73.44346893627423,
+      "d_A": 1.289316424352557,
+      "intensity": 1.003292766121121,
+      "intensity_abs": 10411.166239113709,
+      "multiplicity": 24
+    }
+  ],
+  "rir": {
+    "value": 325.65518559669346,
+    "source": "structure",
+    "note": "I/Ic относительно корундума (Al2O3, R-3c)"
+  },
+  "scattering": {
+    "z": 4,
+    "molar_mass": 58.439769282,
+    "volume_A3": 177.50432800000002,
+    "density": 2.1867978333325393,
+    "zmv": 41493.24789950581,
+    "scattering": 4439.184711772929,
+    "peak_intensity": 1037699.7214247667,
+    "peak_d_A": 2.8100000000000005,
+    "peak_two_theta_deg": 31.846415897604917,
+    "peak_multiplicity": 6,
+    "wavelength_A": 1.54184,
+    "mu_over_rho": 75.96131506391713,
+    "absorption_correction": 0.012993540964957397
+  },
+  "notes": [],
+  "config": {
+    "wavelength_A": 1.54184,
+    "d_min": 1,
+    "max_index": 24
+  }
+}

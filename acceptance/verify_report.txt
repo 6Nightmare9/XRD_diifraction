@@ -1,18 +1,68 @@
 Проверка распакованной поставки xrdtoolkit
 
-Дата:              2026-12-05T13:53:17+00:00
+Дата:              2026-12-05T19:13:34+00:00
 Платформа:         Linux-5.10.134-18.0.12.lifsea8.x86_64-x86_64-with-glibc2.36
-Каталог поставки:  /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows
+Каталог поставки:  /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °
+Каталог-алиас:     не задан
 Префикс запуска:   wine
 Файл пользователя: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi
-Ядро:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe
-SHA-256:           fa5a5ae376801a451a640b996b2a021d6e0e4e66cc94da7dc888de3b880b1f26
-Окно:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdtoolkit-qt.exe
-SHA-256:           74e7d88c26921d8b7bba938a088f8411ba5d5d7e187ff699a3be392d17b1cb11
-Тесты:             /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdcore_tests.exe
-SHA-256:           fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae0685218d2
+Ядро:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe
+SHA-256:           693c6a337a35c02b674a1c6d3edc4bb343f953a57250051707a9eef018afe57e
+Окно:              /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdtoolkit-qt.exe
+SHA-256:           d707b1f5723075563e08fd84c78f31ef991d7711c532984568e1c80cc20ab870
+Тесты:             /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdcore_tests.exe
+SHA-256:           1c7989259b9621ed916e8156ce6e0eb6416d1fb119136d374c655150f4efcb9d
 Итог:              ПРОЙДЕНО
 
+[PASS] Раскладка и манифест
+    - xrd-core.exe [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - manifest.json [ok]
+    - manifest.txt [ok]
+    - platforms/qwindows.dll [ok]
+    - testdata/ [ok]
+    - манифест: ревизия исходников [ok]
+    - манифест: архитектура [ok]
+    - манифест: дата сборки [ok]
+    - манифест: компилятор qt_window [ok]
+    - манифест: компилятор core [ok]
+    - манифест: версия Qt5 [ok]
+    - xrdtoolkit-qt.exe [ok]
+    - Qt5Charts.dll [ok]
+    - Qt5Core.dll [ok]
+    - Qt5Gui.dll [ok]
+    - Qt5Widgets.dll [ok]
+    - libbrotlicommon.dll [ok]
+    - libbrotlidec.dll [ok]
+    - libbz2-1.dll [ok]
+    - libdouble-conversion.dll [ok]
+    - libfreetype-6.dll [ok]
+    - libgcc_s_seh-1.dll [ok]
+    - libglib-2.0-0.dll [ok]
+    - libgraphite2.dll [ok]
+    - libharfbuzz-0.dll [ok]
+    - libiconv-2.dll [ok]
+    - libicudt78.dll [ok]
+    - libicuin78.dll [ok]
+    - libicuuc78.dll [ok]
+    - libintl-8.dll [ok]
+    - libmd4c.dll [ok]
+    - libpcre2-16-0.dll [ok]
+    - libpcre2-8-0.dll [ok]
+    - libpng16-16.dll [ok]
+    - libstdc++-6.dll [ok]
+    - libwinpthread-1.dll [ok]
+    - libz-1.dll [ok]
+    - libzstd.dll [ok]
+    - zlib1.dll [ok]
+    - platforms/qwindows.dll [ok]
+    - xrd-core.exe [ok]
+    - xrdcore_tests.exe [ok]
+    - testdata/legacy_mdi/examples/SrW_N5_synthetic.mdi [ok]
+    - testdata/measurements/SrW_N5_real.mdi [ok]
+    - testdata/examples/data/demo_mix_70_30.xy [ok]
+    - testdata/examples/models/model_mix.json [ok]
 [PASS] Unicode-пути
     - ASCII: 4501 точек [ok]
     - кириллица: 4501 точек [ok]
@@ -23,7 +73,7 @@ SHA-256:           fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae068521
     - 0,02°: получено 4501, ожидалось 4501 [ok]
     - 0,01°: получено 9001, ожидалось 9001 [ok]
 [PASS] Метрики (численный эталон)
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe metrics --observed /tmp/xrd_verify_h0sb2t6i/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_h0sb2t6i/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_h0sb2t6i/metrics.json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe metrics --observed /tmp/xrd_verify_1y1tbzz4/эталон (наблюдаемый).txt --calculated /tmp/xrd_verify_1y1tbzz4/эталон (расчётный).txt --params 1 --out /tmp/xrd_verify_1y1tbzz4/metrics.json
     код возврата: 0
     - SSE: получено 20, ожидалось 20.0 [ok]
     - chi2: получено 8, ожидалось 8.0 [ok]
@@ -32,14 +82,24 @@ SHA-256:           fbd5510fd7f4128db3b526177b5f961877e2297a0d53ed661a9b5ae068521
     - Rexp: получено 0.04264014327112209, ожидалось 0.04264 [ok]
     - Rexp = sqrt(2/1100): получено 0.04264014327112209, ожидалось 0.04264014327112209 [ok]
 [PASS] Смесь 70/30
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_h0sb2t6i/смесь (фазы).json --out /tmp/xrd_verify_h0sb2t6i/mixture_refine.json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrd-core.exe refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/testdata/examples/data/demo_mix_70_30.xy --phases /tmp/xrd_verify_1y1tbzz4/смесь (фазы).json --out /tmp/xrd_verify_1y1tbzz4/mixture_refine.json
     код возврата: 0
     - SYN-NACL: 70.27977018708637 % (ожидалось 70.28 %) [ok]
     - SYN-QZ: 29.72022981291364 % (ожидалось 29.72 %) [ok]
 [PASS] Окно Qt (--self-test)
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_h0sb2t6i/qt_report.json --model /tmp/xrd_verify_h0sb2t6i/смесь (фазы).json
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdtoolkit-qt.exe --self-test /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/attachments/533b44fba96737c4/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi --report /tmp/xrd_verify_1y1tbzz4/qt_report.json --model /tmp/xrd_verify_1y1tbzz4/смесь (фазы).json
     код возврата: 0
 [PASS] Комплектные тесты ядра
-    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/xrdcore_tests.exe --testdata=/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/dist_check/windows/testdata
+    команда: wine /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °/xrdcore_tests.exe
     код возврата: 0
-    тестов: 166, провалов: 0
+    тестов: 188, провалов: 0
+[PASS] Автономность тестов (любой рабочий каталог)
+    - корень архива [ok]
+      тестов: 188, провалов: 0
+      рабочий каталог: /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/t/проверка (2.0) °
+    - временный каталог [ok]
+      тестов: 188, провалов: 0
+      рабочий каталог: /tmp/xrd_verify_1y1tbzz4/временный каталог
+    - каталог с кириллицей и ° [ok]
+      тестов: 188, провалов: 0
+      рабочий каталог: /tmp/xrd_verify_1y1tbzz4/каталог ° кириллица

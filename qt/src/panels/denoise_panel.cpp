@@ -168,6 +168,9 @@ void DenoisePanel::buildUi() {
   series_removed_ = new QtCharts::QLineSeries();
   series_removed_->setName(QStringLiteral("удалено фильтром"));
   series_removed_->setPen(QPen(QColor(130, 80, 170), 1.0, Qt::DotLine));
+  // Ряд обязан быть в графике: без addSeries он подключается к осям, но не
+  // отображается, а Qt печатает предупреждение при старте окна.
+  chart_->addSeries(series_removed_);
   axis_removed_ = new QtCharts::QValueAxis();
   axis_removed_->setTitleText(QStringLiteral("удалено фильтром, counts"));
   chart_->addAxis(axis_removed_, Qt::AlignRight);
@@ -301,7 +304,9 @@ void DenoisePanel::onEstimateNoise() {
   const xrd::DenoiseResult result = denoiseSignal();
   const double residual = xrd::estimateNoiseSigma(result.removed);
   noise_label_->setText(
-      QStringLiteral("σ = %1 counts → после фильтра %2 counts")
+      QStringLiteral("σ = %1 counts → после фильтра %2 counts "
+                    "(оценка по удалённой составляющей; она включает и пики, "
+                    "поэтому значение — верхняя оценка шума)")
           .arg(QString::number(sigma, 'f', kLabelDecimals),
                QString::number(residual, 'f', kLabelDecimals)));
 }

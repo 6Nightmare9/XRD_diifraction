@@ -36,6 +36,10 @@ struct RankingPolicy {
     double min_delta_rwp_percent_points = 1.0;
     /// Минимальное число уникальных (не объяснённых активными фазами) совпадений.
     int min_exclusive_matches = 2;
+    /// Максимальное различие улучшений Rwp (п.п.), при котором два кандидата
+    /// считаются НЕРАЗЛИЧИМЫМИ: тогда ни один из них не помечается
+    /// «recommended», оба получают решение «ambiguous» с указанием партнёра.
+    double ambiguity_delta_rwp_percent_points = 0.25;
 };
 
 /// Что даёт добавление кандидата в уточнение.
@@ -68,6 +72,21 @@ struct PhaseSuggestion {
     std::vector<UnmatchedRef> unmatched_ref;
     /// Наблюдаемые пики, не объяснённые ни активными фазами, ни кандидатом.
     std::vector<UnmatchedObs> unmatched_obs;
+    // --- карточка кандидата: РАЗНЫЕ счётчики ---
+    /// Источник структуры фазы (путь к CIF).
+    std::string source;
+    /// Ожидаемые линии эталона в измеренном диапазоне 2θ (все линии).
+    int n_expected_lines = 0;
+    /// Из них — сильные (интенсивность выше порога output_threshold).
+    int n_expected_strong_lines = 0;
+    /// Сильные линии эталона без наблюдаемого пика.
+    int n_unmatched_ref = 0;
+    /// Наблюдаемые пики без объяснения.
+    int n_unmatched_obs = 0;
+    /// Совпавшие линии эталона (положение, отклонение, интенсивность).
+    std::vector<MatchedRef> matched_ref;
+    /// Кандидаты, неразличимые по улучшению Rwp (пусто — различим).
+    std::string ambiguous_with;
 };
 
 /// Результат переоценки кандидатов под текущим активным набором.
@@ -80,6 +99,10 @@ struct RankingSession {
     double rwp_base = 0.0;
     /// Предложения по кандидатам (порядок как в отчёте о ранжировании).
     std::vector<PhaseSuggestion> suggestions;
+    /// Есть ли кандидат, проходящий правило остановки (его можно добавлять).
+    bool has_recommended = false;
+    /// Текст правила остановки: какие условия проверены и что решило.
+    std::string stop_rule;
 };
 
 /// Массовая доля фазы (результат количественного анализа).
@@ -118,21 +141,50 @@ struct PhaseProperties {
     std::string mass_status;
     /// Причина, по которой доля недоступна.
     std::string mass_reason;
+    // --- уточняемые параметры фазы (этап 6) ---
+    /// Независимые параметры решётки фазы (что уточняется при включённом
+    /// уточнении ячейки).
+    std::vector<std::string> cell_parameters;
+    /// Уточнялась ли ячейка в этом прогоне.
+    bool cell_refined = false;
+    /// Параметры решётки, которые уточняются для этой фазы (пусто — ячейка
+    /// зафиксирована).
+    std::vector<std::string> refined_cell_parameters;
+    /// Ограничения симметрии, приложенные к ячейке фазы.
+    std::vector<std::string> symmetry_constraints;
+    /// Откуда взяты начальные значения параметров (CIF, эталон, ручной ввод).
+    std::string initial_values_source;
+    /// Параметры, которые данные не позволяют устойчиво уточнить.
+    std::vector<std::string> unstable_parameters;
+    /// Причина, по которой параметры неустойчивы.
+    std::string unstable_reason;
 };
 
 namespace ranking {
 
-/// Параметры пробной подгонки, общие для всех кандидатов.
-struct TrialOptions {
-    /// Фон, входящий в модель (nullptr — нулевой фон).
-    const std::vector<double>* background = nullptr;
-    /// Фон, вычтенный на предобработке (для шкалы R-факторов).
-    const std::vector<double>* background_offset = nullptr;
-    /// Наблюдаемые пики образца (nullptr — пики ищутся по сигналу).
-    const std::vector<Peak>* observed_peaks = nullptr;
-    /// Веса точек (nullptr — веса считаются по схеме уточнения).
-    const std::vector<double>* weights = nullptr;
+/// Правило остановки последовательного подбора фаз.
+///
+/// Проверяются четыре условия (текст правила — в поле text):
+///   1) улучшение Rwp при совместной пробной подгонке не меньше порога;
+///   2) улучшение положительно (совместная подгонка не ухудшила модель);
+///   3) есть не меньше min_exclusive_matches линий, которые объясняет ТОЛЬКО
+///      этот кандидат (иначе улучшение получено перераспределением площади
+///      перекрывающихся линий);
+///   4) кандидат не неразличим с другим кандидатом, прошедшим пороги.
+/// Когда таких кандидатов нет — подбор останавливается: дальнейшее добавление
+/// фаз улучшение не подтверждает.
+struct StopRule {
+    /// Текст правила: какие условия проверяются.
+    std::string text;
+    /// Есть ли кандидат, который можно добавить в уточнение.
+    bool has_recommended = false;
+    /// Причина остановки (пусто — подбор можно продолжать).
+    std::string reason;
 };
+
+/// Правило остановки по оценкам кандидатов.
+StopRule stopRule(const std::vector<CandidateEvaluation>& evaluations,
+                  const RankingPolicy& policy);
 
 /// Ранжирование кандидатов по пробной подгонке.
 ///
@@ -146,6 +198,7 @@ struct TrialOptions {
 /// @param unmatched_ref                (необязательно) сильные эталонные линии без наблюдаемого соответствия
 /// @param unmatched_obs                (необязательно) наблюдаемые пики без объяснения
 /// @param options                      (необязательно) фон, пики и веса состояния
+/// @param ambiguity_delta_rwp_percent_points порог неразличимости кандидатов, п.п.
 std::vector<CandidateEvaluation> rankCandidates(
     const std::vector<double>& x,
     const std::vector<double>& y,
@@ -158,7 +211,8 @@ std::vector<CandidateEvaluation> rankCandidates(
     int min_exclusive_matches = 2,
     std::vector<std::vector<UnmatchedRef>>* unmatched_ref = nullptr,
     std::vector<std::vector<UnmatchedObs>>* unmatched_obs = nullptr,
-    const TrialOptions& options = TrialOptions());
+    const TrialOptions& options = TrialOptions(),
+    double ambiguity_delta_rwp_percent_points = 0.25);
 
 /// Rwp базовой модели «только фон».
 ///

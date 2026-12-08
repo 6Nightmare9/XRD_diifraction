@@ -29,6 +29,8 @@
 #include "xrd/model_io.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
+#include "xrd/radiation.hpp"
+#include "xrd/ranking.hpp"
 #include "xrd/quantify.hpp"
 #include "xrd/version.hpp"
 
@@ -79,7 +81,10 @@ void printCommandUsage(const std::string& command) {
         "  --input ФАЙЛ   исходный профиль: .mdi (STOE) или текст\n"
         "  --sample-id ID идентификатор образца\n"
         "  --wavelength A длина волны, Å (перекрывает заголовок файла)\n"
-        "  --doublet       включить пресет дублета Kα1/Kα2\n"
+        "  --doublet       включить дублет Kα1/Kα2 (линии выводятся из\n"
+        "                 эффективной длины волны заголовка, если она есть)\n"
+        "  --doublet-absolute  дублет по абсолютным линиям Cu (1.5406/1.54439 Å)\n"
+        "  --wavelength2 A вторая длина волны, Å (пользовательский набор)\n"
         "  --ratio R       отношение I(Kα2)/I(Kα1) для дублета\n";
   } else if (command == "background") {
     std::cout <<
@@ -114,7 +119,8 @@ void printCommandUsage(const std::string& command) {
         "xrd-core cif --input ФАЙЛ [--out ФАЙЛ] [--csv ФАЙЛ] [--phases-out ФАЙЛ]\n\n"
         "Опции:\n"
         "  --input ФАЙЛ      файл CIF со структурой\n"
-        "  --wavelength A    длина волны, Å (1.5406)\n"
+        "  --wavelength A    длина волны, Å (1.5406; чтобы считать по\n"
+        "                   эффективной λ измерения, укажите её явно)\n"
         "  --d-min X         минимальное межплоскостное расстояние, Å (1.0)\n"
         "  --max-index N     максимальный индекс отражения по каждой оси (24)\n"
         "  --phase-id ID     идентификатор фазы (иначе — из _cod_database_code)\n"
@@ -128,11 +134,20 @@ void printCommandUsage(const std::string& command) {
         "  --phases ФАЙЛ       JSON со списком фаз (контракт §4)\n"
         "  --method M          le_bail | pawley\n"
         "  --weights W         unit | poisson_from_sigma | poisson_from_counts\n"
+        "  --counts            пуассоновская модель счётчиков (только по\n"
+        "                      явному выбору; применима к исходным целым счётам)\n"
         "  --fwhm X            начальная ширина пиков, ° 2θ\n"
         "  --mixing X          доля гауссовой составляющей псевдо-Войга\n"
         "  --refine-cell       уточнять параметры ячейки\n"
         "  --refine-zero       уточнять сдвиг нуля\n"
-        "  --max-iter N        максимум итераций\n";
+        "  --mask-from X       нижняя граница окна 2θ, ° (без окна)\n"
+        "  --mask-to X         верхняя граница окна 2θ, ° (без окна)\n"
+        "  --background-method M метод фона (polynomial)\n"
+        "  --background-degree N степень полинома фона (8)\n"
+        "  --max-iter N        максимум итераций\n"
+        "\n"
+        "Остаток и все метрики считаются по одному набору точек: точки вне\n"
+        "окна 2θ не входят ни в уточнение, ни в метрики (point_set в отчёте).\n";
   } else if (command == "rank") {
     std::cout <<
         "xrd-core rank --input ФАЙЛ --candidates ФАЙЛ [--active ФАЙЛ] [--out ФАЙЛ]\n\n"
@@ -141,7 +156,13 @@ void printCommandUsage(const std::string& command) {
         "  --candidates ФАЙЛ   JSON со списком кандидатов\n"
         "  --active ФАЙЛ       JSON с уже подтверждёнными фазами\n"
         "  --min-delta-rwp X   минимальное улучшение Rwp, п.п. (1.0)\n"
-        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n";
+        "  --min-exclusive N   минимальное число уникальных совпадений (2)\n"
+        "  --mask-from X        нижняя граница диапазона 2θ, ° (без маски)\n"
+        "  --mask-to X          верхняя граница диапазона 2θ, ° (без маски)\n"
+        "  --background-mode M  режим фона при пробной подгонке:\n"
+        "                       subtract (по умолчанию) — фон вычитается из сигнала;\n"
+        "                       model — фон остаётся в модели (та же шкала Rwp,\n"
+        "                       что и в окне при выключенном «вычесть фон»)\n";
   } else if (command == "metrics") {
     std::cout <<
         "xrd-core metrics --observed ФАЙЛ --calculated ФАЙЛ [--sigma ФАЙЛ]\n\n"
@@ -265,37 +286,50 @@ std::string num(double v, int digits = 6) {
   return out.str();
 }
 
+/// Спектр излучения для командной строки: собирается тем же кодом ядра,
+/// что и в окне (core/src/radiation.cpp), поэтому CLI и окно считают с одним
+/// и тем же излучением.
+///
+/// Приоритет: --wavelength (одночастотное) → --doublet (дублет) →
+/// --wavelength2 (пользовательские параметры) → заголовок файла.
+std::vector<xrd::SpectrumComponent> cliSpectrum(const xrd::Profile& profile,
+                                                 const Options& opts,
+                                                 std::string& note) {
+  const bool has_wavelength = has(opts, "wavelength");
+  const bool has_doublet = has(opts, "doublet");
+  const bool has_second = has(opts, "wavelength2");
+  if (!has_wavelength && !has_doublet && !has_second && profile.spectrum.size() > 1) {
+    note = "излучение взято из заголовка файла: компонент — " +
+           std::to_string(profile.spectrum.size());
+    return profile.spectrum;
+  }
+  xrd::SpectrumOptions options;
+  options.ratio = optDouble(opts, "ratio", 0.5);
+  options.doublet_absolute = has(opts, "doublet-absolute");
+  if (has_wavelength) {
+    options.mode = xrd::RadiationMode::Single;
+    options.wavelength_A = optDouble(opts, "wavelength", 1.5406);
+  } else if (has_doublet) {
+    options.mode = xrd::RadiationMode::CuDoublet;
+  } else if (has_second) {
+    options.mode = xrd::RadiationMode::Custom;
+    options.wavelength2_A = optDouble(opts, "wavelength2", 0.0);
+  } else {
+    options.mode = xrd::RadiationMode::FromHeader;
+  }
+  const double effective =
+      profile.spectrum.empty() ? 0.0 : profile.spectrum.front().wavelength_A;
+  return xrd::spectrumForWavelength(effective, options, note);
+}
+
 /// Описывает спектр излучения в терминах контракта.
 xrd::Json spectrumJson(const xrd::Profile& profile, const Options& opts,
                        bool doublet, double ratio) {
   xrd::Json spec = xrd::Json::object();
-  std::vector<xrd::SpectrumComponent> components = profile.spectrum;
-
-  if (doublet) {
-    components.clear();
-    xrd::SpectrumComponent k1;
-    k1.wavelength_A = 1.5406;
-    k1.intensity_ratio = 1.0;
-    k1.role = "primary";
-    k1.source = "preset";
-    xrd::SpectrumComponent k2 = k1;
-    k2.wavelength_A = 1.5444;
-    k2.intensity_ratio = ratio;
-    k2.role = "secondary";
-    components.push_back(k1);
-    components.push_back(k2);
-    spec.set("source", xrd::Json::string("preset"));
-  } else if (has(opts, "wavelength")) {
-    const double wl = optDouble(opts, "wavelength", 1.5406);
-    components.clear();
-    xrd::SpectrumComponent only;
-    only.wavelength_A = wl;
-    only.intensity_ratio = 1.0;
-    only.role = "primary";
-    only.source = "user";
-    components.push_back(only);
-    spec.set("source", xrd::Json::string("user"));
-  } else if (!components.empty()) {
+  std::string note;
+  const std::vector<xrd::SpectrumComponent> components =
+      cliSpectrum(profile, opts, note);
+  if (!components.empty()) {
     spec.set("source", xrd::Json::string(components.front().source));
   } else {
     // длины волны в файле нет — значение по умолчанию не подставляется
@@ -303,6 +337,7 @@ xrd::Json spectrumJson(const xrd::Profile& profile, const Options& opts,
     spec.set("reason", xrd::Json::string(
         "длина волны в файле не указана; значение по умолчанию не подставляется"));
   }
+  if (!note.empty()) spec.set("note", xrd::Json::string(note));
 
   xrd::Json arr = xrd::Json::array();
   for (std::size_t i = 0; i < components.size(); ++i) {
@@ -318,10 +353,15 @@ xrd::Json spectrumJson(const xrd::Profile& profile, const Options& opts,
 }
 
 /// Основная длина волны профиля (для пересчёта d по Брэггу).
+///
+/// Берётся из того же спектра, что идёт в уточнение, — иначе d пиков и
+/// положения линий считались бы по разным длинам волн.
 double primaryWavelength(const xrd::Profile& profile, const Options& opts) {
-  if (has(opts, "wavelength")) return optDouble(opts, "wavelength", 1.5406);
-  if (!profile.spectrum.empty()) return profile.spectrum.front().wavelength_A;
-  return 0.0;   // длина волны неизвестна — значение по умолчанию не подставляется
+  std::string note;
+  const std::vector<xrd::SpectrumComponent> components =
+      cliSpectrum(profile, opts, note);
+  if (components.empty()) return 0.0;
+  return components.front().wavelength_A;
 }
 
 /// Разбирает список ручных опор фона "x:y,x:y".
@@ -709,7 +749,9 @@ int commandCif(const Options& opts) {
     item.set("phase_id", xrd::Json::string(phase_id));
     item.set("name", xrd::Json::string(structure.name));
     item.set("source", xrd::Json::string("cif:" + input));
-    item.set("system", xrd::Json::string(structure.system));
+    // Система берётся по геометрии ячейки — так же, как в окне: иначе
+    // модель фаз и окно считали бы одну и ту же структуру по-разному.
+    item.set("system", xrd::Json::string(xrd::crystalSystemName(structure.geometry)));
     xrd::Json phase_cell = xrd::Json::object();
     phase_cell.set("a", xrd::Json::number(structure.cell.a));
     phase_cell.set("b", xrd::Json::number(structure.cell.b));
@@ -998,7 +1040,7 @@ int commandMetrics(const Options& opts) {
 
   std::vector<double> sigma;
   bool hasSigma = false;
-  std::string sigmaReason = "в файле отсутствуют неопределённости интенсивностей (σ)";
+  std::string sigmaReason = "файл не содержит σ";
   std::vector<double> sigmaAngles;
   if (has(opts, "sigma")) {
     const xrd::ProfileRead sigmaRead = xrd::readProfileFile(optString(opts, "sigma", ""));
@@ -1072,6 +1114,21 @@ int commandMetrics(const Options& opts) {
   metrics_input.n_independent_parameters = nParams;
   metrics_input.weights_scheme = weightsScheme;
   if (!hasSigma) metrics_input.sigma_reason = sigmaReason;
+  metrics_input.r_factor_scale =
+      "шкала переданного наблюдаемого профиля: фон из Icalc не вычитается, "
+      "остаток считается как Iнабл − Icalc";
+  metrics_input.point_set_note =
+      "точки переданных профилей: N = " +
+      std::to_string(observedRead.profile.size()) +
+      " (профили должны иметь одинаковую угловую сетку — это проверено); "
+      "остаток и все метрики считаются по этому же набору точек";
+  metrics_input.weights_note =
+      (weightsScheme == xrd::kWeightsUnit)
+          ? "равные веса (wᵢ = 1): Σwᵢ·ΔIᵢ² = SSE — это значение целевой "
+            "функции; статистические величины χ², χ²red, Rexp и GOF требуют "
+            "весов 1/σᵢ²"
+          : "веса 1/σᵢ² (столбец σ): Σwᵢ·ΔIᵢ² = χ² — это значение целевой "
+            "функции; GOF² = χ²red выполняется при этих весах";
   const xrd::QualityMetrics m = xrd::computeMetricsCore(metrics_input);
 
   xrd::Json root = envelope("metrics");
@@ -1091,7 +1148,23 @@ int commandMetrics(const Options& opts) {
   metrics.set("n_degrees_of_freedom", xrd::Json::integer(m.n_degrees_of_freedom));
   metrics.set("weights_scheme", xrd::Json::string(m.weights_scheme));
   metrics.set("weights_scheme_label", xrd::Json::string(m.weights_scheme_label));
+  metrics.set("r_factor_scale", xrd::Json::string(m.r_factor_scale));
+  metrics.set("weights_match_sigma", xrd::Json::boolean(m.weights_match_sigma));
   root.set("metrics", metrics);
+  // Значение целевой функции (Σwᵢ·ΔIᵢ²) — его показывают отдельно от
+  // статистических величин: при равных весах именно он несёт информацию о
+  // согласии модели с данными.
+  xrd::Json objective = xrd::Json::object();
+  objective.set("name", xrd::Json::string(m.objective_name));
+  objective.set("value", xrd::Json::number(m.weighted_SSE));
+  objective.set("weights_scheme", xrd::Json::string(m.weights_scheme));
+  objective.set("note", xrd::Json::string(m.weights_note));
+  root.set("objective", objective);
+  xrd::Json point_set = xrd::Json::object();
+  point_set.set("n_selected", xrd::Json::integer(m.n_observations));
+  point_set.set("n_total", xrd::Json::integer(m.n_observations));
+  point_set.set("note", xrd::Json::string(m.point_set_note));
+  root.set("point_set", point_set);
   xrd::Json reasons = xrd::Json::object();
   if (!m.has_Rexp) reasons.set("Rexp", xrd::Json::string(m.Rexp_reason));
   if (!m.has_GOF) reasons.set("GOF", xrd::Json::string(m.GOF_reason));
@@ -1178,39 +1251,20 @@ xrd::RefineConfig refineConfig(const Options& opts) {
   cfg.refine_cell = has(opts, "refine-cell");
   cfg.refine_zero_shift = has(opts, "refine-zero");
   cfg.output_threshold = optDouble(opts, "output-threshold", cfg.output_threshold);
+  // Пуассоновская модель счётчиков включается только по явному выбору
+  // пользователя (--counts): оговорка о применимости попадает в отчёт.
+  cfg.counts = has(opts, "counts");
   return cfg;
 }
 
 /// Компоненты спектра излучения для уточнения.
+///
+/// Тот же спектр, что описан в отчёте команды (spectrumJson): один источник
+/// излучения на весь расчёт.
 std::vector<xrd::SpectrumComponent> engineSpectrum(const xrd::Profile& profile,
                                                    const Options& opts) {
-  std::vector<xrd::SpectrumComponent> components;
-  if (has(opts, "doublet")) {
-    xrd::SpectrumComponent primary;
-    primary.wavelength_A = 1.5406;
-    primary.intensity_ratio = 1.0;
-    primary.role = "primary";
-    xrd::SpectrumComponent secondary = primary;
-    secondary.wavelength_A = 1.5444;
-    secondary.intensity_ratio = optDouble(opts, "ratio", 0.5);
-    secondary.role = "secondary";
-    components.push_back(primary);
-    components.push_back(secondary);
-    return components;
-  }
-  for (std::size_t i = 0; i < profile.spectrum.size(); ++i) {
-    xrd::SpectrumComponent component;
-    component.wavelength_A = profile.spectrum[i].wavelength_A;
-    component.intensity_ratio = profile.spectrum[i].intensity_ratio;
-    component.role = profile.spectrum[i].role;
-    components.push_back(component);
-  }
-  if (components.empty()) {
-    xrd::SpectrumComponent component;
-    component.wavelength_A = 1.5406;
-    components.push_back(component);
-  }
-  return components;
+  std::string note;
+  return cliSpectrum(profile, opts, note);
 }
 
 #endif  // XRD_WITH_ENGINE
@@ -1248,30 +1302,87 @@ int commandRefine(const Options& opts) {
     return 1;
   }
 
-  // Фон: по умолчанию полином, он же вычитается перед уточнением.
+  // Фон: по умолчанию полином. Он включается в модель уточнения (то есть
+  // входит в Icalc) и из наблюдаемого профиля не вычитается — поэтому
+  // остаток и все метрики считаются по одному и тому же набору точек.
   xrd::BackgroundConfig bg_config;
   bg_config.method = optString(opts, "background-method", "polynomial");
   bg_config.degree = optInt(opts, "background-degree", bg_config.degree);
   std::vector<xrd::BackgroundAnchor> anchors;
   if (has(opts, "anchors")) parseAnchors(optString(opts, "anchors", ""), anchors);
   std::vector<double> weights;
-  const std::vector<double> background =
+  std::vector<double> background =
       xrd::computeBackground(profile.two_theta_deg, profile.intensity, weights, bg_config,
                             anchors);
 
   // Столбец σ из файла (если он есть) задаёт веса уточнения 1/σᵢ² и модель
   // неопределённостей для статистических метрик.
-  const std::vector<double>* sigma = profile.has_sigma ? &profile.sigma : nullptr;
+  const bool has_sigma_column = profile.has_sigma && profile.sigma.size() == profile.intensity.size();
+
+  // Окно 2θ — тот же набор точек, что и в окне (маска) и в команде rank:
+  // точки вне окна не участвуют ни в подгонке, ни в метриках.
+  const bool has_window = has(opts, "mask-from") || has(opts, "mask-to");
+  const double mask_from = optDouble(opts, "mask-from", -1e30);
+  const double mask_to = optDouble(opts, "mask-to", 1e30);
+  std::vector<double> fit_x = profile.two_theta_deg;
+  std::vector<double> fit_y = profile.intensity;
+  std::vector<double> fit_background = background;
+  std::vector<double> fit_sigma;
+  if (has_sigma_column) fit_sigma = profile.sigma;
+  std::size_t n_total = fit_x.size();
+  if (has_window) {
+    std::vector<double> mx, my, mb, ms;
+    for (std::size_t i = 0; i < fit_x.size(); ++i) {
+      if (fit_x[i] < mask_from || fit_x[i] > mask_to) continue;
+      mx.push_back(fit_x[i]);
+      my.push_back(fit_y[i]);
+      if (i < fit_background.size()) mb.push_back(fit_background[i]);
+      if (has_sigma_column && i < fit_sigma.size()) ms.push_back(fit_sigma[i]);
+    }
+    fit_x = mx;
+    fit_y = my;
+    fit_background.resize(fit_y.size(), 0.0);
+    fit_background = mb;
+    fit_sigma = ms;
+  }
+  if (fit_x.size() < 2) {
+    reportError("после окна 2θ осталось слишком мало точек профиля",
+                "точек: " + std::to_string(fit_x.size()));
+    return 1;
+  }
+  const std::size_t n_selected = fit_x.size();
+
   const xrd::RefineResult result =
-      xrd::refinePattern(profile.two_theta_deg, profile.intensity, phases,
-                         engineSpectrum(profile, opts), cfg, sigma, &background);
+      xrd::refinePattern(fit_x, fit_y, phases, engineSpectrum(profile, opts), cfg,
+                         has_sigma_column ? &fit_sigma : nullptr, &fit_background);
 
   xrd::Json root = envelope("refinement");
   root.set("method", xrd::Json::string(cfg.method));
+  // На каком профиле велось уточнение и входит ли фон в Icalc — это видно
+  // из отчёта прямо, а не подразумевается.
   xrd::Json input_json = xrd::Json::object();
-  input_json.set("kind", xrd::Json::string("corrected"));
-  input_json.set("column", xrd::Json::string("intensity_detection"));
+  input_json.set("kind", xrd::Json::string("raw"));
+  input_json.set("column", xrd::Json::string("intensity"));
+  input_json.set("source", xrd::Json::string(input));
+  input_json.set("background_in_calculated",
+                 xrd::Json::boolean(result.background_in_calculated));
+  input_json.set("background_method", xrd::Json::string(bg_config.method));
+  input_json.set("background_degree", xrd::Json::integer(bg_config.degree));
+  input_json.set("note", xrd::Json::string(
+      "уточнение велось на исходном профиле из файла (без сглаживания и "
+      "нормировки); фон посчитан программой и включён в модель, то есть "
+      "входит в Icalc и из Icalc не вычитается"));
   root.set("input", input_json);
+  // Набор точек, по которому считаются остаток и все метрики.
+  xrd::Json point_set = xrd::Json::object();
+  point_set.set("n_total", xrd::Json::integer(static_cast<long long>(n_total)));
+  point_set.set("n_selected", xrd::Json::integer(static_cast<long long>(n_selected)));
+  point_set.set("mask_from_deg",
+                has_window ? xrd::Json::number(mask_from) : xrd::Json::null());
+  point_set.set("mask_to_deg",
+                has_window ? xrd::Json::number(mask_to) : xrd::Json::null());
+  point_set.set("note", xrd::Json::string(result.point_set_note));
+  root.set("point_set", point_set);
   // Фактическая схема весов уточнения (может отличаться от запрошенной —
   // тогда рядом пишется причина расхождения).
   root.set("weights_scheme", xrd::Json::string(result.weights_scheme));
@@ -1283,6 +1394,18 @@ int commandRefine(const Options& opts) {
   root.set("n_observations", xrd::Json::integer(result.n_observations));
   root.set("n_independent_parameters",
            xrd::Json::integer(result.n_independent_parameters));
+  // Спектр, по которому считалось уточнение: по нему видно, какой режим
+  // излучения выбран (одночастотный или дублет).
+  xrd::Json refine_spectrum = xrd::Json::array();
+  for (const xrd::SpectrumComponent& component : engineSpectrum(profile, opts)) {
+    xrd::Json entry = xrd::Json::object();
+    entry.set("wavelength_A", xrd::Json::number(component.wavelength_A));
+    entry.set("intensity_ratio", xrd::Json::number(component.intensity_ratio));
+    entry.set("role", xrd::Json::string(component.role));
+    entry.set("source", xrd::Json::string(component.source));
+    refine_spectrum.push(entry);
+  }
+  root.set("spectrum", refine_spectrum);
   xrd::Json metrics = xrd::Json::object();
   metrics.set("Rp", xrd::Json::number(result.metrics.Rp));
   metrics.set("Rwp", xrd::Json::number(result.metrics.Rwp));
@@ -1306,7 +1429,39 @@ int commandRefine(const Options& opts) {
   metrics.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
   metrics.set("weights_scheme_label",
               xrd::Json::string(result.metrics.weights_scheme_label));
+  metrics.set("r_factor_scale", xrd::Json::string(result.metrics.r_factor_scale));
+  metrics.set("weights_match_sigma",
+              xrd::Json::boolean(result.metrics.weights_match_sigma));
   root.set("metrics", metrics);
+  // Значение целевой функции уточнения и пояснения к схеме весов: они нужны
+  // рядом с метриками, потому что при равных весах статистические величины
+  // недоступны, а оптимизатор минимизирует другую сумму.
+  xrd::Json objective = xrd::Json::object();
+  objective.set("name", xrd::Json::string(result.metrics.objective_name));
+  objective.set("value", xrd::Json::number(result.metrics.weighted_SSE));
+  objective.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+  objective.set("note", xrd::Json::string(result.weights_scheme_note));
+  root.set("objective", objective);
+  // Оговорки об интерпретации неопределённостей: обработка профиля разрушает
+  // пуассоновскую статистику счётов.
+  xrd::Json uncertainty = xrd::Json::object();
+  uncertainty.set("has_sigma", xrd::Json::boolean(has_sigma_column));
+  uncertainty.set("sigma_reason",
+                  has_sigma_column
+                      ? xrd::Json::null()
+                      : xrd::Json::string("файл не содержит σ"));
+  uncertainty.set("note", xrd::Json::string(
+      has_sigma_column
+          ? "неопределённости взяты из столбца σ файла; веса уточнения 1/σᵢ², "
+            "статистические величины χ², χ²red, Rexp и GOF согласованы между "
+            "собой (GOF² = χ²red)"
+          : "файл не содержит σ: подтверждённой модели неопределённостей нет, "
+            "применены равные веса (wᵢ = 1), а статистические величины χ², "
+            "χ²red, Rexp и GOF недоступны; применимость пуассоновской модели "
+            "счётчиков требует явного выбора пользователя и исходных целых "
+            "счётов (сглаживание, нормировка и вычитание оценённого фона её "
+            "разрушают)"));
+  root.set("uncertainty", uncertainty);
   xrd::Json reasons = xrd::Json::object();
   if (!result.metrics.has_Rexp) reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
   if (!result.metrics.has_GOF) reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
@@ -1383,6 +1538,13 @@ int commandRefine(const Options& opts) {
     for (std::size_t k = 0; k < quant.phases.size(); ++k) {
       if (quant.phases[k].phase_id == phases[i].phase_id) quantity = &quant.phases[k];
     }
+    if (quantity != nullptr && quantity->has_w_known_only) {
+      // Доля среди фаз с известным коэффициентом рассеяния — это НЕ доля в
+      // образце, поэтому она показывается отдельным полем.
+      item.set("w_percent_known_only", xrd::Json::number(quantity->w_percent_known_only));
+    } else {
+      item.set("w_percent_known_only", xrd::Json::null());
+    }
     if (quantity != nullptr && quantity->has_w) {
       item.set("w_percent", xrd::Json::number(quantity->w_percent));
       item.set("quant_method", xrd::Json::string(quant.mode));
@@ -1423,7 +1585,96 @@ int commandRefine(const Options& opts) {
   }
   quant_json.set("notes", quant_notes);
   root.set("quantification", quant_json);
+
+  // Свойства активных фаз: уточняемые параметры решётки, объём, ограничения
+  // симметрии, источник начальных значений и устойчивость параметров.
+  // Считает ядро (core/src/ranking.cpp) — тот же расчёт, что и в окне.
+  {
+    xrd::FitInput fit_input;
+    fit_input.sample_id = input;
+    fit_input.x = profile.two_theta_deg;
+    fit_input.y = profile.intensity;
+    fit_input.background = background;
+    fit_input.background_offset.assign(profile.intensity.size(), 0.0);
+    fit_input.weights.assign(profile.intensity.size(), 1.0);
+    fit_input.spectrum = engineSpectrum(profile, opts);
+    fit_input.config = cfg;
+    fit_input.intensity_source = xrd::IntensitySource::Raw;
+    fit_input.weights_scheme = cfg.weights_scheme;
+    const xrd::PeakConfig peak_cfg = peakConfig(opts);
+    const std::vector<double> detection = xrd::savgolSmooth(
+        profile.intensity, peak_cfg.smoothing_window_points,
+        peak_cfg.smoothing_polyorder);
+    fit_input.peaks = xrd::detectPeaks(
+        profile.two_theta_deg, profile.intensity, profile.intensity, detection,
+        background, peak_cfg, primaryWavelength(profile, opts));
+    std::vector<xrd::PhaseMassFraction> masses;
+    for (const xrd::PhaseQuantity& quantity : quant.phases) {
+      xrd::PhaseMassFraction mass;
+      mass.phase_id = quantity.phase_id;
+      mass.w_percent = quantity.w_percent;
+      mass.has_w = quantity.has_w;
+      mass.status = quantity.status;
+      mass.reason = quantity.reason;
+      masses.push_back(mass);
+    }
+    const std::vector<xrd::PhaseProperties> properties =
+        xrd::ranking::phaseProperties(fit_input, phases, result, masses);
+    xrd::Json properties_json = xrd::Json::array();
+    for (const xrd::PhaseProperties& props : properties) {
+      xrd::Json entry = xrd::Json::object();
+      entry.set("phase_id", xrd::Json::string(props.phase_id));
+      entry.set("name", xrd::Json::string(props.name));
+      entry.set("cell_volume_A3", xrd::Json::number(props.cell_volume_A3));
+      entry.set("quantifiable", props.quantifiable >= 0.0
+                                    ? xrd::Json::number(props.quantifiable)
+                                    : xrd::Json::null());
+      entry.set("n_matched", xrd::Json::integer(props.n_matched));
+      entry.set("n_strong_lines", xrd::Json::integer(props.n_strong_lines));
+      entry.set("contribution_percent", props.has_contribution
+                                            ? xrd::Json::number(props.contribution_percent)
+                                            : xrd::Json::null());
+      xrd::Json cell_parameters = xrd::Json::array();
+      for (const std::string& name : props.cell_parameters) {
+        cell_parameters.push(xrd::Json::string(name));
+      }
+      entry.set("cell_parameters", cell_parameters);
+      entry.set("cell_refined", xrd::Json::boolean(props.cell_refined));
+      xrd::Json refined = xrd::Json::array();
+      for (const std::string& name : props.refined_cell_parameters) {
+        refined.push(xrd::Json::string(name));
+      }
+      entry.set("refined_cell_parameters", refined);
+      xrd::Json constraints = xrd::Json::array();
+      for (const std::string& rule : props.symmetry_constraints) {
+        constraints.push(xrd::Json::string(rule));
+      }
+      entry.set("symmetry_constraints", constraints);
+      entry.set("initial_values_source", xrd::Json::string(props.initial_values_source));
+      xrd::Json unstable = xrd::Json::array();
+      for (const std::string& name : props.unstable_parameters) {
+        unstable.push(xrd::Json::string(name));
+      }
+      entry.set("unstable_parameters", unstable);
+      entry.set("unstable_reason", props.unstable_reason.empty()
+                                       ? xrd::Json::null()
+                                       : xrd::Json::string(props.unstable_reason));
+      entry.set("mass_percent", props.has_mass ? xrd::Json::number(props.mass_percent)
+                                                : xrd::Json::null());
+      entry.set("mass_status", xrd::Json::string(props.mass_status));
+      entry.set("mass_reason", props.mass_reason.empty()
+                                  ? xrd::Json::null()
+                                  : xrd::Json::string(props.mass_reason));
+      properties_json.push(entry);
+    }
+    root.set("phase_properties", properties_json);
+  }
   root.set("two_theta_deg", numberArray(result.x));
+  // Наблюдаемый профиль, расчёт и остаток — одним и тем же набором точек,
+  // по которому посчитаны метрики: по этим массивам метрики можно пересчитать
+  // и получить те же числа.
+  root.set("observed_intensity", numberArray(result.observed));
+  root.set("background_intensity", numberArray(result.background));
   root.set("calculated_intensity", numberArray(result.calculated));
   root.set("residual", numberArray(result.residual));
 
@@ -1507,11 +1758,80 @@ int commandRank(const Options& opts) {
 
   std::vector<std::vector<xrd::UnmatchedRef>> unmatched_ref;
   std::vector<std::vector<xrd::UnmatchedObs>> unmatched_obs;
+
+  // Режим фона при пробной подгонке.
+  //
+  //   subtract (по умолчанию) — фон вычитается из сигнала, подгонка идёт
+  //     по сигналу без фона;
+  //   model — фон остаётся в модели подгонки, а на вход подаётся исходный
+  //     сигнал: это ровно тот путь, который использует окно, поэтому при
+  //     одинаковых настройках Rwp и решение совпадают.
+  //
+  // Значения по умолчанию не меняются: контрольные числа прежние.
+  const std::string background_mode = optString(opts, "background-mode", "subtract");
+  const std::vector<double>* observed = &corrected;
+  xrd::TrialOptions trial_options;
+  // Фон для модели приводится к длине сигнала: фон по полиному может быть
+  // короче сигнала, а подгонка обращается к нему по индексам сигнала.
+  // Найденные пики живут до конца вызова: указатель на них передаётся в
+  // ядро, и локальный вектор внутри блока дал бы висячий указатель.
+  std::vector<xrd::Peak> detected;
+  std::vector<double> background_model(profile.intensity.size(), 0.0);
+  for (std::size_t i = 0; i < background_model.size() && i < background.size(); ++i) {
+    background_model[i] = background[i];
+  }
+  if (background_mode == "model") {
+    observed = &profile.intensity;
+    trial_options.background = &background_model;
+    // Найденные пики — те же, что и в окне: без них совпадения линий
+    // считаются иначе, и решение о расхождении расходится с окном.
+    const xrd::PeakConfig peak_cfg = peakConfig(opts);
+    const std::vector<double> detection = xrd::savgolSmooth(
+        profile.intensity, peak_cfg.smoothing_window_points,
+        peak_cfg.smoothing_polyorder);
+    detected = xrd::detectPeaks(
+        profile.two_theta_deg, profile.intensity, corrected, detection, background,
+        peak_cfg, primaryWavelength(profile, opts));
+    if (!detected.empty()) {
+      trial_options.observed_peaks = &detected;
+    }
+  } else if (background_mode != "subtract") {
+    reportError("неизвестный режим фона", background_mode);
+    return 2;
+  }
+
+  // Маска диапазона 2θ — как в окне: точки вне диапазона не участвуют
+  // ни в подгонке, ни в оценке совпадений.
+  std::vector<double> rank_x = profile.two_theta_deg;
+  std::vector<double> rank_y = *observed;
+  std::vector<double> rank_background = background_model;
+  if (has(opts, "mask-from") || has(opts, "mask-to")) {
+    const double mask_from = optDouble(opts, "mask-from", -1e30);
+    const double mask_to = optDouble(opts, "mask-to", 1e30);
+    std::vector<double> mx;
+    std::vector<double> my;
+    std::vector<double> mb;
+    for (std::size_t i = 0; i < rank_x.size(); ++i) {
+      if (rank_x[i] < mask_from || rank_x[i] > mask_to) continue;
+      mx.push_back(rank_x[i]);
+      my.push_back(rank_y[i]);
+      if (i < rank_background.size()) mb.push_back(rank_background[i]);
+    }
+    rank_x = mx;
+    rank_y = my;
+    rank_background = mb;
+    rank_background.resize(rank_y.size(), 0.0);
+  }
+  // Фон в модели — тот же, что и в отмаскированном сигнале.
+  if (background_mode == "model") {
+    trial_options.background = &rank_background;
+  }
+
   const std::vector<xrd::CandidateEvaluation> evaluations = xrd::rankCandidates(
-      profile.two_theta_deg, corrected, active, candidates,
+      rank_x, rank_y, active, candidates,
       engineSpectrum(profile, opts), cfg, nullptr,
       optDouble(opts, "min-delta-rwp", 1.0), optInt(opts, "min-exclusive", 2),
-      &unmatched_ref, &unmatched_obs);
+      &unmatched_ref, &unmatched_obs, trial_options);
 
   xrd::Json root = envelope("candidates");
   xrd::Json array = xrd::Json::array();
@@ -1519,9 +1839,15 @@ int commandRank(const Options& opts) {
     const xrd::CandidateEvaluation& ev = evaluations[i];
     xrd::Json item = xrd::Json::object();
     item.set("phase_id", xrd::Json::string(ev.phase_id));
+    item.set("name", xrd::Json::string(ev.name));
+    item.set("source", ev.source.empty() ? xrd::Json::null()
+                                         : xrd::Json::string(ev.source));
     item.set("decision", xrd::Json::string(ev.decision));
     item.set("decision_reason", xrd::Json::string(ev.decision_reason));
     item.set("status", xrd::Json::string(ev.status));
+    item.set("ambiguous_with", ev.ambiguous_with.empty()
+                                   ? xrd::Json::null()
+                                   : xrd::Json::string(ev.ambiguous_with));
     item.set("exclusion_reason", ev.exclusion_reason.empty()
                                       ? xrd::Json::null()
                                       : xrd::Json::string(ev.exclusion_reason));
@@ -1533,7 +1859,31 @@ int commandRank(const Options& opts) {
     trial.set("n_newly_explained", xrd::Json::integer(ev.n_newly_explained));
     trial.set("n_matched", xrd::Json::integer(ev.n_matched));
     trial.set("n_exclusive", xrd::Json::integer(ev.n_exclusive));
+    // Счётчики карточки кандидата — РАЗНЫЕ по смыслу:
+    //   ожидаемые линии эталона в диапазоне (все / сильные),
+    //   совпавшие с пиками линии эталона,
+    //   сильные линии эталона без пика,
+    //   пики образца, которые никто не объяснил.
+    trial.set("n_expected_lines", xrd::Json::integer(ev.n_expected_lines));
+    trial.set("n_expected_strong_lines", xrd::Json::integer(ev.n_expected_strong_lines));
+    trial.set("n_unmatched_ref", xrd::Json::integer(ev.n_unmatched_ref));
+    trial.set("n_unmatched_obs", xrd::Json::integer(ev.n_unmatched_obs));
     item.set("trial", trial);
+    xrd::Json matched = xrd::Json::array();
+    for (const xrd::MatchedRef& line : ev.matched_ref) {
+      xrd::Json entry = xrd::Json::object();
+      xrd::Json hkl = xrd::Json::array();
+      hkl.push(xrd::Json::integer(line.hkl.h));
+      hkl.push(xrd::Json::integer(line.hkl.k));
+      hkl.push(xrd::Json::integer(line.hkl.l));
+      entry.set("hkl", hkl);
+      entry.set("two_theta_deg", xrd::Json::number(line.two_theta_deg));
+      entry.set("observed_two_theta_deg", xrd::Json::number(line.observed_two_theta_deg));
+      entry.set("deviation_deg", xrd::Json::number(line.deviation_deg));
+      entry.set("intensity", xrd::Json::number(line.intensity));
+      matched.push(entry);
+    }
+    item.set("matched_ref", matched);
     xrd::Json refs = xrd::Json::array();
     if (i < unmatched_ref.size()) {
       for (std::size_t k = 0; k < unmatched_ref[i].size(); ++k) {
@@ -1545,6 +1895,9 @@ int commandRank(const Options& opts) {
         entry.set("hkl", hkl);
         entry.set("two_theta_deg", xrd::Json::number(unmatched_ref[i][k].two_theta_deg));
         entry.set("intensity", xrd::Json::number(unmatched_ref[i][k].intensity));
+        entry.set("deviation_deg", unmatched_ref[i][k].deviation_deg < 0.0
+                                      ? xrd::Json::null()
+                                      : xrd::Json::number(unmatched_ref[i][k].deviation_deg));
         refs.push(entry);
       }
     }
@@ -1562,6 +1915,29 @@ int commandRank(const Options& opts) {
     array.push(item);
   }
   root.set("candidates", array);
+  // Правило остановки и его основание: по ним видно, можно ли продолжать
+  // подбор и почему он остановился.
+  xrd::RankingPolicy policy;
+  policy.min_delta_rwp_percent_points = optDouble(opts, "min-delta-rwp", 1.0);
+  policy.min_exclusive_matches = optInt(opts, "min-exclusive", 2);
+  const xrd::ranking::StopRule rule = xrd::ranking::stopRule(evaluations, policy);
+  xrd::Json stop = xrd::Json::object();
+  stop.set("text", xrd::Json::string(rule.text));
+  stop.set("has_recommended", xrd::Json::boolean(rule.has_recommended));
+  stop.set("reason", rule.reason.empty() ? xrd::Json::null()
+                                          : xrd::Json::string(rule.reason));
+  root.set("stop_rule", stop);
+  // Спектр, по которому считались оценки: тот же идёт в уточнение.
+  xrd::Json spectrum = xrd::Json::array();
+  for (const xrd::SpectrumComponent& component : engineSpectrum(profile, opts)) {
+    xrd::Json entry = xrd::Json::object();
+    entry.set("wavelength_A", xrd::Json::number(component.wavelength_A));
+    entry.set("intensity_ratio", xrd::Json::number(component.intensity_ratio));
+    entry.set("role", xrd::Json::string(component.role));
+    entry.set("source", xrd::Json::string(component.source));
+    spectrum.push(entry);
+  }
+  root.set("spectrum", spectrum);
   if (!emitJson(opts, root)) return 1;
   return 0;
 }

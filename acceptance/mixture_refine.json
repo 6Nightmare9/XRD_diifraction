@@ -1,7 +1,7 @@
 {
   "schema": "xrdtoolkit/2",
   "kind": "refinement",
-  "created_utc": "2026-12-03T23:25:30Z",
+  "created_utc": "2026-12-05T16:17:14Z",
   "program": "xrd-core",
   "program_version": "0.1.0",
   "method": "le_bail",

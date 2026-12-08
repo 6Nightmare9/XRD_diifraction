@@ -35,6 +35,7 @@
 #include <vector>
 
 #include "xrd/engine.hpp"
+#include "xrd/spectrum.hpp"
 
 namespace xrd {
 
@@ -51,6 +52,16 @@ struct TheoryRequest {
     double fwhm_deg = 0.15;
     bool doublet = false;                ///< Cu Kα1+Kα2: два положения одного отражения
     double doublet_ratio = 0.5;
+    /// Вторая длина волны дублета, Å (0 — взять пресет Cu Kα2 по отношению
+    /// к wavelength_A). Задаётся для пользовательского дублета.
+    double wavelength2_A = 0.0;
+    /// Готовый спектр излучения (компоненты).
+    ///
+    /// Если список задан, он полностью определяет излучение расчёта: теория,
+    /// поиск фаз и уточнение получают один и тот же набор компонент. Если
+    /// список пуст, спектр собирается из wavelength_A / doublet /
+    /// doublet_ratio / wavelength2_A.
+    std::vector<SpectrumComponent> spectrum;
 };
 
 /// Одно отражение теоретического паттерна.
@@ -96,6 +107,10 @@ struct TheoryResult {
     int z = 0;                       ///< число формульных единиц в ячейке
     double doublet_ratio = 0.0;      ///< отношение интенсивностей Kα2 : Kα1 (0 — без дублета)
     double wavelength2_A = 0.0;      ///< длина волны второй компоненты (0 — без дублета)
+    /// Спектр, по которому считан результат (компоненты излучения).
+    std::vector<SpectrumComponent> spectrum;
+    /// Пояснение по излучению: откуда взяты длины волн и отношения.
+    std::string radiation_note;
 };
 
 /// Теоретический расчёт по запросу.
@@ -107,5 +122,16 @@ TheoryResult calculateTheory(const TheoryRequest& request);
 /// Список встроенных шаблонов структур: ключ и название.
 /// Ключ передаётся в TheoryRequest::structure_template.
 std::vector<std::pair<std::string, std::string>> theoryStructureTemplates();
+
+/// Спектр излучения по запросу.
+///
+/// Если в запросе задан готовый список компонент, он возвращается без
+/// изменений — это и есть «один источник излучения» для теории, поиска фаз
+/// и уточнения. Иначе спектр собирается из wavelength_A, doublet,
+/// doublet_ratio и wavelength2_A.
+/// @param request запрос теоретического расчёта
+/// @param note    пояснение по излучению (что взято и откуда)
+std::vector<SpectrumComponent> theorySpectrum(const TheoryRequest& request,
+                                               std::string& note);
 
 }  // namespace xrd

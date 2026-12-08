@@ -1,0 +1,59 @@
+OK data/cif/01_Fe3O4_magnetite.cif  система=triclinic  линий=60  атомов=3  Z=8  группа=F d -3 m {origin @ centre (-3m)}
+OK data/cif/02_Fe3O4_magnetite_AmMin.cif  система=cubic  линий=21  атомов=3  Z=8  группа=F d -3 m :2
+OK data/cif/03_Fe2O3_alpha_hematite.cif  система=trigonal  линий=34  атомов=2  Z=6  группа=R -3 c :H
+OK data/cif/04_Fe2O3_gamma_maghemite.cif  система=trigonal  линий=48  атомов=5  Z=6  группа=R -3 m :H
+OK data/cif/05_CoFe2O4_spinel.cif  система=cubic  линий=21  атомов=5  Z=8  группа=F d -3 m :2
+OK data/cif/06_ZnFe2O4_spinel.cif  система=cubic  линий=21  атомов=5  Z=8  группа=F d -3 m :1
+OK data/cif/07_MnFe2O4_spinel_cubic.cif  система=cubic  линий=22  атомов=3  Z=8  группа=F d -3 m :2
+OK data/cif/08_NiFe2O4_spinel.cif  система=cubic  линий=21  атомов=3  Z=0  группа=F d -3 m :2
+OK data/cif/09_NiFe2O4_spinel_rietveld.cif  система=cubic  линий=21  атомов=3  Z=2  группа=F d -3 m :2
+OK data/cif/10_NiFe2O4_Mn_doped.cif  система=cubic  линий=21  атомов=5  Z=8  группа=F d -3 m :1
+OK data/cif/11_MgFe2O4_spinel_cubic.cif  система=cubic  линий=21  атомов=5  Z=8  группа=F d -3 m :2
+OK data/cif/12_MgFe2O4_spinel_tetr.cif  система=tetragonal  линий=91  атомов=5  Z=4  группа=P 41 2 2
+OK data/cif/13_CuFe2O4_spinel_tetr.cif  система=tetragonal  линий=44  атомов=4  Z=4  группа=I 41/a m d :2
+OK data/cif/14_CuFe2O4_spinel_cubic.cif  система=cubic  линий=21  атомов=4  Z=8  группа=F d -3 m :1
+OK data/cif/15_Co3O4_spinel.cif  система=cubic  линий=19  атомов=3  Z=8  группа=F d -3 m :2
+OK data/cif/16_Mn3O4_hausmannite.cif  система=tetragonal  линий=49  атомов=3  Z=4  группа=I 41/a m d :2
+OK data/cif/17_Mn2O3_bixbyite.cif  система=cubic  линий=39  атомов=3  Z=16  группа=I a -3
+OK data/cif/18_MnO2_pyrolusite.cif  система=tetragonal  линий=22  атомов=2  Z=2  группа=P 42/m n m
+OK data/cif/19_MnO_manganosite.cif  система=cubic  линий=7  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/20_FeO_wustite.cif  система=cubic  линий=6  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/21_CoO_rocksalt.cif  система=cubic  линий=6  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/22_NiO_rocksalt.cif  система=cubic  линий=6  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/23_CuO_tenorite.cif  система=monoclinic  линий=42  атомов=2  Z=4  группа=C 1 2/c 1
+OK data/cif/24_ZnO_zincite.cif  система=hexagonal  линий=18  атомов=2  Z=2  группа=P 63 m c
+OK data/cif/25_SrFe12O19_M.cif  система=hexagonal  линий=172  атомов=11  Z=2  группа=P 63/m m c
+OK data/cif/26_SrFe12O19_M_alt.cif  система=hexagonal  линий=176  атомов=11  Z=2  группа=P 63/m m c
+OK data/cif/27_BaFe12O19_M.cif  система=hexagonal  линий=173  атомов=11  Z=2  группа=P 63/m m c
+OK data/cif/28_BaFe12O19_M_neutron.cif  система=hexagonal  линий=169  атомов=11  Z=2  группа=P 63/m m c
+OK data/cif/29_PbFe12O19_M.cif  система=hexagonal  линий=179  атомов=11  Z=2  группа=P 63/m m c
+OK data/cif/30_Sr2Zn2Fe28O46_X.cif  система=trigonal  линий=259  атомов=28  Z=3  группа=R -3 m :H
+OK data/cif/31_Ba2Zn2Fe12O22_Y.cif  система=trigonal  линий=231  атомов=14  Z=3  группа=R -3 m :H
+OK data/cif/32_Ba3Co2Fe24O41_Z.cif  система=hexagonal  линий=228  атомов=26  Z=2  группа=P 63/m m c
+OK data/cif/33_SrZn2Fe16O27_W.cif  система=hexagonal  линий=214  атомов=17  Z=2  группа=P 63/m m c
+OK data/cif/34_SrCo2Fe16O27_W.cif  система=triclinic  линий=207  атомов=30  Z=0  группа=63
+OK data/cif/35_SrCoZnFe16O27_W.cif  система=triclinic  линий=209  атомов=39  Z=0  группа=63
+OK data/cif/36_SrMn2Fe16O27_W.cif  система=hexagonal  линий=217  атомов=17  Z=0  группа=P 63/m m c
+ОШИБКА-ЯЧЕЙКА data/cif/37_SrNi2Fe16O27_W.cif: в CIF нет параметров ячейки (нужны _cell_length_a, b, c)
+ОШИБКА-ЯЧЕЙКА data/cif/38_SrMg2Fe16O27_W.cif: в CIF нет параметров ячейки (нужны _cell_length_a, b, c)
+OK data/cif/39_Al2O3_corundum.cif  система=trigonal  линий=30  атомов=2  Z=6  группа=R -3 c :H
+OK data/cif/40_SiO2_quartz.cif  система=trigonal  линий=35  атомов=2  Z=3  группа=P 32 2 1
+OK data/cif/41_TiO2_rutile.cif  система=tetragonal  линий=25  атомов=2  Z=2  группа=P 42/m n m
+OK data/cif/42_Cr2O3_eskolaite.cif  система=trigonal  линий=32  атомов=2  Z=6  группа=R -3 c :H
+OK data/cif/43_V2O5.cif  система=orthorhombic  линий=110  атомов=4  Z=2  группа=P m m n :2
+OK data/cif/44_MgO_periclase.cif  система=cubic  линий=6  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/45_CaO_lime.cif  система=cubic  линий=8  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/46_SrO_rocksalt.cif  система=cubic  линий=9  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/47_BaO_rocksalt.cif  система=cubic  линий=10  атомов=2  Z=4  группа=F m -3 m
+OK data/cif/48_SrCO3_strontianite.cif  система=orthorhombic  линий=138  атомов=4  Z=4  группа=P m c n
+OK data/cif/49_BaCO3_witherite.cif  система=orthorhombic  линий=153  атомов=4  Z=4  группа=P m c n
+OK data/cif/50_CaCO3_calcite.cif  система=trigonal  линий=43  атомов=3  Z=6  группа=R -3 c :H
+OK data/cif/51_MgCO3_magnesite.cif  система=trigonal  линий=27  атомов=3  Z=6  группа=R -3 c :H
+OK data/cif/52_FeCO3_siderite.cif  система=trigonal  линий=34  атомов=3  Z=6  группа=R -3 c :H
+OK data/cif/53_Fe_metal_alpha.cif  система=cubic  линий=4  атомов=1  Z=2  группа=I m -3 m
+OK data/cif/54_Co_metal_hcp.cif  система=hexagonal  линий=10  атомов=1  Z=2  группа=P 63/m m c
+OK data/cif/55_Ni_metal_fcc.cif  система=cubic  линий=5  атомов=1  Z=4  группа=F m -3 m
+OK data/cif/56_Mn_metal_alpha.cif  система=cubic  линий=37  атомов=4  Z=58  группа=I -4 3 m
+OK data/cif/57_SrWCo2.cif  система=triclinic  линий=206  атомов=94  Z=0  группа=
+OK data/cif/57_SrWCo2_Match.cif  система=hexagonal  линий=190  атомов=21  Z=2  группа=P 63/m m c
+всего файлов: 58, с ошибками: 2

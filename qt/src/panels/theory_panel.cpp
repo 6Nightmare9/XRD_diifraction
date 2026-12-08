@@ -14,7 +14,9 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPaintEvent>
 #include <QPolygonF>
+#include <QSizePolicy>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTableWidgetItem>
@@ -29,6 +31,73 @@
 #include "xrd/reference.hpp"
 
 namespace xrdqt {
+
+/// Штриховая диаграмма отражений.
+///
+/// Отражения приходят из ядра (core/src/theory.cpp): панель только рисует их
+/// положение и относительную интенсивность — второй копии расчёта нет.
+class ReflectionStickView : public QWidget {
+public:
+    explicit ReflectionStickView(QWidget* parent = nullptr) : QWidget(parent) {
+        setMinimumHeight(150);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    }
+
+    /// Задаёт отражения для отрисовки.
+    void setReflections(const std::vector<xrd::TheoryReflection>& reflections) {
+        reflections_ = reflections;
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        Q_UNUSED(event)
+        QPainter painter(this);
+        painter.fillRect(rect(), QColor(252, 252, 252));
+        if (reflections_.empty()) {
+            painter.setPen(QColor(120, 120, 120));
+            painter.drawText(rect(), Qt::AlignCenter,
+                             tr("Штриховая диаграмма появится после расчёта"));
+            return;
+        }
+        double min_x = 0.0;
+        double max_x = 0.0;
+        double max_i = 0.0;
+        for (const xrd::TheoryReflection& reflection : reflections_) {
+            min_x = std::min(min_x, reflection.two_theta_deg);
+            max_x = std::max(max_x, reflection.two_theta_deg);
+            max_i = std::max(max_i, reflection.intensity);
+        }
+        if (max_x <= min_x) max_x = min_x + 1.0;
+        if (max_i <= 0.0) max_i = 1.0;
+        const QRectF area = QRectF(rect()).adjusted(38.0, 10.0, -10.0, -24.0);
+        painter.setPen(QPen(QColor(120, 120, 120)));
+        painter.drawLine(QPointF(area.left(), area.bottom()),
+                         QPointF(area.right(), area.bottom()));
+        painter.drawLine(QPointF(area.left(), area.top()),
+                         QPointF(area.left(), area.bottom()));
+        painter.setPen(QPen(QColor(30, 90, 160)));
+        for (const xrd::TheoryReflection& reflection : reflections_) {
+            const double x = area.left() +
+                             (reflection.two_theta_deg - min_x) / (max_x - min_x) *
+                                 area.width();
+            const double height = reflection.intensity / max_i * area.height();
+            painter.drawLine(QPointF(x, area.bottom()),
+                             QPointF(x, area.bottom() - height));
+        }
+        painter.setPen(QColor(80, 80, 80));
+        painter.drawText(QRectF(area.left(), area.bottom() + 2.0, area.width(), 18.0),
+                         Qt::AlignCenter,
+                         tr("%1…%2 ° 2θ, %3 отражений")
+                             .arg(min_x, 0, 'f', 1)
+                             .arg(max_x, 0, 'f', 1)
+                             .arg(reflections_.size()));
+    }
+
+private:
+    std::vector<xrd::TheoryReflection> reflections_;
+};
+
 namespace {
 
 /// Количество знаков после запятой в выводе чисел.
@@ -69,6 +138,11 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
                          QString::fromStdString(item.first));
     }
     source_->addItem(tr("Файл CIF"), "cif");
+    // Длинные названия источников структуры не должны растягивать панель:
+    // при стандартном размере окна правая колонка и так тесна.
+    source_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    source_->setMinimumContentsLength(18);
+    source_->setMaxVisibleItems(12);
     cif_path_ = new QLineEdit(this);
     cif_path_->setPlaceholderText(tr("путь к .cif"));
     cif_path_->setEnabled(false);
@@ -98,6 +172,8 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     doublet_ratio_->setRange(0.0, 1.0);
     doublet_ratio_->setDecimals(3);
     doublet_ratio_->setValue(0.5);
+    radiation_label_ = new QLabel(tr("Излучение: как в образце (не задано)"), this);
+    radiation_label_->setWordWrap(true);
 
     int row = 0;
     grid->addWidget(new QLabel(tr("Формула:"), this), row, 0);
@@ -124,6 +200,7 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     grid->addWidget(doublet_, row++, 4);
     grid->addWidget(new QLabel(tr("Kα2 : Kα1:"), this), row, 0);
     grid->addWidget(doublet_ratio_, row++, 1);
+    grid->addWidget(radiation_label_, row++, 1, 1, 3);
     layout->addLayout(grid);
 
     QHBoxLayout* buttons = new QHBoxLayout();
@@ -149,6 +226,9 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     status_->setWordWrap(true);
     layout->addWidget(status_);
 
+    stick_view_ = new ReflectionStickView(this);
+    layout->addWidget(stick_view_);
+
     hkl_table_ = new QTableWidget(this);
     hkl_table_->setColumnCount(6);
     hkl_table_->setHorizontalHeaderLabels({tr("h"), tr("k"), tr("l"), tr("d, Å"),
@@ -168,6 +248,28 @@ TheoryPanel::TheoryPanel(QWidget* parent) : QWidget(parent) {
     connect(source_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
         cif_path_->setEnabled(source_->currentData().toString() == "cif");
     });
+}
+
+void TheoryPanel::setSpectrum(const std::vector<xrd::SpectrumComponent>& spectrum,
+                                 const std::string& description) {
+    spectrum_ = spectrum;
+    spectrum_text_ = QString::fromStdString(description);
+    if (spectrum_.empty()) {
+        radiation_label_->setText(tr("Излучение: как в образце (не задано)"));
+        return;
+    }
+    // Показываются обе длины волн и отношение интенсивностей: для дублета
+    // это два положения ОДНОГО отражения при общей площади.
+    QString text = tr("Излучение расчёта: %1").arg(spectrum_text_);
+    if (spectrum_.size() > 1) {
+        text += tr(" | λ₁ = %1 Å, λ₂ = %2 Å, I(λ₂)/I(λ₁) = %3")
+                    .arg(num(spectrum_[0].wavelength_A, 5))
+                    .arg(num(spectrum_[1].wavelength_A, 5))
+                    .arg(num(spectrum_[1].intensity_ratio, 3));
+    } else {
+        text += tr(" | λ = %1 Å").arg(num(spectrum_[0].wavelength_A, 5));
+    }
+    radiation_label_->setText(text);
 }
 
 void TheoryPanel::setProfile(const xrd::Profile& profile) {
@@ -194,6 +296,17 @@ xrd::TheoryRequest TheoryPanel::buildRequest() const {
     request.fwhm_deg = fwhm_->value();
     request.doublet = doublet_->isChecked();
     request.doublet_ratio = doublet_ratio_->value();
+    if (!spectrum_.empty()) {
+        // Единый источник излучения: теория считается по тому же спектру,
+        // что и поиск фаз и уточнение.
+        request.spectrum = spectrum_;
+        request.wavelength_A = spectrum_.front().wavelength_A;
+        request.doublet = spectrum_.size() > 1;
+        if (request.doublet) {
+            request.doublet_ratio = spectrum_[1].intensity_ratio;
+            request.wavelength2_A = spectrum_[1].wavelength_A;
+        }
+    }
     const QString source = source_->currentData().toString();
     if (source == "cif") {
         request.cif_path = cif_path_->text().toStdString();
@@ -217,13 +330,18 @@ void TheoryPanel::onCalculate() {
         emit calculated(result_);
         return;
     }
+    // ZKnown: в режиме «состав + группа + ячейка» число формульных единиц
+    // не определяется, и в сводке печаталось Z = 0, хотя в допущениях было
+    // принято Z = 1. Теперь пишется, что Z не определено.
+    const QString z_text = result.z > 0 ? QString::number(result.z)
+                                         : tr("не определено (принято Z = 1)");
     QString text = tr("Рассчитано: %1 отражений, режим «%2», группа %3 (%4), Z = %5, "
                        "объём %6 Å³.")
                      .arg(result.reflections.size())
                      .arg(QString::fromStdString(result.mode))
                      .arg(result.space_group_number)
                      .arg(QString::fromStdString(result.space_group_symbol))
-                     .arg(result.z)
+                     .arg(z_text)
                      .arg(num(result.volume_A3, 2));
     if (!result.structure_provenance.empty()) {
         text += tr("\nСтруктура: %1")
@@ -238,6 +356,7 @@ void TheoryPanel::onCalculate() {
     updateStatus(text);
     add_button_->setEnabled(true);
     fillHklTable();
+    stick_view_->setReflections(result_.reflections);
     emit calculated(result_);
 }
 

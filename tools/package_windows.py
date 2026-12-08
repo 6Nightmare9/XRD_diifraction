@@ -14,9 +14,19 @@ windows_build/ исполняемый файл окна, Qt5, ICU, C++ runtime �
 
 1. xrdtoolkit-qt.exe и все DLL из windows_build/ (раскладка владельца).
 2. platforms/qwindows.dll.
-3. Дополнительные файлы --extra: xrd-core.exe и xrdcore_tests.exe.
+3. xrd-core.exe и xrdcore_tests.exe из каталога ядра (core/bin, ключ
+   --core-dir): та же проверенная сборка, что и в полном архиве
+   tools/build_release.py.
 4. Каталог testdata/ — ресурсы тестов по списку core/tests/testdata.txt
    (тот же список читают CMake и сами тесты).
+
+Раскладка архива (корень распакованного ZIP):
+
+    xrd-core.exe, xrdtoolkit-qt.exe, xrdcore_tests.exe,
+    *.dll, platforms/qwindows.dll, testdata/..., manifest.json, manifest.txt
+
+Именно эту раскладку проверяет tools/verify_distribution.py --dist-dir:
+бинарники ищутся только внутри распакованного архива.
 
 Манифест manifest.json и manifest.txt содержат: ревизию исходников,
 архитектуру, версии компилятора и Qt5, путь и SHA-256 каждого бинарника.
@@ -27,14 +37,15 @@ windows_build/ исполняемый файл окна, Qt5, ICU, C++ runtime �
 
 Запуск:
 
-    QT_WIN=/путь/к/root/mingw64 python3 tools/package_windows.py --zip \
-        --extra core/bin/xrd-core.exe --extra core/bin/xrdcore_tests.exe
+    QT_WIN=/путь/к/root/mingw64 python3 tools/package_windows.py --zip
 
 Ключи:
 
     --build-dir DIR   каталог проверенной раскладки (по умолчанию windows_build)
     --qt-win DIR      каталог Qt5 для Windows из MSYS2 (или $QT_WIN)
     --out DIR         каталог поставки (по умолчанию dist/windows)
+    --core-dir DIR    каталог с xrd-core.exe и xrdcore_tests.exe
+                      (по умолчанию core/bin)
     --extra FILE      дополнительный файл поставки (ключ можно повторять)
     --revision REV    ревизия исходников (по умолчанию — git или хеш дерева)
     --version VER     версия проекта в манифесте
@@ -71,6 +82,9 @@ TESTDATA_LIST = ROOT / "core" / "tests" / "testdata.txt"
 
 #: DLL C++ runtime: они приходят из того же снимка MSYS2, что и ICU.
 CXX_RUNTIME_DLLS = ("libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
+
+#: Исполняемые файлы ядра, которые обязаны быть в поставке.
+CORE_EXE_NAMES = ("xrd-core.exe", "xrdcore_tests.exe")
 
 
 class PackagingError(RuntimeError):
@@ -190,6 +204,26 @@ def qt_version(qt_win: Path | None) -> str:
     return "не найдена в " + str(qt_win / "lib" / "cmake")
 
 
+def count_expected_tests(root: Path) -> int | None:
+    """Число тестов ядра в дереве исходников (по макросам TEST).
+
+    Значение попадает в манифест, чтобы проверка поставки знала, сколько
+    тестов должно пройти, и не зависела от зашитой константы.
+    """
+    total = 0
+    tests_dir = root / "core" / "tests"
+    if not tests_dir.is_dir():
+        return None
+    pattern = re.compile(r"(?m)^TEST\(")
+    for path in sorted(tests_dir.glob("*.cpp")):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        total += len(pattern.findall(text))
+    return total or None
+
+
 def read_testdata_list(path: Path) -> list[tuple[str, str]]:
     """Читает core/tests/testdata.txt: [(путь в репозитории, путь в testdata)]."""
     if not path.is_file():
@@ -230,6 +264,9 @@ def manifest_text(manifest: dict) -> str:
     lines.append(f"Дата сборки:    {manifest['build_date']}")
     lines.append(f"Компилятор:     {manifest['compiler'].get('command', 'не задан')}")
     lines.append(f"Версия компилятора: {manifest['compiler'].get('version', 'неизвестна')}")
+    for name, info in (manifest.get("compilers") or {}).items():
+        lines.append(f"Компилятор ({name}): {info.get('command', 'не задан')}")
+        lines.append(f"Версия ({name}): {info.get('version', 'неизвестна')}")
     lines.append(f"Qt5:            {manifest['qt'].get('version', 'неизвестна')}")
     lines.append(f"Каталог Qt5:    {manifest['qt'].get('path') or 'не указан'}")
     lines.append(f"Раскладка:      {manifest['layout_dir']}")
@@ -263,6 +300,9 @@ def main(argv=None) -> int:
                         help="каталог Qt5 для Windows из MSYS2 (или $QT_WIN)")
     parser.add_argument("--out", default=None,
                         help="каталог поставки (по умолчанию dist/windows)")
+    parser.add_argument("--core-dir", default=None,
+                        help="каталог с xrd-core.exe и xrdcore_tests.exe "
+                             "(по умолчанию core/bin)")
     parser.add_argument("--extra", action="append", default=[],
                         help="дополнительный файл поставки (ключ можно повторять)")
     parser.add_argument("--revision", default=None,
@@ -314,13 +354,29 @@ def main(argv=None) -> int:
                     f"{name} в раскладке отличается от {reference}: "
                     "runtime и ICU могут быть из разных снимков")
 
+    # --- исполняемые файлы ядра ---------------------------------------------
+    # Ядро и тесты обязаны быть в поставке: без них проверка --dist-dir
+    # не может выполнить шаги «смесь 70/30» и «комплектные тесты».
+    core_dir = (Path(args.core_dir).resolve() if args.core_dir
+                else ROOT / "core" / "bin")
+    for name in CORE_EXE_NAMES:
+        candidate = core_dir / name
+        if not candidate.is_file():
+            print(f"ОШИБКА: не найден исполняемый файл ядра: {candidate}",
+                  file=sys.stderr)
+            print("Соберите ядро: sh tools/build_core_binaries.sh", file=sys.stderr)
+            return 2
+        if all(relative != name for relative, _ in layout):
+            layout.append((name, candidate))
+
     # --- дополнительные файлы ------------------------------------------------
     for extra in args.extra:
         extra_path = Path(extra).resolve()
         if not extra_path.is_file():
             print(f"ОШИБКА: дополнительный файл не найден: {extra_path}", file=sys.stderr)
             return 2
-        layout.append((extra_path.name, extra_path))
+        if all(relative != extra_path.name for relative, _ in layout):
+            layout.append((extra_path.name, extra_path))
 
     # --- ресурсы тестов ------------------------------------------------------
     try:
@@ -351,13 +407,35 @@ def main(argv=None) -> int:
         compiler_command = os.environ.get("CXX", "x86_64-w64-mingw32-g++-posix")
     compiler_version = tool_version([*compiler_command.split(), "--version"])
 
+    # Ядро и тесты собираются другим компилятором (кросс-компилятор
+    # mingw-w64), и его версия тоже записывается в манифест: по манифесту
+    # видно, чем собран каждый исполняемый файл поставки.
+    core_compiler = os.environ.get("MINGW_CXX_COMPILER",
+                                   "x86_64-w64-mingw32-g++-posix")
+    core_cache = ROOT / "core" / "build-windows" / "CMakeCache.txt"
+    if core_cache.is_file():
+        cache_text = core_cache.read_text(encoding="utf-8", errors="replace")
+        match = re.search(r"^CMAKE_CXX_COMPILER:[^=]*=(.+)$", cache_text,
+                          re.MULTILINE)
+        if match:
+            core_compiler = match.group(1).strip()
+    core_compiler_version = tool_version([core_compiler, "--version"])
+
     manifest = {
         "schema": MANIFEST_SCHEMA,
+        "expected_tests": count_expected_tests(ROOT),
         "project": {"name": "xrdtoolkit", "version": version},
         "revision": revision,
         "architecture": read_machine(exe),
         "build_date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "compiler": {"command": compiler_command, "version": compiler_version},
+        "compilers": {
+            "qt_window": {"command": compiler_command,
+                          "version": compiler_version},
+            "core": {"command": core_compiler,
+                     "version": core_compiler_version},
+        },
+        "testdata_root": "testdata",
         "qt": {"version": qt_version(qt_win), "path": str(qt_win) if qt_win else None},
         "layout_dir": str(build_dir),
         "main_executable": exe.name,
@@ -422,10 +500,13 @@ def main(argv=None) -> int:
         archive = out_dir.with_suffix(".zip")
         if archive.exists():
             archive.unlink()
+        # Корень архива — корень раскладки: файлы кладутся без
+        # вложенного каталога, поэтому распакованный ZIP проверяется
+        # командой verify_distribution.py --dist-dir <каталог>.
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
             for path in sorted(out_dir.rglob("*")):
                 if path.is_file():
-                    bundle.write(path, Path(out_dir.name) / path.relative_to(out_dir))
+                    bundle.write(path, path.relative_to(out_dir))
         print(f"Архив: {archive}")
 
     if symbol_status != 0:

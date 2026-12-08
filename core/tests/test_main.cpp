@@ -6,6 +6,8 @@
 #include "test_main.hpp"
 #include "test_paths.hpp"
 
+#include "xrd/args.hpp"
+
 #include <chrono>
 #include <cstdlib>
 #include <exception>
@@ -99,12 +101,12 @@ std::filesystem::path testDataRoot() {
     // Явно заданный каталог не подменяется запасным: если его нет, тесты
     // должны честно сообщить об этом, а не молча взять другой.
     if (!g_testDataArgument.empty()) {
-        root = std::filesystem::path(g_testDataArgument);
+        root = xrd::pathFromUtf8(g_testDataArgument);
         return root;
     }
     if (const char* env = std::getenv("XRD_TESTDATA")) {
         if (env[0] != 0) {
-            root = std::filesystem::path(env);
+            root = xrd::pathFromUtf8(env);
             return root;
         }
     }
@@ -129,7 +131,9 @@ std::filesystem::path testDataRoot() {
 }
 
 std::string expectedDataPath(const std::string& relative) {
-    return (testDataRoot() / relative).string();
+    // UTF-8: на Windows .string() вернул бы путь в ANSI-кодовой странице,
+    // и в сообщении кириллица превратилась бы в «?».
+    return (testDataRoot() / relative).u8string();
 }
 
 std::filesystem::path testDataFile(const std::string& relative) {
@@ -187,8 +191,12 @@ void setTestDataArgument(const std::string& value) {
 }  // namespace xrdtest
 
 int main(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {
-        const std::string argument = argv[i];
+    // Аргументы в UTF-8: на Windows main() получает их в ANSI-кодовой
+    // странице, и путь к каталогу ресурсов с кириллицей или знаком «°»
+    // терялся бы ещё до разбора.
+    const std::vector<std::string> arguments = xrd::utf8Arguments(argc, argv);
+    for (std::size_t i = 1; i < arguments.size(); ++i) {
+        const std::string& argument = arguments[i];
         const std::string prefix = "--testdata=";
         if (argument.rfind(prefix, 0) == 0) {
             xrdtest::setTestDataArgument(argument.substr(prefix.size()));

@@ -108,6 +108,16 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     calculated_->attachAxis(axis_x_);
     calculated_->attachAxis(axis_y_);
 
+    // Теоретическая дифрактограмма из панели теории: появляется только
+    // после явного наложения на эксперимент, отдельным цветом.
+    theory_ = new QLineSeries();
+    theory_->setName("теоретическая дифрактограмма");
+    theory_->setPen(QPen(QColor(20, 110, 140), 1.4, Qt::DashLine));
+    chart_->addSeries(theory_);
+    theory_->attachAxis(axis_x_);
+    theory_->attachAxis(axis_y_);
+    theory_->setVisible(false);
+
     residual_ = new QLineSeries();
     residual_->setName("ΔI = Iнабл − Iрасч");
     residual_->setPen(QPen(QColor(130, 80, 170), 1.0, Qt::DotLine));
@@ -136,22 +146,40 @@ PlotPanel::PlotPanel(QWidget* parent) : QObject(parent) {
     anchors_->attachAxis(axis_x_);
     anchors_->attachAxis(axis_y_);
 
-    // Разностная кривая — отдельный график под основным.
+    // Разностная кривая — отдельный график под основным (как в Jana2006):
+    // своя ось, нулевая линия и симметричный диапазон по остатку.
     difference_view_ = new QChartView(parent);
     difference_chart_ = new QChart();
     difference_chart_->setAnimationOptions(QChart::NoAnimation);
     difference_chart_->setTheme(QChart::ChartThemeLight);
     difference_view_->setChart(difference_chart_);
     difference_view_->setRenderHint(QPainter::Antialiasing);
-    difference_chart_->addAxis(new QValueAxis(), Qt::AlignBottom);
-    difference_chart_->addAxis(new QValueAxis(), Qt::AlignLeft);
+    difference_axis_x_ = new QValueAxis();
+    difference_axis_x_->setTitleText("2θ, °");
+    difference_axis_y_ = new QValueAxis();
+    difference_axis_y_->setTitleText("ΔI, counts (пунктир — нуль)");
+    // Легенда в узкой панели съедает место под график и оставляет подписи осей
+    // нечитаемыми: пояснение перенесено в заголовок вертикальной оси.
+    difference_chart_->setMargins(QMargins(2, 2, 2, 2));
+    difference_chart_->legend()->setVisible(false);
+    difference_chart_->addAxis(difference_axis_x_, Qt::AlignBottom);
+    difference_chart_->addAxis(difference_axis_y_, Qt::AlignLeft);
     difference_ = new QLineSeries();
     difference_->setName("ΔI = Iнабл − Iрасч");
     difference_->setPen(QPen(QColor(90, 90, 90), 1.0));
     difference_chart_->addSeries(difference_);
-    difference_->attachAxis(difference_chart_->axes(Qt::Horizontal).first());
-    difference_->attachAxis(difference_chart_->axes(Qt::Vertical).first());
-    difference_view_->setVisible(false);
+    difference_->attachAxis(difference_axis_x_);
+    difference_->attachAxis(difference_axis_y_);
+    // Нулевая линия: без неё разностную кривую не с чем сравнивать.
+    difference_zero_ = new QLineSeries();
+    difference_zero_->setName("нулевая линия");
+    difference_zero_->setPen(QPen(QColor(160, 60, 60), 1.0, Qt::DashLine));
+    difference_chart_->addSeries(difference_zero_);
+    difference_zero_->attachAxis(difference_axis_x_);
+    difference_zero_->attachAxis(difference_axis_y_);
+    // Разностная кривая видна по умолчанию: она показывается вместе с
+    // основным графиком и выключается только по желанию пользователя.
+    difference_view_->setVisible(true);
 }
 
 PlotPanel::~PlotPanel() {
@@ -163,6 +191,21 @@ PlotPanel::~PlotPanel() {
 }
 
 // --- Перестроение рядов ------------------------------------------------------
+
+void PlotPanel::setTheoryProfile(const std::vector<double>& two_theta_deg,
+                                 const std::vector<double>& intensity,
+                                 double scale) {
+    // Точки задаются одним вызовом replace(): добавление по одной точке
+    // заставляет QChart пересчитывать оси на каждом шаге.
+    const std::size_t count = std::min(two_theta_deg.size(), intensity.size());
+    QList<QPointF> points;
+    points.reserve(static_cast<int>(count));
+    for (std::size_t i = 0; i < count; ++i) {
+        points.append(QPointF(two_theta_deg[i], intensity[i] * scale));
+    }
+    theory_->replace(points);
+    theory_->setVisible(!points.isEmpty());
+}
 
 void PlotPanel::rebuildProfile(const Bridge& bridge) {
     const Sample& sample = bridge.sample;
@@ -287,13 +330,35 @@ void PlotPanel::rebuildPhases(const Bridge& bridge) {
 void PlotPanel::rebuildDifference(const Bridge& bridge) {
     const Sample& sample = bridge.sample;
     QList<QPointF> points;
+    double limit = 0.0;
     if (sample.has_refinement) {
-        const std::vector<double>& residual = sample.refinement.residual;
-        for (std::size_t i = 0; i < residual.size() && i < sample.x.size(); ++i) {
-            points.append(QPointF(sample.x[i], residual[i]));
+        // Масштаб и смещение — только для показа: экспортируемые остатки
+        // (sample.refinement.residual) от них не зависят.
+        const std::vector<double> shown =
+            differenceCurveForDisplay(sample.refinement.residual, difference_scale_,
+                                      difference_offset_);
+        for (std::size_t i = 0; i < shown.size() && i < sample.x.size(); ++i) {
+            points.append(QPointF(sample.x[i], shown[i]));
+            if (std::isfinite(shown[i])) {
+                limit = std::max(limit, std::fabs(shown[i]));
+            }
         }
     }
     difference_->replace(points);
+    // Нулевая линия — на всём диапазоне 2θ, как в Jana2006.
+    const double x_from = sample.x.empty() ? 0.0 : sample.x.front();
+    const double x_to = sample.x.empty() ? 100.0 : sample.x.back();
+    difference_zero_->replace(QList<QPointF>() << QPointF(x_from, 0.0)
+                                                << QPointF(x_to, 0.0));
+    if (limit > 0.0) {
+        // Симметричный диапазон вокруг нуля: положительная и отрицательная
+        // части остатка показываются в одном масштабе.
+        const double bound = limit * 1.15;
+        difference_axis_y_->setRange(-bound, bound);
+    } else {
+        difference_axis_y_->setRange(-1.0, 1.0);
+    }
+    difference_axis_x_->setRange(x_from, x_to);
 }
 
 void PlotPanel::refresh(const Bridge& bridge) {
@@ -316,6 +381,25 @@ void PlotPanel::setEditMode(EditMode mode) {
 
 void PlotPanel::setDifferenceVisible(bool visible) {
     difference_view_->setVisible(visible);
+}
+
+void PlotPanel::setDifferenceScale(double scale) {
+    if (!(scale > 0.0)) return;
+    difference_scale_ = scale;
+    if (bridge_ != nullptr) rebuildDifference(*bridge_);
+}
+
+double PlotPanel::differenceScale() const {
+    return difference_scale_;
+}
+
+void PlotPanel::setDifferenceOffset(double offset) {
+    difference_offset_ = offset;
+    if (bridge_ != nullptr) rebuildDifference(*bridge_);
+}
+
+double PlotPanel::differenceOffset() const {
+    return difference_offset_;
 }
 
 void PlotPanel::setResidualVisible(bool visible) {
@@ -387,11 +471,22 @@ QPointF PlotPanel::mapToValue(const QPoint& position) const {
     return chart_->mapToValue(position, measured_);
 }
 
+double PlotPanel::hitToleranceDeg() const {
+    // Допуск не меньше трёх пикселей: на узком графике фиксированные
+    // 0,25° меньше ширины пикселя, и узел нельзя было выбрать.
+    if (axis_x_ == nullptr || view_ == nullptr) return 0.25;
+    const double span = axis_x_->max() - axis_x_->min();
+    const int width = view_->viewport()->width();
+    if (width <= 0 || span <= 0.0) return 0.25;
+    const double per_pixel = span / static_cast<double>(width);
+    return std::max(0.25, 3.0 * per_pixel);
+}
+
 int PlotPanel::nearestAnchor(const QPointF& value) const {
     if (bridge_ == nullptr) return -1;
     const Sample& sample = bridge_->sample;
     int best = -1;
-    double best_distance = 0.25;   // градусы 2θ
+    double best_distance = hitToleranceDeg();   // градусы 2θ
     for (std::size_t i = 0; i < sample.anchors.size(); ++i) {
         const double distance =
             std::fabs(sample.anchors[i].two_theta_deg - value.x());
@@ -404,24 +499,66 @@ int PlotPanel::nearestAnchor(const QPointF& value) const {
 }
 
 int PlotPanel::nearestPeak(const QPointF& value) const {
-    if (bridge_ == nullptr) return -1;
+    bool manual = false;
+    int index = -1;
+    if (!peakAt(value, manual, index)) return -1;
+    return index;
+}
+
+bool PlotPanel::peakAt(const QPointF& value, bool& manual, int& index) const {
+    manual = false;
+    index = -1;
+    if (bridge_ == nullptr) return false;
     const Sample& sample = bridge_->sample;
-    int best = -1;
-    double best_distance = 0.25;
+    bool found = false;
+    double best_distance = hitToleranceDeg();
+    // Ручные пики имеют приоритет: в списке они заменяют близкие найденные.
+    for (std::size_t i = 0; i < sample.manual_peaks.size(); ++i) {
+        const double distance =
+            std::fabs(sample.manual_peaks[i].two_theta_deg - value.x());
+        if (distance < best_distance) {
+            best_distance = distance;
+            index = static_cast<int>(i);
+            manual = true;
+            found = true;
+        }
+    }
+    if (found) return true;
     for (std::size_t i = 0; i < sample.peaks.size(); ++i) {
         const double distance =
             std::fabs(sample.peaks[i].two_theta_deg - value.x());
         if (distance < best_distance) {
             best_distance = distance;
-            best = static_cast<int>(i);
+            index = static_cast<int>(i);
+            manual = false;
+            found = true;
         }
     }
-    return best;
+    return found;
 }
 
 bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
     if (watched != view_ && watched != view_->viewport()) return false;
-    if (mode_ == EditMode::None) return false;
+    if (mode_ == EditMode::None) {
+        // Вне режимов правки график панорамируется перетаскиванием.
+        if (event->type() == QEvent::MouseButtonPress) {
+            QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+            if (mouse->button() == Qt::LeftButton) {
+                panning_ = true;
+                pan_last_ = mouse->pos();
+                return true;
+            }
+        } else if (event->type() == QEvent::MouseMove && panning_) {
+            QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
+            chart_->scroll(-(mouse->pos().x() - pan_last_.x()), 0);
+            pan_last_ = mouse->pos();
+            return true;
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            panning_ = false;
+            return true;
+        }
+        return false;
+    }
 
     if (event->type() == QEvent::MouseButtonPress) {
         QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
@@ -433,6 +570,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                 if (index >= 0) {
                     drag_anchor_ = index;
                 } else {
+                    bridge_->pushUndoState();
                     Anchor anchor;
                     anchor.two_theta_deg = value.x();
                     anchor.intensity = value.y();
@@ -441,16 +579,20 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
                     emit anchorsChanged();
                 }
             } else if (mode_ == EditMode::Peaks) {
-                const int index = nearestPeak(value);
-                if (index >= 0) {
+                bool manual = false;
+                int index = -1;
+                if (peakAt(value, manual, index)) {
                     drag_peak_ = index;
+                    drag_peak_manual_ = manual;
                 } else {
+                    bridge_->pushUndoState();
                     ManualPeak peak;
                     peak.two_theta_deg = value.x();
                     peak.intensity = value.y();
                     peak.fwhm_deg = 0.15;
                     bridge_->sample.manual_peaks.push_back(peak);
                     drag_peak_ = static_cast<int>(bridge_->sample.manual_peaks.size()) - 1;
+                    drag_peak_manual_ = true;
                     emit peaksChanged();
                 }
             }
@@ -458,14 +600,22 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
             if (mode_ == EditMode::Anchors) {
                 const int index = nearestAnchor(value);
                 if (index >= 0) {
+                    bridge_->pushUndoState();
                     bridge_->sample.anchors.erase(
                         bridge_->sample.anchors.begin() + index);
                     emit anchorsChanged();
                 }
             } else if (mode_ == EditMode::Peaks) {
-                const int index = nearestPeak(value);
-                if (index >= 0) {
-                    bridge_->sample.peaks.erase(bridge_->sample.peaks.begin() + index);
+                bool manual = false;
+                int index = -1;
+                if (peakAt(value, manual, index)) {
+                    bridge_->pushUndoState();
+                    if (manual) {
+                        bridge_->sample.manual_peaks.erase(
+                            bridge_->sample.manual_peaks.begin() + index);
+                    } else {
+                        bridge_->sample.peaks.erase(bridge_->sample.peaks.begin() + index);
+                    }
                     emit peaksChanged();
                 }
             }
@@ -480,8 +630,13 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
             bridge_->sample.anchors[drag_anchor_].two_theta_deg = value.x();
             bridge_->sample.anchors[drag_anchor_].intensity = value.y();
             emit anchorsChanged();
-        } else if (drag_peak_ >= 0 && drag_peak_ <
-                                         static_cast<int>(bridge_->sample.peaks.size())) {
+        } else if (drag_peak_manual_ && drag_peak_ >= 0 &&
+                   drag_peak_ < static_cast<int>(bridge_->sample.manual_peaks.size())) {
+            bridge_->sample.manual_peaks[drag_peak_].two_theta_deg = value.x();
+            bridge_->sample.manual_peaks[drag_peak_].intensity = value.y();
+            emit peaksChanged();
+        } else if (!drag_peak_manual_ && drag_peak_ >= 0 &&
+                   drag_peak_ < static_cast<int>(bridge_->sample.peaks.size())) {
             bridge_->sample.peaks[drag_peak_].two_theta_deg = value.x();
             bridge_->sample.peaks[drag_peak_].intensity = value.y();
             emit peaksChanged();
@@ -492,6 +647,7 @@ bool PlotPanel::eventFilter(QObject* watched, QEvent* event) {
         pressed_ = false;
         drag_anchor_ = -1;
         drag_peak_ = -1;
+        drag_peak_manual_ = false;
         return true;
     }
     return false;

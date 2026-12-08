@@ -29,13 +29,18 @@ std::vector<double> movingAverage(const std::vector<double>& y, int window) {
 std::vector<double> pchipSlopes(const std::vector<double>& x,
                                  const std::vector<double>& y) {
   const size_t n = x.size();
+  std::vector<double> d(n, 0.0);
+  // Нет опорных точек или опорная точка одна: наклоны не определены,
+  // фон считается постоянным. Раньше при n == 1 читались h[1] и delta[1]
+  // вне пустых векторов — окно падало при первом щелчке «Править опорные
+  // точки».
+  if (n < 2) return d;
   std::vector<double> h(n - 1, 0.0);
   std::vector<double> delta(n - 1, 0.0);
   for (size_t i = 0; i + 1 < n; ++i) {
     h[i] = x[i + 1] - x[i];
     delta[i] = (y[i + 1] - y[i]) / h[i];
   }
-  std::vector<double> d(n, 0.0);
   if (n == 2) {
     d[0] = d[1] = delta[0];
     return d;

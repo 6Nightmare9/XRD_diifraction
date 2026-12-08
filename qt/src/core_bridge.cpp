@@ -148,101 +148,10 @@ int decisionPriority(const std::string& decision) {
 }  // namespace
 
 // --- Спектр излучения --------------------------------------------------------
-
-std::vector<xrd::SpectrumComponent> Radiation::components() const {
-    std::vector<xrd::SpectrumComponent> out;
-    xrd::SpectrumComponent primary;
-    primary.intensity_ratio = 1.0;
-    primary.role = "primary";
-    switch (mode) {
-        case Mode::FromHeader:
-            if (has_header_lambda && header_lambda_A > 0.0) {
-                primary.wavelength_A = header_lambda_A;
-                primary.source = "header";
-            } else {
-                // В заголовке длины волны нет — считаем её неизвестной и
-                // работаем на заданном вручную значении (причина — в описании).
-                primary.wavelength_A = lambda1_A;
-                primary.source = "user";
-            }
-            out.push_back(primary);
-            break;
-        case Mode::Single:
-            primary.wavelength_A = lambda1_A;
-            primary.source = "user";
-            out.push_back(primary);
-            break;
-        case Mode::Doublet: {
-            // Дублет: два положения одного отражения при общей площади.
-            primary.wavelength_A = lambda1_A;
-            primary.source = "preset";
-            out.push_back(primary);
-            xrd::SpectrumComponent secondary = primary;
-            secondary.wavelength_A = lambda2_A;
-            secondary.intensity_ratio = ratio;
-            secondary.role = "secondary";
-            out.push_back(secondary);
-            break;
-        }
-        case Mode::Custom:
-            for (const std::string& item : custom) {
-                const std::size_t colon = item.find(':');
-                xrd::SpectrumComponent component = primary;
-                if (colon == std::string::npos) {
-                    component.wavelength_A = toDouble(item, 1.5406);
-                } else {
-                    component.wavelength_A = toDouble(item.substr(0, colon), 1.5406);
-                    component.intensity_ratio = toDouble(item.substr(colon + 1), 1.0);
-                }
-                out.push_back(component);
-            }
-            if (out.empty()) out.push_back(primary);
-            break;
-    }
-    return out;
-}
-
-double Radiation::primaryWavelength() const {
-    const std::vector<xrd::SpectrumComponent> list = components();
-    return list.empty() ? 1.5406 : list.front().wavelength_A;
-}
-
-std::string Radiation::describe() const {
-    std::ostringstream out;
-    switch (mode) {
-        case Mode::FromHeader:
-            if (has_header_lambda && header_lambda_A > 0.0) {
-                out << "из заголовка: λ = " << header_lambda_A << " Å";
-                if (!header_lambda_source.empty()) {
-                    out << " (" << header_lambda_source << ")";
-                }
-            } else {
-                out << "из заголовка: λ недоступна";
-                if (!header_lambda_reason.empty()) out << " — " << header_lambda_reason;
-                out << "; в расчёте используется заданная вручную λ = "
-                    << lambda1_A << " Å";
-            }
-            break;
-        case Mode::Single:
-            out << "одночастотное, λ = " << lambda1_A << " Å";
-            break;
-        case Mode::Doublet:
-            out << "дублет Cu Kα1/Kα2: " << lambda1_A << " Å и " << lambda2_A
-                << " Å, I(Kα2)/I(Kα1) = " << ratio
-                << " (два положения одного отражения, общая площадь)";
-            break;
-        case Mode::Custom: {
-            out << "свой набор: ";
-            const std::vector<xrd::SpectrumComponent> list = components();
-            for (std::size_t i = 0; i < list.size(); ++i) {
-                if (i) out << ", ";
-                out << list[i].wavelength_A << " Å × " << list[i].intensity_ratio;
-            }
-            break;
-        }
-    }
-    return out.str();
-}
+//
+// Модель излучения живёт в ядре (core/src/radiation.hpp): окно и командная
+// строка выбирают источник одним и тем же кодом. Здесь только заполняются
+// поля спецификации по данным измерения.
 
 // --- Загрузка профиля --------------------------------------------------------
 
@@ -268,16 +177,16 @@ bool Bridge::loadProfile(const std::string& path, std::string& error) {
     fresh.sigma_reason = read.profile.sigma_reason;
     fresh.mask.assign(fresh.x.size(), 1);
     // Излучение: по умолчанию — из заголовка файла.
-    fresh.radiation.mode = Radiation::Mode::FromHeader;
+    fresh.radiation.mode = xrd::RadiationMode::FromHeader;
     if (!read.profile.spectrum.empty()) {
         const xrd::SpectrumComponent& first = read.profile.spectrum.front();
         fresh.radiation.header_lambda_A = first.wavelength_A;
         fresh.radiation.has_header_lambda = first.wavelength_A > 0.0;
-        fresh.radiation.header_lambda_source = "заголовок файла";
+        fresh.radiation.header_source = "заголовок файла";
         fresh.radiation.lambda1_A = first.wavelength_A;
     } else {
         fresh.radiation.has_header_lambda = false;
-        fresh.radiation.header_lambda_reason =
+        fresh.radiation.header_reason =
             read.profile.wavelength_reason.empty()
                 ? "в заголовке файла нет длины волны"
                 : read.profile.wavelength_reason;
@@ -332,19 +241,55 @@ bool Bridge::computeBackground(std::string& error) {
 
 // --- Пики --------------------------------------------------------------------
 
+void Bridge::pushUndoState() {
+    UndoState state;
+    state.anchors = sample.anchors;
+    state.manual_peaks = sample.manual_peaks;
+    state.peak_widths = sample.peak_widths;
+    undo_states_.push_back(state);
+    // История не растёт бесконечно: достаточно двадцати шагов назад.
+    if (undo_states_.size() > 20) undo_states_.erase(undo_states_.begin());
+}
+
+bool Bridge::undoLastEdit(std::string& error) {
+    if (undo_states_.empty()) {
+        error = "отменять нечего";
+        return false;
+    }
+    const UndoState state = undo_states_.back();
+    undo_states_.pop_back();
+    sample.anchors = state.anchors;
+    sample.manual_peaks = state.manual_peaks;
+    sample.peak_widths = state.peak_widths;
+    return true;
+}
+
+void Bridge::setDenoiseOptions(const xrd::DenoiseOptions& options) {
+    denoise_options_ = options;
+}
+
 bool Bridge::detectPeaks(std::string& error) {
     if (sample.x.empty()) {
         error = "профиль не загружен";
         return false;
     }
-    sample.smoothed = xrd::savgolSmooth(sample.raw, 11, 3);
+    // Сглаживание для детекции пиков берётся из настроек панели
+    // шумоподавления: раньше здесь были жёстко зашиты 11 точек и порядок 3,
+    // и параметры панели в расчёт не попадали.
+    int window_points = denoise_options_.enabled ? denoise_options_.window_points : 3;
+    if (window_points < 3) window_points = 3;
+    if (window_points % 2 == 0) window_points += 1;
+    int poly_order = denoise_options_.poly_order;
+    if (poly_order < 1) poly_order = 1;
+    if (poly_order >= window_points) poly_order = window_points - 1;
+    sample.smoothed = xrd::savgolSmooth(sample.raw, window_points, poly_order);
     xrd::PeakConfig config;
     config.threshold_mode = "fraction";
     config.min_height_fraction = 0.02;
     config.min_prominence_fraction = 0.02;
     config.min_distance_deg = 0.3;
-    config.smoothing_window_points = 11;
-    config.smoothing_polyorder = 3;
+    config.smoothing_window_points = window_points;
+    config.smoothing_polyorder = poly_order;
     const double lambda = sample.radiation.primaryWavelength();
     sample.peaks = xrd::detectPeaks(sample.x, sample.raw, sample.corrected,
                                     sample.smoothed, sample.background, config,
@@ -620,7 +565,78 @@ void expandToFullGrid(xrd::RefineResult& result, const std::vector<double>& x,
     }
 }
 
+/// Блок профиля отчёта: те же массивы, что пишет команда refine CLI.
+///
+/// В «observed» — профиль, на котором велось уточнение (исходный или с
+/// вычтенным фоном — по режиму «Вычесть фон»), в «raw» — исходное измерение.
+/// Точки вне уточнения (маска) помечаются null: они не входят ни в остаток,
+/// ни в метрики. Остаток = observed − calculated; в шкале R-факторов
+/// наблюдаемый профиль равен observed + background_offset.
+xrd::Json profileJsonBlock(const Sample& sample) {
+    xrd::Json profile_json = xrd::Json::object();
+    xrd::Json two_theta_json = xrd::Json::array();
+    xrd::Json observed_json = xrd::Json::array();
+    xrd::Json raw_json = xrd::Json::array();
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        two_theta_json.push(xrd::Json::number(sample.x[i]));
+        raw_json.push(xrd::Json::number(
+            i < sample.raw.size() ? sample.raw[i] : 0.0));
+    }
+    if (sample.has_refinement) {
+        for (const double value : sample.refinement.observed) {
+            observed_json.push(xrd::Json::number(value));
+        }
+    } else {
+        for (std::size_t i = 0; i < sample.x.size(); ++i) {
+            observed_json.push(xrd::Json::number(
+                i < sample.y.size() ? sample.y[i] : 0.0));
+        }
+    }
+    profile_json.set("two_theta_deg", two_theta_json);
+    profile_json.set("observed", observed_json);
+    profile_json.set("raw", raw_json);
+    if (sample.has_refinement) {
+        xrd::Json calculated_json = xrd::Json::array();
+        for (const double value : sample.refinement.calculated) {
+            calculated_json.push(xrd::Json::number(value));
+        }
+        xrd::Json background_points = xrd::Json::array();
+        for (const double value : sample.refinement.background) {
+            background_points.push(xrd::Json::number(value));
+        }
+        xrd::Json offset_json = xrd::Json::array();
+        for (const double value : sample.refinement.background_offset) {
+            offset_json.push(xrd::Json::number(value));
+        }
+        xrd::Json residual_json = xrd::Json::array();
+        for (const double value : sample.refinement.residual) {
+            residual_json.push(xrd::Json::number(value));
+        }
+        profile_json.set("calculated", calculated_json);
+        profile_json.set("background", background_points);
+        profile_json.set("background_offset", offset_json);
+        profile_json.set("residual", residual_json);
+    }
+    profile_json.set("note", xrd::Json::string(
+        "остаток = observed − calculated; в шкале R-факторов наблюдаемый "
+        "профиль равен observed + background_offset (тот же набор точек, по "
+        "которому посчитаны все метрики)"));
+    return profile_json;
+}
+
 }  // namespace
+
+std::vector<double> differenceCurveForDisplay(const std::vector<double>& residual,
+                                              double scale, double offset) {
+    std::vector<double> out;
+    out.reserve(residual.size());
+    for (const double value : residual) {
+        // Точки вне уточнения (маска) помечены NaN — они и на графике
+        // остаются разрывами, а не нулями.
+        out.push_back(std::isfinite(value) ? value * scale + offset : value);
+    }
+    return out;
+}
 
 bool Bridge::refine(const std::vector<xrd::SpectrumComponent>& spectrum,
                     std::string& error) {
@@ -998,6 +1014,77 @@ bool Bridge::rankSubset(const std::vector<std::size_t>& subset, std::string& err
     return true;
 }
 
+bool Bridge::removePhase(const std::string& phase_id, std::string& error) {
+    bool found = false;
+    for (const PhaseModel& active : sample.active) {
+        if (active.phase.phase_id == phase_id) found = true;
+    }
+    if (!found) {
+        error = "фаза не найдена в активном наборе";
+        return false;
+    }
+    if (sample.x.empty()) {
+        error = "профиль не загружен";
+        return false;
+    }
+    if (sample.spectrum.empty()) {
+        error = "не выбран спектр излучения";
+        return false;
+    }
+    // Фаза снимается из активного набора: после этого все оставшиеся фазы
+    // уточняются совместно, а кандидаты оцениваются заново — список
+    // пересчитывается под новый набор.
+    std::vector<PhaseModel> kept;
+    for (const PhaseModel& active : sample.active) {
+        if (active.phase.phase_id == phase_id) continue;
+        kept.push_back(active);
+    }
+    sample.active = kept;
+    markStale("снята активная фаза");
+
+    const xrd::FitInput input = fitInput();
+    if (input.y.size() < 5) {
+        error = "после маски осталось слишком мало точек профиля";
+        return false;
+    }
+    const std::vector<xrd::ReferencePhase> phases = activePhases();
+    if (!phases.empty()) {
+        xrd::RefineResult result = xrd::ranking::fit(input, phases);
+        expandToFullGrid(result, sample.x, input.source_index);
+        sample.refinement = result;
+        sample.has_refinement = true;
+        sample.refinement_stale = false;
+        sample.quantification = xrd::quantifyPhases(phases, sample.refinement.phases);
+        sample.has_quantification = true;
+    } else {
+        sample.has_refinement = false;
+        sample.has_quantification = false;
+    }
+
+    // Переоценка кандидатов под новым активным набором.
+    std::vector<std::size_t> remaining;
+    for (std::size_t i = 0; i < sample.candidates_pool.size(); ++i) {
+        const std::string& id = sample.candidates_pool[i].phase.phase_id;
+        if (id == phase_id) continue;
+        bool was_evaluated = false;
+        for (const xrd::CandidateEvaluation& evaluation : sample.candidates) {
+            if (evaluation.phase_id == id) was_evaluated = true;
+        }
+        if (was_evaluated) remaining.push_back(i);
+    }
+    if (!remaining.empty()) {
+        std::string rank_error;
+        if (!rankSubset(remaining, rank_error)) {
+            error = "фаза снята, но повторная оценка кандидатов не выполнена: " +
+                    rank_error;
+            return false;
+        }
+    }
+    sample.properties = phaseProperties();
+    if (!sample.candidates_stale) sample.stale_reasons.clear();
+    return true;
+}
+
 bool Bridge::addPhaseAndRerank(const std::string& phase_id, std::string& error) {
     const PhaseModel* found = nullptr;
     for (const PhaseModel& model : sample.candidates_pool) {
@@ -1346,9 +1433,10 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
 
     xrd::Json radiation_json = xrd::Json::object();
     radiation_json.set("mode", xrd::Json::string(
-        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
-        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
-        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+        sample.radiation.mode == xrd::RadiationMode::FromHeader ? "from_header"
+        : sample.radiation.mode == xrd::RadiationMode::Single    ? "single"
+        : sample.radiation.mode == xrd::RadiationMode::CuKa1     ? "cu_ka1"
+        : sample.radiation.mode == xrd::RadiationMode::CuDoublet ? "cu_doublet"
                                                                : "custom"));
     radiation_json.set("lambda1_A", xrd::Json::number(sample.radiation.lambda1_A));
     radiation_json.set("lambda2_A", xrd::Json::number(sample.radiation.lambda2_A));
@@ -1374,6 +1462,10 @@ bool Bridge::saveProject(const std::string& path, std::string& error) const {
     }
     background_json.set("anchors", anchors);
     root.set("background", background_json);
+
+    // Профиль и разностная кривая: те же массивы, что пишет команда refine
+    // CLI, — по ним проверяется совпадение окна и командной строки.
+    root.set("profile", profileJsonBlock(sample));
 
     xrd::Json peaks_json = xrd::Json::object();
     xrd::Json manual = xrd::Json::array();
@@ -1482,13 +1574,13 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
     const xrd::Json& radiation = root["radiation"];
     const std::string mode = radiation["mode"].asString("from_header");
     if (mode == "from_header") {
-        sample.radiation.mode = Radiation::Mode::FromHeader;
+        sample.radiation.mode = xrd::RadiationMode::FromHeader;
     } else if (mode == "single") {
-        sample.radiation.mode = Radiation::Mode::Single;
+        sample.radiation.mode = xrd::RadiationMode::Single;
     } else if (mode == "doublet") {
-        sample.radiation.mode = Radiation::Mode::Doublet;
+        sample.radiation.mode = xrd::RadiationMode::CuDoublet;
     } else {
-        sample.radiation.mode = Radiation::Mode::Custom;
+        sample.radiation.mode = xrd::RadiationMode::Custom;
     }
     sample.radiation.lambda1_A = radiation["lambda1_A"].asNumber(sample.radiation.lambda1_A);
     sample.radiation.lambda2_A = radiation["lambda2_A"].asNumber(sample.radiation.lambda2_A);
@@ -1585,14 +1677,27 @@ bool Bridge::loadProject(const std::string& path, std::string& error) {
 
 std::string metricsText(const xrd::Metrics& metrics, const xrd::OptimizerInfo& opt) {
     std::ostringstream out;
+    // По умолчанию показываются Rp и RMSE: они определены всегда, потому что
+    // считаются по тому же набору точек, что и остаток.
     out << "Rp = " << metrics.Rp << "\n"
+        << "RMSE = " << metrics.RMSE << "\n"
         << "Rwp = " << metrics.Rwp << "\n"
-        << "SSE = " << metrics.SSE << "\n"
-        << "RMSE = " << metrics.RMSE << "\n";
+        << "SSE = " << metrics.SSE << "\n";
+    // Схема весов и значение целевой функции называются рядом с метриками:
+    // при равных весах статистические величины недоступны, и именно значение
+    // целевой функции показывает, насколько модель согласована с данными.
+    out << "Схема весов: " << metrics.weights_scheme_label << "\n";
+    out << "Значение целевой функции (" << metrics.objective_name << ") = "
+        << metrics.weighted_SSE << "\n";
+    if (!metrics.r_factor_scale.empty()) {
+        out << "Шкала R-факторов: " << metrics.r_factor_scale << "\n";
+    }
     if (metrics.has_chi2) {
         out << "χ² = " << metrics.chi2 << "\n";
     } else if (!metrics.chi2_reason.empty()) {
-        out << "χ²: недоступно — " << metrics.chi2_reason << "\n";
+        // Причина уже содержит слово «Недоступно» — так она выглядит и в
+        // отчёте, и в окне.
+        out << "χ² — " << metrics.chi2_reason << "\n";
     }
     // χ²red — самостоятельная величина (нужны положительные степени свободы),
     // поэтому при N ≤ P она недоступна, даже когда χ² посчитана.
@@ -1603,21 +1708,24 @@ std::string metricsText(const xrd::Metrics& metrics, const xrd::OptimizerInfo& o
     } else if (metrics.has_chi2 || chi2_red_why != metrics.chi2_reason) {
         // Своя причина недоступности χ²red — показываем её; если χ²red
         // недоступна вместе с χ², причина уже показана строкой выше.
-        out << "χ²red: недоступно — "
-            << (chi2_red_why.empty() ? std::string("причина не указана")
+        out << "χ²red — "
+            << (chi2_red_why.empty() ? std::string("Недоступно: причина не указана")
                                       : chi2_red_why)
             << "\n";
     }
     if (metrics.has_GOF) {
         out << "GOF = " << metrics.GOF << "\n";
     } else if (!metrics.GOF_reason.empty()) {
-        out << "GOF: недоступно — " << metrics.GOF_reason << "\n";
+        out << "GOF — " << metrics.GOF_reason << "\n";
     }
     if (metrics.has_Rexp) {
         out << "Rexp = " << metrics.Rexp << "\n";
     } else if (!metrics.Rexp_reason.empty()) {
-        out << "Rexp: недоступно — " << metrics.Rexp_reason << "\n";
+        out << "Rexp — " << metrics.Rexp_reason << "\n";
     }
+    out << "Точек в расчёте: " << metrics.n_observations
+        << ", независимых параметров: " << metrics.n_independent_parameters
+        << ", степеней свободы: " << metrics.n_degrees_of_freedom << "\n";
     out << "\nОптимизатор: " << opt.status << " (" << opt.stop_reason << "), "
         << "итераций " << opt.n_iterations << ", вычислений " << opt.n_function_evals;
     if (!opt.message.empty()) out << "\n" << opt.message;
@@ -1653,9 +1761,10 @@ bool exportReport(const Sample& sample, const std::string& json_path,
     radiation_json.set("components", components);
     radiation_json.set("note", xrd::Json::string(sample.radiation.describe()));
     radiation_json.set("mode", xrd::Json::string(
-        sample.radiation.mode == Radiation::Mode::FromHeader   ? "from_header"
-        : sample.radiation.mode == Radiation::Mode::Single      ? "single"
-        : sample.radiation.mode == Radiation::Mode::Doublet     ? "doublet"
+        sample.radiation.mode == xrd::RadiationMode::FromHeader ? "from_header"
+        : sample.radiation.mode == xrd::RadiationMode::Single    ? "single"
+        : sample.radiation.mode == xrd::RadiationMode::CuKa1     ? "cu_ka1"
+        : sample.radiation.mode == xrd::RadiationMode::CuDoublet ? "cu_doublet"
                                                                : "custom"));
     radiation_json.set("header_lambda_A", sample.radiation.has_header_lambda
                                              ? xrd::Json::number(sample.radiation.header_lambda_A)
@@ -1679,6 +1788,10 @@ bool exportReport(const Sample& sample, const std::string& json_path,
     }
     background_json.set("anchors", anchors);
     root.set("background", background_json);
+
+    // Профиль и разностная кривая: те же массивы, что пишет команда refine
+    // CLI, — по ним проверяется совпадение окна и командной строки.
+    root.set("profile", profileJsonBlock(sample));
 
     xrd::Json analysis_json = xrd::Json::object();
     analysis_json.set("weights_scheme", xrd::Json::string(sample.weights_scheme));
@@ -1747,6 +1860,7 @@ bool exportReport(const Sample& sample, const std::string& json_path,
         metrics.set("Rwp", xrd::Json::number(result.metrics.Rwp));
         metrics.set("SSE", xrd::Json::number(result.metrics.SSE));
         metrics.set("RMSE", xrd::Json::number(result.metrics.RMSE));
+        metrics.set("weighted_SSE", xrd::Json::number(result.metrics.weighted_SSE));
         metrics.set("Rexp", result.metrics.has_Rexp
                                 ? xrd::Json::number(result.metrics.Rexp)
                                 : xrd::Json::null());
@@ -1759,24 +1873,94 @@ bool exportReport(const Sample& sample, const std::string& json_path,
         metrics.set("chi2_red", chi2RedAvailable(result.metrics)
                                     ? xrd::Json::number(result.metrics.chi2_red)
                                     : xrd::Json::null());
+        metrics.set("n_observations", xrd::Json::integer(result.metrics.n_observations));
+        metrics.set("n_independent_parameters",
+                    xrd::Json::integer(result.metrics.n_independent_parameters));
+        metrics.set("n_degrees_of_freedom",
+                    xrd::Json::integer(result.metrics.n_degrees_of_freedom));
+        metrics.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+        metrics.set("weights_scheme_label",
+                    xrd::Json::string(result.metrics.weights_scheme_label));
+        metrics.set("r_factor_scale", xrd::Json::string(result.metrics.r_factor_scale));
+        metrics.set("weights_match_sigma",
+                    xrd::Json::boolean(result.metrics.weights_match_sigma));
         refinement.set("metrics", metrics);
+        // Причины недоступности — с теми же ключами, что и в отчёте команды
+        // refine CLI, и по тем же правилам: значение есть в отчёте, если
+        // причина не заполнена.
         xrd::Json reasons = xrd::Json::object();
-        if (!result.metrics.Rexp_reason.empty()) {
+        if (!result.metrics.has_Rexp && !result.metrics.Rexp_reason.empty()) {
             reasons.set("Rexp", xrd::Json::string(result.metrics.Rexp_reason));
         }
-        if (!result.metrics.GOF_reason.empty()) {
+        if (!result.metrics.has_GOF && !result.metrics.GOF_reason.empty()) {
             reasons.set("GOF", xrd::Json::string(result.metrics.GOF_reason));
         }
-        if (!result.metrics.chi2_reason.empty()) {
+        if (!result.metrics.has_chi2 && !result.metrics.chi2_reason.empty()) {
             reasons.set("chi2", xrd::Json::string(result.metrics.chi2_reason));
         }
         if (!chi2RedAvailable(result.metrics)) {
             const std::string chi2_red_why = chi2RedReason(result.metrics);
-            if (!chi2_red_why.empty() && chi2_red_why != result.metrics.chi2_reason) {
+            if (!chi2_red_why.empty()) {
                 reasons.set("chi2_red", xrd::Json::string(chi2_red_why));
             }
         }
+        if (!result.metrics.Rp_reason.empty()) {
+            reasons.set("Rp", xrd::Json::string(result.metrics.Rp_reason));
+        }
+        if (!result.metrics.Rwp_reason.empty()) {
+            reasons.set("Rwp", xrd::Json::string(result.metrics.Rwp_reason));
+        }
         refinement.set("metrics_reasons", reasons);
+        // Значение целевой функции уточнения: при равных весах именно оно
+        // показывает согласие модели с данными, потому что статистические
+        // величины недоступны.
+        xrd::Json objective = xrd::Json::object();
+        objective.set("name", xrd::Json::string(result.metrics.objective_name));
+        objective.set("value", xrd::Json::number(result.metrics.weighted_SSE));
+        objective.set("weights_scheme", xrd::Json::string(result.metrics.weights_scheme));
+        objective.set("note", xrd::Json::string(result.weights_scheme_note));
+        refinement.set("objective", objective);
+        // Набор точек, по которому считались остаток и все метрики.
+        xrd::Json point_set = xrd::Json::object();
+        point_set.set("n_total", xrd::Json::integer(static_cast<long long>(sample.x.size())));
+        point_set.set("n_selected", xrd::Json::integer(result.metrics.n_observations));
+        point_set.set("masked_points", xrd::Json::integer(masked));
+        point_set.set("note", xrd::Json::string(result.point_set_note));
+        refinement.set("point_set", point_set);
+        // На каком профиле велось уточнение и входит ли фон в Icalc.
+        xrd::Json input_json = xrd::Json::object();
+        input_json.set("kind", xrd::Json::string(
+            sample.subtract_background ? "background_subtracted" : "raw"));
+        input_json.set("column", xrd::Json::string(
+            sample.subtract_background ? "intensity_corrected" : "intensity"));
+        input_json.set("background_in_calculated",
+                       xrd::Json::boolean(result.background_in_calculated));
+        input_json.set("background_method", xrd::Json::string(
+            sample.background_manual ? "manual" : sample.background_method));
+        input_json.set("background_degree", xrd::Json::integer(sample.background_degree));
+        input_json.set("note", xrd::Json::string(result.background_note));
+        refinement.set("input", input_json);
+        // Оговорки об интерпретации неопределённостей.
+        xrd::Json uncertainty = xrd::Json::object();
+        uncertainty.set("has_sigma", xrd::Json::boolean(sample.has_sigma));
+        uncertainty.set("sigma_reason",
+                        sample.has_sigma
+                            ? xrd::Json::null()
+                            : xrd::Json::string(sample.sigma_reason.empty()
+                                                    ? "файл не содержит σ"
+                                                    : sample.sigma_reason));
+        uncertainty.set("note", xrd::Json::string(
+            sample.has_sigma
+                ? "неопределённости взяты из столбца σ; веса уточнения 1/σᵢ², "
+                  "статистические величины χ², χ²red, Rexp и GOF согласованы "
+                  "между собой (GOF² = χ²red)"
+                : "файл не содержит σ: подтверждённой модели неопределённостей "
+                  "нет, применены равные веса (wᵢ = 1), а статистические "
+                  "величины χ², χ²red, Rexp и GOF недоступны; пуассоновская "
+                  "модель счётчиков требует явного выбора пользователя и "
+                  "исходных целых счётов (сглаживание, нормировка и вычитание "
+                  "оценённого фона её разрушают)"));
+        refinement.set("uncertainty", uncertainty);
         xrd::Json optimizer = xrd::Json::object();
         optimizer.set("status", xrd::Json::string(result.optimizer.status));
         optimizer.set("stop_reason", xrd::Json::string(result.optimizer.stop_reason));
@@ -2022,6 +2206,25 @@ bool exportReport(const Sample& sample, const std::string& json_path,
                    << evaluation.n_matched << "\n";
         csv_stream << "candidate," << evaluation.phase_id << ",n_exclusive,"
                    << evaluation.n_exclusive << "\n";
+    }
+
+    // Профиль и разностная кривая — своей таблицей в том же файле: сначала
+    // идёт сводка «key,value», затем строки с точками (те же значения, что
+    // в секции profile JSON и в отчёте команды refine).
+    csv_stream << "\n# profile: two_theta_deg,observed,calculated,residual\n";
+    csv_stream << "two_theta_deg,observed,calculated,residual\n";
+    for (std::size_t i = 0; i < sample.x.size(); ++i) {
+        const double observed = i < sample.raw.size() ? sample.raw[i] : 0.0;
+        std::string calculated = "null";
+        std::string residual = "null";
+        if (sample.has_refinement && i < sample.refinement.calculated.size()) {
+            calculated = std::to_string(sample.refinement.calculated[i]);
+        }
+        if (sample.has_refinement && i < sample.refinement.residual.size()) {
+            residual = std::to_string(sample.refinement.residual[i]);
+        }
+        csv_stream << sample.x[i] << "," << observed << "," << calculated << ","
+                   << residual << "\n";
     }
     return true;
 }

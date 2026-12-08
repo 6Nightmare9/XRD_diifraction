@@ -1,6 +1,7 @@
 #include "mainwindow.hpp"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -17,10 +18,12 @@
 #include <QListWidget>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QFrame>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTextEdit>
@@ -42,6 +45,16 @@ QString number(double value, int precision) {
     QString text = QString::number(value, 'f', precision);
     text.replace('.', ',');
     return text;
+}
+
+/// Склеивает список строк ядра в одну строку для показа.
+QString joinStrings(const std::vector<std::string>& items,
+                    const QString& separator = QStringLiteral(", ")) {
+    QStringList result;
+    for (const std::string& item : items) {
+        result << QString::fromStdString(item);
+    }
+    return result.join(separator);
 }
 
 /// Список чисел через запятую.
@@ -164,8 +177,11 @@ void MainWindow::buildUi() {
     QSplitter* central = new QSplitter(Qt::Vertical, this);
     central->addWidget(plot_->widget());
     central->addWidget(plot_->differenceWidget());
-    central->setStretchFactor(0, 4);
+    central->setStretchFactor(0, 3);
     central->setStretchFactor(1, 1);
+    // Разностной кривой нужна читаемая высота: без минимума подписи осей
+    // сжимаются в нечитаемую полосу.
+    plot_->differenceWidget()->setMinimumHeight(200);
     setCentralWidget(central);
 
     // --- левая панель: образец, фазы, кандидаты ---
@@ -175,6 +191,9 @@ void MainWindow::buildUi() {
 
     sample_label_ = new QLabel(tr("Образец не загружен"), left);
     sample_label_->setWordWrap(true);
+    // Метки с переносом не должны требовать ширины по всему тексту: иначе
+    // правая колонка растягивалась, и подписи кнопок уходили за её край.
+    sample_label_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     left_layout->addWidget(sample_label_);
 
     // Очередь импортированных профилей: наполняется модулем импорта.
@@ -186,42 +205,23 @@ void MainWindow::buildUi() {
                                "загруженный профиль."));
     left_layout->addWidget(file_list_);
 
-    // Панель фаз: свойства активных фаз и добавление следующей фазы в
-    // уточнение (после добавления оставшиеся кандидаты оцениваются заново).
-    phases_panel_ = new PhasesPanel(left);
-    left_layout->addWidget(phases_panel_, 2);
-
-    left_layout->addWidget(new QLabel(tr("Кандидаты базы"), left));
-    candidate_tree_ = new QTreeWidget(left);
-    candidate_tree_->setColumnCount(5);
-    candidate_tree_->setHeaderLabels({tr("Кандидат"), tr("ΔRwp, п.п."), tr("Решение"),
-                                      tr("Совп."), tr("Необъясн.")});
-    candidate_tree_->header()->setStretchLastSection(true);
-    candidate_tree_->setRootIsDecorated(false);
-    connect(candidate_tree_, &QTreeWidget::itemDoubleClicked, this,
-            [this](QTreeWidgetItem* item, int column) {
-                onCandidateActivated(item, column);
-            });
-    left_layout->addWidget(candidate_tree_, 1);
-
-    // --- правая панель: свойства и инструменты ---
-    QWidget* right = new QWidget(this);
-    QVBoxLayout* right_layout = new QVBoxLayout(right);
-    right_layout->setContentsMargins(6, 6, 6, 6);
-
-    properties_ = new QTextEdit(right);
-    properties_->setReadOnly(true);
-    properties_->setMinimumHeight(150);
-    right_layout->addWidget(properties_);
-
-    QGroupBox* radiation_box = new QGroupBox(tr("Излучение"), right);
+    // Источник излучения — в левой панели: выбор излучения влияет на
+    // теорию, поиск фаз и уточнение, поэтому он должен быть виден рядом с
+    // образцом и кандидатами.
+    //
+    // Режимы выбираются явно:
+    //   0 — λ из измерения (заголовок файла);
+    //   1 — монохроматический Cu Kα1 (пресет);
+    //   2 — дублет Cu Kα1/Kα2;
+    //   3 — пользовательские параметры: две длины волн и отношение Iα2/Iα1.
+    QGroupBox* radiation_box = new QGroupBox(tr("Источник излучения"), left);
     QFormLayout* radiation_layout = new QFormLayout(radiation_box);
     radiation_mode_ = new QComboBox(radiation_box);
-    radiation_mode_->addItem(tr("из заголовка"));
-    radiation_mode_->addItem(tr("одночастотное"));
+    radiation_mode_->addItem(tr("λ из измерения (заголовок)"));
+    radiation_mode_->addItem(tr("Cu Kα1 (пресет)"));
     radiation_mode_->addItem(tr("дублет Cu Kα1/Kα2"));
-    radiation_mode_->addItem(tr("свой набор"));
-    radiation_layout->addRow(tr("Режим"), radiation_mode_);
+    radiation_mode_->addItem(tr("пользовательские параметры (λ₁, λ₂, Iα2/Iα1)"));
+    radiation_layout->addRow(tr("Источник"), radiation_mode_);
     lambda1_ = new QDoubleSpinBox(radiation_box);
     lambda1_->setRange(0.1, 10.0);
     lambda1_->setDecimals(5);
@@ -238,17 +238,60 @@ void MainWindow::buildUi() {
     ratio_->setRange(0.0, 10.0);
     ratio_->setSingleStep(0.05);
     ratio_->setValue(0.5);
-    radiation_layout->addRow(tr("I(Kα2)/I(Kα1)"), ratio_);
+    ratio_->setToolTip(tr("Отношение интегральных интенсивностей "
+                           "второй и первой компонент излучения: "
+                           "I(Kα2)/I(Kα1)."));
+    radiation_layout->addRow(tr("I(λ₂)/I(λ₁)"), ratio_);
+    doublet_absolute_ = new QCheckBox(
+        tr("дублет по абсолютным линиям Cu (1,5406 / 1,54439 Å)"), radiation_box);
+    doublet_absolute_->setToolTip(
+        tr("По умолчанию линии дублета выводятся из эффективной длины волны "
+           "заголовка: взвешенное среднее линий совпадает с измеренным."));
+    radiation_layout->addRow(doublet_absolute_);
     radiation_hint_ = new QLabel(tr("Излучение не выбрано"), radiation_box);
     radiation_hint_->setWordWrap(true);
+    radiation_hint_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     radiation_layout->addRow(radiation_hint_);
-    QLabel* mono_hint = new QLabel(
-        tr("«Monochromator: ON» в заголовке .mdi — отдельная метка, "
-           "а не «одна линия»: дублет на детекторе остаётся."),
-        radiation_box);
-    mono_hint->setWordWrap(true);
-    radiation_layout->addRow(mono_hint);
-    right_layout->addWidget(radiation_box);
+    radiation_caveat_ = new QLabel(QString(), radiation_box);
+    radiation_caveat_->setWordWrap(true);
+    // Метка с переносом не должна требовать ширины по всему тексту: иначе
+    // колонка растягивалась, и подписи кнопок уходили за её край.
+    radiation_caveat_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    radiation_caveat_->setStyleSheet(QStringLiteral("color: #7a4a00;"));
+    radiation_layout->addRow(radiation_caveat_);
+    left_layout->addWidget(radiation_box);
+
+    // Панель фаз: свойства активных фаз и добавление следующей фазы в
+    // уточнение (после добавления оставшиеся кандидаты оцениваются заново).
+    phases_panel_ = new PhasesPanel(left);
+    left_layout->addWidget(phases_panel_, 2);
+
+    left_layout->addWidget(new QLabel(tr("Кандидаты базы"), left));
+    candidate_tree_ = new QTreeWidget(left);
+    candidate_tree_->setColumnCount(8);
+    candidate_tree_->setHeaderLabels({tr("Кандидат"), tr("ΔRwp, п.п."), tr("Решение"),
+                                      tr("Ожид. линий"), tr("Совп."),
+                                      tr("Без пика"), tr("Необъясн."),
+                                      tr("Источник")});
+    candidate_tree_->header()->setStretchLastSection(true);
+    // Карточка кандидата раскрывается: под строкой видны конкретные линии
+    // с положением и отклонением.
+    candidate_tree_->setRootIsDecorated(true);
+    connect(candidate_tree_, &QTreeWidget::itemDoubleClicked, this,
+            [this](QTreeWidgetItem* item, int column) {
+                onCandidateActivated(item, column);
+            });
+    left_layout->addWidget(candidate_tree_, 1);
+
+    // --- правая панель: свойства и инструменты ---
+    QWidget* right = new QWidget(this);
+    QVBoxLayout* right_layout = new QVBoxLayout(right);
+    right_layout->setContentsMargins(6, 6, 6, 6);
+
+    properties_ = new QTextEdit(right);
+    properties_->setReadOnly(true);
+    properties_->setMinimumHeight(150);
+    right_layout->addWidget(properties_);
 
     QGroupBox* background_box = new QGroupBox(tr("Фон"), right);
     QFormLayout* background_layout = new QFormLayout(background_box);
@@ -350,19 +393,37 @@ void MainWindow::buildUi() {
     actions_layout->addWidget(save_project_button_);
     actions_layout->addWidget(load_project_button);
     actions_layout->addWidget(export_button_);
+    undo_button_ = new QPushButton(tr("Отменить правку"), actions_box);
+    undo_button_->setToolTip(tr("Вернуть состояние до последней ручной правки "
+                                "опорных точек или пиков."));
+    actions_layout->addWidget(undo_button_);
     right_layout->addWidget(actions_box);
     right_layout->addStretch(1);
+
+    // Правая колонка — в прокручиваемой области: при стандартном размере
+    // окна (1280×860) панели «Шумоподавление», «Теоретическая дифрактограмма»
+    // и «Действия» не помещались и были недостижимы.
+    QScrollArea* right_scroll = new QScrollArea(this);
+    right_scroll->setWidgetResizable(true);
+    right_scroll->setFrameShape(QFrame::NoFrame);
+    right_scroll->setWidget(right);
+    right_scroll->setMinimumWidth(340);
+    right_scroll->setMaximumWidth(560);
+    // Горизонтальная прокрутка не нужна: содержимое переносится по словам.
+    right_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
     QSplitter* side = new QSplitter(Qt::Horizontal, this);
     side->addWidget(left);
     side->addWidget(central);
-    side->addWidget(right);
+    side->addWidget(right_scroll);
     side->setStretchFactor(0, 0);
     side->setStretchFactor(1, 1);
     side->setStretchFactor(2, 0);
-    side->setSizes({270, 700, 330});
+    side->setSizes({270, 700, 340});
     left->setMinimumWidth(220);
-    right->setMinimumWidth(300);
+    // Графику нужна минимальная ширина: иначе он схлопывается в узкую
+    // полосу, и профиль в нём нечитаем.
+    central->setMinimumWidth(430);
     setCentralWidget(side);
 
     stale_label_ = new QLabel(tr(""), this);
@@ -388,6 +449,18 @@ void MainWindow::buildUi() {
         setStatus(tr("Задача прерывается…"));
     });
     connect(export_button_, &QPushButton::clicked, this, &MainWindow::onExportReport);
+    connect(undo_button_, &QPushButton::clicked, this, [this]() {
+        std::string error;
+        if (!bridge_->undoLastEdit(error)) {
+            showProperties(tr("Отмена правки"),
+                           tr("Отменять нечего: ручных правок не было."));
+            return;
+        }
+        bridge_->markStale("отменена ручная правка");
+        showProperties(tr("Отмена правки"),
+                       tr("Последняя ручная правка отменена."));
+        refreshAll();
+    });
     connect(save_project_button_, &QPushButton::clicked, this,
             &MainWindow::onSaveProject);
     connect(load_project_button, &QPushButton::clicked, this,
@@ -405,6 +478,8 @@ void MainWindow::buildUi() {
     connect(lambda2_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
             &MainWindow::onRadiationChanged);
     connect(ratio_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
+            &MainWindow::onRadiationChanged);
+    connect(doublet_absolute_, &QCheckBox::toggled, this,
             &MainWindow::onRadiationChanged);
     connect(background_method_, qOverload<int>(&QComboBox::currentIndexChanged), this,
             &MainWindow::onBackgroundChanged);
@@ -431,6 +506,8 @@ void MainWindow::buildUi() {
             &MainWindow::onFwhmChanged);
     connect(phases_panel_, &PhasesPanel::phaseAddRequested, this,
             &MainWindow::onAddPhaseToRefinement);
+    connect(phases_panel_, &PhasesPanel::phaseRemoveRequested, this,
+            &MainWindow::onRemovePhase);
     connect(phases_panel_, &PhasesPanel::phaseSelected, this,
             [this](const QString& phase_id) {
                 showProperties(tr("Активная фаза"),
@@ -439,20 +516,71 @@ void MainWindow::buildUi() {
     connect(denoise_panel_, &DenoisePanel::applied, this,
             [this](const xrd::DenoiseResult& result) {
                 Q_UNUSED(result)
+                // Настройки фильтра идут в расчёт: сглаженный сигнал
+                // используется для поиска пиков, уточнение — по исходному.
+                bridge_->setDenoiseOptions(denoise_panel_->options());
+                std::string error;
+                if (!bridge_->recompute(error)) {
+                    showProperties(tr("Шумоподавление"),
+                                   tr("Не удалось пересчитать образец: %1")
+                                       .arg(QString::fromStdString(error)));
+                    return;
+                }
                 showProperties(tr("Шумоподавление"),
                                tr("Оценка шума после подавления: %1\n"
-                                  "Окно сглаживания: %2 точек.")
+                                  "Окно сглаживания: %2 точек.\n"
+                                  "По сглаженному сигналу ищутся пики; уточнение "
+                                  "выполняется по исходным наблюдениям.")
                                    .arg(denoise_panel_->noiseSigma(), 0, 'f', 4)
                                    .arg(denoise_panel_->windowPointsUsed()));
                 bridge_->markStale("применено шумоподавление");
                 refreshAll();
             });
+    connect(denoise_panel_, &DenoisePanel::reset, this, [this]() {
+        // Сброс возвращает исходный сигнал и стандартные настройки фильтра.
+        xrd::DenoiseOptions options;
+        options.enabled = false;
+        bridge_->setDenoiseOptions(options);
+        std::string error;
+        if (!bridge_->recompute(error)) {
+            showProperties(tr("Шумоподавление"),
+                           tr("Не удалось пересчитать образец: %1")
+                               .arg(QString::fromStdString(error)));
+            return;
+        }
+        bridge_->markStale("сброшено шумоподавление");
+        refreshAll();
+    });
     connect(theory_panel_, &TheoryPanel::calculated, this,
             [this](const xrd::TheoryResult& result) {
                 Q_UNUSED(result)
                 showProperties(tr("Теоретическая дифрактограмма"),
                                tr("Дифрактограмма рассчитана. Добавьте её в "
                                   "кандидаты кнопкой панели."));
+            });
+    // Наложение теории на измерение: сигнал панели был не подключён, и
+    // кнопка «Наложить на эксперимент» ничего не рисовала.
+    connect(theory_panel_, &TheoryPanel::overlayApplied, this,
+            [this](double scale, const xrd::TheoryResult& result) {
+                plot_->setTheoryProfile(result.two_theta_deg, result.profile, scale);
+                showProperties(tr("Теоретическая дифрактограмма"),
+                               tr("Теория наложена на измерение.\n"
+                                  "Коэффициент наложения: %1")
+                                   .arg(scale, 0, 'f', 6));
+            });
+    // Фаза из панели теории в пул кандидатов: сигнал был не подключён,
+    // и кнопка «Добавить в кандидаты» ничего не добавляла.
+    connect(theory_panel_, &TheoryPanel::phaseReady, this,
+            [this](const xrd::ReferencePhase& phase) {
+                xrdqt::PhaseModel model;
+                model.phase = phase;
+                model.label = phase.name;
+                reference_pool_.push_back(model);
+                applyReferencePool();
+                refreshCandidateList();
+                showProperties(tr("Теоретическая дифрактограмма"),
+                               tr("Фаза %1 добавлена в кандидаты.")
+                                   .arg(QString::fromStdString(phase.name)));
             });
     connect(plot_, &PlotPanel::anchorsChanged, this, &MainWindow::onAnchorsChanged);
     connect(plot_, &PlotPanel::peaksChanged, this, &MainWindow::onPeaksChanged);
@@ -462,6 +590,7 @@ void MainWindow::buildUi() {
     // мостом в это время владеет поток задачи.
     locked_widgets_ = {radiation_mode_,      lambda1_,
                        lambda2_,             ratio_,
+                       doublet_absolute_,
                        background_method_,   background_degree_,
                        interpolation_,       boundary_,
                        subtract_background_, edit_anchors_,
@@ -516,8 +645,33 @@ void MainWindow::buildMenus() {
     QMenu* view_menu = menuBar()->addMenu(tr("Вид"));
     QAction* difference = view_menu->addAction(tr("Разностная кривая"));
     difference->setCheckable(true);
+    // Разностная кривая показывается по умолчанию: она и есть главный
+    // инструмент оценки качества подгонки (как в Jana2006).
+    difference->setChecked(true);
     connect(difference, &QAction::toggled, this, [this](bool checked) {
         plot_->setDifferenceVisible(checked);
+    });
+    // Масштаб и смещение разностной кривой — только для показа: на расчёт,
+    // на остаток и на экспорт отчёта они не влияют.
+    QMenu* difference_menu = view_menu->addMenu(tr("Разностная кривая: масштаб"));
+    const double kScales[] = {1.0, 2.0, 5.0, 10.0};
+    for (const double scale : kScales) {
+        QAction* item = difference_menu->addAction(tr("×%1").arg(scale, 0, 'g', 3));
+        item->setCheckable(true);
+        item->setChecked(scale == 1.0);
+        connect(item, &QAction::triggered, this, [this, scale]() {
+            plot_->setDifferenceScale(scale);
+        });
+        QActionGroup* group = new QActionGroup(this);
+        group->addAction(item);
+        group->setExclusive(true);
+    }
+    QAction* offset_up = view_menu->addAction(tr("Разностная кривая: смещение вверх"));
+    offset_up->setCheckable(true);
+    offset_up->setToolTip(tr("Вертикальное смещение разностной кривой для "
+                             "показа; остаток в отчёте не меняется."));
+    connect(offset_up, &QAction::toggled, this, [this](bool checked) {
+        plot_->setDifferenceOffset(checked ? differenceOffsetValue() : 0.0);
     });
     // Остаток ΔI = Iнабл − Iрасч: отдельная кривая на собственной оси.
     action_residual_ = view_menu->addAction(tr("Остаток ΔI = Iнабл − Iрасч"));
@@ -546,6 +700,18 @@ void MainWindow::buildMenus() {
 }
 
 // --- Открытие файлов ---------------------------------------------------------
+
+double MainWindow::differenceOffsetValue() const {
+    // Смещение поднимает кривую над нулевой линией: берётся половина
+    // максимального модуля остатка. На экспорт отчёта это не влияет.
+    if (bridge_ == nullptr) return 0.0;
+    double limit = 0.0;
+    for (const double value : bridge_->sample.refinement.residual) {
+        if (!std::isfinite(value)) continue;
+        limit = std::max(limit, std::fabs(value));
+    }
+    return 0.5 * limit;
+}
 
 bool MainWindow::openProfile(const QString& path) {
     std::string error;
@@ -881,6 +1047,45 @@ void MainWindow::onAddPhaseToRefinement(const QString& phase_id) {
               });
 }
 
+void MainWindow::onRemovePhase(const QString& phase_id) {
+    if (phase_id.isEmpty()) {
+        setStatus(tr("Выберите активную фазу в списке."));
+        return;
+    }
+    if (!bridge_->sample.loaded) {
+        setStatus(tr("Сначала откройте профиль."));
+        return;
+    }
+    if (busy_ || runner_->busy()) {
+        setStatus(tr("Дождитесь окончания фоновой задачи."));
+        return;
+    }
+    const std::string id = phase_id.toStdString();
+    const std::string sample_id = bridge_->sample.sample_id;
+    const unsigned long long revision = bridge_->sample.settings_revision;
+    task_phase_id_ = phase_id;
+    startTask(TaskKind::RefinePhase, tr("Снятие фазы и переоценка кандидатов"),
+              [this, id, sample_id, revision](xrdqt::ProgressSink& sink) {
+                  std::string error;
+                  sink.report(5, "Проверка состояния образца");
+                  if (sink.cancelled()) return;
+                  if (!bridge_->isCurrent(sample_id, revision)) {
+                      sink.fail("состояние образца изменилось — результат не применён");
+                      return;
+                  }
+                  sink.report(20, "Снятие фазы и совместное уточнение");
+                  if (sink.cancelled()) return;
+                  // Фаза снимается из активного набора, остальные фазы
+                  // уточняются совместно, а кандидаты оцениваются заново:
+                  // список пересчитывается под новый набор.
+                  if (!bridge_->removePhase(id, error)) {
+                      sink.fail(error);
+                      return;
+                  }
+                  sink.report(100, "Фаза снята, кандидаты переоценены");
+              });
+}
+
 void MainWindow::onExportReport() {
     if (!bridge_->sample.loaded) {
         setStatus(tr("Нечего экспортировать."));
@@ -934,10 +1139,10 @@ void MainWindow::onLoadProject() {
     // Пул кандидатов проекта становится источником кандидатов окна.
     reference_pool_ = bridge_->sample.candidates_pool;
     // Настройки из проекта переносятся в окно.
-    const int mode_index = bridge_->sample.radiation.mode == Radiation::Mode::FromHeader ? 0
-                           : bridge_->sample.radiation.mode == Radiation::Mode::Single  ? 1
-                           : bridge_->sample.radiation.mode == Radiation::Mode::Doublet ? 2
-                                                                                        : 3;
+    const int mode_index = bridge_->sample.radiation.mode == xrd::RadiationMode::FromHeader ? 0
+                           : bridge_->sample.radiation.mode == xrd::RadiationMode::CuKa1     ? 1
+                           : bridge_->sample.radiation.mode == xrd::RadiationMode::CuDoublet ? 2
+                                                                                             : 3;
     {
         // Настройки из проекта переносятся в окно без лишних пересчётов:
         // сигналы блокируются, пересчёт выполняется ниже явно.
@@ -1050,6 +1255,7 @@ void MainWindow::onFwhmChanged(double value) {
 void MainWindow::onRadiationChanged() {
     applyRadiation();
     updateRadiationHint();
+    syncTheorySpectrum();
     if (!bridge_->sample.loaded) return;
     bridge_->markStale("изменено излучение");
     std::string error;
@@ -1062,32 +1268,77 @@ void MainWindow::onRadiationChanged() {
 }
 
 void MainWindow::applyRadiation() {
+    // Режимы интерфейса и модель ядра (xrd::RadiationSpec) — одно и то же:
+    //   0 — λ из измерения (заголовок);
+    //   1 — монохроматический Cu Kα1;
+    //   2 — дублет Cu Kα1/Kα2;
+    //   3 — пользовательские параметры (две λ и отношение Iα2/Iα1).
     switch (radiation_mode_->currentIndex()) {
         case 0:
-            bridge_->sample.radiation.mode = Radiation::Mode::FromHeader;
+            bridge_->sample.radiation.mode = xrd::RadiationMode::FromHeader;
             break;
         case 1:
-            bridge_->sample.radiation.mode = Radiation::Mode::Single;
+            bridge_->sample.radiation.mode = xrd::RadiationMode::CuKa1;
             break;
         case 2:
-            bridge_->sample.radiation.mode = Radiation::Mode::Doublet;
+            bridge_->sample.radiation.mode = xrd::RadiationMode::CuDoublet;
             break;
         default:
-            bridge_->sample.radiation.mode = Radiation::Mode::Custom;
+            bridge_->sample.radiation.mode = xrd::RadiationMode::Custom;
             break;
     }
     bridge_->sample.radiation.lambda1_A = lambda1_->value();
     bridge_->sample.radiation.lambda2_A = lambda2_->value();
     bridge_->sample.radiation.ratio = ratio_->value();
+    bridge_->sample.radiation.doublet_absolute = doublet_absolute_->isChecked();
     bridge_->updateSpectrum();
+    updateRadiationControls();
+}
+
+void MainWindow::syncTheorySpectrum() {
+    // Теория считается по тому же спектру, что и поиск фаз и уточнение:
+    // одного источника излучения на весь расчёт.
+    theory_panel_->setSpectrum(bridge_->sample.spectrum,
+                                bridge_->sample.radiation.describe());
+}
+
+void MainWindow::updateRadiationControls() {
+    // Поля, которые задаёт пользователь, включаются только там, где они
+    // имеют смысл; в остальных режимах показываются вычисленные значения.
+    const int mode = radiation_mode_->currentIndex();
+    const bool custom = (mode == 3);
+    const bool doublet = (mode == 2);
+    lambda1_->setEnabled(custom);
+    lambda2_->setEnabled(custom);
+    ratio_->setEnabled(doublet || custom);
+    doublet_absolute_->setEnabled(doublet);
+    const std::vector<xrd::SpectrumComponent> components =
+        bridge_->sample.radiation.components();
+    {
+        // Значения показываются из модели ядра: в режиме дублета это и есть
+        // обе линии, выведенные из эффективной λ заголовка.
+        const QSignalBlocker blocker1(lambda1_);
+        const QSignalBlocker blocker2(lambda2_);
+        if (!components.empty()) lambda1_->setValue(components[0].wavelength_A);
+        if (components.size() > 1) lambda2_->setValue(components[1].wavelength_A);
+    }
 }
 
 void MainWindow::updateRadiationHint() {
     radiation_hint_->setText(
         QString::fromStdString(bridge_->sample.radiation.describe()));
     radiation_hint_->setToolTip(
-        tr("Единый спектр используется и для пробной оценки кандидатов, "
-           "и для итогового уточнения."));
+        tr("Единый спектр используется и для теоретического расчёта, "
+           "и для пробной оценки кандидатов, и для итогового уточнения."));
+    // Предупреждение об эффективной длине волны из заголовка.
+    const std::string caveat = bridge_->sample.radiation.caveat();
+    radiation_caveat_->setText(QString::fromStdString(caveat));
+    radiation_caveat_->setVisible(!caveat.empty());
+    const std::string unknown = bridge_->sample.radiation.unknownReason();
+    if (!unknown.empty()) {
+        radiation_caveat_->setVisible(true);
+        radiation_caveat_->setText(QString::fromStdString(unknown));
+    }
 }
 
 void MainWindow::onBackgroundChanged() {
@@ -1271,28 +1522,104 @@ void MainWindow::refreshPhaseList() {
 
 void MainWindow::refreshCandidateList() {
     candidate_tree_->clear();
+    // Счётчики карточки кандидата — РАЗНЫЕ по смыслу, поэтому и в столбцах
+    // они разные: ожидаемые линии эталона, совпавшие с пиками линии эталона,
+    // сильные линии эталона без пика и необъяснённые пики образца.
     for (std::size_t i = 0; i < bridge_->sample.candidates.size(); ++i) {
         const xrd::CandidateEvaluation& evaluation = bridge_->sample.candidates[i];
         QTreeWidgetItem* item = new QTreeWidgetItem(candidate_tree_);
         item->setText(0, QString::fromStdString(evaluation.phase_id));
         item->setText(1, number(evaluation.delta_rwp_percent_points, 2));
         item->setText(2, decisionLabel(QString::fromStdString(evaluation.decision)));
-        item->setText(3, QString::number(evaluation.n_matched));
-        const int unmatched = (i < bridge_->sample.diagnostics.size())
-                                  ? bridge_->sample.diagnostics[i].n_unmatched_obs
-                                  : 0;
-        item->setText(4, QString::number(unmatched));
+        item->setText(3, evaluation.n_expected_lines > 0
+                              ? tr("%1 (сильных %2)")
+                                    .arg(evaluation.n_expected_lines)
+                                    .arg(evaluation.n_expected_strong_lines)
+                              : tr("—"));
+        item->setText(4, QString::number(evaluation.n_matched));
+        item->setText(5, QString::number(evaluation.n_unmatched_ref));
+        item->setText(6, QString::number(evaluation.n_unmatched_obs));
+        item->setText(7, evaluation.source.empty()
+                              ? tr("—")
+                              : QString::fromStdString(evaluation.source));
         item->setToolTip(0, QString::fromStdString(evaluation.decision_reason));
         item->setToolTip(1, tr("Rwp до: %1, после: %2")
                               .arg(number(evaluation.rwp_before, 5))
                               .arg(number(evaluation.rwp_after, 5)));
-        item->setToolTip(3, tr("Совпадений с пиками: %1, уникальных: %2, "
+        item->setToolTip(3, tr("Ожидаемые линии эталона в измеренном диапазоне: %1, "
+                               "из них сильных (выше порога): %2")
+                              .arg(evaluation.n_expected_lines)
+                              .arg(evaluation.n_expected_strong_lines));
+        item->setToolTip(4, tr("Совпадений с пиками: %1, уникальных: %2, "
                                "новых объяснённых: %3")
                               .arg(evaluation.n_matched)
                               .arg(evaluation.n_exclusive)
                               .arg(evaluation.n_newly_explained));
+        item->setToolTip(5, tr("Сильные линии эталона, для которых нет пика: %1")
+                              .arg(evaluation.n_unmatched_ref));
+        item->setToolTip(6, tr("Пики образца, не объяснённые ни активными фазами, "
+                               "ни кандидатом: %1")
+                              .arg(evaluation.n_unmatched_obs));
+        if (!evaluation.ambiguous_with.empty()) {
+            item->setToolTip(2, tr("Неразличим с кандидатом %1: улучшения почти "
+                                   "одинаковы, данные не позволяют выбрать один "
+                                   "из них.")
+                                 .arg(QString::fromStdString(evaluation.ambiguous_with)));
+        }
+        // Раскрываемый список линий: положение и отклонение.
+        if (!evaluation.matched_ref.empty()) {
+            QTreeWidgetItem* matched = new QTreeWidgetItem(item);
+            matched->setText(0, tr("Совпавшие линии эталона (%1)")
+                                 .arg(evaluation.matched_ref.size()));
+            matched->setText(1, tr("2θ, отклонение"));
+            for (const xrd::MatchedRef& line : evaluation.matched_ref) {
+                QTreeWidgetItem* entry = new QTreeWidgetItem(matched);
+                entry->setText(0, tr("(%1 %2 %3)")
+                                   .arg(line.hkl.h)
+                                   .arg(line.hkl.k)
+                                   .arg(line.hkl.l));
+                entry->setText(1, tr("%1° / %2°")
+                                   .arg(number(line.two_theta_deg, 3))
+                                   .arg(number(line.observed_two_theta_deg, 3)));
+                entry->setText(2, tr("отклонение %1°")
+                                   .arg(number(line.deviation_deg, 4)));
+                entry->setText(3, tr("I, %")
+                                   .arg(number(line.intensity, 1)));
+            }
+        }
+        if (i < bridge_->sample.unmatched_ref.size() &&
+            !bridge_->sample.unmatched_ref[i].empty()) {
+            const std::vector<xrd::UnmatchedRef>& refs = bridge_->sample.unmatched_ref[i];
+            QTreeWidgetItem* unmatched = new QTreeWidgetItem(item);
+            unmatched->setText(0, tr("Сильные линии эталона без пика (%1)")
+                                    .arg(refs.size()));
+            for (const xrd::UnmatchedRef& ref : refs) {
+                QTreeWidgetItem* entry = new QTreeWidgetItem(unmatched);
+                entry->setText(0, tr("(%1 %2 %3)")
+                                   .arg(ref.hkl.h)
+                                   .arg(ref.hkl.k)
+                                   .arg(ref.hkl.l));
+                entry->setText(1, tr("%1°").arg(number(ref.two_theta_deg, 3)));
+                entry->setText(2, ref.deviation_deg >= 0.0
+                                       ? tr("до ближайшего пика %1°")
+                                             .arg(number(ref.deviation_deg, 4))
+                                       : tr("рядом пиков нет"));
+            }
+        }
+        if (i < bridge_->sample.unmatched_obs.size() &&
+            !bridge_->sample.unmatched_obs[i].empty()) {
+            const std::vector<xrd::UnmatchedObs>& obs = bridge_->sample.unmatched_obs[i];
+            QTreeWidgetItem* unexplained = new QTreeWidgetItem(item);
+            unexplained->setText(0, tr("Необъяснённые пики образца (%1)")
+                                       .arg(obs.size()));
+            for (const xrd::UnmatchedObs& peak : obs) {
+                QTreeWidgetItem* entry = new QTreeWidgetItem(unexplained);
+                entry->setText(1, tr("%1°").arg(number(peak.two_theta_deg, 3)));
+                entry->setText(3, tr("I, %1").arg(number(peak.intensity, 0)));
+            }
+        }
     }
-    // Не оценённые кандидаты пула показываем ниже — с пометкой.
+    // Не оценённые кандидаты пула показываем ниже — с пометкой и причиной.
     for (std::size_t i = 0; i < bridge_->sample.candidates_pool.size(); ++i) {
         const PhaseModel& model = bridge_->sample.candidates_pool[i];
         bool evaluated = false;
@@ -1304,8 +1631,13 @@ void MainWindow::refreshCandidateList() {
         item->setText(0, QString::fromStdString(model.phase.phase_id));
         item->setText(1, tr("не оценён"));
         item->setText(2, tr("кандидат"));
-        item->setToolTip(0, tr("Двойной щелчок — оценить этого кандидата "
-                               "по пробной подгонке."));
+        item->setText(7, model.phase.source.empty()
+                              ? tr("—")
+                              : QString::fromStdString(model.phase.source));
+        item->setToolTip(0, tr("Оценка не выполнялась: двойной щелчок — оценить "
+                               "этого кандидата по пробной подгонке."));
+        item->setToolTip(3, tr("Данных нет: кандидат не оценивался, поэтому "
+                               "ожидаемые линии не подсчитаны."));
     }
 }
 
@@ -1363,7 +1695,10 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                 : nullptr;
         QString text = tr("Фаза: %1\nРешение: %2\nRwp до: %3, после: %4\n"
                           "Улучшение: %5 п.п.\nСовпадений с пиками: %6 "
-                          "(уникальных %7), новых объяснённых пиков: %8")
+                          "(уникальных %7), новых объяснённых пиков: %8\n"
+                          "Ожидаемые линии эталона в диапазоне: %9 (сильных %10)\n"
+                          "Сильных линий эталона без пика: %11; "
+                          "необъяснённых пиков образца: %12\nИсточник структуры: %13")
                           .arg(QString::fromStdString(evaluation.phase_id))
                           .arg(decisionLabel(QString::fromStdString(evaluation.decision)))
                           .arg(number(evaluation.rwp_before, 5))
@@ -1371,7 +1706,20 @@ QString MainWindow::candidateDetails(const std::string& phase_id) const {
                           .arg(number(evaluation.delta_rwp_percent_points, 2))
                           .arg(evaluation.n_matched)
                           .arg(evaluation.n_exclusive)
-                          .arg(evaluation.n_newly_explained);
+                          .arg(evaluation.n_newly_explained)
+                          .arg(evaluation.n_expected_lines)
+                          .arg(evaluation.n_expected_strong_lines)
+                          .arg(evaluation.n_unmatched_ref)
+                          .arg(evaluation.n_unmatched_obs)
+                          .arg(evaluation.source.empty()
+                                   ? tr("не указан")
+                                   : QString::fromStdString(evaluation.source));
+        if (!evaluation.ambiguous_with.empty()) {
+            text += tr("\nНеразличим с кандидатом %1: улучшения отличаются "
+                       "меньше порога неразличимости — выбор не определяется "
+                       "данными.")
+                        .arg(QString::fromStdString(evaluation.ambiguous_with));
+        }
         if (diag != nullptr) {
             if (!diag->matched_lines.empty()) {
                 QStringList labels;
@@ -1458,6 +1806,33 @@ QString MainWindow::phaseDetails(const std::string& phase_id) const {
         text += tr("\nВклад в профиль: %1")
                     .arg(known ? tr("%1 %").arg(number(contribution, 1))
                                : tr("не определён (уточнение не выполнялось)"));
+        // Уточняемые параметры решётки, ограничения симметрии, источник
+        // начальных значений и устойчивость параметров.
+        for (const xrd::PhaseProperties& props : bridge_->sample.properties) {
+            if (props.phase_id != phase_id) continue;
+            if (!props.cell_parameters.empty()) {
+                text += tr("\nПараметры решётки фазы: %1")
+                            .arg(joinStrings(props.cell_parameters));
+            }
+            text += tr("\nУточнено в этом прогоне: %1")
+                        .arg(props.cell_refined
+                                 ? (props.refined_cell_parameters.empty()
+                                        ? tr("да")
+                                        : joinStrings(props.refined_cell_parameters))
+                                 : tr("нет (ячейка зафиксирована)"));
+            if (!props.symmetry_constraints.empty()) {
+                text += tr("\nОграничения симметрии: %1")
+                            .arg(joinStrings(props.symmetry_constraints, "; "));
+            }
+            text += tr("\nИсточник начальных значений: %1")
+                        .arg(QString::fromStdString(props.initial_values_source));
+            if (!props.unstable_parameters.empty()) {
+                text += tr("\nДанные не позволяют устойчиво уточнить: %1 — %2")
+                            .arg(joinStrings(props.unstable_parameters))
+                            .arg(QString::fromStdString(props.unstable_reason));
+            }
+            break;
+        }
         return text;
     }
     return tr("Фаза %1 не найдена в активном наборе.")
@@ -1651,14 +2026,19 @@ void MainWindow::syncUiWithSample() {
                                         ? 0.0
                                         : bridge_->sample.x.back()));
     // Режим излучения — из заголовка, если длина волны там есть.
-    const int mode_index = bridge_->sample.radiation.has_header_lambda ? 0 : 1;
+    const int mode_index = bridge_->sample.radiation.has_header_lambda ? 0 : 3;
     {
         const QSignalBlocker blocker(radiation_mode_);
         radiation_mode_->setCurrentIndex(mode_index);
     }
-    lambda1_->setValue(bridge_->sample.radiation.has_header_lambda
-                            ? bridge_->sample.radiation.header_lambda_A
-                            : bridge_->sample.radiation.lambda1_A);
+    {
+        const QSignalBlocker blocker1(lambda1_);
+        const QSignalBlocker blocker2(lambda2_);
+        lambda1_->setValue(bridge_->sample.radiation.has_header_lambda
+                                ? bridge_->sample.radiation.header_lambda_A
+                                : bridge_->sample.radiation.lambda1_A);
+        lambda2_->setValue(bridge_->sample.radiation.lambda2_A);
+    }
     // Маска нового образца пуста: элементы окна приводятся в соответствие
     // с состоянием.
     {
@@ -1672,6 +2052,7 @@ void MainWindow::syncUiWithSample() {
     // получают профиль образца.
     denoise_panel_->setProfile(currentProfile());
     theory_panel_->setProfile(currentProfile());
+    syncTheorySpectrum();
     refreshAll();
 }
 

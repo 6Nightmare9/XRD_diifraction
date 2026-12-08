@@ -20,43 +20,32 @@
 #include <vector>
 
 #include "xrd/background.hpp"
+#include "xrd/denoise.hpp"
 #include "xrd/engine.hpp"
 #include "xrd/peaks.hpp"
 #include "xrd/profile.hpp"
 #include "xrd/quantify.hpp"
+#include "xrd/radiation.hpp"
 #include "xrd/ranking.hpp"
 
 namespace xrdqt {
 
-/// Спектр излучения.
+/// Спектр излучения — модель ядра (core/src/radiation.hpp).
 ///
 /// * FromHeader — длина волны из заголовка файла (например, «Anode: cu
-///   1.54184» в .mdi; для SrW N5 это λ = 1,54184 Å);
+///   1.54184» в .mdi; для SrW N5 это λ = 1,54184 Å). Это ЭФФЕКТИВНАЯ длина
+///   волны прибора: сама по себе она не подтверждает выделение Kα1;
 /// * Single — одночастотный режим с заданной вручную длиной волны;
-/// * Doublet — пресет Cu Kα1/Kα2: два положения одного отражения при общей
-///   площади отражения, отношение компонент настраивается;
-/// * Custom — свой набор компонент.
-struct Radiation {
-    enum class Mode { FromHeader, Single, Doublet, Custom };
-    Mode mode = Mode::FromHeader;
-    double lambda1_A = 1.5406;
-    double lambda2_A = 1.5444;
-    double ratio = 0.5;
-    std::vector<std::string> custom;   ///< «длина волны:отношение» для своего набора
-    double header_lambda_A = 0.0;      ///< длина волны из заголовка (0 — её там нет)
-    bool has_header_lambda = false;
-    std::string header_lambda_source;  ///< откуда взята длина волны
-    std::string header_lambda_reason;  ///< почему длина волны недоступна
-
-    /// Компоненты спектра для ядра.
-    std::vector<xrd::SpectrumComponent> components() const;
-    /// Текстовое описание для интерфейса и отчёта.
-    std::string describe() const;
-    /// Длина волны основной компоненты (для d по Брэггу).
-    double primaryWavelength() const;
-    /// Дублет: два положения одного отражения, общая площадь.
-    bool isDoublet() const { return mode == Mode::Doublet; }
-};
+/// * CuKa1 — монохроматический пресет Cu Kα1;
+/// * CuDoublet — дублет Cu Kα1/Kα2: два положения одного отражения при общей
+///   площади отражения; линии выводятся из эффективной λ заголовка, чтобы
+///   взвешенное среднее линий совпало с измеренным;
+/// * Custom — пользовательские параметры: две длины волн и отношение
+///   I(λ₂)/I(λ₁).
+///
+/// Модель живёт в ядре: окно и командная строка выбирают источник излучения
+/// одним и тем же кодом, поэтому расхождение между ними невозможно.
+using Radiation = xrd::RadiationSpec;
 
 /// Опорная точка ручного фона.
 struct Anchor {
@@ -107,6 +96,13 @@ struct PhaseDiagnostics {
 };
 
 /// Профиль образца со всем, что вычислено по нему.
+/// Состояние ручных правок, сохранённое для отмены.
+struct UndoState {
+    std::vector<Anchor> anchors;
+    std::vector<ManualPeak> manual_peaks;
+    std::vector<PeakWidth> peak_widths;
+};
+
 struct Sample {
     bool loaded = false;
     std::string path;
@@ -161,6 +157,14 @@ struct Sample {
     std::vector<std::string> stale_reasons;   ///< почему результаты устарели
 };
 
+/// Разностная кривая для показа: вертикальный масштаб и смещение.
+///
+/// Масштаб и смещение применяются ТОЛЬКО к отрисовке: экспортируемые остатки
+/// (sample.refinement.residual) и все метрики, посчитанные по ним, от этих
+/// преобразований не зависят. Проверяется отдельной проверкой.
+std::vector<double> differenceCurveForDisplay(const std::vector<double>& residual,
+                                              double scale, double offset);
+
 /// Обёртка над ядром: состояние образца и операции над ним.
 class Bridge {
 public:
@@ -171,6 +175,24 @@ public:
     /// от уже скорректированного сигнала, поэтому повторное применение фона
     /// даёт тот же результат.
     bool computeBackground(std::string& error);
+    /// Настройки шумоподавления, по которым ищутся пики.
+    ///
+    /// Сглаженный сигнал нужен только для детекции пиков; уточнение всегда
+    /// идёт по исходным наблюдениям.
+    void setDenoiseOptions(const xrd::DenoiseOptions& options);
+    /// Настройки шумоподавления, действующие в образце.
+    const xrd::DenoiseOptions& denoiseOptions() const { return denoise_options_; }
+
+    /// Запомнить текущее состояние ручных правок (опорные точки, пики, ширины).
+    ///
+    /// Вызывается перед каждой ручной правкой — кнопка «Отменить правку»
+    /// возвращает предыдущее состояние.
+    void pushUndoState();
+    /// Отменить последнюю ручную правку.
+    bool undoLastEdit(std::string& error);
+    /// Есть ли что отменять.
+    bool canUndo() const { return !undo_states_.empty(); }
+
     /// Ищет пики над фоном.
     bool detectPeaks(std::string& error);
     /// Пересчитывает фон и пики по текущим настройкам.
@@ -200,6 +222,12 @@ public:
     /// @param phase_id идентификатор фазы-кандидата
     /// @param error    сообщение об ошибке
     bool addPhaseAndRerank(const std::string& phase_id, std::string& error);
+    /// Снимает фазу из активного набора: оставшиеся фазы уточняются
+    /// совместно, кандидаты оцениваются заново, список пересчитывается.
+    ///
+    /// @param phase_id идентификатор снимаемой фазы
+    /// @param error    сообщение об ошибке
+    bool removePhase(const std::string& phase_id, std::string& error);
     /// Состояние измерения для подгонки: одно и то же для пробной оценки
     /// кандидатов и для итогового уточнения.
     xrd::FitInput fitInput() const;
@@ -268,6 +296,10 @@ public:
     int adoptRirFromDatabase(std::vector<PhaseModel>& phases) const;
 
     Sample sample;
+    /// Настройки шумоподавления для поиска пиков.
+    xrd::DenoiseOptions denoise_options_;
+    /// История ручных правок: опорные точки, пики и их ширины.
+    std::vector<UndoState> undo_states_;
 
 private:
     /// Конфигурация уточнения — одна и та же для пробной и итоговой подгонки.

@@ -172,7 +172,7 @@
     "SYN-QZ": 30.0
   },
   "refine": {
-    "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/examples/data/demo_mix_70_30.xy --phases /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_phases.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_refine.json",
+    "command": "build/core/xrd-core refine --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/examples/data/demo_mix_70_30.xy --phases acceptance/mixture_phases.json --out acceptance/mixture_refine.json",
     "returncode": 0,
     "stdout": "",
     "stderr": ""
@@ -248,7 +248,7 @@
   },
   "w_ok": true,
   "rank": {
-    "command": "build/core/xrd-core rank --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/examples/data/demo_mix_70_30.xy --candidates /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_candidates.json --active /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_active.json --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/xrd-toolkit/acceptance/mixture_rank.json",
+    "command": "build/core/xrd-core rank --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_final/examples/data/demo_mix_70_30.xy --candidates acceptance/mixture_candidates.json --active acceptance/mixture_active.json --out acceptance/mixture_rank.json",
     "returncode": 0,
     "stdout": "",
     "stderr": ""
