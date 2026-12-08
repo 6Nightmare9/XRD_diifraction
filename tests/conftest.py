@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -39,11 +40,19 @@ def sample_ids() -> dict:
 
 
 def run_cli(module: str, args: list[str]) -> subprocess.CompletedProcess:
-    """Запускает CLI как подпроцесс (проверяется именно интерфейс командной строки)."""
+    """Запускает CLI как подпроцесс (проверяется именно интерфейс командной строки).
+
+    Системное окружение сохраняется: на Windows подмена PATH и HOME
+    ломала кодировку консоли, и справка падала с UnicodeEncodeError на
+    символе «θ». PYTHONIOENCODING=UTF-8 задаёт кодировку вывода явно.
+    """
     cmd = [sys.executable, "-m", f"xrdtoolkit.{module}"] + args
-    env = {"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin", "HOME": "/tmp",
-           "MPLBACKEND": "Agg"}
-    return subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, env=env)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(ROOT)
+    env["MPLBACKEND"] = "Agg"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                          env=env, encoding="utf-8", errors="replace")
 
 
 @pytest.fixture(scope="session")

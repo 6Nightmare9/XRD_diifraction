@@ -1,5 +1,7 @@
 #include "mainwindow.hpp"
 
+#include "version.hpp"
+
 #include <QAction>
 #include <QActionGroup>
 #include <QCheckBox>
@@ -84,7 +86,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     importer_ = new xrdqt::Importer(*bridge_);
     // Фоновые задачи: уточнение и оценка кандидатов не блокируют окно.
     runner_ = new xrdqt::TaskRunner(this);
-    setWindowTitle(tr("xrdtoolkit 2.0 — нативное окно"));
+    setWindowTitle(tr("xrdtoolkit %1 — нативное окно")
+                     .arg(QString::fromLatin1(XRD_APP_VERSION)));
     resize(1280, 860);
     setAcceptDrops(true);
     buildUi();
@@ -346,6 +349,13 @@ void MainWindow::buildUi() {
     weights_scheme_->addItem(tr("равные веса"));
     weights_scheme_->addItem(tr("по 1/σ² (если есть σ)"));
     analysis_layout->addRow(tr("Веса"), weights_scheme_);
+    refine_cell_ = new QCheckBox(tr("Уточнять параметры решётки (ячейки) фаз"), analysis_box);
+    refine_cell_->setToolTip(
+        tr("Если включено, уточняются независимые параметры решётки каждой "
+           "активной фазы (для гексагональной системы — a и c, для кубической — a). "
+           "Начальные значения берутся из файла CIF или ручного ввода, конечные "
+           "показываются в карточке фазы вместе со статусом."));
+    analysis_layout->addRow(refine_cell_);
     mask_enabled_ = new QCheckBox(tr("Ограничить диапазон 2θ (маска)"), analysis_box);
     analysis_layout->addRow(mask_enabled_);
     mask_from_ = new QDoubleSpinBox(analysis_box);
@@ -493,6 +503,7 @@ void MainWindow::buildUi() {
             &MainWindow::onSubtractBackgroundChanged);
     connect(weights_scheme_, qOverload<int>(&QComboBox::currentIndexChanged), this,
             &MainWindow::onWeightsChanged);
+    connect(refine_cell_, &QCheckBox::toggled, this, &MainWindow::onRefineCellChanged);
     connect(mask_enabled_, &QCheckBox::toggled, this, &MainWindow::onMaskChanged);
     connect(mask_from_, qOverload<double>(&QDoubleSpinBox::valueChanged), this,
             &MainWindow::onMaskChanged);
@@ -596,6 +607,7 @@ void MainWindow::buildUi() {
                        subtract_background_, edit_anchors_,
                        edit_peaks_,          fwhm_,
                        weights_scheme_,      mask_enabled_,
+                       refine_cell_,
                        mask_from_,           mask_to_,
                        refine_button_,       evaluate_button_,
                        evaluate_all_button_, add_phase_button_,
@@ -1156,6 +1168,7 @@ void MainWindow::onLoadProject() {
         const QSignalBlocker blocker_boundary(boundary_);
         const QSignalBlocker blocker_subtract(subtract_background_);
         const QSignalBlocker blocker_weights(weights_scheme_);
+        const QSignalBlocker blocker_refine_cell(refine_cell_);
         radiation_mode_->setCurrentIndex(mode_index);
         lambda1_->setValue(bridge_->sample.radiation.lambda1_A);
         lambda2_->setValue(bridge_->sample.radiation.lambda2_A);
@@ -1171,6 +1184,7 @@ void MainWindow::onLoadProject() {
                                                  "poisson_from_sigma"
                                              ? 1
                                              : 0);
+        refine_cell_->setChecked(bridge_->sample.refine_cell);
     }
     updateRadiationHint();
     std::string recompute_error;
@@ -1406,6 +1420,20 @@ void MainWindow::onWeightsChanged() {
     setStatus(tr("Схема весов: %1; настройка применена к пробной подгонке "
                  "и к уточнению одинаково")
                   .arg(weights_scheme_->currentText()));
+}
+
+void MainWindow::onRefineCellChanged(bool checked) {
+    bridge_->sample.refine_cell = checked;
+    bridge_->markStale(checked ? "включено уточнение решётки фаз"
+                                : "выключено уточнение решётки фаз");
+    updateStaleHint();
+    setStatus(checked
+                  ? tr("Уточнение решётки включено: уточняются независимые "
+                       "параметры решётки активных фаз, начальные значения — "
+                       "из файла CIF или ручного ввода. Нажмите «Уточнить».")
+                  : tr("Уточнение решётки выключено: ячейки фаз остаются "
+                       "фиксированными (значения из файла CIF или ручного ввода). "
+                       "Нажмите «Уточнить»."));
 }
 
 void MainWindow::onMaskChanged() {
@@ -1811,7 +1839,7 @@ QString MainWindow::phaseDetails(const std::string& phase_id) const {
         for (const xrd::PhaseProperties& props : bridge_->sample.properties) {
             if (props.phase_id != phase_id) continue;
             if (!props.cell_parameters.empty()) {
-                text += tr("\nПараметры решётки фазы: %1")
+                text += tr("\nНезависимые параметры решётки фазы: %1")
                             .arg(joinStrings(props.cell_parameters));
             }
             text += tr("\nУточнено в этом прогоне: %1")
@@ -1826,6 +1854,36 @@ QString MainWindow::phaseDetails(const std::string& phase_id) const {
             }
             text += tr("\nИсточник начальных значений: %1")
                         .arg(QString::fromStdString(props.initial_values_source));
+            // Начальные и конечные значения по каждому параметру решётки и
+            // фактический статус каждого параметра.
+            if (!props.cell_parameter_details.empty()) {
+                text += tr("\nПараметры решётки (начало → конец):");
+                for (const xrd::CellParameterResult& item : props.cell_parameter_details) {
+                    const bool angle = (item.name == "alpha" || item.name == "beta" ||
+                                        item.name == "gamma");
+                    const int digits = angle ? 3 : 5;
+                    QString status = tr("зафиксирован");
+                    if (item.status == "refined") {
+                        status = tr("уточнён");
+                    } else if (item.status == "unstable") {
+                        status = tr("не определён устойчиво");
+                    }
+                    QString line = tr("\n  %1: %2 → %3 (%4)")
+                                       .arg(QString::fromStdString(item.name))
+                                       .arg(number(item.initial, digits))
+                                       .arg(number(item.final_value, digits))
+                                       .arg(status);
+                    if (!item.reason.empty()) {
+                        line += tr(" — %1").arg(QString::fromStdString(item.reason));
+                    }
+                    text += line;
+                }
+            }
+            // Число отражений фазы и число уточнённых параметров решётки —
+            // разные величины, поэтому они показаны отдельно.
+            text += tr("\nОтражений фазы: %1; уточнено параметров решётки: %2")
+                        .arg(props.n_reflections)
+                        .arg(props.n_refined_parameters);
             if (!props.unstable_parameters.empty()) {
                 text += tr("\nДанные не позволяют устойчиво уточнить: %1 — %2")
                             .arg(joinStrings(props.unstable_parameters))
@@ -2065,6 +2123,7 @@ void MainWindow::syncControlsFromSample() {
     const QSignalBlocker blocker_boundary(boundary_);
     const QSignalBlocker blocker_subtract(subtract_background_);
     const QSignalBlocker blocker_weights(weights_scheme_);
+    const QSignalBlocker blocker_refine_cell(refine_cell_);
     background_method_->setCurrentText(
         QString::fromStdString(bridge_->sample.background_method));
     background_degree_->setValue(bridge_->sample.background_degree);
@@ -2075,6 +2134,7 @@ void MainWindow::syncControlsFromSample() {
                                              "poisson_from_sigma"
                                          ? 1
                                          : 0);
+    refine_cell_->setChecked(bridge_->sample.refine_cell);
 }
 
 void MainWindow::refreshFileList() {

@@ -165,6 +165,36 @@ void setCellValue(Cell* cell, const std::string& name, double value) {
     else if (name == "gamma") cell->gamma = value;
 }
 
+/// Причина, по которой параметр решётки не уточняется: ограничение
+/// симметрии кристаллической системы.
+///
+/// Формулировки совпадают с cellSymmetryConstraints() — это один и тот же
+/// список ограничений, только по параметрам.
+std::string symmetryReason(CrystalSystem system, const std::string& name) {
+    switch (system) {
+        case CrystalSystem::Cubic:
+            if (name == "b" || name == "c") return "ограничение симметрии: a = b = c";
+            return "ограничение симметрии: α = β = γ = 90°";
+        case CrystalSystem::Tetragonal:
+            if (name == "b") return "ограничение симметрии: a = b";
+            return "ограничение симметрии: α = β = γ = 90°";
+        case CrystalSystem::Orthorhombic:
+            return "ограничение симметрии: α = β = γ = 90°";
+        case CrystalSystem::Hexagonal:
+            if (name == "b") return "ограничение симметрии: b = a";
+            if (name == "gamma") return "ограничение симметрии: γ = 120°";
+            return "ограничение симметрии: α = β = 90°";
+        case CrystalSystem::Rhombohedral:
+            if (name == "b" || name == "c") return "ограничение симметрии: b = c = a";
+            return "ограничение симметрии: α = β = γ";
+        case CrystalSystem::Monoclinic:
+            return "ограничение симметрии: α = γ = 90°";
+        case CrystalSystem::Triclinic:
+            break;
+    }
+    return "параметр не независим в установке системы";
+}
+
 /// Компонент спектра излучения одного отражения (одна линия в профиле).
 struct CompLine {
     int comp_index = 0;
@@ -401,13 +431,35 @@ void Engine::buildParams() {
             spec.value = base;
             spec.phase_index = phase_index;
             spec.key = name;
-            // Абсолютные границы фазы (как cell_refine в эталоне) приоритетнее
-            // относительных границ общей конфигурации.
-            const bool absolute_bounds =
+            // Спецификация фазы из модели («cell_refine») — источник указаний
+            // по конкретному параметру: уточнять ли его и в каких границах.
+            // Спецификации нет — решение принимает общий переключатель
+            // уточнения ячейки (--refine-cell в CLI, переключатель в окне).
+            const CellRefineSpec* phase_spec = nullptr;
+            for (const CellRefineSpec& item : phase.cell_refine) {
+                if (item.name == name) {
+                    phase_spec = &item;
+                    break;
+                }
+            }
+            // Общий переключатель уточнения ячейки (--refine-cell в CLI,
+            // переключатель в окне) — главный: без него ячейка не уточняется
+            // ни для одной фазы. Спецификация фазы уточняет решение: какие
+            // параметры уточняются и в каких границах.
+            const bool want_refine =
+                cfg_.refine_cell && (phase_spec == nullptr || phase_spec->refine);
+            // Абсолютные границы приоритетнее относительных границ общей
+            // конфигурации: сначала границы из спецификации фазы, затем
+            // абсолютные границы фазы (cell_min/cell_max), затем ±cell_rel_bounds.
+            const bool spec_bounds = (phase_spec != nullptr && phase_spec->has_bounds);
+            const bool phase_bounds =
                 (name == "a" && phase.cell_min > 0.0 && phase.cell_max > phase.cell_min);
-            if (cfg_.refine_cell) {
-                spec.refine = true;
-                if (absolute_bounds) {
+            spec.refine = want_refine;
+            if (want_refine) {
+                if (spec_bounds) {
+                    spec.lower = phase_spec->lower;
+                    spec.upper = phase_spec->upper;
+                } else if (phase_bounds) {
                     spec.lower = phase.cell_min;
                     spec.upper = phase.cell_max;
                 } else {
@@ -415,7 +467,6 @@ void Engine::buildParams() {
                     spec.upper = base * (1.0 + cfg_.cell_rel_bounds);
                 }
             } else {
-                spec.refine = false;
                 spec.lower = base;
                 spec.upper = base;
             }
@@ -609,14 +660,13 @@ Cell Engine::phaseCell(int phase_index, const std::vector<double>& full) const {
         if (params_[i].kind != "cell" || params_[i].phase_index != phase_index) continue;
         setCellValue(&cell, params_[i].key, full[i]);
     }
-    // В гексагональной и ромбоэдрической установке b = a по определению, а
-    // уточняются только a и c. Значение b из файла при этом оставалось
-    // прежним, и ячейка выглядела несогласованной (a ≠ b).
-    if (phase.system == CrystalSystem::Hexagonal ||
-        phase.system == CrystalSystem::Rhombohedral) {
-        cell.b = cell.a;
-    }
-    return cell;
+    // Ячейка приводится к виду, который требует система: b = a для
+    // тетрагональной и гексагональной, a = b = c и углы 90° для кубической,
+    // γ = 120° для гексагональной. Метрический тензор эти компоненты и так
+    // не использует, поэтому приведение не меняет межплоскостные расстояния,
+    // но показанная в отчёте ячейка становится согласованной с системой
+    // (раньше для кубической фазы показывались уточнённое a и прежние b, c).
+    return cellWithSymmetry(phase.system, cell);
 }
 
 double Engine::phaseMixing(int phase_index, const std::vector<double>& full) const {
@@ -1594,6 +1644,89 @@ RefineResult Engine::run() {
             if (params_[i].kind == "strain") strain = full[i];
         }
         fit.cell_status = cell_refined ? "refined" : "fixed";
+        // Подробности по параметрам решётки: для каждого из шести параметров
+        // — начальное значение, конечное значение и фактический статус.
+        // Независимые параметры системы уточняются (или фиксируются), а
+        // зависимые запрещены симметрией — с указанием причины.
+        {
+            const ReferencePhase& phase = phases_[p];
+            const Cell effective = cellWithSymmetry(phase.system, phase.cell);
+            const std::vector<std::string> independent = cellParamNames(phase.system);
+            const std::vector<std::string> all_names = {"a", "b", "c", "alpha",
+                                                         "beta", "gamma"};
+            const std::vector<std::string> at_bounds = parametersAtBounds(params_, free_idx_, full);
+            for (const std::string& name : all_names) {
+                CellParameterResult item;
+                item.name = name;
+                const bool is_independent =
+                    std::find(independent.begin(), independent.end(), name) != independent.end();
+                item.independent = is_independent;
+                if (!is_independent) {
+                    // Параметр запрещён симметрией: значение задано системой.
+                    // Начальное значение — приведённое к виду системы, конечное —
+                    // то же из уточнённой ячейки (например, b = a после
+                    // уточнения «a»).
+                    item.initial = cellValue(effective, name);
+                    item.final_value = cellValue(fit.cell, name);
+                    item.status = "fixed";
+                    item.reason = symmetryReason(phase.system, name);
+                    fit.cell_parameters.push_back(item);
+                    continue;
+                }
+                double initial = cellValue(effective, name);
+                double final_value = initial;
+                double lower = 0.0;
+                double upper = 0.0;
+                bool refine = false;
+                bool has_spec = false;
+                bool spec_refine = false;
+                for (const CellRefineSpec& spec : phase.cell_refine) {
+                    if (spec.name == name) {
+                        has_spec = true;
+                        spec_refine = spec.refine;
+                        break;
+                    }
+                }
+                for (std::size_t i = 0; i < params_.size(); ++i) {
+                    if (params_[i].kind != "cell" || params_[i].phase_index != phase_index) continue;
+                    if (params_[i].key != name) continue;
+                    initial = params_[i].value;
+                    final_value = full[i];
+                    lower = params_[i].lower;
+                    upper = params_[i].upper;
+                    refine = params_[i].refine;
+                }
+                item.initial = initial;
+                item.final_value = final_value;
+                item.lower = lower;
+                item.upper = upper;
+                if (!refine) {
+                    item.status = "fixed";
+                    item.reason = (has_spec && !spec_refine)
+                                      ? "по спецификации фазы параметр не уточняется"
+                                      : "уточнение ячейки выключено для этой фазы";
+                } else {
+                    item.status = "refined";
+                    ++fit.n_refined_parameters;
+                    // Параметр, упёршийся в границу оптимизатора, нельзя
+                    // считать определённым устойчиво: он держится границей,
+                    // а не данными.
+                    const std::string suffix = "." + name;
+                    for (const std::string& bound : at_bounds) {
+                        const std::string prefix = phase.phase_id + ".cell";
+                        if (bound.compare(0, prefix.size(), prefix) != 0) continue;
+                        if (bound.compare(bound.size() - suffix.size(), suffix.size(), suffix) != 0) {
+                            continue;
+                        }
+                        item.status = "unstable";
+                        item.reason = "параметр упёрся в границу оптимизатора (" +
+                                      std::to_string(lower) + " … " + std::to_string(upper) + ")";
+                        break;
+                    }
+                }
+                fit.cell_parameters.push_back(item);
+            }
+        }
         fit.mixing = mixing;
         fit.size_nm = size;
         fit.strain = strain;
@@ -1610,6 +1743,9 @@ RefineResult Engine::run() {
             }
         }
         fit.n_refined_lines = n_lines;
+        // Число отражений фазы и число уточнённых параметров решётки — разные
+        // величины: отражения не уточняются, уточняются параметры ячейки.
+        fit.n_reflections = n_lines;
         // Масштабный коэффициент фазы (Хилл–Хоуард): S = Σ(площадь·эталон)/Σ(эталон²).
         // Суммирование идёт по отражениям (компоненты дублета уже сложены в
         // refl.intensity), эталонная интенсивность — из списка фазы.
@@ -1925,6 +2061,62 @@ double backgroundOnlyRwp(const std::vector<double>& x,
 
 std::vector<std::string> cellParameterNames(CrystalSystem system) {
     return cellParamNames(system);
+}
+
+std::vector<std::string> cellSymmetryConstraints(CrystalSystem system) {
+    switch (system) {
+        case CrystalSystem::Triclinic:
+            return {"нет: a, b, c, α, β, γ независимы"};
+        case CrystalSystem::Monoclinic:
+            return {"α = γ = 90°"};
+        case CrystalSystem::Orthorhombic:
+            return {"α = β = γ = 90°"};
+        case CrystalSystem::Tetragonal:
+            return {"a = b", "α = β = γ = 90°"};
+        case CrystalSystem::Hexagonal:
+            return {"b = a", "γ = 120°", "α = β = 90°"};
+        case CrystalSystem::Rhombohedral:
+            return {"α = β = γ"};
+        case CrystalSystem::Cubic:
+            return {"a = b = c", "α = β = γ = 90°"};
+    }
+    return {};
+}
+
+Cell cellWithSymmetry(CrystalSystem system, const Cell& cell) {
+    Cell out = cell;
+    switch (system) {
+        case CrystalSystem::Cubic:
+            out.b = out.a;
+            out.c = out.a;
+            out.alpha = out.beta = out.gamma = 90.0;
+            break;
+        case CrystalSystem::Tetragonal:
+            out.b = out.a;
+            out.alpha = out.beta = out.gamma = 90.0;
+            break;
+        case CrystalSystem::Orthorhombic:
+            out.alpha = out.beta = out.gamma = 90.0;
+            break;
+        case CrystalSystem::Hexagonal:
+            out.b = out.a;
+            out.alpha = out.beta = 90.0;
+            out.gamma = 120.0;
+            break;
+        case CrystalSystem::Rhombohedral:
+            out.b = out.a;
+            out.c = out.a;
+            out.beta = out.alpha;
+            out.gamma = out.alpha;
+            break;
+        case CrystalSystem::Monoclinic:
+            out.alpha = 90.0;
+            out.gamma = 90.0;
+            break;
+        case CrystalSystem::Triclinic:
+            break;
+    }
+    return out;
 }
 
 std::vector<CandidateEvaluation> rankCandidates(const std::vector<double>& x,

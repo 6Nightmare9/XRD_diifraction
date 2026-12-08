@@ -507,7 +507,10 @@ void Bridge::bumpRevision() {
 
 xrd::RefineConfig Bridge::makeRefineConfig() const {
     xrd::RefineConfig config;
-    config.refine_cell = true;
+    // Уточнение решётки включается пользователем (переключатель в окне).
+    // Ядро получает тот же флаг, что и командная строка (--refine-cell),
+    // поэтому окно и CLI дают один и тот же результат.
+    config.refine_cell = sample.refine_cell;
     // Схема весов: «unit» — равные, «poisson_from_sigma» — по 1/σ².
     config.weights_scheme =
         (sample.weights_scheme == "poisson_from_sigma" && sample.has_sigma)
@@ -528,6 +531,29 @@ std::vector<xrd::ReferencePhase> Bridge::activePhases() const {
 // --- Уточнение ---------------------------------------------------------------
 
 namespace {
+
+/// Подробности по параметрам решётки фазы: начальное и конечное значения,
+/// фактический статус и причина.
+///
+/// Тот же формат, что в отчёте командной строки: окно и CLI отдают одинаковое
+/// содержимое по решёткам фаз.
+xrd::Json cellParameterDetailsJson(const std::vector<xrd::CellParameterResult>& items) {
+    xrd::Json array = xrd::Json::array();
+    for (const xrd::CellParameterResult& item : items) {
+        xrd::Json entry = xrd::Json::object();
+        entry.set("name", xrd::Json::string(item.name));
+        entry.set("initial", xrd::Json::number(item.initial));
+        entry.set("final", xrd::Json::number(item.final_value));
+        entry.set("status", xrd::Json::string(item.status));
+        entry.set("reason", item.reason.empty() ? xrd::Json::null()
+                                                : xrd::Json::string(item.reason));
+        entry.set("independent", xrd::Json::boolean(item.independent));
+        entry.set("lower", xrd::Json::number(item.lower));
+        entry.set("upper", xrd::Json::number(item.upper));
+        array.push(entry);
+    }
+    return array;
+}
 
 /// Раскрывает результат подгонки (по срезу без маскированных точек) на полную
 /// сетку профиля: маскированные точки помечаются NaN, чтобы график и отчёт
@@ -1990,9 +2016,11 @@ bool exportReport(const Sample& sample, const std::string& json_path,
                                        : xrd::Json::string(model.phase.rir_source));
             // Ячейка фазы (по уточнению, если оно было).
             xrd::Cell cell = model.phase.cell;
-            for (const xrd::PhaseFit& fit : result.phases) {
-                if (fit.phase_id == model.phase.phase_id) {
-                    cell = fit.cell;
+            const xrd::PhaseFit* fit = nullptr;
+            for (const xrd::PhaseFit& item_fit : result.phases) {
+                if (item_fit.phase_id == model.phase.phase_id) {
+                    cell = item_fit.cell;
+                    fit = &item_fit;
                     break;
                 }
             }
@@ -2007,6 +2035,15 @@ bool exportReport(const Sample& sample, const std::string& json_path,
                 xrd::crystalSystemName(model.phase.system)));
             cell_json.set("volume_A3", xrd::Json::number(
                 xrd::cellVolume(model.phase.system, cell)));
+            if (fit != nullptr) {
+                // Статус ячейки, число отражений и число уточнённых
+                // параметров — разные величины, показаны отдельно.
+                cell_json.set("status", xrd::Json::string(fit->cell_status));
+                cell_json.set("n_reflections", xrd::Json::integer(fit->n_reflections));
+                cell_json.set("n_refined_parameters",
+                              xrd::Json::integer(fit->n_refined_parameters));
+                cell_json.set("parameters", cellParameterDetailsJson(fit->cell_parameters));
+            }
             item.set("cell", cell_json);
 
             const xrd::PhaseQuantity* quantity = nullptr;

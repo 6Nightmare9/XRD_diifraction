@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(xrdcore
-    VERSION 0.1.0
+    VERSION 2.1.0
     DESCRIPTION "Инфраструктура вычислительного ядра XRD"
     LANGUAGES CXX)
 
@@ -142,6 +142,7 @@ if(BUILD_TESTING)
         tests/test_sampling_and_denoise.cpp
         tests/test_unicode_paths.cpp
         tests/test_import_physical.cpp
+        tests/test_cell_refinement.cpp
     )
 
     set(XRD_OPTIONAL_TEST_SOURCES "")

@@ -174,6 +174,25 @@ def write_batch_summary(out_dir: Path, rows: Sequence[dict]) -> Path:
     return write_csv(Path(out_dir) / "batch_summary.csv", BATCH_COLUMNS, rows)
 
 
+def configure_stdio() -> None:
+    """Переводит вывод CLI в UTF-8 независимо от кодовой страницы консоли.
+
+    На Windows консоль по умолчанию отдаёт текст в кодовой странице
+    (cp1251 или cp1252), и символ «θ» или «°» в справке приводил к
+    UnicodeEncodeError. Здесь потоки переключаются на UTF-8 с заменой
+    непечатаемых символов, поэтому перенаправление вывода (`> файл`)
+    всегда даёт читаемый текст.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
 def report(message: str, quiet: bool = False) -> None:
     if not quiet:
         print(message, flush=True)
@@ -194,6 +213,7 @@ def finalize(rows: Sequence[dict], out_dir: Path, quiet: bool = False) -> int:
 
 def run_program(program: str, samples: Sequence[Sample], args, handler) -> int:
     """Выполняет обработку пакета образцов, фиксируя ошибки по каждому образцу."""
+    configure_stdio()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []

@@ -78,6 +78,46 @@ RirValue readRirValue(const Json& node) {
     return result;
 }
 
+/// Читает спецификацию уточнения параметров решётки фазы («cell_refine»).
+///
+/// Формат тот же, что в эталонном Python-конвейенте: список имён параметров
+/// («["a", "c"]») или объект «имя параметра → true | {refine, min, max}».
+/// Абсолютные границы из спецификации имеют приоритет над относительными
+/// границами общей конфигурации уточнения.
+std::vector<CellRefineSpec> parseCellRefine(const Json& node) {
+    std::vector<CellRefineSpec> specs;
+    if (node.isArray()) {
+        for (const Json& item : node.items()) {
+            if (!item.isString()) continue;
+            CellRefineSpec spec;
+            spec.name = item.asString();
+            spec.refine = true;
+            specs.push_back(spec);
+        }
+        return specs;
+    }
+    if (!node.isObject()) return specs;
+    for (const std::string& key : node.keys()) {
+        const Json& value = node[key];
+        CellRefineSpec spec;
+        spec.name = key;
+        if (value.isBool()) {
+            spec.refine = value.asBool();
+        } else if (value.isObject()) {
+            spec.refine = value["refine"].isBool() ? value["refine"].asBool(true) : true;
+            const bool has_min = value["min"].isNumber();
+            const bool has_max = value["max"].isNumber();
+            if (has_min) spec.lower = value["min"].asNumber();
+            if (has_max) spec.upper = value["max"].asNumber();
+            spec.has_bounds = has_min && has_max && spec.upper > spec.lower;
+        } else {
+            continue;
+        }
+        specs.push_back(spec);
+    }
+    return specs;
+}
+
 bool applyRir(const Json& node, ReferencePhase& phase) {
     const RirValue parsed = readRirValue(node);
     if (parsed.malformed) {
@@ -118,7 +158,23 @@ std::vector<ReferencePhase> parseReferencePhases(
         phase.cell.gamma = cell["gamma"].asNumber(90.0);
         // Система определяется по имени и геометрии ячейки: для тригональных
         // фаз установка осей (γ = 120° или α = β = γ) выбирается по ячейке.
-        phase.system = crystalSystemFor(item["system"].asString("cubic"), phase.cell);
+        // Имя системы читается из полей «system» и «crystal_system» — обе
+        // формы встречаются в моделях (вторая — в эталонных моделях Python).
+        // Если имя не задано, система определяется по геометрии ячейки: иначе
+        // гексагональная фаза была бы посчитана как кубическая, и уточнялся
+        // бы только параметр «a» вместо «a» и «c».
+        std::string system_name = item["system"].isString() ? item["system"].asString()
+                                                             : item["crystal_system"].asString();
+        if (system_name.empty()) {
+            phase.system = crystalSystemFromCell(phase.cell);
+        } else {
+            phase.system = crystalSystemFor(system_name, phase.cell);
+        }
+        // Спецификация уточнения параметров решётки фазы («cell_refine»):
+        // без неё решение об уточнении принимает общий переключатель.
+        const Json& cell_refine = item["cell_refine"].isNull() ? item["refine_cell"]
+                                                                : item["cell_refine"];
+        phase.cell_refine = parseCellRefine(cell_refine);
         const Json& hkl = item["hkl"];
         for (std::size_t k = 0; k < hkl.size(); ++k) {
             const Json& triple = hkl.at(k);

@@ -16,6 +16,7 @@ from pathlib import Path
 from . import __version__
 from .cli_common import (
     add_common_arguments,
+    configure_stdio,
     discover_samples,
     load_effective_config,
     report,
@@ -78,6 +79,7 @@ def process_sample(sample, out_dir: Path, args) -> None:
 
 
 def main(argv=None) -> int:
+    configure_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     if getattr(args, "version", False):
