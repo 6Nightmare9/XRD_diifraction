@@ -30,6 +30,16 @@ enum class EditMode {
     Peaks,    ///< правка пиков
 };
 
+/// Что показывается основной кривой графика.
+///
+/// Режим — ТОЛЬКО ПОКАЗ: значения интенсивностей при переключении не
+/// меняются (численный фильтр и соединение точек на графике работают
+/// независимо друг от друга).
+enum class DisplayMode {
+    Measured,   ///< исходное измерение с фоном
+    Corrected,  ///< обработанный эксперимент: I_corr (непрерывная кривая)
+};
+
 /// График образца.
 class PlotPanel : public QObject {
     Q_OBJECT
@@ -86,6 +96,34 @@ public:
     int displayedPointCount() const;
     /// Выделяет пик по индексу в списке пиков.
     void selectPeak(int index);
+    /// Выделяет наблюдаемую группу (по индексу в списке групп).
+    ///
+    /// Выделенная группа показывается отдельно: её компоненты (простая,
+    /// расширенная или неоднозначная модель) и точки исходного измерения
+    /// внутри группы. Это только показ: расчёт и экспорт не меняются.
+    void setSelectedGroup(int index);
+    /// Индекс выделенной группы (-1 — не выделена).
+    int selectedGroup() const { return selected_group_; }
+    /// Число точек в серии групп указанного вида.
+    ///
+    /// Вид: "single" (одна компонента), "extended" (несколько
+    /// компонент), "ambiguous" (неоднозначно), "selected" (компоненты
+    /// выделенной группы). Это только показ: расчёт и экспорт не меняются.
+    int groupSeriesPointCount(const std::string& kind) const;
+    /// Что показывать основной кривой: измерение с фоном или обработанный
+    /// эксперимент (I_corr).
+    ///
+    /// Переключение меняет только отображение: массивы интенсивностей
+    /// остаются теми же.
+    void setDisplayMode(DisplayMode mode);
+    DisplayMode displayMode() const { return display_mode_; }
+    /// Наложить точки I_corr на обработанный эксперимент.
+    void setCorrectedPointsVisible(bool visible);
+    bool correctedPointsVisible() const { return corrected_points_visible_; }
+    /// Какой остаток показывает разностная кривая: "raw" (ΔI_raw) или
+    /// "smooth" (ΔI_smooth).
+    void setDifferenceResidualKind(const std::string& kind);
+    std::string differenceResidualKind() const { return difference_kind_; }
 
     /// Показать теоретическую дифрактограмму на графике.
     ///
@@ -108,6 +146,7 @@ private:
     void rebuildPhases(const Bridge& bridge);
     void rebuildDifference(const Bridge& bridge);
     void rebuildAnchors(const Bridge& bridge);
+    void rebuildGroups(const Bridge& bridge);
     /// Положение графика в координатах 2θ/интенсивность.
     QPointF mapToValue(const QPoint& position) const;
     /// Обновить режим сглаживания под текущее число точек.
@@ -134,12 +173,26 @@ private:
     QValueAxis* axis_y_ = nullptr;
     QLineSeries* measured_ = nullptr;
     QLineSeries* background_ = nullptr;
+    QLineSeries* corrected_ = nullptr;      ///< I_corr: обработанный эксперимент
+    QLineSeries* smoothed_ = nullptr;       ///< I_smooth
+    QLineSeries* fit_ = nullptr;            ///< I_fit: сумма вкладов над фоном
+    QScatterSeries* corrected_points_ = nullptr;  ///< точки I_corr
     QLineSeries* calculated_ = nullptr;
     QLineSeries* theory_ = nullptr;
     QLineSeries* residual_ = nullptr;
+    /// Второй остаток полной кривой: ΔI_smooth = I_smooth − I_fit.
+    QLineSeries* residual_smooth_ = nullptr;
     QValueAxis* residual_axis_ = nullptr;
     QScatterSeries* peaks_ = nullptr;
     QScatterSeries* anchors_ = nullptr;
+    /// Компоненты групп: одна компонента (простая модель), несколько
+    /// компонент (расширенная модель) и неоднозначные группы.
+    QScatterSeries* group_single_ = nullptr;
+    QScatterSeries* group_extended_ = nullptr;
+    QScatterSeries* group_ambiguous_ = nullptr;
+    /// Компоненты и точки измерения выделенной группы.
+    QScatterSeries* group_selected_ = nullptr;
+    QScatterSeries* group_points_ = nullptr;
     QVector<QLineSeries*> phase_lines_;
     QChartView* difference_view_ = nullptr;
     QChart* difference_chart_ = nullptr;
@@ -161,11 +214,19 @@ private:
     /// Последняя позиция мыши при панорамировании.
     QPoint pan_last_;
     bool residual_visible_ = false;   ///< показывать ли кривую остатка ΔI
+    /// Режим основной кривой: измерение с фоном или обработанный эксперимент.
+    DisplayMode display_mode_ = DisplayMode::Measured;
+    /// Наложить ли точки I_corr на обработанный эксперимент.
+    bool corrected_points_visible_ = false;
+    /// Какой остаток показывает разностная кривая: "raw" или "smooth".
+    std::string difference_kind_ = "raw";
     bool decimation_enabled_ = false; ///< прореживать ли экранную кривую
     bool antialiasing_manual_ = false; ///< сглаживание задано вручную
     bool antialiasing_enabled_ = true; ///< сглаживание сейчас включено
     /// Образец, с которым работает график (правки идут прямо в него).
     Bridge* bridge_ = nullptr;
+    /// Индекс выделенной наблюдаемой группы (-1 — не выделена).
+    int selected_group_ = -1;
 };
 
 }  // namespace xrdqt

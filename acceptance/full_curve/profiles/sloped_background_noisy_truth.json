@@ -1,0 +1,25 @@
+{
+  "name": "sloped_background_noisy",
+  "description": "наклонный фон, шум 1.5 counts, шаг 0.02°",
+  "from_deg": 10.0,
+  "to_deg": 70.0,
+  "step_deg": 0.02,
+  "background": {
+    "level": 20.0,
+    "slope": 0.5
+  },
+  "noise": 1.5,
+  "noise_seed": 7,
+  "peaks": [
+    {
+      "two_theta": 22.0,
+      "area": 260.0,
+      "fwhm": 0.2
+    },
+    {
+      "two_theta": 41.0,
+      "area": 140.0,
+      "fwhm": 0.16
+    }
+  ]
+}

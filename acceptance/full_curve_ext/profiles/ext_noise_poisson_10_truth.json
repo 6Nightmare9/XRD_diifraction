@@ -1,0 +1,70 @@
+{
+  "name": "ext_noise_poisson_10",
+  "description": "пара Δ/FWHM = 0.80, шум poisson, sigma = 1.0 counts",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 200.0,
+      "fwhm": 0.12,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.12,
+      "fwhm_left": 0.12,
+      "fwhm_right": 0.12,
+      "area_truth_numeric": 199.92042256990032,
+      "area_window30": 198.939065273471,
+      "fwhm_moment": 0.7125042786789836
+    },
+    {
+      "two_theta": 30.096,
+      "area": 160.0,
+      "fwhm": 0.12,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.12,
+      "fwhm_left": 0.12,
+      "fwhm_right": 0.12,
+      "area_truth_numeric": 159.9363380559202,
+      "area_window30": 159.15125221877676,
+      "fwhm_moment": 0.7125042786789838
+    }
+  ],
+  "noise": "poisson",
+  "noise_sigma": 1.0,
+  "noise_seed": 271,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "pair",
+  "group": "R_noise",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [
+    0,
+    0
+  ],
+  "regime": "R4_перекрытие",
+  "split": "holdout",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": 0.8000000000000007,
+  "area_ratio": 0.7999999999999997,
+  "profile_points": 4001,
+  "noise_std_measured": 0.03191893719131527
+}

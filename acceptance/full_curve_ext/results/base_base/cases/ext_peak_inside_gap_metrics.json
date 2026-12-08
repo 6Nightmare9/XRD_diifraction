@@ -1,0 +1,223 @@
+{
+  "name": "ext_peak_inside_gap",
+  "description": "пик целиком попал в пропуск измерения",
+  "regime": "R1_одиночный",
+  "signal_type": "gap_edge",
+  "split": "holdout",
+  "group": "R_edge",
+  "separation_ratio": null,
+  "area_ratio": 1.0,
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "step_deg": 0.01,
+  "n_points_truth": 3900,
+  "n_points_core": 3900,
+  "grid_match": true,
+  "grid_max_dev_deg": 7.105427357601002e-15,
+  "residual_identity_error": 0.0,
+  "n_truth_components": 1,
+  "n_found_components": 13,
+  "n_groups": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 0,
+  "n_merged_components": 0,
+  "n_false_positives": 12,
+  "false_positive_centers": [
+    10,
+    11.76468988097273,
+    13.369423011918931,
+    20.00795769333937,
+    25.399545373572,
+    26.158469916315585,
+    28.94065239742237,
+    31.299660528510543,
+    36.19564422390449,
+    43.90455114166638,
+    44.248835620321834,
+    47.13347475337196
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 10.0,
+      "fwhm_deg": 0.1305598901735579,
+      "area": 0.0,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 11.76468988097273,
+      "fwhm_deg": 0.22406370020276997,
+      "area": 0.09585873877481564,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 13.369423011918931,
+      "fwhm_deg": 0.03952888021942936,
+      "area": 0.022475495139391306,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 20.00795769333937,
+      "fwhm_deg": 0.05415893609374375,
+      "area": 0.019543987950735666,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 25.399545373572,
+      "fwhm_deg": 0.02873669608162033,
+      "area": 0.017600749520130275,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 26.158469916315585,
+      "fwhm_deg": 0.01,
+      "area": 0.0,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 28.94065239742237,
+      "fwhm_deg": 0.21308517149386638,
+      "area": 0.10798588818983977,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 30.00268404974825,
+      "fwhm_deg": 0.9517367631955048,
+      "area": 21.629581525224573,
+      "ambiguous": true,
+      "center_error_deg": 0.0026840497482503167,
+      "fwhm_error_deg": 0.8317367631955048,
+      "area_error_rel": -0.9134816738991017,
+      "matched": true
+    },
+    {
+      "two_theta_deg": 31.299660528510543,
+      "fwhm_deg": 0.04014517463735178,
+      "area": 0.032716451373555916,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 36.19564422390449,
+      "fwhm_deg": 0.01,
+      "area": 0.005014813733219719,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 43.90455114166638,
+      "fwhm_deg": 0.014753464901322191,
+      "area": 0.004752515312222037,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 44.248835620321834,
+      "fwhm_deg": 0.019322408299086824,
+      "area": 0.009601145787214577,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    },
+    {
+      "two_theta_deg": 47.13347475337196,
+      "fwhm_deg": 0.01,
+      "area": 0.0,
+      "ambiguous": true,
+      "center_error_deg": null,
+      "fwhm_error_deg": null,
+      "area_error_rel": null,
+      "matched": false
+    }
+  ],
+  "n_ambiguous_found": 1,
+  "n_ambiguous_all_found": 13,
+  "center_error_max_deg": 0.0026840497482503167,
+  "center_error_median_deg": 0.0026840497482503167,
+  "fwhm_error_max_deg": 0.8317367631955048,
+  "fwhm_error_median_deg": 0.8317367631955048,
+  "area_error_max_rel": 0.9134816738991017,
+  "area_error_median_rel": 0.9134816738991017,
+  "tolerance_deg": 0.054,
+  "components": [
+    {
+      "two_theta": 30.0,
+      "area_truth": 250.0,
+      "fwhm_truth": 0.12,
+      "group_id": 0,
+      "matched": true,
+      "two_theta_found": 30.00268404974825,
+      "center_error_deg": 0.0026840497482503167,
+      "fwhm_found": 0.9517367631955048,
+      "fwhm_error_deg": 0.8317367631955048,
+      "area_found": 21.629581525224573,
+      "area_error_rel": -0.9134816738991017,
+      "ambiguous": true,
+      "ambiguity_reason": "ковариационная матрица не вычислена (вырожденные нормальные уравнения): индивидуальные параметры неоднозначны",
+      "center_sigma": 0,
+      "area_sigma": 0
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 0,
+      "n_truth": 1,
+      "n_found": 1,
+      "excess": 0,
+      "deficit": 0,
+      "truth_area": 250.0,
+      "group_area_error_rel": -1.1374738371622,
+      "truth_centers": [
+        30.0
+      ]
+    }
+  ],
+  "Rp_truth": 127.73417764030104,
+  "RMSE_truth": 30.039527805368746,
+  "SSE_truth": 3519255.600001136,
+  "Rp_raw_independent": 0.013052758560384514,
+  "RMSE_raw_independent": 0.4968451583836089,
+  "Rp_core": 0.013052758560384521,
+  "Rp_core_minus_independent": 6.938893903907228e-18,
+  "RMSE_core_minus_independent": 1.1102230246251565e-16,
+  "seconds": 3.6161006510001243,
+  "command": "build/core/xrd-core curve --input /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/profiles/ext_peak_inside_gap.txt --mode empirical --out /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_peak_inside_gap.json --csv /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_d_a/acceptance/full_curve_ext/results/base_base/_work/ext_peak_inside_gap_arrays.csv"
+}

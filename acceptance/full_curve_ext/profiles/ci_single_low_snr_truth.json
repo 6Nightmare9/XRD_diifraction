@@ -1,0 +1,55 @@
+{
+  "name": "ci_single_low_snr",
+  "description": "одиночный пик на уровне шума",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 100.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 90.0,
+      "fwhm": 0.2,
+      "shape": "voigt",
+      "mixing": 0.5,
+      "tag": "",
+      "fwhm_truth": 0.2,
+      "fwhm_left": 0.2,
+      "fwhm_right": 0.2,
+      "area_truth_numeric": 89.96419015645512,
+      "area_window30": 89.52257937306192,
+      "fwhm_moment": 1.1875071311316394
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 4.0,
+  "noise_seed": 133,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "single",
+  "group": "R1",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [
+    0
+  ],
+  "regime": "R1_одиночный",
+  "split": "tune",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": null,
+  "area_ratio": 1.0,
+  "profile_points": 4001,
+  "noise_std_measured": 4.012188367968087
+}

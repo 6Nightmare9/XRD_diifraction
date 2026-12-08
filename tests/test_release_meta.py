@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 import json
 import re
 import shutil
@@ -45,9 +46,14 @@ OLD_GITATTRIBUTES = """\
 
 
 def load_tool(name: str):
-    """Загружает модуль из tools/ (каталог tools не является пакетом)."""
+    """Загружает модуль из tools/ (каталог tools не является пакетом).
+
+    Модуль обязательно регистрируется в sys.modules: иначе декоратор
+    @dataclass не находит класс в sys.modules и сборка тестов падает.
+    """
     spec = importlib.util.spec_from_file_location(name, TOOLS / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -91,9 +97,12 @@ def _make_temp_repo(tmp_path: Path, name: str, gitattributes: str) -> Path:
     repo = tmp_path / name
     repo.mkdir(parents=True)
     git(["init", "-q"], repo)
+    _copy_checked_files(repo)
+    # Правила пишутся ПОСЛЕ копирования файлов: копия .gitattributes из
+    # репозитория иначе перезаписала бы заданные и контрольный тест перестал
+    # бы воспроизводить прежнее поведение.
     (repo / ".gitattributes").write_text(gitattributes, encoding="utf-8",
                                          newline="\n")
-    _copy_checked_files(repo)
     # Файл пользователя с окончаниями строк CRLF: измерение приходит
     # с прибора, и переписывать его нельзя.
     user_data = repo / "user" / "measurement.mdi"
@@ -197,12 +206,16 @@ def test_binary_and_data_files_are_not_normalized():
 
 def test_line_ending_diagnostics_name_expected_and_actual():
     """Диагностика называет и ожидаемое, и фактическое окончание строки."""
-    problems = check_line_endings.check_bytes("проверка.txt", b"строка\r\n")
+    # Байтовый литерал может содержать только ASCII: не-ASCII текст
+    # кодируется явно (иначе Python 3.11 роняет сборку тестов).
+    problems = check_line_endings.check_bytes("проверка.txt",
+                                             "строка\r\n".encode("utf-8"))
     assert problems
     assert "ожидается окончание строки LF" in problems[0].message
     assert "CRLF" in problems[0].message
 
-    problems = check_line_endings.check_bytes("проверка.bat", b"строка\n")
+    problems = check_line_endings.check_bytes("проверка.bat",
+                                             "строка\n".encode("utf-8"))
     assert problems
     assert "ожидается окончание строки CRLF" in problems[0].message
     assert "найдено LF" in problems[0].message
@@ -260,7 +273,9 @@ def test_windows_manifest_contains_full_sha(tmp_path):
 
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     revision = manifest["revision"]
-    assert re.fullmatch(r"[0-9a-f]{40}", revision), revision
+    # Репозиторий может использовать SHA-1 или SHA-256 (формат объектов
+    # задаётся при инициализации), поэтому принимаются оба длины.
+    assert re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", revision), revision
 
     head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                           capture_output=True, text=True).stdout.strip()

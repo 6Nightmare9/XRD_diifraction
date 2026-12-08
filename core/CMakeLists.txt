@@ -77,6 +77,7 @@ target_sources(xrdcore PRIVATE
     src/background.cpp
     src/peaks.cpp
     src/denoise.cpp
+    src/full_curve.cpp
     src/metrics.cpp
     src/cli.cpp
     src/analysis_service.cpp
@@ -138,11 +139,16 @@ if(BUILD_TESTING)
         tests/test_theory_and_doublet.cpp
         tests/test_radiation_doublet.cpp
         tests/test_multiphase_ranking.cpp
+        tests/test_ranking_evidence.cpp
+        tests/test_phase_evidence.cpp
         tests/test_sequential_search.cpp
         tests/test_sampling_and_denoise.cpp
         tests/test_unicode_paths.cpp
         tests/test_import_physical.cpp
         tests/test_cell_refinement.cpp
+        tests/test_profile_computation.cpp
+        tests/test_analytic_profile_grids.cpp
+        tests/test_full_curve.cpp
     )
 
     set(XRD_OPTIONAL_TEST_SOURCES "")

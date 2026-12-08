@@ -1,0 +1,97 @@
+{
+ "refine_file": "acceptance/lattice/srw_search/steps/refine_step2.json",
+ "criterion": "локальный максимум остатка не меньше max(20 % от максимума остатка, 5 × медианный |остаток|); шаг по 2θ ≥ 0,3°",
+ "median_abs_residual": 5.034680634227094,
+ "rwp": 0.15384737503536322,
+ "n_unexplained": 22,
+ "peaks": [
+  {
+   "two_theta_deg": 21.740000000000002,
+   "residual": 38.28486059594178
+  },
+  {
+   "two_theta_deg": 27.16,
+   "residual": -66.07973400150959
+  },
+  {
+   "two_theta_deg": 30.080000000000002,
+   "residual": -49.95772664144778
+  },
+  {
+   "two_theta_deg": 32.44,
+   "residual": 61.351342910767016
+  },
+  {
+   "two_theta_deg": 32.74,
+   "residual": -131.2186173595677
+  },
+  {
+   "two_theta_deg": 34.5,
+   "residual": -76.28438482964515
+  },
+  {
+   "two_theta_deg": 34.900000000000006,
+   "residual": -47.23117718727161
+  },
+  {
+   "two_theta_deg": 35.42,
+   "residual": -130.2679318472674
+  },
+  {
+   "two_theta_deg": 41.800000000000004,
+   "residual": 46.37609387721457
+  },
+  {
+   "two_theta_deg": 43.2,
+   "residual": 70.15968340315325
+  },
+  {
+   "two_theta_deg": 55.5,
+   "residual": 56.22466124025863
+  },
+  {
+   "two_theta_deg": 56.22,
+   "residual": -117.099905548565
+  },
+  {
+   "two_theta_deg": 57.2,
+   "residual": 116.0638517910887
+  },
+  {
+   "two_theta_deg": 57.84,
+   "residual": 75.36943418920922
+  },
+  {
+   "two_theta_deg": 60.2,
+   "residual": -39.20285073580848
+  },
+  {
+   "two_theta_deg": 62.84,
+   "residual": 141.01504835277524
+  },
+  {
+   "two_theta_deg": 63.24,
+   "residual": 184.51248573505512
+  },
+  {
+   "two_theta_deg": 65.32,
+   "residual": -38.72170536163375
+  },
+  {
+   "two_theta_deg": 74.78,
+   "residual": 42.15953103149527
+  },
+  {
+   "two_theta_deg": 82.38,
+   "residual": 40.94911496994746
+  },
+  {
+   "two_theta_deg": 89.8,
+   "residual": 57.69455293434868
+  },
+  {
+   "two_theta_deg": 90.16,
+   "residual": 43.013854929393474
+  }
+ ]
+}

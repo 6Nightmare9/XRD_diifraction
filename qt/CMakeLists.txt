@@ -28,11 +28,13 @@ target_sources(xrdtoolkit-qt PRIVATE
     src/main.cpp
     src/version.hpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/plotpanel.cpp
     src/mainwindow.cpp
     src/dragdrop.cpp
     src/worker.cpp
     src/panels/denoise_panel.cpp
+    src/panels/groups_panel.cpp
     src/panels/phases_panel.cpp
     src/panels/theory_panel.cpp
 )
@@ -63,6 +65,7 @@ add_executable(xrdtoolkit-qt-selftest)
 target_sources(xrdtoolkit-qt-selftest PRIVATE
     tools/selftest_modules.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/dragdrop.cpp
     src/worker.cpp
 )
@@ -87,6 +90,7 @@ add_executable(xrdtoolkit-qt-acceptance-state)
 target_sources(xrdtoolkit-qt-acceptance-state PRIVATE
     tests/acceptance_state_candidates.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
 )
 
 target_link_libraries(xrdtoolkit-qt-acceptance-state PRIVATE xrdcore)
@@ -117,6 +121,7 @@ add_executable(xrdtoolkit-qt-metrics-contract)
 target_sources(xrdtoolkit-qt-metrics-contract PRIVATE
     tests/metrics_contract_gui.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
 )
 
 target_link_libraries(xrdtoolkit-qt-metrics-contract PRIVATE xrdcore)
@@ -136,6 +141,133 @@ add_test(NAME xrdtoolkit_qt_metrics_contract
             ${CMAKE_SOURCE_DIR}/examples/models/model_mix.json
             ${CMAKE_CURRENT_BINARY_DIR}/build/metrics-contract)
 
+# --- Архитектурные требования этапа 5 ------------------------------------------
+#
+# Программа проверяет, что окно и командная строка считают одно и то же
+# (численные массивы, включая маскированные точки), что поздний ответ
+# фоновой задачи не применяется к изменившемуся образцу и что проект
+# переносится и восстанавливается целиком. Мост не зависит от Qt Widgets,
+# поэтому программа собирается и запускается без дисплея.
+add_executable(xrdtoolkit-qt-arch-contract)
+target_sources(xrdtoolkit-qt-arch-contract PRIVATE
+    tests/arch_contract.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-arch-contract PRIVATE xrdcore)
+target_include_directories(xrdtoolkit-qt-arch-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-arch-contract PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_test(NAME xrdtoolkit_qt_arch_contract
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_arch_contract.sh
+            $<TARGET_FILE:xrd-core>
+            $<TARGET_FILE:xrdtoolkit-qt-arch-contract>
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_single_nacl.xy
+            ${CMAKE_SOURCE_DIR}/examples/models/model_mix.json
+            ${CMAKE_CURRENT_BINARY_DIR}/build/arch-contract)
+
+# --- Контракт полной кривой ---------------------------------------------------
+#
+# Программа проверяет порядок обработки в окне (фон → I_corr → I_smooth →
+# пики), независимость показа от фильтра и восстановление проекта. Графику
+# нужна отрисовка, поэтому программа идёт на платформе offscreen: дисплей не
+# требуется.
+add_executable(xrdtoolkit-qt-full-curve-contract)
+target_sources(xrdtoolkit-qt-full-curve-contract PRIVATE
+    tests/full_curve_contract.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+    src/plotpanel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-full-curve-contract
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-full-curve-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-full-curve-contract
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_test(NAME xrdtoolkit_qt_full_curve_contract
+    COMMAND xrdtoolkit-qt-full-curve-contract
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_CURRENT_BINARY_DIR}/build/full-curve-contract)
+set_tests_properties(xrdtoolkit_qt_full_curve_contract PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# --- Контракт наблюдаемых групп ---------------------------------------------
+#
+# Программа проверяет путь «фон → вычитание фона → сглаживание → поиск пиков →
+# совместная подгонка по всей кривой»: решение по каждой группе, подробности
+# группы, отображение в панели и на графике, а также сохранение проекта и
+# повторное открытие. Графику и панели нужна отрисовка, поэтому программа идёт
+# на платформе offscreen: дисплей не требуется.
+add_executable(xrdtoolkit-qt-groups-contract)
+target_sources(xrdtoolkit-qt-groups-contract PRIVATE
+    tests/groups_contract.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+    src/plotpanel.cpp
+    src/panels/groups_panel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-groups-contract
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-groups-contract PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-groups-contract
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_test(NAME xrdtoolkit_qt_groups_contract
+    COMMAND xrdtoolkit-qt-groups-contract
+            ${CMAKE_SOURCE_DIR}/examples/data/demo_mix_70_30.xy
+            ${CMAKE_CURRENT_BINARY_DIR}/build/groups-contract)
+set_tests_properties(xrdtoolkit_qt_groups_contract PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# --- Приёмочный прогон окна со снимками экрана ------------------------------
+#
+# Прогон идёт по настоящему окну: импорт → фон → сглаживание → пики →
+# совместная подгонка по всей кривой → группы. Нужен дисплей (в песочнице —
+# xvfb-run).
+add_executable(xrdtoolkit-qt-groups-screenshot)
+target_sources(xrdtoolkit-qt-groups-screenshot PRIVATE
+    tools/groups_screenshot.cpp
+    src/core_bridge.cpp
+    src/group_view.cpp
+    src/plotpanel.cpp
+    src/mainwindow.cpp
+    src/dragdrop.cpp
+    src/worker.cpp
+    src/panels/denoise_panel.cpp
+    src/panels/groups_panel.cpp
+    src/panels/phases_panel.cpp
+    src/panels/theory_panel.cpp
+)
+
+target_link_libraries(xrdtoolkit-qt-groups-screenshot
+    PRIVATE xrdcore Qt5::Widgets Qt5::Charts)
+target_include_directories(xrdtoolkit-qt-groups-screenshot PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_definitions(xrdtoolkit-qt-groups-screenshot
+    PRIVATE XRD_APP_VERSION="${PROJECT_VERSION}")
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xrdtoolkit-qt-groups-screenshot
+        PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 # --- Измерение отзывчивости графика ------------------------------------------
 #
 # Отдельное окно с графиком: считает частоту кадров при масштабировании и
@@ -144,6 +276,7 @@ add_executable(xrdtoolkit-qt-fps)
 target_sources(xrdtoolkit-qt-fps PRIVATE
     tools/measure_fps.cpp
     src/core_bridge.cpp
+    src/group_view.cpp
     src/plotpanel.cpp
 )
 

@@ -1,0 +1,38 @@
+{
+  "name": "ext_nopeaks_03",
+  "description": "профиль без пиков, реализация шума №3",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 55.0,
+    "slope": 0.1,
+    "curvature": 0.0
+  },
+  "peaks": [],
+  "noise": "gaussian",
+  "noise_sigma": 1.0,
+  "noise_seed": 203,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "no_peaks",
+  "group": "R0",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [],
+  "regime": "R0_без_пиков",
+  "split": "tune",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": null,
+  "area_ratio": null,
+  "profile_points": 4001,
+  "noise_std_measured": 0.9686303145489609
+}

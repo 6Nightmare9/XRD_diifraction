@@ -1,0 +1,51 @@
+{
+  "case": "ci_single_symmetric",
+  "description": "одиночный симметричный пик, шум мал",
+  "regime": "R1_одиночный",
+  "signal_type": "single",
+  "split": "holdout",
+  "n_truth_components": 1,
+  "n_found_components": 1,
+  "n_false_split_groups": 0,
+  "n_missed_components": 0,
+  "n_merged_components": 0,
+  "n_false_positives": 0,
+  "false_positive_centers": [],
+  "Rp_truth": 5.3463896069395505,
+  "RMSE_truth": 40.030795675033865,
+  "expected_components": [
+    {
+      "two_theta_deg": 30.0,
+      "area": 300.0,
+      "fwhm_deg": 0.18,
+      "group_id": 0
+    }
+  ],
+  "obtained_components": [
+    {
+      "two_theta_deg": 29.999995390763456,
+      "area": 299.94078275002425,
+      "fwhm_deg": 0.1804243660345232,
+      "center_error_deg": -4.6092365444394545e-06,
+      "fwhm_error_deg": 0.0004243660345231992,
+      "area_error_rel": -0.0001973908332524843,
+      "ambiguous": false
+    }
+  ],
+  "found_components": [
+    {
+      "two_theta_deg": 29.999995390763456,
+      "fwhm_deg": 0.1804243660345232,
+      "area": 299.94078275002425,
+      "ambiguous": false,
+      "center_error_deg": -4.6092365444394545e-06,
+      "fwhm_error_deg": 0.0004243660345231992,
+      "area_error_rel": -0.0001973908332524843,
+      "matched": true
+    }
+  ],
+  "command": "../../../../../../build/core/xrd-core curve --input input/ci_single_symmetric.txt --mode empirical --out out.json --csv out.csv",
+  "scenario": "single_no_false_split",
+  "title": "Одиночный пик: ложного разделения быть не должно",
+  "expectation": "Ядро должно вернуть РОВНО одну компоненту. Если компонент две или больше — это ложное разделение одиночного максимума."
+}

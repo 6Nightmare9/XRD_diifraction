@@ -1,0 +1,6635 @@
+{
+  "variants": {
+    "before_refine": {
+      "title": "до: уточнение фазовой модели",
+      "arrays_csv": "acceptance/full_curve/srw/before_refine.csv",
+      "Rp": 0.13718221904325817,
+      "RMSE": 15.569311722204214,
+      "mean_bias": -0.9805061042412077,
+      "n_points": 4501,
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
+      "chi2_reason": null,
+      "local_windows": [
+        {
+          "from_deg": 5,
+          "to_deg": 6.0,
+          "n_points": 51,
+          "rmse": 9.993224349976314
+        },
+        {
+          "from_deg": 5.5,
+          "to_deg": 6.5,
+          "n_points": 51,
+          "rmse": 9.725539555953828
+        },
+        {
+          "from_deg": 6.0,
+          "to_deg": 7.0,
+          "n_points": 51,
+          "rmse": 10.37992932600705
+        },
+        {
+          "from_deg": 6.5,
+          "to_deg": 7.5,
+          "n_points": 51,
+          "rmse": 8.882218077424834
+        },
+        {
+          "from_deg": 7.0,
+          "to_deg": 8.0,
+          "n_points": 51,
+          "rmse": 7.0285382726738215
+        },
+        {
+          "from_deg": 7.5,
+          "to_deg": 8.5,
+          "n_points": 51,
+          "rmse": 7.607771758075501
+        },
+        {
+          "from_deg": 8.0,
+          "to_deg": 9.0,
+          "n_points": 51,
+          "rmse": 9.535515952423392
+        },
+        {
+          "from_deg": 8.5,
+          "to_deg": 9.5,
+          "n_points": 51,
+          "rmse": 9.324472974755963
+        },
+        {
+          "from_deg": 9.0,
+          "to_deg": 10.0,
+          "n_points": 51,
+          "rmse": 7.9633954131328135
+        },
+        {
+          "from_deg": 9.5,
+          "to_deg": 10.5,
+          "n_points": 51,
+          "rmse": 7.483789853031529
+        },
+        {
+          "from_deg": 10.0,
+          "to_deg": 11.0,
+          "n_points": 51,
+          "rmse": 6.2083085369124005
+        },
+        {
+          "from_deg": 10.5,
+          "to_deg": 11.5,
+          "n_points": 51,
+          "rmse": 5.405928987091143
+        },
+        {
+          "from_deg": 11.0,
+          "to_deg": 12.0,
+          "n_points": 51,
+          "rmse": 5.871766263524073
+        },
+        {
+          "from_deg": 11.5,
+          "to_deg": 12.5,
+          "n_points": 51,
+          "rmse": 6.42374026630052
+        },
+        {
+          "from_deg": 12.0,
+          "to_deg": 13.0,
+          "n_points": 51,
+          "rmse": 5.855810392658006
+        },
+        {
+          "from_deg": 12.5,
+          "to_deg": 13.5,
+          "n_points": 51,
+          "rmse": 4.829899865476037
+        },
+        {
+          "from_deg": 13.0,
+          "to_deg": 14.0,
+          "n_points": 51,
+          "rmse": 5.0712231524469145
+        },
+        {
+          "from_deg": 13.5,
+          "to_deg": 14.5,
+          "n_points": 51,
+          "rmse": 5.002521638573766
+        },
+        {
+          "from_deg": 14.0,
+          "to_deg": 15.0,
+          "n_points": 51,
+          "rmse": 4.91078075533885
+        },
+        {
+          "from_deg": 14.5,
+          "to_deg": 15.5,
+          "n_points": 51,
+          "rmse": 4.792496764119007
+        },
+        {
+          "from_deg": 15.0,
+          "to_deg": 16.0,
+          "n_points": 51,
+          "rmse": 5.123212593235706
+        },
+        {
+          "from_deg": 15.5,
+          "to_deg": 16.5,
+          "n_points": 51,
+          "rmse": 11.088577245224512
+        },
+        {
+          "from_deg": 16.0,
+          "to_deg": 17.0,
+          "n_points": 51,
+          "rmse": 10.885610808782523
+        },
+        {
+          "from_deg": 16.5,
+          "to_deg": 17.5,
+          "n_points": 51,
+          "rmse": 5.16228063902955
+        },
+        {
+          "from_deg": 17.0,
+          "to_deg": 18.0,
+          "n_points": 51,
+          "rmse": 5.084947142769507
+        },
+        {
+          "from_deg": 17.5,
+          "to_deg": 18.5,
+          "n_points": 51,
+          "rmse": 5.952068318638336
+        },
+        {
+          "from_deg": 18.0,
+          "to_deg": 19.0,
+          "n_points": 51,
+          "rmse": 5.717497180080018
+        },
+        {
+          "from_deg": 18.5,
+          "to_deg": 19.5,
+          "n_points": 51,
+          "rmse": 5.33904707336592
+        },
+        {
+          "from_deg": 19.0,
+          "to_deg": 20.0,
+          "n_points": 51,
+          "rmse": 5.221379932106851
+        },
+        {
+          "from_deg": 19.5,
+          "to_deg": 20.5,
+          "n_points": 51,
+          "rmse": 4.232440370882525
+        },
+        {
+          "from_deg": 20.0,
+          "to_deg": 21.0,
+          "n_points": 51,
+          "rmse": 4.279005695510813
+        },
+        {
+          "from_deg": 20.5,
+          "to_deg": 21.5,
+          "n_points": 51,
+          "rmse": 4.191710321695112
+        },
+        {
+          "from_deg": 21.0,
+          "to_deg": 22.0,
+          "n_points": 51,
+          "rmse": 15.07714822556763
+        },
+        {
+          "from_deg": 21.5,
+          "to_deg": 22.5,
+          "n_points": 51,
+          "rmse": 15.158029280986552
+        },
+        {
+          "from_deg": 22.0,
+          "to_deg": 23.0,
+          "n_points": 51,
+          "rmse": 4.757126004023587
+        },
+        {
+          "from_deg": 22.5,
+          "to_deg": 23.5,
+          "n_points": 51,
+          "rmse": 4.463958731396605
+        },
+        {
+          "from_deg": 23.0,
+          "to_deg": 24.0,
+          "n_points": 51,
+          "rmse": 4.780191774150361
+        },
+        {
+          "from_deg": 23.5,
+          "to_deg": 24.5,
+          "n_points": 51,
+          "rmse": 5.074199441733096
+        },
+        {
+          "from_deg": 24.0,
+          "to_deg": 25.0,
+          "n_points": 51,
+          "rmse": 5.300379065710262
+        },
+        {
+          "from_deg": 24.5,
+          "to_deg": 25.5,
+          "n_points": 51,
+          "rmse": 5.44300499718009
+        },
+        {
+          "from_deg": 25.0,
+          "to_deg": 26.0,
+          "n_points": 51,
+          "rmse": 5.903176306489211
+        },
+        {
+          "from_deg": 25.5,
+          "to_deg": 26.5,
+          "n_points": 51,
+          "rmse": 6.15285952328254
+        },
+        {
+          "from_deg": 26.0,
+          "to_deg": 27.0,
+          "n_points": 51,
+          "rmse": 6.190010094388741
+        },
+        {
+          "from_deg": 26.5,
+          "to_deg": 27.5,
+          "n_points": 51,
+          "rmse": 20.44185564609726
+        },
+        {
+          "from_deg": 27.0,
+          "to_deg": 28.0,
+          "n_points": 51,
+          "rmse": 20.277102896853613
+        },
+        {
+          "from_deg": 27.5,
+          "to_deg": 28.5,
+          "n_points": 51,
+          "rmse": 4.8749861130748995
+        },
+        {
+          "from_deg": 28.0,
+          "to_deg": 29.0,
+          "n_points": 51,
+          "rmse": 5.430005952822324
+        },
+        {
+          "from_deg": 28.5,
+          "to_deg": 29.5,
+          "n_points": 51,
+          "rmse": 7.0464963650289025
+        },
+        {
+          "from_deg": 29.0,
+          "to_deg": 30.0,
+          "n_points": 51,
+          "rmse": 7.16060231345076
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "n_points": 51,
+          "rmse": 16.0204979577018
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "n_points": 51,
+          "rmse": 15.896999710252231
+        },
+        {
+          "from_deg": 30.5,
+          "to_deg": 31.5,
+          "n_points": 51,
+          "rmse": 7.088127827378594
+        },
+        {
+          "from_deg": 31.0,
+          "to_deg": 32.0,
+          "n_points": 51,
+          "rmse": 12.050492057692756
+        },
+        {
+          "from_deg": 31.5,
+          "to_deg": 32.5,
+          "n_points": 51,
+          "rmse": 18.40454165063013
+        },
+        {
+          "from_deg": 32.0,
+          "to_deg": 33.0,
+          "n_points": 51,
+          "rmse": 45.639678422049165
+        },
+        {
+          "from_deg": 32.5,
+          "to_deg": 33.5,
+          "n_points": 51,
+          "rmse": 44.5610763269871
+        },
+        {
+          "from_deg": 33.0,
+          "to_deg": 34.0,
+          "n_points": 51,
+          "rmse": 11.725352219590132
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "n_points": 51,
+          "rmse": 20.92582786946112
+        },
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "n_points": 51,
+          "rmse": 31.660084573575165
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "n_points": 51,
+          "rmse": 44.12894527774479
+        },
+        {
+          "from_deg": 35.0,
+          "to_deg": 36.0,
+          "n_points": 51,
+          "rmse": 44.18899195166511
+        },
+        {
+          "from_deg": 35.5,
+          "to_deg": 36.5,
+          "n_points": 51,
+          "rmse": 29.420307235072197
+        },
+        {
+          "from_deg": 36.0,
+          "to_deg": 37.0,
+          "n_points": 51,
+          "rmse": 10.881135055961854
+        },
+        {
+          "from_deg": 36.5,
+          "to_deg": 37.5,
+          "n_points": 51,
+          "rmse": 8.85721417046163
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "n_points": 51,
+          "rmse": 8.765195114245422
+        },
+        {
+          "from_deg": 37.5,
+          "to_deg": 38.5,
+          "n_points": 51,
+          "rmse": 7.4248276709848735
+        },
+        {
+          "from_deg": 38.0,
+          "to_deg": 39.0,
+          "n_points": 51,
+          "rmse": 6.953738948231471
+        },
+        {
+          "from_deg": 38.5,
+          "to_deg": 39.5,
+          "n_points": 51,
+          "rmse": 5.838069233092344
+        },
+        {
+          "from_deg": 39.0,
+          "to_deg": 40.0,
+          "n_points": 51,
+          "rmse": 6.8061442961813245
+        },
+        {
+          "from_deg": 39.5,
+          "to_deg": 40.5,
+          "n_points": 51,
+          "rmse": 6.500859144927813
+        },
+        {
+          "from_deg": 40.0,
+          "to_deg": 41.0,
+          "n_points": 51,
+          "rmse": 5.996309688510881
+        },
+        {
+          "from_deg": 40.5,
+          "to_deg": 41.5,
+          "n_points": 51,
+          "rmse": 6.358298783002097
+        },
+        {
+          "from_deg": 41.0,
+          "to_deg": 42.0,
+          "n_points": 51,
+          "rmse": 14.947489398423647
+        },
+        {
+          "from_deg": 41.5,
+          "to_deg": 42.5,
+          "n_points": 51,
+          "rmse": 14.961619041879707
+        },
+        {
+          "from_deg": 42.0,
+          "to_deg": 43.0,
+          "n_points": 51,
+          "rmse": 5.707804036760123
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "n_points": 51,
+          "rmse": 24.163769786858484
+        },
+        {
+          "from_deg": 43.0,
+          "to_deg": 44.0,
+          "n_points": 51,
+          "rmse": 24.1558750645595
+        },
+        {
+          "from_deg": 43.5,
+          "to_deg": 44.5,
+          "n_points": 51,
+          "rmse": 5.436353317157554
+        },
+        {
+          "from_deg": 44.0,
+          "to_deg": 45.0,
+          "n_points": 51,
+          "rmse": 5.284302637505859
+        },
+        {
+          "from_deg": 44.5,
+          "to_deg": 45.5,
+          "n_points": 51,
+          "rmse": 5.142836517414176
+        },
+        {
+          "from_deg": 45.0,
+          "to_deg": 46.0,
+          "n_points": 51,
+          "rmse": 5.6179784610537356
+        },
+        {
+          "from_deg": 45.5,
+          "to_deg": 46.5,
+          "n_points": 51,
+          "rmse": 5.736503791868197
+        },
+        {
+          "from_deg": 46.0,
+          "to_deg": 47.0,
+          "n_points": 51,
+          "rmse": 5.296674864661486
+        },
+        {
+          "from_deg": 46.5,
+          "to_deg": 47.5,
+          "n_points": 51,
+          "rmse": 4.5796189088895485
+        },
+        {
+          "from_deg": 47.0,
+          "to_deg": 48.0,
+          "n_points": 51,
+          "rmse": 4.039212367251589
+        },
+        {
+          "from_deg": 47.5,
+          "to_deg": 48.5,
+          "n_points": 51,
+          "rmse": 5.443509447702586
+        },
+        {
+          "from_deg": 48.0,
+          "to_deg": 49.0,
+          "n_points": 51,
+          "rmse": 5.250163347847264
+        },
+        {
+          "from_deg": 48.5,
+          "to_deg": 49.5,
+          "n_points": 51,
+          "rmse": 3.9016079913859563
+        },
+        {
+          "from_deg": 49.0,
+          "to_deg": 50.0,
+          "n_points": 51,
+          "rmse": 4.2429575858568835
+        },
+        {
+          "from_deg": 49.5,
+          "to_deg": 50.5,
+          "n_points": 51,
+          "rmse": 4.737565294504536
+        },
+        {
+          "from_deg": 50.0,
+          "to_deg": 51.0,
+          "n_points": 51,
+          "rmse": 5.14454428703206
+        },
+        {
+          "from_deg": 50.5,
+          "to_deg": 51.5,
+          "n_points": 51,
+          "rmse": 4.414198759131746
+        },
+        {
+          "from_deg": 51.0,
+          "to_deg": 52.0,
+          "n_points": 51,
+          "rmse": 4.506670785961703
+        },
+        {
+          "from_deg": 51.5,
+          "to_deg": 52.5,
+          "n_points": 51,
+          "rmse": 5.52949705235644
+        },
+        {
+          "from_deg": 52.0,
+          "to_deg": 53.0,
+          "n_points": 51,
+          "rmse": 5.129469768991626
+        },
+        {
+          "from_deg": 52.5,
+          "to_deg": 53.5,
+          "n_points": 51,
+          "rmse": 5.538618773215504
+        },
+        {
+          "from_deg": 53.0,
+          "to_deg": 54.0,
+          "n_points": 51,
+          "rmse": 9.507590193127198
+        },
+        {
+          "from_deg": 53.5,
+          "to_deg": 54.5,
+          "n_points": 51,
+          "rmse": 10.044250562473975
+        },
+        {
+          "from_deg": 54.0,
+          "to_deg": 55.0,
+          "n_points": 51,
+          "rmse": 8.761262417012414
+        },
+        {
+          "from_deg": 54.5,
+          "to_deg": 55.5,
+          "n_points": 51,
+          "rmse": 16.356746612082958
+        },
+        {
+          "from_deg": 55.0,
+          "to_deg": 56.0,
+          "n_points": 51,
+          "rmse": 17.7478936998269
+        },
+        {
+          "from_deg": 55.5,
+          "to_deg": 56.5,
+          "n_points": 51,
+          "rmse": 39.20447468408844
+        },
+        {
+          "from_deg": 56.0,
+          "to_deg": 57.0,
+          "n_points": 51,
+          "rmse": 44.32771295256101
+        },
+        {
+          "from_deg": 56.5,
+          "to_deg": 57.5,
+          "n_points": 51,
+          "rmse": 47.070534502979804
+        },
+        {
+          "from_deg": 57.0,
+          "to_deg": 58.0,
+          "n_points": 51,
+          "rmse": 48.65485146133357
+        },
+        {
+          "from_deg": 57.5,
+          "to_deg": 58.5,
+          "n_points": 51,
+          "rmse": 27.164738910049078
+        },
+        {
+          "from_deg": 58.0,
+          "to_deg": 59.0,
+          "n_points": 51,
+          "rmse": 5.542745344648087
+        },
+        {
+          "from_deg": 58.5,
+          "to_deg": 59.5,
+          "n_points": 51,
+          "rmse": 4.6963489212532235
+        },
+        {
+          "from_deg": 59.0,
+          "to_deg": 60.0,
+          "n_points": 51,
+          "rmse": 4.694084711519171
+        },
+        {
+          "from_deg": 59.5,
+          "to_deg": 60.5,
+          "n_points": 51,
+          "rmse": 15.119599186964567
+        },
+        {
+          "from_deg": 60.0,
+          "to_deg": 61.0,
+          "n_points": 51,
+          "rmse": 15.171372861473118
+        },
+        {
+          "from_deg": 60.5,
+          "to_deg": 61.5,
+          "n_points": 51,
+          "rmse": 5.20450414938437
+        },
+        {
+          "from_deg": 61.0,
+          "to_deg": 62.0,
+          "n_points": 51,
+          "rmse": 6.590029363446372
+        },
+        {
+          "from_deg": 61.5,
+          "to_deg": 62.5,
+          "n_points": 51,
+          "rmse": 10.968137488282698
+        },
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "n_points": 51,
+          "rmse": 48.24825310948229
+        },
+        {
+          "from_deg": 62.5,
+          "to_deg": 63.5,
+          "n_points": 51,
+          "rmse": 71.15479631888016
+        },
+        {
+          "from_deg": 63.0,
+          "to_deg": 64.0,
+          "n_points": 51,
+          "rmse": 53.47562644890918
+        },
+        {
+          "from_deg": 63.5,
+          "to_deg": 64.5,
+          "n_points": 51,
+          "rmse": 6.763829807468622
+        },
+        {
+          "from_deg": 64.0,
+          "to_deg": 65.0,
+          "n_points": 51,
+          "rmse": 5.991597560379398
+        },
+        {
+          "from_deg": 64.5,
+          "to_deg": 65.5,
+          "n_points": 51,
+          "rmse": 16.480773769701592
+        },
+        {
+          "from_deg": 65.0,
+          "to_deg": 66.0,
+          "n_points": 51,
+          "rmse": 16.63198505588718
+        },
+        {
+          "from_deg": 65.5,
+          "to_deg": 66.5,
+          "n_points": 51,
+          "rmse": 7.3817539476547225
+        },
+        {
+          "from_deg": 66.0,
+          "to_deg": 67.0,
+          "n_points": 51,
+          "rmse": 6.122353693642167
+        },
+        {
+          "from_deg": 66.5,
+          "to_deg": 67.5,
+          "n_points": 51,
+          "rmse": 6.441474648595233
+        },
+        {
+          "from_deg": 67.0,
+          "to_deg": 68.0,
+          "n_points": 51,
+          "rmse": 6.265464745794147
+        },
+        {
+          "from_deg": 67.5,
+          "to_deg": 68.5,
+          "n_points": 51,
+          "rmse": 5.3872074392831815
+        },
+        {
+          "from_deg": 68.0,
+          "to_deg": 69.0,
+          "n_points": 51,
+          "rmse": 4.964470935280945
+        },
+        {
+          "from_deg": 68.5,
+          "to_deg": 69.5,
+          "n_points": 51,
+          "rmse": 6.716509434904392
+        },
+        {
+          "from_deg": 69.0,
+          "to_deg": 70.0,
+          "n_points": 51,
+          "rmse": 7.651794086228443
+        },
+        {
+          "from_deg": 69.5,
+          "to_deg": 70.5,
+          "n_points": 51,
+          "rmse": 6.454966936135703
+        },
+        {
+          "from_deg": 70.0,
+          "to_deg": 71.0,
+          "n_points": 51,
+          "rmse": 4.866401804915489
+        },
+        {
+          "from_deg": 70.5,
+          "to_deg": 71.5,
+          "n_points": 51,
+          "rmse": 4.538490531037841
+        },
+        {
+          "from_deg": 71.0,
+          "to_deg": 72.0,
+          "n_points": 51,
+          "rmse": 5.743372748799653
+        },
+        {
+          "from_deg": 71.5,
+          "to_deg": 72.5,
+          "n_points": 51,
+          "rmse": 6.154193369944857
+        },
+        {
+          "from_deg": 72.0,
+          "to_deg": 73.0,
+          "n_points": 51,
+          "rmse": 9.769829543142043
+        },
+        {
+          "from_deg": 72.5,
+          "to_deg": 73.5,
+          "n_points": 51,
+          "rmse": 9.949631961115227
+        },
+        {
+          "from_deg": 73.0,
+          "to_deg": 74.0,
+          "n_points": 51,
+          "rmse": 6.579003488685413
+        },
+        {
+          "from_deg": 73.5,
+          "to_deg": 74.5,
+          "n_points": 51,
+          "rmse": 10.258339519943302
+        },
+        {
+          "from_deg": 74.0,
+          "to_deg": 75.0,
+          "n_points": 51,
+          "rmse": 15.66712464027603
+        },
+        {
+          "from_deg": 74.5,
+          "to_deg": 75.5,
+          "n_points": 51,
+          "rmse": 13.58580037712771
+        },
+        {
+          "from_deg": 75.0,
+          "to_deg": 76.0,
+          "n_points": 51,
+          "rmse": 6.7101177878922735
+        },
+        {
+          "from_deg": 75.5,
+          "to_deg": 76.5,
+          "n_points": 51,
+          "rmse": 5.772415482304
+        },
+        {
+          "from_deg": 76.0,
+          "to_deg": 77.0,
+          "n_points": 51,
+          "rmse": 5.0056976711465
+        },
+        {
+          "from_deg": 76.5,
+          "to_deg": 77.5,
+          "n_points": 51,
+          "rmse": 5.267686362335995
+        },
+        {
+          "from_deg": 77.0,
+          "to_deg": 78.0,
+          "n_points": 51,
+          "rmse": 6.133082385802789
+        },
+        {
+          "from_deg": 77.5,
+          "to_deg": 78.5,
+          "n_points": 51,
+          "rmse": 6.162314052171634
+        },
+        {
+          "from_deg": 78.0,
+          "to_deg": 79.0,
+          "n_points": 51,
+          "rmse": 4.738830513244482
+        },
+        {
+          "from_deg": 78.5,
+          "to_deg": 79.5,
+          "n_points": 51,
+          "rmse": 3.733308357054644
+        },
+        {
+          "from_deg": 79.0,
+          "to_deg": 80.0,
+          "n_points": 51,
+          "rmse": 4.234088820033984
+        },
+        {
+          "from_deg": 79.5,
+          "to_deg": 80.5,
+          "n_points": 51,
+          "rmse": 5.287470637333287
+        },
+        {
+          "from_deg": 80.0,
+          "to_deg": 81.0,
+          "n_points": 51,
+          "rmse": 5.851807825888613
+        },
+        {
+          "from_deg": 80.5,
+          "to_deg": 81.5,
+          "n_points": 51,
+          "rmse": 5.675917923748202
+        },
+        {
+          "from_deg": 81.0,
+          "to_deg": 82.0,
+          "n_points": 51,
+          "rmse": 4.8526307089347185
+        },
+        {
+          "from_deg": 81.5,
+          "to_deg": 82.5,
+          "n_points": 51,
+          "rmse": 11.699898959114185
+        },
+        {
+          "from_deg": 82.0,
+          "to_deg": 83.0,
+          "n_points": 51,
+          "rmse": 13.898275064952784
+        },
+        {
+          "from_deg": 82.5,
+          "to_deg": 83.5,
+          "n_points": 51,
+          "rmse": 9.360324917002846
+        },
+        {
+          "from_deg": 83.0,
+          "to_deg": 84.0,
+          "n_points": 51,
+          "rmse": 6.777051608553545
+        },
+        {
+          "from_deg": 83.5,
+          "to_deg": 84.5,
+          "n_points": 51,
+          "rmse": 6.4426330634047595
+        },
+        {
+          "from_deg": 84.0,
+          "to_deg": 85.0,
+          "n_points": 51,
+          "rmse": 5.427373976260663
+        },
+        {
+          "from_deg": 84.5,
+          "to_deg": 85.5,
+          "n_points": 51,
+          "rmse": 5.779130947929138
+        },
+        {
+          "from_deg": 85.0,
+          "to_deg": 86.0,
+          "n_points": 51,
+          "rmse": 6.3982088995200845
+        },
+        {
+          "from_deg": 85.5,
+          "to_deg": 86.5,
+          "n_points": 51,
+          "rmse": 7.184235899163635
+        },
+        {
+          "from_deg": 86.0,
+          "to_deg": 87.0,
+          "n_points": 51,
+          "rmse": 6.715380677746433
+        },
+        {
+          "from_deg": 86.5,
+          "to_deg": 87.5,
+          "n_points": 51,
+          "rmse": 7.000614082755911
+        },
+        {
+          "from_deg": 87.0,
+          "to_deg": 88.0,
+          "n_points": 51,
+          "rmse": 8.239028801298835
+        },
+        {
+          "from_deg": 87.5,
+          "to_deg": 88.5,
+          "n_points": 51,
+          "rmse": 7.410174043823622
+        },
+        {
+          "from_deg": 88.0,
+          "to_deg": 89.0,
+          "n_points": 51,
+          "rmse": 12.117686544101666
+        },
+        {
+          "from_deg": 88.5,
+          "to_deg": 89.5,
+          "n_points": 51,
+          "rmse": 15.840512137559605
+        },
+        {
+          "from_deg": 89.0,
+          "to_deg": 90.0,
+          "n_points": 51,
+          "rmse": 20.65171844164416
+        },
+        {
+          "from_deg": 89.5,
+          "to_deg": 90.5,
+          "n_points": 51,
+          "rmse": 22.975082778526197
+        },
+        {
+          "from_deg": 90.0,
+          "to_deg": 91.0,
+          "n_points": 51,
+          "rmse": 16.99579288337688
+        },
+        {
+          "from_deg": 90.5,
+          "to_deg": 91.5,
+          "n_points": 51,
+          "rmse": 9.307862278351415
+        },
+        {
+          "from_deg": 91.0,
+          "to_deg": 92.0,
+          "n_points": 51,
+          "rmse": 5.416007211734919
+        },
+        {
+          "from_deg": 91.5,
+          "to_deg": 92.5,
+          "n_points": 51,
+          "rmse": 5.2067343188542665
+        },
+        {
+          "from_deg": 92.0,
+          "to_deg": 93.0,
+          "n_points": 51,
+          "rmse": 4.965493127852251
+        },
+        {
+          "from_deg": 92.5,
+          "to_deg": 93.5,
+          "n_points": 51,
+          "rmse": 6.249667154838876
+        },
+        {
+          "from_deg": 93.0,
+          "to_deg": 94.0,
+          "n_points": 51,
+          "rmse": 8.380841908786023
+        },
+        {
+          "from_deg": 93.5,
+          "to_deg": 94.5,
+          "n_points": 51,
+          "rmse": 8.37683374884525
+        },
+        {
+          "from_deg": 94.0,
+          "to_deg": 95.0,
+          "n_points": 51,
+          "rmse": 6.1588318497849
+        },
+        {
+          "from_deg": 94.5,
+          "to_deg": 95,
+          "n_points": 26,
+          "rmse": 3.8382463526643384
+        }
+      ]
+    },
+    "after_phase_curve": {
+      "title": "после: фазовая модель через общий порядок",
+      "arrays_csv": "acceptance/full_curve/srw/after_phase_curve.csv",
+      "Rp": 0.13718221904325817,
+      "RMSE": 15.569311722204214,
+      "mean_bias": -0.9805061042412077,
+      "n_points": 4501,
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
+      "chi2_reason": "Недоступно: в файле нет столбца неопределённостей интенсивностей (σ) — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+      "local_windows": [
+        {
+          "from_deg": 5,
+          "to_deg": 6.0,
+          "n_points": 51,
+          "rmse": 9.993224349976314
+        },
+        {
+          "from_deg": 5.5,
+          "to_deg": 6.5,
+          "n_points": 51,
+          "rmse": 9.725539555953828
+        },
+        {
+          "from_deg": 6.0,
+          "to_deg": 7.0,
+          "n_points": 51,
+          "rmse": 10.37992932600705
+        },
+        {
+          "from_deg": 6.5,
+          "to_deg": 7.5,
+          "n_points": 51,
+          "rmse": 8.882218077424834
+        },
+        {
+          "from_deg": 7.0,
+          "to_deg": 8.0,
+          "n_points": 51,
+          "rmse": 7.0285382726738215
+        },
+        {
+          "from_deg": 7.5,
+          "to_deg": 8.5,
+          "n_points": 51,
+          "rmse": 7.607771758075501
+        },
+        {
+          "from_deg": 8.0,
+          "to_deg": 9.0,
+          "n_points": 51,
+          "rmse": 9.535515952423392
+        },
+        {
+          "from_deg": 8.5,
+          "to_deg": 9.5,
+          "n_points": 51,
+          "rmse": 9.324472974755963
+        },
+        {
+          "from_deg": 9.0,
+          "to_deg": 10.0,
+          "n_points": 51,
+          "rmse": 7.9633954131328135
+        },
+        {
+          "from_deg": 9.5,
+          "to_deg": 10.5,
+          "n_points": 51,
+          "rmse": 7.483789853031529
+        },
+        {
+          "from_deg": 10.0,
+          "to_deg": 11.0,
+          "n_points": 51,
+          "rmse": 6.2083085369124005
+        },
+        {
+          "from_deg": 10.5,
+          "to_deg": 11.5,
+          "n_points": 51,
+          "rmse": 5.405928987091143
+        },
+        {
+          "from_deg": 11.0,
+          "to_deg": 12.0,
+          "n_points": 51,
+          "rmse": 5.871766263524073
+        },
+        {
+          "from_deg": 11.5,
+          "to_deg": 12.5,
+          "n_points": 51,
+          "rmse": 6.42374026630052
+        },
+        {
+          "from_deg": 12.0,
+          "to_deg": 13.0,
+          "n_points": 51,
+          "rmse": 5.855810392658006
+        },
+        {
+          "from_deg": 12.5,
+          "to_deg": 13.5,
+          "n_points": 51,
+          "rmse": 4.829899865476037
+        },
+        {
+          "from_deg": 13.0,
+          "to_deg": 14.0,
+          "n_points": 51,
+          "rmse": 5.0712231524469145
+        },
+        {
+          "from_deg": 13.5,
+          "to_deg": 14.5,
+          "n_points": 51,
+          "rmse": 5.002521638573766
+        },
+        {
+          "from_deg": 14.0,
+          "to_deg": 15.0,
+          "n_points": 51,
+          "rmse": 4.91078075533885
+        },
+        {
+          "from_deg": 14.5,
+          "to_deg": 15.5,
+          "n_points": 51,
+          "rmse": 4.792496764119007
+        },
+        {
+          "from_deg": 15.0,
+          "to_deg": 16.0,
+          "n_points": 51,
+          "rmse": 5.123212593235706
+        },
+        {
+          "from_deg": 15.5,
+          "to_deg": 16.5,
+          "n_points": 51,
+          "rmse": 11.088577245224512
+        },
+        {
+          "from_deg": 16.0,
+          "to_deg": 17.0,
+          "n_points": 51,
+          "rmse": 10.885610808782523
+        },
+        {
+          "from_deg": 16.5,
+          "to_deg": 17.5,
+          "n_points": 51,
+          "rmse": 5.16228063902955
+        },
+        {
+          "from_deg": 17.0,
+          "to_deg": 18.0,
+          "n_points": 51,
+          "rmse": 5.084947142769507
+        },
+        {
+          "from_deg": 17.5,
+          "to_deg": 18.5,
+          "n_points": 51,
+          "rmse": 5.952068318638336
+        },
+        {
+          "from_deg": 18.0,
+          "to_deg": 19.0,
+          "n_points": 51,
+          "rmse": 5.717497180080018
+        },
+        {
+          "from_deg": 18.5,
+          "to_deg": 19.5,
+          "n_points": 51,
+          "rmse": 5.33904707336592
+        },
+        {
+          "from_deg": 19.0,
+          "to_deg": 20.0,
+          "n_points": 51,
+          "rmse": 5.221379932106851
+        },
+        {
+          "from_deg": 19.5,
+          "to_deg": 20.5,
+          "n_points": 51,
+          "rmse": 4.232440370882525
+        },
+        {
+          "from_deg": 20.0,
+          "to_deg": 21.0,
+          "n_points": 51,
+          "rmse": 4.279005695510813
+        },
+        {
+          "from_deg": 20.5,
+          "to_deg": 21.5,
+          "n_points": 51,
+          "rmse": 4.191710321695112
+        },
+        {
+          "from_deg": 21.0,
+          "to_deg": 22.0,
+          "n_points": 51,
+          "rmse": 15.077148225567628
+        },
+        {
+          "from_deg": 21.5,
+          "to_deg": 22.5,
+          "n_points": 51,
+          "rmse": 15.158029280986552
+        },
+        {
+          "from_deg": 22.0,
+          "to_deg": 23.0,
+          "n_points": 51,
+          "rmse": 4.757126004023587
+        },
+        {
+          "from_deg": 22.5,
+          "to_deg": 23.5,
+          "n_points": 51,
+          "rmse": 4.463958731396605
+        },
+        {
+          "from_deg": 23.0,
+          "to_deg": 24.0,
+          "n_points": 51,
+          "rmse": 4.780191774150361
+        },
+        {
+          "from_deg": 23.5,
+          "to_deg": 24.5,
+          "n_points": 51,
+          "rmse": 5.074199441733096
+        },
+        {
+          "from_deg": 24.0,
+          "to_deg": 25.0,
+          "n_points": 51,
+          "rmse": 5.300379065710262
+        },
+        {
+          "from_deg": 24.5,
+          "to_deg": 25.5,
+          "n_points": 51,
+          "rmse": 5.44300499718009
+        },
+        {
+          "from_deg": 25.0,
+          "to_deg": 26.0,
+          "n_points": 51,
+          "rmse": 5.903176306489211
+        },
+        {
+          "from_deg": 25.5,
+          "to_deg": 26.5,
+          "n_points": 51,
+          "rmse": 6.15285952328254
+        },
+        {
+          "from_deg": 26.0,
+          "to_deg": 27.0,
+          "n_points": 51,
+          "rmse": 6.190010094388741
+        },
+        {
+          "from_deg": 26.5,
+          "to_deg": 27.5,
+          "n_points": 51,
+          "rmse": 20.44185564609726
+        },
+        {
+          "from_deg": 27.0,
+          "to_deg": 28.0,
+          "n_points": 51,
+          "rmse": 20.277102896853613
+        },
+        {
+          "from_deg": 27.5,
+          "to_deg": 28.5,
+          "n_points": 51,
+          "rmse": 4.8749861130748995
+        },
+        {
+          "from_deg": 28.0,
+          "to_deg": 29.0,
+          "n_points": 51,
+          "rmse": 5.430005952822324
+        },
+        {
+          "from_deg": 28.5,
+          "to_deg": 29.5,
+          "n_points": 51,
+          "rmse": 7.0464963650289025
+        },
+        {
+          "from_deg": 29.0,
+          "to_deg": 30.0,
+          "n_points": 51,
+          "rmse": 7.16060231345076
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "n_points": 51,
+          "rmse": 16.020497957701803
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "n_points": 51,
+          "rmse": 15.896999710252235
+        },
+        {
+          "from_deg": 30.5,
+          "to_deg": 31.5,
+          "n_points": 51,
+          "rmse": 7.088127827378594
+        },
+        {
+          "from_deg": 31.0,
+          "to_deg": 32.0,
+          "n_points": 51,
+          "rmse": 12.050492057692756
+        },
+        {
+          "from_deg": 31.5,
+          "to_deg": 32.5,
+          "n_points": 51,
+          "rmse": 18.40454165063013
+        },
+        {
+          "from_deg": 32.0,
+          "to_deg": 33.0,
+          "n_points": 51,
+          "rmse": 45.639678422049165
+        },
+        {
+          "from_deg": 32.5,
+          "to_deg": 33.5,
+          "n_points": 51,
+          "rmse": 44.5610763269871
+        },
+        {
+          "from_deg": 33.0,
+          "to_deg": 34.0,
+          "n_points": 51,
+          "rmse": 11.725352219590132
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "n_points": 51,
+          "rmse": 20.925827869461116
+        },
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "n_points": 51,
+          "rmse": 31.660084573575162
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "n_points": 51,
+          "rmse": 44.12894527774479
+        },
+        {
+          "from_deg": 35.0,
+          "to_deg": 36.0,
+          "n_points": 51,
+          "rmse": 44.18899195166511
+        },
+        {
+          "from_deg": 35.5,
+          "to_deg": 36.5,
+          "n_points": 51,
+          "rmse": 29.420307235072197
+        },
+        {
+          "from_deg": 36.0,
+          "to_deg": 37.0,
+          "n_points": 51,
+          "rmse": 10.881135055961854
+        },
+        {
+          "from_deg": 36.5,
+          "to_deg": 37.5,
+          "n_points": 51,
+          "rmse": 8.85721417046163
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "n_points": 51,
+          "rmse": 8.765195114245424
+        },
+        {
+          "from_deg": 37.5,
+          "to_deg": 38.5,
+          "n_points": 51,
+          "rmse": 7.4248276709848735
+        },
+        {
+          "from_deg": 38.0,
+          "to_deg": 39.0,
+          "n_points": 51,
+          "rmse": 6.953738948231471
+        },
+        {
+          "from_deg": 38.5,
+          "to_deg": 39.5,
+          "n_points": 51,
+          "rmse": 5.838069233092344
+        },
+        {
+          "from_deg": 39.0,
+          "to_deg": 40.0,
+          "n_points": 51,
+          "rmse": 6.8061442961813245
+        },
+        {
+          "from_deg": 39.5,
+          "to_deg": 40.5,
+          "n_points": 51,
+          "rmse": 6.500859144927813
+        },
+        {
+          "from_deg": 40.0,
+          "to_deg": 41.0,
+          "n_points": 51,
+          "rmse": 5.996309688510881
+        },
+        {
+          "from_deg": 40.5,
+          "to_deg": 41.5,
+          "n_points": 51,
+          "rmse": 6.358298783002097
+        },
+        {
+          "from_deg": 41.0,
+          "to_deg": 42.0,
+          "n_points": 51,
+          "rmse": 14.947489398423647
+        },
+        {
+          "from_deg": 41.5,
+          "to_deg": 42.5,
+          "n_points": 51,
+          "rmse": 14.961619041879707
+        },
+        {
+          "from_deg": 42.0,
+          "to_deg": 43.0,
+          "n_points": 51,
+          "rmse": 5.707804036760123
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "n_points": 51,
+          "rmse": 24.163769786858488
+        },
+        {
+          "from_deg": 43.0,
+          "to_deg": 44.0,
+          "n_points": 51,
+          "rmse": 24.1558750645595
+        },
+        {
+          "from_deg": 43.5,
+          "to_deg": 44.5,
+          "n_points": 51,
+          "rmse": 5.436353317157554
+        },
+        {
+          "from_deg": 44.0,
+          "to_deg": 45.0,
+          "n_points": 51,
+          "rmse": 5.284302637505859
+        },
+        {
+          "from_deg": 44.5,
+          "to_deg": 45.5,
+          "n_points": 51,
+          "rmse": 5.142836517414176
+        },
+        {
+          "from_deg": 45.0,
+          "to_deg": 46.0,
+          "n_points": 51,
+          "rmse": 5.6179784610537356
+        },
+        {
+          "from_deg": 45.5,
+          "to_deg": 46.5,
+          "n_points": 51,
+          "rmse": 5.736503791868197
+        },
+        {
+          "from_deg": 46.0,
+          "to_deg": 47.0,
+          "n_points": 51,
+          "rmse": 5.296674864661486
+        },
+        {
+          "from_deg": 46.5,
+          "to_deg": 47.5,
+          "n_points": 51,
+          "rmse": 4.5796189088895485
+        },
+        {
+          "from_deg": 47.0,
+          "to_deg": 48.0,
+          "n_points": 51,
+          "rmse": 4.039212367251589
+        },
+        {
+          "from_deg": 47.5,
+          "to_deg": 48.5,
+          "n_points": 51,
+          "rmse": 5.443509447702586
+        },
+        {
+          "from_deg": 48.0,
+          "to_deg": 49.0,
+          "n_points": 51,
+          "rmse": 5.250163347847264
+        },
+        {
+          "from_deg": 48.5,
+          "to_deg": 49.5,
+          "n_points": 51,
+          "rmse": 3.9016079913859563
+        },
+        {
+          "from_deg": 49.0,
+          "to_deg": 50.0,
+          "n_points": 51,
+          "rmse": 4.2429575858568835
+        },
+        {
+          "from_deg": 49.5,
+          "to_deg": 50.5,
+          "n_points": 51,
+          "rmse": 4.737565294504536
+        },
+        {
+          "from_deg": 50.0,
+          "to_deg": 51.0,
+          "n_points": 51,
+          "rmse": 5.14454428703206
+        },
+        {
+          "from_deg": 50.5,
+          "to_deg": 51.5,
+          "n_points": 51,
+          "rmse": 4.414198759131746
+        },
+        {
+          "from_deg": 51.0,
+          "to_deg": 52.0,
+          "n_points": 51,
+          "rmse": 4.506670785961703
+        },
+        {
+          "from_deg": 51.5,
+          "to_deg": 52.5,
+          "n_points": 51,
+          "rmse": 5.52949705235644
+        },
+        {
+          "from_deg": 52.0,
+          "to_deg": 53.0,
+          "n_points": 51,
+          "rmse": 5.129469768991626
+        },
+        {
+          "from_deg": 52.5,
+          "to_deg": 53.5,
+          "n_points": 51,
+          "rmse": 5.538618773215504
+        },
+        {
+          "from_deg": 53.0,
+          "to_deg": 54.0,
+          "n_points": 51,
+          "rmse": 9.507590193127198
+        },
+        {
+          "from_deg": 53.5,
+          "to_deg": 54.5,
+          "n_points": 51,
+          "rmse": 10.044250562473975
+        },
+        {
+          "from_deg": 54.0,
+          "to_deg": 55.0,
+          "n_points": 51,
+          "rmse": 8.761262417012414
+        },
+        {
+          "from_deg": 54.5,
+          "to_deg": 55.5,
+          "n_points": 51,
+          "rmse": 16.356746612082958
+        },
+        {
+          "from_deg": 55.0,
+          "to_deg": 56.0,
+          "n_points": 51,
+          "rmse": 17.7478936998269
+        },
+        {
+          "from_deg": 55.5,
+          "to_deg": 56.5,
+          "n_points": 51,
+          "rmse": 39.20447468408844
+        },
+        {
+          "from_deg": 56.0,
+          "to_deg": 57.0,
+          "n_points": 51,
+          "rmse": 44.32771295256101
+        },
+        {
+          "from_deg": 56.5,
+          "to_deg": 57.5,
+          "n_points": 51,
+          "rmse": 47.070534502979804
+        },
+        {
+          "from_deg": 57.0,
+          "to_deg": 58.0,
+          "n_points": 51,
+          "rmse": 48.65485146133357
+        },
+        {
+          "from_deg": 57.5,
+          "to_deg": 58.5,
+          "n_points": 51,
+          "rmse": 27.164738910049078
+        },
+        {
+          "from_deg": 58.0,
+          "to_deg": 59.0,
+          "n_points": 51,
+          "rmse": 5.542745344648087
+        },
+        {
+          "from_deg": 58.5,
+          "to_deg": 59.5,
+          "n_points": 51,
+          "rmse": 4.6963489212532235
+        },
+        {
+          "from_deg": 59.0,
+          "to_deg": 60.0,
+          "n_points": 51,
+          "rmse": 4.694084711519171
+        },
+        {
+          "from_deg": 59.5,
+          "to_deg": 60.5,
+          "n_points": 51,
+          "rmse": 15.119599186964567
+        },
+        {
+          "from_deg": 60.0,
+          "to_deg": 61.0,
+          "n_points": 51,
+          "rmse": 15.171372861473118
+        },
+        {
+          "from_deg": 60.5,
+          "to_deg": 61.5,
+          "n_points": 51,
+          "rmse": 5.20450414938437
+        },
+        {
+          "from_deg": 61.0,
+          "to_deg": 62.0,
+          "n_points": 51,
+          "rmse": 6.590029363446372
+        },
+        {
+          "from_deg": 61.5,
+          "to_deg": 62.5,
+          "n_points": 51,
+          "rmse": 10.968137488282698
+        },
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "n_points": 51,
+          "rmse": 48.2482531094823
+        },
+        {
+          "from_deg": 62.5,
+          "to_deg": 63.5,
+          "n_points": 51,
+          "rmse": 71.15479631888016
+        },
+        {
+          "from_deg": 63.0,
+          "to_deg": 64.0,
+          "n_points": 51,
+          "rmse": 53.47562644890918
+        },
+        {
+          "from_deg": 63.5,
+          "to_deg": 64.5,
+          "n_points": 51,
+          "rmse": 6.763829807468622
+        },
+        {
+          "from_deg": 64.0,
+          "to_deg": 65.0,
+          "n_points": 51,
+          "rmse": 5.991597560379398
+        },
+        {
+          "from_deg": 64.5,
+          "to_deg": 65.5,
+          "n_points": 51,
+          "rmse": 16.480773769701592
+        },
+        {
+          "from_deg": 65.0,
+          "to_deg": 66.0,
+          "n_points": 51,
+          "rmse": 16.63198505588718
+        },
+        {
+          "from_deg": 65.5,
+          "to_deg": 66.5,
+          "n_points": 51,
+          "rmse": 7.3817539476547225
+        },
+        {
+          "from_deg": 66.0,
+          "to_deg": 67.0,
+          "n_points": 51,
+          "rmse": 6.122353693642167
+        },
+        {
+          "from_deg": 66.5,
+          "to_deg": 67.5,
+          "n_points": 51,
+          "rmse": 6.441474648595233
+        },
+        {
+          "from_deg": 67.0,
+          "to_deg": 68.0,
+          "n_points": 51,
+          "rmse": 6.265464745794147
+        },
+        {
+          "from_deg": 67.5,
+          "to_deg": 68.5,
+          "n_points": 51,
+          "rmse": 5.3872074392831815
+        },
+        {
+          "from_deg": 68.0,
+          "to_deg": 69.0,
+          "n_points": 51,
+          "rmse": 4.964470935280945
+        },
+        {
+          "from_deg": 68.5,
+          "to_deg": 69.5,
+          "n_points": 51,
+          "rmse": 6.716509434904392
+        },
+        {
+          "from_deg": 69.0,
+          "to_deg": 70.0,
+          "n_points": 51,
+          "rmse": 7.651794086228443
+        },
+        {
+          "from_deg": 69.5,
+          "to_deg": 70.5,
+          "n_points": 51,
+          "rmse": 6.454966936135703
+        },
+        {
+          "from_deg": 70.0,
+          "to_deg": 71.0,
+          "n_points": 51,
+          "rmse": 4.866401804915489
+        },
+        {
+          "from_deg": 70.5,
+          "to_deg": 71.5,
+          "n_points": 51,
+          "rmse": 4.538490531037841
+        },
+        {
+          "from_deg": 71.0,
+          "to_deg": 72.0,
+          "n_points": 51,
+          "rmse": 5.743372748799653
+        },
+        {
+          "from_deg": 71.5,
+          "to_deg": 72.5,
+          "n_points": 51,
+          "rmse": 6.154193369944857
+        },
+        {
+          "from_deg": 72.0,
+          "to_deg": 73.0,
+          "n_points": 51,
+          "rmse": 9.769829543142043
+        },
+        {
+          "from_deg": 72.5,
+          "to_deg": 73.5,
+          "n_points": 51,
+          "rmse": 9.949631961115227
+        },
+        {
+          "from_deg": 73.0,
+          "to_deg": 74.0,
+          "n_points": 51,
+          "rmse": 6.579003488685413
+        },
+        {
+          "from_deg": 73.5,
+          "to_deg": 74.5,
+          "n_points": 51,
+          "rmse": 10.258339519943302
+        },
+        {
+          "from_deg": 74.0,
+          "to_deg": 75.0,
+          "n_points": 51,
+          "rmse": 15.66712464027603
+        },
+        {
+          "from_deg": 74.5,
+          "to_deg": 75.5,
+          "n_points": 51,
+          "rmse": 13.58580037712771
+        },
+        {
+          "from_deg": 75.0,
+          "to_deg": 76.0,
+          "n_points": 51,
+          "rmse": 6.7101177878922735
+        },
+        {
+          "from_deg": 75.5,
+          "to_deg": 76.5,
+          "n_points": 51,
+          "rmse": 5.772415482304
+        },
+        {
+          "from_deg": 76.0,
+          "to_deg": 77.0,
+          "n_points": 51,
+          "rmse": 5.0056976711465
+        },
+        {
+          "from_deg": 76.5,
+          "to_deg": 77.5,
+          "n_points": 51,
+          "rmse": 5.267686362335995
+        },
+        {
+          "from_deg": 77.0,
+          "to_deg": 78.0,
+          "n_points": 51,
+          "rmse": 6.133082385802789
+        },
+        {
+          "from_deg": 77.5,
+          "to_deg": 78.5,
+          "n_points": 51,
+          "rmse": 6.162314052171634
+        },
+        {
+          "from_deg": 78.0,
+          "to_deg": 79.0,
+          "n_points": 51,
+          "rmse": 4.738830513244482
+        },
+        {
+          "from_deg": 78.5,
+          "to_deg": 79.5,
+          "n_points": 51,
+          "rmse": 3.733308357054644
+        },
+        {
+          "from_deg": 79.0,
+          "to_deg": 80.0,
+          "n_points": 51,
+          "rmse": 4.234088820033984
+        },
+        {
+          "from_deg": 79.5,
+          "to_deg": 80.5,
+          "n_points": 51,
+          "rmse": 5.287470637333287
+        },
+        {
+          "from_deg": 80.0,
+          "to_deg": 81.0,
+          "n_points": 51,
+          "rmse": 5.851807825888613
+        },
+        {
+          "from_deg": 80.5,
+          "to_deg": 81.5,
+          "n_points": 51,
+          "rmse": 5.675917923748202
+        },
+        {
+          "from_deg": 81.0,
+          "to_deg": 82.0,
+          "n_points": 51,
+          "rmse": 4.8526307089347185
+        },
+        {
+          "from_deg": 81.5,
+          "to_deg": 82.5,
+          "n_points": 51,
+          "rmse": 11.699898959114185
+        },
+        {
+          "from_deg": 82.0,
+          "to_deg": 83.0,
+          "n_points": 51,
+          "rmse": 13.898275064952784
+        },
+        {
+          "from_deg": 82.5,
+          "to_deg": 83.5,
+          "n_points": 51,
+          "rmse": 9.360324917002846
+        },
+        {
+          "from_deg": 83.0,
+          "to_deg": 84.0,
+          "n_points": 51,
+          "rmse": 6.777051608553545
+        },
+        {
+          "from_deg": 83.5,
+          "to_deg": 84.5,
+          "n_points": 51,
+          "rmse": 6.4426330634047595
+        },
+        {
+          "from_deg": 84.0,
+          "to_deg": 85.0,
+          "n_points": 51,
+          "rmse": 5.427373976260663
+        },
+        {
+          "from_deg": 84.5,
+          "to_deg": 85.5,
+          "n_points": 51,
+          "rmse": 5.779130947929138
+        },
+        {
+          "from_deg": 85.0,
+          "to_deg": 86.0,
+          "n_points": 51,
+          "rmse": 6.3982088995200845
+        },
+        {
+          "from_deg": 85.5,
+          "to_deg": 86.5,
+          "n_points": 51,
+          "rmse": 7.184235899163635
+        },
+        {
+          "from_deg": 86.0,
+          "to_deg": 87.0,
+          "n_points": 51,
+          "rmse": 6.715380677746433
+        },
+        {
+          "from_deg": 86.5,
+          "to_deg": 87.5,
+          "n_points": 51,
+          "rmse": 7.000614082755911
+        },
+        {
+          "from_deg": 87.0,
+          "to_deg": 88.0,
+          "n_points": 51,
+          "rmse": 8.239028801298835
+        },
+        {
+          "from_deg": 87.5,
+          "to_deg": 88.5,
+          "n_points": 51,
+          "rmse": 7.410174043823622
+        },
+        {
+          "from_deg": 88.0,
+          "to_deg": 89.0,
+          "n_points": 51,
+          "rmse": 12.117686544101666
+        },
+        {
+          "from_deg": 88.5,
+          "to_deg": 89.5,
+          "n_points": 51,
+          "rmse": 15.840512137559605
+        },
+        {
+          "from_deg": 89.0,
+          "to_deg": 90.0,
+          "n_points": 51,
+          "rmse": 20.65171844164416
+        },
+        {
+          "from_deg": 89.5,
+          "to_deg": 90.5,
+          "n_points": 51,
+          "rmse": 22.975082778526197
+        },
+        {
+          "from_deg": 90.0,
+          "to_deg": 91.0,
+          "n_points": 51,
+          "rmse": 16.99579288337688
+        },
+        {
+          "from_deg": 90.5,
+          "to_deg": 91.5,
+          "n_points": 51,
+          "rmse": 9.307862278351415
+        },
+        {
+          "from_deg": 91.0,
+          "to_deg": 92.0,
+          "n_points": 51,
+          "rmse": 5.416007211734919
+        },
+        {
+          "from_deg": 91.5,
+          "to_deg": 92.5,
+          "n_points": 51,
+          "rmse": 5.2067343188542665
+        },
+        {
+          "from_deg": 92.0,
+          "to_deg": 93.0,
+          "n_points": 51,
+          "rmse": 4.965493127852251
+        },
+        {
+          "from_deg": 92.5,
+          "to_deg": 93.5,
+          "n_points": 51,
+          "rmse": 6.249667154838876
+        },
+        {
+          "from_deg": 93.0,
+          "to_deg": 94.0,
+          "n_points": 51,
+          "rmse": 8.380841908786023
+        },
+        {
+          "from_deg": 93.5,
+          "to_deg": 94.5,
+          "n_points": 51,
+          "rmse": 8.37683374884525
+        },
+        {
+          "from_deg": 94.0,
+          "to_deg": 95.0,
+          "n_points": 51,
+          "rmse": 6.1588318497849
+        },
+        {
+          "from_deg": 94.5,
+          "to_deg": 95,
+          "n_points": 26,
+          "rmse": 3.8382463526643384
+        }
+      ]
+    },
+    "after_empirical_curve": {
+      "title": "после: эмпирическое разложение по всей кривой",
+      "arrays_csv": "acceptance/full_curve/srw/after_empirical_curve.csv",
+      "Rp": 0.16407729688622025,
+      "RMSE": 20.320472841860067,
+      "mean_bias": -0.5308771987448163,
+      "n_points": 4501,
+      "weights_scheme": "unit",
+      "weights_scheme_label": "равные веса (wᵢ = 1)",
+      "chi2_reason": "Недоступно: в файле нет столбца неопределённостей интенсивностей (σ) — нужны стандартные неопределённости интенсивностей (σ) или пуассоновская модель счётчиков",
+      "local_windows": [
+        {
+          "from_deg": 5,
+          "to_deg": 6.0,
+          "n_points": 51,
+          "rmse": 12.981523880742133
+        },
+        {
+          "from_deg": 5.5,
+          "to_deg": 6.5,
+          "n_points": 51,
+          "rmse": 9.854307559874824
+        },
+        {
+          "from_deg": 6.0,
+          "to_deg": 7.0,
+          "n_points": 51,
+          "rmse": 10.362571805226152
+        },
+        {
+          "from_deg": 6.5,
+          "to_deg": 7.5,
+          "n_points": 51,
+          "rmse": 8.87324197543002
+        },
+        {
+          "from_deg": 7.0,
+          "to_deg": 8.0,
+          "n_points": 51,
+          "rmse": 7.029968927379994
+        },
+        {
+          "from_deg": 7.5,
+          "to_deg": 8.5,
+          "n_points": 51,
+          "rmse": 7.607771758075501
+        },
+        {
+          "from_deg": 8.0,
+          "to_deg": 9.0,
+          "n_points": 51,
+          "rmse": 9.536855212892315
+        },
+        {
+          "from_deg": 8.5,
+          "to_deg": 9.5,
+          "n_points": 51,
+          "rmse": 9.325034414688695
+        },
+        {
+          "from_deg": 9.0,
+          "to_deg": 10.0,
+          "n_points": 51,
+          "rmse": 7.968881469800527
+        },
+        {
+          "from_deg": 9.5,
+          "to_deg": 10.5,
+          "n_points": 51,
+          "rmse": 7.48160340251932
+        },
+        {
+          "from_deg": 10.0,
+          "to_deg": 11.0,
+          "n_points": 51,
+          "rmse": 6.609553178008737
+        },
+        {
+          "from_deg": 10.5,
+          "to_deg": 11.5,
+          "n_points": 51,
+          "rmse": 5.8939464777225865
+        },
+        {
+          "from_deg": 11.0,
+          "to_deg": 12.0,
+          "n_points": 51,
+          "rmse": 5.889164660191395
+        },
+        {
+          "from_deg": 11.5,
+          "to_deg": 12.5,
+          "n_points": 51,
+          "rmse": 6.4289488865511615
+        },
+        {
+          "from_deg": 12.0,
+          "to_deg": 13.0,
+          "n_points": 51,
+          "rmse": 5.856069911731695
+        },
+        {
+          "from_deg": 12.5,
+          "to_deg": 13.5,
+          "n_points": 51,
+          "rmse": 4.83097989731643
+        },
+        {
+          "from_deg": 13.0,
+          "to_deg": 14.0,
+          "n_points": 51,
+          "rmse": 5.075547835111758
+        },
+        {
+          "from_deg": 13.5,
+          "to_deg": 14.5,
+          "n_points": 51,
+          "rmse": 5.005925369690545
+        },
+        {
+          "from_deg": 14.0,
+          "to_deg": 15.0,
+          "n_points": 51,
+          "rmse": 4.91008485083296
+        },
+        {
+          "from_deg": 14.5,
+          "to_deg": 15.5,
+          "n_points": 51,
+          "rmse": 4.793433113426973
+        },
+        {
+          "from_deg": 15.0,
+          "to_deg": 16.0,
+          "n_points": 51,
+          "rmse": 5.024734194906213
+        },
+        {
+          "from_deg": 15.5,
+          "to_deg": 16.5,
+          "n_points": 51,
+          "rmse": 7.018810396175931
+        },
+        {
+          "from_deg": 16.0,
+          "to_deg": 17.0,
+          "n_points": 51,
+          "rmse": 6.695809019850643
+        },
+        {
+          "from_deg": 16.5,
+          "to_deg": 17.5,
+          "n_points": 51,
+          "rmse": 5.222193666019364
+        },
+        {
+          "from_deg": 17.0,
+          "to_deg": 18.0,
+          "n_points": 51,
+          "rmse": 5.4160954293833266
+        },
+        {
+          "from_deg": 17.5,
+          "to_deg": 18.5,
+          "n_points": 51,
+          "rmse": 5.938083723271788
+        },
+        {
+          "from_deg": 18.0,
+          "to_deg": 19.0,
+          "n_points": 51,
+          "rmse": 5.618106402087858
+        },
+        {
+          "from_deg": 18.5,
+          "to_deg": 19.5,
+          "n_points": 51,
+          "rmse": 4.496665586778015
+        },
+        {
+          "from_deg": 19.0,
+          "to_deg": 20.0,
+          "n_points": 51,
+          "rmse": 4.105704565660602
+        },
+        {
+          "from_deg": 19.5,
+          "to_deg": 20.5,
+          "n_points": 51,
+          "rmse": 4.277460007836177
+        },
+        {
+          "from_deg": 20.0,
+          "to_deg": 21.0,
+          "n_points": 51,
+          "rmse": 4.2072880340795
+        },
+        {
+          "from_deg": 20.5,
+          "to_deg": 21.5,
+          "n_points": 51,
+          "rmse": 4.326123816446556
+        },
+        {
+          "from_deg": 21.0,
+          "to_deg": 22.0,
+          "n_points": 51,
+          "rmse": 9.427395770820869
+        },
+        {
+          "from_deg": 21.5,
+          "to_deg": 22.5,
+          "n_points": 51,
+          "rmse": 10.419732674013725
+        },
+        {
+          "from_deg": 22.0,
+          "to_deg": 23.0,
+          "n_points": 51,
+          "rmse": 6.48513330502726
+        },
+        {
+          "from_deg": 22.5,
+          "to_deg": 23.5,
+          "n_points": 51,
+          "rmse": 4.466370333555612
+        },
+        {
+          "from_deg": 23.0,
+          "to_deg": 24.0,
+          "n_points": 51,
+          "rmse": 4.746197822672101
+        },
+        {
+          "from_deg": 23.5,
+          "to_deg": 24.5,
+          "n_points": 51,
+          "rmse": 5.098333890385115
+        },
+        {
+          "from_deg": 24.0,
+          "to_deg": 25.0,
+          "n_points": 51,
+          "rmse": 5.453533365321009
+        },
+        {
+          "from_deg": 24.5,
+          "to_deg": 25.5,
+          "n_points": 51,
+          "rmse": 5.607830596782353
+        },
+        {
+          "from_deg": 25.0,
+          "to_deg": 26.0,
+          "n_points": 51,
+          "rmse": 6.114766379755161
+        },
+        {
+          "from_deg": 25.5,
+          "to_deg": 26.5,
+          "n_points": 51,
+          "rmse": 6.3149581153091665
+        },
+        {
+          "from_deg": 26.0,
+          "to_deg": 27.0,
+          "n_points": 51,
+          "rmse": 5.979841525498856
+        },
+        {
+          "from_deg": 26.5,
+          "to_deg": 27.5,
+          "n_points": 51,
+          "rmse": 7.86569525431971
+        },
+        {
+          "from_deg": 27.0,
+          "to_deg": 28.0,
+          "n_points": 51,
+          "rmse": 7.680064734342051
+        },
+        {
+          "from_deg": 27.5,
+          "to_deg": 28.5,
+          "n_points": 51,
+          "rmse": 5.381093024128302
+        },
+        {
+          "from_deg": 28.0,
+          "to_deg": 29.0,
+          "n_points": 51,
+          "rmse": 6.523473847451097
+        },
+        {
+          "from_deg": 28.5,
+          "to_deg": 29.5,
+          "n_points": 51,
+          "rmse": 9.27731061468699
+        },
+        {
+          "from_deg": 29.0,
+          "to_deg": 30.0,
+          "n_points": 51,
+          "rmse": 13.675343931905594
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "n_points": 51,
+          "rmse": 49.97143355507389
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "n_points": 51,
+          "rmse": 50.214834117261
+        },
+        {
+          "from_deg": 30.5,
+          "to_deg": 31.5,
+          "n_points": 51,
+          "rmse": 14.550825790364659
+        },
+        {
+          "from_deg": 31.0,
+          "to_deg": 32.0,
+          "n_points": 51,
+          "rmse": 11.542715770601458
+        },
+        {
+          "from_deg": 31.5,
+          "to_deg": 32.5,
+          "n_points": 51,
+          "rmse": 23.028442404166647
+        },
+        {
+          "from_deg": 32.0,
+          "to_deg": 33.0,
+          "n_points": 51,
+          "rmse": 31.197451117084103
+        },
+        {
+          "from_deg": 32.5,
+          "to_deg": 33.5,
+          "n_points": 51,
+          "rmse": 26.008064833978313
+        },
+        {
+          "from_deg": 33.0,
+          "to_deg": 34.0,
+          "n_points": 51,
+          "rmse": 15.874784684639396
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "n_points": 51,
+          "rmse": 40.52643889308524
+        },
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "n_points": 51,
+          "rmse": 127.33985248415954
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "n_points": 51,
+          "rmse": 133.81873902345438
+        },
+        {
+          "from_deg": 35.0,
+          "to_deg": 36.0,
+          "n_points": 51,
+          "rmse": 60.07354548896247
+        },
+        {
+          "from_deg": 35.5,
+          "to_deg": 36.5,
+          "n_points": 51,
+          "rmse": 27.046153967595483
+        },
+        {
+          "from_deg": 36.0,
+          "to_deg": 37.0,
+          "n_points": 51,
+          "rmse": 12.344107360791451
+        },
+        {
+          "from_deg": 36.5,
+          "to_deg": 37.5,
+          "n_points": 51,
+          "rmse": 21.25974695400206
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "n_points": 51,
+          "rmse": 23.246020626631537
+        },
+        {
+          "from_deg": 37.5,
+          "to_deg": 38.5,
+          "n_points": 51,
+          "rmse": 16.734934775523342
+        },
+        {
+          "from_deg": 38.0,
+          "to_deg": 39.0,
+          "n_points": 51,
+          "rmse": 10.145089997955152
+        },
+        {
+          "from_deg": 38.5,
+          "to_deg": 39.5,
+          "n_points": 51,
+          "rmse": 6.1308892456965705
+        },
+        {
+          "from_deg": 39.0,
+          "to_deg": 40.0,
+          "n_points": 51,
+          "rmse": 7.544023825465069
+        },
+        {
+          "from_deg": 39.5,
+          "to_deg": 40.5,
+          "n_points": 51,
+          "rmse": 8.379413894963216
+        },
+        {
+          "from_deg": 40.0,
+          "to_deg": 41.0,
+          "n_points": 51,
+          "rmse": 7.863376109075811
+        },
+        {
+          "from_deg": 40.5,
+          "to_deg": 41.5,
+          "n_points": 51,
+          "rmse": 6.798293153464057
+        },
+        {
+          "from_deg": 41.0,
+          "to_deg": 42.0,
+          "n_points": 51,
+          "rmse": 12.725298780842511
+        },
+        {
+          "from_deg": 41.5,
+          "to_deg": 42.5,
+          "n_points": 51,
+          "rmse": 13.61340965954257
+        },
+        {
+          "from_deg": 42.0,
+          "to_deg": 43.0,
+          "n_points": 51,
+          "rmse": 9.156979233618411
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "n_points": 51,
+          "rmse": 12.058798666734742
+        },
+        {
+          "from_deg": 43.0,
+          "to_deg": 44.0,
+          "n_points": 51,
+          "rmse": 11.036386657635353
+        },
+        {
+          "from_deg": 43.5,
+          "to_deg": 44.5,
+          "n_points": 51,
+          "rmse": 6.529934078554307
+        },
+        {
+          "from_deg": 44.0,
+          "to_deg": 45.0,
+          "n_points": 51,
+          "rmse": 6.894568246205774
+        },
+        {
+          "from_deg": 44.5,
+          "to_deg": 45.5,
+          "n_points": 51,
+          "rmse": 10.312702759504221
+        },
+        {
+          "from_deg": 45.0,
+          "to_deg": 46.0,
+          "n_points": 51,
+          "rmse": 10.055583333168611
+        },
+        {
+          "from_deg": 45.5,
+          "to_deg": 46.5,
+          "n_points": 51,
+          "rmse": 5.8556328084535165
+        },
+        {
+          "from_deg": 46.0,
+          "to_deg": 47.0,
+          "n_points": 51,
+          "rmse": 5.310189181543482
+        },
+        {
+          "from_deg": 46.5,
+          "to_deg": 47.5,
+          "n_points": 51,
+          "rmse": 4.457857776932139
+        },
+        {
+          "from_deg": 47.0,
+          "to_deg": 48.0,
+          "n_points": 51,
+          "rmse": 7.0972113631140985
+        },
+        {
+          "from_deg": 47.5,
+          "to_deg": 48.5,
+          "n_points": 51,
+          "rmse": 7.968136262249485
+        },
+        {
+          "from_deg": 48.0,
+          "to_deg": 49.0,
+          "n_points": 51,
+          "rmse": 5.2657806478192235
+        },
+        {
+          "from_deg": 48.5,
+          "to_deg": 49.5,
+          "n_points": 51,
+          "rmse": 3.8363945289030443
+        },
+        {
+          "from_deg": 49.0,
+          "to_deg": 50.0,
+          "n_points": 51,
+          "rmse": 4.131995819847035
+        },
+        {
+          "from_deg": 49.5,
+          "to_deg": 50.5,
+          "n_points": 51,
+          "rmse": 4.7431771025426706
+        },
+        {
+          "from_deg": 50.0,
+          "to_deg": 51.0,
+          "n_points": 51,
+          "rmse": 14.423998359438713
+        },
+        {
+          "from_deg": 50.5,
+          "to_deg": 51.5,
+          "n_points": 51,
+          "rmse": 14.287587611950778
+        },
+        {
+          "from_deg": 51.0,
+          "to_deg": 52.0,
+          "n_points": 51,
+          "rmse": 5.126644243070443
+        },
+        {
+          "from_deg": 51.5,
+          "to_deg": 52.5,
+          "n_points": 51,
+          "rmse": 6.248764537996417
+        },
+        {
+          "from_deg": 52.0,
+          "to_deg": 53.0,
+          "n_points": 51,
+          "rmse": 6.055912086152283
+        },
+        {
+          "from_deg": 52.5,
+          "to_deg": 53.5,
+          "n_points": 51,
+          "rmse": 7.22392168758666
+        },
+        {
+          "from_deg": 53.0,
+          "to_deg": 54.0,
+          "n_points": 51,
+          "rmse": 11.491155542162634
+        },
+        {
+          "from_deg": 53.5,
+          "to_deg": 54.5,
+          "n_points": 51,
+          "rmse": 11.380278870934896
+        },
+        {
+          "from_deg": 54.0,
+          "to_deg": 55.0,
+          "n_points": 51,
+          "rmse": 7.186645083176966
+        },
+        {
+          "from_deg": 54.5,
+          "to_deg": 55.5,
+          "n_points": 51,
+          "rmse": 14.470163985427103
+        },
+        {
+          "from_deg": 55.0,
+          "to_deg": 56.0,
+          "n_points": 51,
+          "rmse": 17.136088501593917
+        },
+        {
+          "from_deg": 55.5,
+          "to_deg": 56.5,
+          "n_points": 51,
+          "rmse": 44.70171202348381
+        },
+        {
+          "from_deg": 56.0,
+          "to_deg": 57.0,
+          "n_points": 51,
+          "rmse": 51.18083486623985
+        },
+        {
+          "from_deg": 56.5,
+          "to_deg": 57.5,
+          "n_points": 51,
+          "rmse": 30.47809696041484
+        },
+        {
+          "from_deg": 57.0,
+          "to_deg": 58.0,
+          "n_points": 51,
+          "rmse": 22.496960309879004
+        },
+        {
+          "from_deg": 57.5,
+          "to_deg": 58.5,
+          "n_points": 51,
+          "rmse": 17.81745457468566
+        },
+        {
+          "from_deg": 58.0,
+          "to_deg": 59.0,
+          "n_points": 51,
+          "rmse": 11.278512841508979
+        },
+        {
+          "from_deg": 58.5,
+          "to_deg": 59.5,
+          "n_points": 51,
+          "rmse": 11.253715069184075
+        },
+        {
+          "from_deg": 59.0,
+          "to_deg": 60.0,
+          "n_points": 51,
+          "rmse": 7.353390134241245
+        },
+        {
+          "from_deg": 59.5,
+          "to_deg": 60.5,
+          "n_points": 51,
+          "rmse": 12.640296329967777
+        },
+        {
+          "from_deg": 60.0,
+          "to_deg": 61.0,
+          "n_points": 51,
+          "rmse": 12.24590608654539
+        },
+        {
+          "from_deg": 60.5,
+          "to_deg": 61.5,
+          "n_points": 51,
+          "rmse": 6.782393240276915
+        },
+        {
+          "from_deg": 61.0,
+          "to_deg": 62.0,
+          "n_points": 51,
+          "rmse": 8.160180254380302
+        },
+        {
+          "from_deg": 61.5,
+          "to_deg": 62.5,
+          "n_points": 51,
+          "rmse": 14.850265876661
+        },
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "n_points": 51,
+          "rmse": 29.082019483621572
+        },
+        {
+          "from_deg": 62.5,
+          "to_deg": 63.5,
+          "n_points": 51,
+          "rmse": 50.454194531429216
+        },
+        {
+          "from_deg": 63.0,
+          "to_deg": 64.0,
+          "n_points": 51,
+          "rmse": 44.62309032080089
+        },
+        {
+          "from_deg": 63.5,
+          "to_deg": 64.5,
+          "n_points": 51,
+          "rmse": 9.130863900542094
+        },
+        {
+          "from_deg": 64.0,
+          "to_deg": 65.0,
+          "n_points": 51,
+          "rmse": 7.5442541656579705
+        },
+        {
+          "from_deg": 64.5,
+          "to_deg": 65.5,
+          "n_points": 51,
+          "rmse": 13.708153382561965
+        },
+        {
+          "from_deg": 65.0,
+          "to_deg": 66.0,
+          "n_points": 51,
+          "rmse": 13.367310237265597
+        },
+        {
+          "from_deg": 65.5,
+          "to_deg": 66.5,
+          "n_points": 51,
+          "rmse": 6.816805599191355
+        },
+        {
+          "from_deg": 66.0,
+          "to_deg": 67.0,
+          "n_points": 51,
+          "rmse": 6.503885737798508
+        },
+        {
+          "from_deg": 66.5,
+          "to_deg": 67.5,
+          "n_points": 51,
+          "rmse": 6.695763359758465
+        },
+        {
+          "from_deg": 67.0,
+          "to_deg": 68.0,
+          "n_points": 51,
+          "rmse": 7.41015984925798
+        },
+        {
+          "from_deg": 67.5,
+          "to_deg": 68.5,
+          "n_points": 51,
+          "rmse": 6.233337612280736
+        },
+        {
+          "from_deg": 68.0,
+          "to_deg": 69.0,
+          "n_points": 51,
+          "rmse": 6.957676188792887
+        },
+        {
+          "from_deg": 68.5,
+          "to_deg": 69.5,
+          "n_points": 51,
+          "rmse": 8.353983107406469
+        },
+        {
+          "from_deg": 69.0,
+          "to_deg": 70.0,
+          "n_points": 51,
+          "rmse": 7.77948699672437
+        },
+        {
+          "from_deg": 69.5,
+          "to_deg": 70.5,
+          "n_points": 51,
+          "rmse": 6.390418115691374
+        },
+        {
+          "from_deg": 70.0,
+          "to_deg": 71.0,
+          "n_points": 51,
+          "rmse": 10.754249198294882
+        },
+        {
+          "from_deg": 70.5,
+          "to_deg": 71.5,
+          "n_points": 51,
+          "rmse": 14.863284574409226
+        },
+        {
+          "from_deg": 71.0,
+          "to_deg": 72.0,
+          "n_points": 51,
+          "rmse": 12.357740644132717
+        },
+        {
+          "from_deg": 71.5,
+          "to_deg": 72.5,
+          "n_points": 51,
+          "rmse": 7.76263430818651
+        },
+        {
+          "from_deg": 72.0,
+          "to_deg": 73.0,
+          "n_points": 51,
+          "rmse": 13.016868644122953
+        },
+        {
+          "from_deg": 72.5,
+          "to_deg": 73.5,
+          "n_points": 51,
+          "rmse": 13.132246282984388
+        },
+        {
+          "from_deg": 73.0,
+          "to_deg": 74.0,
+          "n_points": 51,
+          "rmse": 8.17546497598315
+        },
+        {
+          "from_deg": 73.5,
+          "to_deg": 74.5,
+          "n_points": 51,
+          "rmse": 11.242571579621854
+        },
+        {
+          "from_deg": 74.0,
+          "to_deg": 75.0,
+          "n_points": 51,
+          "rmse": 11.869982251829608
+        },
+        {
+          "from_deg": 74.5,
+          "to_deg": 75.5,
+          "n_points": 51,
+          "rmse": 7.96976617476037
+        },
+        {
+          "from_deg": 75.0,
+          "to_deg": 76.0,
+          "n_points": 51,
+          "rmse": 6.17887365877386
+        },
+        {
+          "from_deg": 75.5,
+          "to_deg": 76.5,
+          "n_points": 51,
+          "rmse": 6.594955667455574
+        },
+        {
+          "from_deg": 76.0,
+          "to_deg": 77.0,
+          "n_points": 51,
+          "rmse": 6.8507736604505425
+        },
+        {
+          "from_deg": 76.5,
+          "to_deg": 77.5,
+          "n_points": 51,
+          "rmse": 6.403705234722983
+        },
+        {
+          "from_deg": 77.0,
+          "to_deg": 78.0,
+          "n_points": 51,
+          "rmse": 5.994900319633144
+        },
+        {
+          "from_deg": 77.5,
+          "to_deg": 78.5,
+          "n_points": 51,
+          "rmse": 6.625467738818001
+        },
+        {
+          "from_deg": 78.0,
+          "to_deg": 79.0,
+          "n_points": 51,
+          "rmse": 5.275594532615121
+        },
+        {
+          "from_deg": 78.5,
+          "to_deg": 79.5,
+          "n_points": 51,
+          "rmse": 6.949434685984615
+        },
+        {
+          "from_deg": 79.0,
+          "to_deg": 80.0,
+          "n_points": 51,
+          "rmse": 7.675351192482194
+        },
+        {
+          "from_deg": 79.5,
+          "to_deg": 80.5,
+          "n_points": 51,
+          "rmse": 6.082091327953566
+        },
+        {
+          "from_deg": 80.0,
+          "to_deg": 81.0,
+          "n_points": 51,
+          "rmse": 5.839659702106725
+        },
+        {
+          "from_deg": 80.5,
+          "to_deg": 81.5,
+          "n_points": 51,
+          "rmse": 5.626637111702933
+        },
+        {
+          "from_deg": 81.0,
+          "to_deg": 82.0,
+          "n_points": 51,
+          "rmse": 4.750595362034173
+        },
+        {
+          "from_deg": 81.5,
+          "to_deg": 82.5,
+          "n_points": 51,
+          "rmse": 6.521295575705352
+        },
+        {
+          "from_deg": 82.0,
+          "to_deg": 83.0,
+          "n_points": 51,
+          "rmse": 14.14705838328917
+        },
+        {
+          "from_deg": 82.5,
+          "to_deg": 83.5,
+          "n_points": 51,
+          "rmse": 13.642525779435989
+        },
+        {
+          "from_deg": 83.0,
+          "to_deg": 84.0,
+          "n_points": 51,
+          "rmse": 7.621768082599786
+        },
+        {
+          "from_deg": 83.5,
+          "to_deg": 84.5,
+          "n_points": 51,
+          "rmse": 7.323515310411711
+        },
+        {
+          "from_deg": 84.0,
+          "to_deg": 85.0,
+          "n_points": 51,
+          "rmse": 5.4163940673294535
+        },
+        {
+          "from_deg": 84.5,
+          "to_deg": 85.5,
+          "n_points": 51,
+          "rmse": 5.616572846577137
+        },
+        {
+          "from_deg": 85.0,
+          "to_deg": 86.0,
+          "n_points": 51,
+          "rmse": 6.3462802441900115
+        },
+        {
+          "from_deg": 85.5,
+          "to_deg": 86.5,
+          "n_points": 51,
+          "rmse": 7.301338938926549
+        },
+        {
+          "from_deg": 86.0,
+          "to_deg": 87.0,
+          "n_points": 51,
+          "rmse": 9.568378278048295
+        },
+        {
+          "from_deg": 86.5,
+          "to_deg": 87.5,
+          "n_points": 51,
+          "rmse": 10.78767995304292
+        },
+        {
+          "from_deg": 87.0,
+          "to_deg": 88.0,
+          "n_points": 51,
+          "rmse": 11.823746702407082
+        },
+        {
+          "from_deg": 87.5,
+          "to_deg": 88.5,
+          "n_points": 51,
+          "rmse": 10.231140056466483
+        },
+        {
+          "from_deg": 88.0,
+          "to_deg": 89.0,
+          "n_points": 51,
+          "rmse": 24.023956587180148
+        },
+        {
+          "from_deg": 88.5,
+          "to_deg": 89.5,
+          "n_points": 51,
+          "rmse": 24.956519356362634
+        },
+        {
+          "from_deg": 89.0,
+          "to_deg": 90.0,
+          "n_points": 51,
+          "rmse": 18.094640416691213
+        },
+        {
+          "from_deg": 89.5,
+          "to_deg": 90.5,
+          "n_points": 51,
+          "rmse": 17.947640051510085
+        },
+        {
+          "from_deg": 90.0,
+          "to_deg": 91.0,
+          "n_points": 51,
+          "rmse": 9.13428152394184
+        },
+        {
+          "from_deg": 90.5,
+          "to_deg": 91.5,
+          "n_points": 51,
+          "rmse": 6.420749316298812
+        },
+        {
+          "from_deg": 91.0,
+          "to_deg": 92.0,
+          "n_points": 51,
+          "rmse": 5.916176220090882
+        },
+        {
+          "from_deg": 91.5,
+          "to_deg": 92.5,
+          "n_points": 51,
+          "rmse": 5.313975812561254
+        },
+        {
+          "from_deg": 92.0,
+          "to_deg": 93.0,
+          "n_points": 51,
+          "rmse": 8.331477037618797
+        },
+        {
+          "from_deg": 92.5,
+          "to_deg": 93.5,
+          "n_points": 51,
+          "rmse": 9.189903944783742
+        },
+        {
+          "from_deg": 93.0,
+          "to_deg": 94.0,
+          "n_points": 51,
+          "rmse": 8.358361697726412
+        },
+        {
+          "from_deg": 93.5,
+          "to_deg": 94.5,
+          "n_points": 51,
+          "rmse": 8.168754003409598
+        },
+        {
+          "from_deg": 94.0,
+          "to_deg": 95.0,
+          "n_points": 51,
+          "rmse": 8.688105676960461
+        },
+        {
+          "from_deg": 94.5,
+          "to_deg": 95,
+          "n_points": 26,
+          "rmse": 9.694394636104693
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "after_phase_curve": {
+      "baseline": "before_refine",
+      "n_improved": 0,
+      "n_worsened": 0,
+      "n_unchanged": 180,
+      "windows": [
+        {
+          "from_deg": 5,
+          "to_deg": 6.0,
+          "rmse_before": 9.993224349976314,
+          "rmse_after": 9.993224349976314,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 5.5,
+          "to_deg": 6.5,
+          "rmse_before": 9.725539555953828,
+          "rmse_after": 9.725539555953828,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 6.0,
+          "to_deg": 7.0,
+          "rmse_before": 10.37992932600705,
+          "rmse_after": 10.37992932600705,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 6.5,
+          "to_deg": 7.5,
+          "rmse_before": 8.882218077424834,
+          "rmse_after": 8.882218077424834,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 7.0,
+          "to_deg": 8.0,
+          "rmse_before": 7.0285382726738215,
+          "rmse_after": 7.0285382726738215,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 7.5,
+          "to_deg": 8.5,
+          "rmse_before": 7.607771758075501,
+          "rmse_after": 7.607771758075501,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 8.0,
+          "to_deg": 9.0,
+          "rmse_before": 9.535515952423392,
+          "rmse_after": 9.535515952423392,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 8.5,
+          "to_deg": 9.5,
+          "rmse_before": 9.324472974755963,
+          "rmse_after": 9.324472974755963,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 9.0,
+          "to_deg": 10.0,
+          "rmse_before": 7.9633954131328135,
+          "rmse_after": 7.9633954131328135,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 9.5,
+          "to_deg": 10.5,
+          "rmse_before": 7.483789853031529,
+          "rmse_after": 7.483789853031529,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 10.0,
+          "to_deg": 11.0,
+          "rmse_before": 6.2083085369124005,
+          "rmse_after": 6.2083085369124005,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 10.5,
+          "to_deg": 11.5,
+          "rmse_before": 5.405928987091143,
+          "rmse_after": 5.405928987091143,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 11.0,
+          "to_deg": 12.0,
+          "rmse_before": 5.871766263524073,
+          "rmse_after": 5.871766263524073,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 11.5,
+          "to_deg": 12.5,
+          "rmse_before": 6.42374026630052,
+          "rmse_after": 6.42374026630052,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 12.0,
+          "to_deg": 13.0,
+          "rmse_before": 5.855810392658006,
+          "rmse_after": 5.855810392658006,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 12.5,
+          "to_deg": 13.5,
+          "rmse_before": 4.829899865476037,
+          "rmse_after": 4.829899865476037,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 13.0,
+          "to_deg": 14.0,
+          "rmse_before": 5.0712231524469145,
+          "rmse_after": 5.0712231524469145,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 13.5,
+          "to_deg": 14.5,
+          "rmse_before": 5.002521638573766,
+          "rmse_after": 5.002521638573766,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 14.0,
+          "to_deg": 15.0,
+          "rmse_before": 4.91078075533885,
+          "rmse_after": 4.91078075533885,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 14.5,
+          "to_deg": 15.5,
+          "rmse_before": 4.792496764119007,
+          "rmse_after": 4.792496764119007,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 15.0,
+          "to_deg": 16.0,
+          "rmse_before": 5.123212593235706,
+          "rmse_after": 5.123212593235706,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 15.5,
+          "to_deg": 16.5,
+          "rmse_before": 11.088577245224512,
+          "rmse_after": 11.088577245224512,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 16.0,
+          "to_deg": 17.0,
+          "rmse_before": 10.885610808782523,
+          "rmse_after": 10.885610808782523,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 16.5,
+          "to_deg": 17.5,
+          "rmse_before": 5.16228063902955,
+          "rmse_after": 5.16228063902955,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 17.0,
+          "to_deg": 18.0,
+          "rmse_before": 5.084947142769507,
+          "rmse_after": 5.084947142769507,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 17.5,
+          "to_deg": 18.5,
+          "rmse_before": 5.952068318638336,
+          "rmse_after": 5.952068318638336,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 18.0,
+          "to_deg": 19.0,
+          "rmse_before": 5.717497180080018,
+          "rmse_after": 5.717497180080018,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 18.5,
+          "to_deg": 19.5,
+          "rmse_before": 5.33904707336592,
+          "rmse_after": 5.33904707336592,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 19.0,
+          "to_deg": 20.0,
+          "rmse_before": 5.221379932106851,
+          "rmse_after": 5.221379932106851,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 19.5,
+          "to_deg": 20.5,
+          "rmse_before": 4.232440370882525,
+          "rmse_after": 4.232440370882525,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 20.0,
+          "to_deg": 21.0,
+          "rmse_before": 4.279005695510813,
+          "rmse_after": 4.279005695510813,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 20.5,
+          "to_deg": 21.5,
+          "rmse_before": 4.191710321695112,
+          "rmse_after": 4.191710321695112,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 21.0,
+          "to_deg": 22.0,
+          "rmse_before": 15.07714822556763,
+          "rmse_after": 15.077148225567628,
+          "delta_rmse": -1.7763568394002505e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 21.5,
+          "to_deg": 22.5,
+          "rmse_before": 15.158029280986552,
+          "rmse_after": 15.158029280986552,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 22.0,
+          "to_deg": 23.0,
+          "rmse_before": 4.757126004023587,
+          "rmse_after": 4.757126004023587,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 22.5,
+          "to_deg": 23.5,
+          "rmse_before": 4.463958731396605,
+          "rmse_after": 4.463958731396605,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 23.0,
+          "to_deg": 24.0,
+          "rmse_before": 4.780191774150361,
+          "rmse_after": 4.780191774150361,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 23.5,
+          "to_deg": 24.5,
+          "rmse_before": 5.074199441733096,
+          "rmse_after": 5.074199441733096,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 24.0,
+          "to_deg": 25.0,
+          "rmse_before": 5.300379065710262,
+          "rmse_after": 5.300379065710262,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 24.5,
+          "to_deg": 25.5,
+          "rmse_before": 5.44300499718009,
+          "rmse_after": 5.44300499718009,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 25.0,
+          "to_deg": 26.0,
+          "rmse_before": 5.903176306489211,
+          "rmse_after": 5.903176306489211,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 25.5,
+          "to_deg": 26.5,
+          "rmse_before": 6.15285952328254,
+          "rmse_after": 6.15285952328254,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 26.0,
+          "to_deg": 27.0,
+          "rmse_before": 6.190010094388741,
+          "rmse_after": 6.190010094388741,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 26.5,
+          "to_deg": 27.5,
+          "rmse_before": 20.44185564609726,
+          "rmse_after": 20.44185564609726,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 27.0,
+          "to_deg": 28.0,
+          "rmse_before": 20.277102896853613,
+          "rmse_after": 20.277102896853613,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 27.5,
+          "to_deg": 28.5,
+          "rmse_before": 4.8749861130748995,
+          "rmse_after": 4.8749861130748995,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 28.0,
+          "to_deg": 29.0,
+          "rmse_before": 5.430005952822324,
+          "rmse_after": 5.430005952822324,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 28.5,
+          "to_deg": 29.5,
+          "rmse_before": 7.0464963650289025,
+          "rmse_after": 7.0464963650289025,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 29.0,
+          "to_deg": 30.0,
+          "rmse_before": 7.16060231345076,
+          "rmse_after": 7.16060231345076,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "rmse_before": 16.0204979577018,
+          "rmse_after": 16.020497957701803,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "rmse_before": 15.896999710252231,
+          "rmse_after": 15.896999710252235,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 30.5,
+          "to_deg": 31.5,
+          "rmse_before": 7.088127827378594,
+          "rmse_after": 7.088127827378594,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 31.0,
+          "to_deg": 32.0,
+          "rmse_before": 12.050492057692756,
+          "rmse_after": 12.050492057692756,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 31.5,
+          "to_deg": 32.5,
+          "rmse_before": 18.40454165063013,
+          "rmse_after": 18.40454165063013,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 32.0,
+          "to_deg": 33.0,
+          "rmse_before": 45.639678422049165,
+          "rmse_after": 45.639678422049165,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 32.5,
+          "to_deg": 33.5,
+          "rmse_before": 44.5610763269871,
+          "rmse_after": 44.5610763269871,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 33.0,
+          "to_deg": 34.0,
+          "rmse_before": 11.725352219590132,
+          "rmse_after": 11.725352219590132,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "rmse_before": 20.92582786946112,
+          "rmse_after": 20.925827869461116,
+          "delta_rmse": -3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "rmse_before": 31.660084573575165,
+          "rmse_after": 31.660084573575162,
+          "delta_rmse": -3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "rmse_before": 44.12894527774479,
+          "rmse_after": 44.12894527774479,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 35.0,
+          "to_deg": 36.0,
+          "rmse_before": 44.18899195166511,
+          "rmse_after": 44.18899195166511,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 35.5,
+          "to_deg": 36.5,
+          "rmse_before": 29.420307235072197,
+          "rmse_after": 29.420307235072197,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 36.0,
+          "to_deg": 37.0,
+          "rmse_before": 10.881135055961854,
+          "rmse_after": 10.881135055961854,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 36.5,
+          "to_deg": 37.5,
+          "rmse_before": 8.85721417046163,
+          "rmse_after": 8.85721417046163,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "rmse_before": 8.765195114245422,
+          "rmse_after": 8.765195114245424,
+          "delta_rmse": 1.7763568394002505e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 37.5,
+          "to_deg": 38.5,
+          "rmse_before": 7.4248276709848735,
+          "rmse_after": 7.4248276709848735,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 38.0,
+          "to_deg": 39.0,
+          "rmse_before": 6.953738948231471,
+          "rmse_after": 6.953738948231471,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 38.5,
+          "to_deg": 39.5,
+          "rmse_before": 5.838069233092344,
+          "rmse_after": 5.838069233092344,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 39.0,
+          "to_deg": 40.0,
+          "rmse_before": 6.8061442961813245,
+          "rmse_after": 6.8061442961813245,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 39.5,
+          "to_deg": 40.5,
+          "rmse_before": 6.500859144927813,
+          "rmse_after": 6.500859144927813,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 40.0,
+          "to_deg": 41.0,
+          "rmse_before": 5.996309688510881,
+          "rmse_after": 5.996309688510881,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 40.5,
+          "to_deg": 41.5,
+          "rmse_before": 6.358298783002097,
+          "rmse_after": 6.358298783002097,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 41.0,
+          "to_deg": 42.0,
+          "rmse_before": 14.947489398423647,
+          "rmse_after": 14.947489398423647,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 41.5,
+          "to_deg": 42.5,
+          "rmse_before": 14.961619041879707,
+          "rmse_after": 14.961619041879707,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 42.0,
+          "to_deg": 43.0,
+          "rmse_before": 5.707804036760123,
+          "rmse_after": 5.707804036760123,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "rmse_before": 24.163769786858484,
+          "rmse_after": 24.163769786858488,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 43.0,
+          "to_deg": 44.0,
+          "rmse_before": 24.1558750645595,
+          "rmse_after": 24.1558750645595,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 43.5,
+          "to_deg": 44.5,
+          "rmse_before": 5.436353317157554,
+          "rmse_after": 5.436353317157554,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 44.0,
+          "to_deg": 45.0,
+          "rmse_before": 5.284302637505859,
+          "rmse_after": 5.284302637505859,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 44.5,
+          "to_deg": 45.5,
+          "rmse_before": 5.142836517414176,
+          "rmse_after": 5.142836517414176,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 45.0,
+          "to_deg": 46.0,
+          "rmse_before": 5.6179784610537356,
+          "rmse_after": 5.6179784610537356,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 45.5,
+          "to_deg": 46.5,
+          "rmse_before": 5.736503791868197,
+          "rmse_after": 5.736503791868197,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 46.0,
+          "to_deg": 47.0,
+          "rmse_before": 5.296674864661486,
+          "rmse_after": 5.296674864661486,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 46.5,
+          "to_deg": 47.5,
+          "rmse_before": 4.5796189088895485,
+          "rmse_after": 4.5796189088895485,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 47.0,
+          "to_deg": 48.0,
+          "rmse_before": 4.039212367251589,
+          "rmse_after": 4.039212367251589,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 47.5,
+          "to_deg": 48.5,
+          "rmse_before": 5.443509447702586,
+          "rmse_after": 5.443509447702586,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 48.0,
+          "to_deg": 49.0,
+          "rmse_before": 5.250163347847264,
+          "rmse_after": 5.250163347847264,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 48.5,
+          "to_deg": 49.5,
+          "rmse_before": 3.9016079913859563,
+          "rmse_after": 3.9016079913859563,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 49.0,
+          "to_deg": 50.0,
+          "rmse_before": 4.2429575858568835,
+          "rmse_after": 4.2429575858568835,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 49.5,
+          "to_deg": 50.5,
+          "rmse_before": 4.737565294504536,
+          "rmse_after": 4.737565294504536,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 50.0,
+          "to_deg": 51.0,
+          "rmse_before": 5.14454428703206,
+          "rmse_after": 5.14454428703206,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 50.5,
+          "to_deg": 51.5,
+          "rmse_before": 4.414198759131746,
+          "rmse_after": 4.414198759131746,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 51.0,
+          "to_deg": 52.0,
+          "rmse_before": 4.506670785961703,
+          "rmse_after": 4.506670785961703,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 51.5,
+          "to_deg": 52.5,
+          "rmse_before": 5.52949705235644,
+          "rmse_after": 5.52949705235644,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 52.0,
+          "to_deg": 53.0,
+          "rmse_before": 5.129469768991626,
+          "rmse_after": 5.129469768991626,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 52.5,
+          "to_deg": 53.5,
+          "rmse_before": 5.538618773215504,
+          "rmse_after": 5.538618773215504,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 53.0,
+          "to_deg": 54.0,
+          "rmse_before": 9.507590193127198,
+          "rmse_after": 9.507590193127198,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 53.5,
+          "to_deg": 54.5,
+          "rmse_before": 10.044250562473975,
+          "rmse_after": 10.044250562473975,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 54.0,
+          "to_deg": 55.0,
+          "rmse_before": 8.761262417012414,
+          "rmse_after": 8.761262417012414,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 54.5,
+          "to_deg": 55.5,
+          "rmse_before": 16.356746612082958,
+          "rmse_after": 16.356746612082958,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 55.0,
+          "to_deg": 56.0,
+          "rmse_before": 17.7478936998269,
+          "rmse_after": 17.7478936998269,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 55.5,
+          "to_deg": 56.5,
+          "rmse_before": 39.20447468408844,
+          "rmse_after": 39.20447468408844,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 56.0,
+          "to_deg": 57.0,
+          "rmse_before": 44.32771295256101,
+          "rmse_after": 44.32771295256101,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 56.5,
+          "to_deg": 57.5,
+          "rmse_before": 47.070534502979804,
+          "rmse_after": 47.070534502979804,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 57.0,
+          "to_deg": 58.0,
+          "rmse_before": 48.65485146133357,
+          "rmse_after": 48.65485146133357,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 57.5,
+          "to_deg": 58.5,
+          "rmse_before": 27.164738910049078,
+          "rmse_after": 27.164738910049078,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 58.0,
+          "to_deg": 59.0,
+          "rmse_before": 5.542745344648087,
+          "rmse_after": 5.542745344648087,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 58.5,
+          "to_deg": 59.5,
+          "rmse_before": 4.6963489212532235,
+          "rmse_after": 4.6963489212532235,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 59.0,
+          "to_deg": 60.0,
+          "rmse_before": 4.694084711519171,
+          "rmse_after": 4.694084711519171,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 59.5,
+          "to_deg": 60.5,
+          "rmse_before": 15.119599186964567,
+          "rmse_after": 15.119599186964567,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 60.0,
+          "to_deg": 61.0,
+          "rmse_before": 15.171372861473118,
+          "rmse_after": 15.171372861473118,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 60.5,
+          "to_deg": 61.5,
+          "rmse_before": 5.20450414938437,
+          "rmse_after": 5.20450414938437,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 61.0,
+          "to_deg": 62.0,
+          "rmse_before": 6.590029363446372,
+          "rmse_after": 6.590029363446372,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 61.5,
+          "to_deg": 62.5,
+          "rmse_before": 10.968137488282698,
+          "rmse_after": 10.968137488282698,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "rmse_before": 48.24825310948229,
+          "rmse_after": 48.2482531094823,
+          "delta_rmse": 7.105427357601002e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 62.5,
+          "to_deg": 63.5,
+          "rmse_before": 71.15479631888016,
+          "rmse_after": 71.15479631888016,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 63.0,
+          "to_deg": 64.0,
+          "rmse_before": 53.47562644890918,
+          "rmse_after": 53.47562644890918,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 63.5,
+          "to_deg": 64.5,
+          "rmse_before": 6.763829807468622,
+          "rmse_after": 6.763829807468622,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 64.0,
+          "to_deg": 65.0,
+          "rmse_before": 5.991597560379398,
+          "rmse_after": 5.991597560379398,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 64.5,
+          "to_deg": 65.5,
+          "rmse_before": 16.480773769701592,
+          "rmse_after": 16.480773769701592,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 65.0,
+          "to_deg": 66.0,
+          "rmse_before": 16.63198505588718,
+          "rmse_after": 16.63198505588718,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 65.5,
+          "to_deg": 66.5,
+          "rmse_before": 7.3817539476547225,
+          "rmse_after": 7.3817539476547225,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 66.0,
+          "to_deg": 67.0,
+          "rmse_before": 6.122353693642167,
+          "rmse_after": 6.122353693642167,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 66.5,
+          "to_deg": 67.5,
+          "rmse_before": 6.441474648595233,
+          "rmse_after": 6.441474648595233,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 67.0,
+          "to_deg": 68.0,
+          "rmse_before": 6.265464745794147,
+          "rmse_after": 6.265464745794147,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 67.5,
+          "to_deg": 68.5,
+          "rmse_before": 5.3872074392831815,
+          "rmse_after": 5.3872074392831815,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 68.0,
+          "to_deg": 69.0,
+          "rmse_before": 4.964470935280945,
+          "rmse_after": 4.964470935280945,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 68.5,
+          "to_deg": 69.5,
+          "rmse_before": 6.716509434904392,
+          "rmse_after": 6.716509434904392,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 69.0,
+          "to_deg": 70.0,
+          "rmse_before": 7.651794086228443,
+          "rmse_after": 7.651794086228443,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 69.5,
+          "to_deg": 70.5,
+          "rmse_before": 6.454966936135703,
+          "rmse_after": 6.454966936135703,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 70.0,
+          "to_deg": 71.0,
+          "rmse_before": 4.866401804915489,
+          "rmse_after": 4.866401804915489,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 70.5,
+          "to_deg": 71.5,
+          "rmse_before": 4.538490531037841,
+          "rmse_after": 4.538490531037841,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 71.0,
+          "to_deg": 72.0,
+          "rmse_before": 5.743372748799653,
+          "rmse_after": 5.743372748799653,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 71.5,
+          "to_deg": 72.5,
+          "rmse_before": 6.154193369944857,
+          "rmse_after": 6.154193369944857,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 72.0,
+          "to_deg": 73.0,
+          "rmse_before": 9.769829543142043,
+          "rmse_after": 9.769829543142043,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 72.5,
+          "to_deg": 73.5,
+          "rmse_before": 9.949631961115227,
+          "rmse_after": 9.949631961115227,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 73.0,
+          "to_deg": 74.0,
+          "rmse_before": 6.579003488685413,
+          "rmse_after": 6.579003488685413,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 73.5,
+          "to_deg": 74.5,
+          "rmse_before": 10.258339519943302,
+          "rmse_after": 10.258339519943302,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 74.0,
+          "to_deg": 75.0,
+          "rmse_before": 15.66712464027603,
+          "rmse_after": 15.66712464027603,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 74.5,
+          "to_deg": 75.5,
+          "rmse_before": 13.58580037712771,
+          "rmse_after": 13.58580037712771,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 75.0,
+          "to_deg": 76.0,
+          "rmse_before": 6.7101177878922735,
+          "rmse_after": 6.7101177878922735,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 75.5,
+          "to_deg": 76.5,
+          "rmse_before": 5.772415482304,
+          "rmse_after": 5.772415482304,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 76.0,
+          "to_deg": 77.0,
+          "rmse_before": 5.0056976711465,
+          "rmse_after": 5.0056976711465,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 76.5,
+          "to_deg": 77.5,
+          "rmse_before": 5.267686362335995,
+          "rmse_after": 5.267686362335995,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 77.0,
+          "to_deg": 78.0,
+          "rmse_before": 6.133082385802789,
+          "rmse_after": 6.133082385802789,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 77.5,
+          "to_deg": 78.5,
+          "rmse_before": 6.162314052171634,
+          "rmse_after": 6.162314052171634,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 78.0,
+          "to_deg": 79.0,
+          "rmse_before": 4.738830513244482,
+          "rmse_after": 4.738830513244482,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 78.5,
+          "to_deg": 79.5,
+          "rmse_before": 3.733308357054644,
+          "rmse_after": 3.733308357054644,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 79.0,
+          "to_deg": 80.0,
+          "rmse_before": 4.234088820033984,
+          "rmse_after": 4.234088820033984,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 79.5,
+          "to_deg": 80.5,
+          "rmse_before": 5.287470637333287,
+          "rmse_after": 5.287470637333287,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 80.0,
+          "to_deg": 81.0,
+          "rmse_before": 5.851807825888613,
+          "rmse_after": 5.851807825888613,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 80.5,
+          "to_deg": 81.5,
+          "rmse_before": 5.675917923748202,
+          "rmse_after": 5.675917923748202,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 81.0,
+          "to_deg": 82.0,
+          "rmse_before": 4.8526307089347185,
+          "rmse_after": 4.8526307089347185,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 81.5,
+          "to_deg": 82.5,
+          "rmse_before": 11.699898959114185,
+          "rmse_after": 11.699898959114185,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 82.0,
+          "to_deg": 83.0,
+          "rmse_before": 13.898275064952784,
+          "rmse_after": 13.898275064952784,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 82.5,
+          "to_deg": 83.5,
+          "rmse_before": 9.360324917002846,
+          "rmse_after": 9.360324917002846,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 83.0,
+          "to_deg": 84.0,
+          "rmse_before": 6.777051608553545,
+          "rmse_after": 6.777051608553545,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 83.5,
+          "to_deg": 84.5,
+          "rmse_before": 6.4426330634047595,
+          "rmse_after": 6.4426330634047595,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 84.0,
+          "to_deg": 85.0,
+          "rmse_before": 5.427373976260663,
+          "rmse_after": 5.427373976260663,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 84.5,
+          "to_deg": 85.5,
+          "rmse_before": 5.779130947929138,
+          "rmse_after": 5.779130947929138,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 85.0,
+          "to_deg": 86.0,
+          "rmse_before": 6.3982088995200845,
+          "rmse_after": 6.3982088995200845,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 85.5,
+          "to_deg": 86.5,
+          "rmse_before": 7.184235899163635,
+          "rmse_after": 7.184235899163635,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 86.0,
+          "to_deg": 87.0,
+          "rmse_before": 6.715380677746433,
+          "rmse_after": 6.715380677746433,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 86.5,
+          "to_deg": 87.5,
+          "rmse_before": 7.000614082755911,
+          "rmse_after": 7.000614082755911,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 87.0,
+          "to_deg": 88.0,
+          "rmse_before": 8.239028801298835,
+          "rmse_after": 8.239028801298835,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 87.5,
+          "to_deg": 88.5,
+          "rmse_before": 7.410174043823622,
+          "rmse_after": 7.410174043823622,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 88.0,
+          "to_deg": 89.0,
+          "rmse_before": 12.117686544101666,
+          "rmse_after": 12.117686544101666,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 88.5,
+          "to_deg": 89.5,
+          "rmse_before": 15.840512137559605,
+          "rmse_after": 15.840512137559605,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 89.0,
+          "to_deg": 90.0,
+          "rmse_before": 20.65171844164416,
+          "rmse_after": 20.65171844164416,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 89.5,
+          "to_deg": 90.5,
+          "rmse_before": 22.975082778526197,
+          "rmse_after": 22.975082778526197,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 90.0,
+          "to_deg": 91.0,
+          "rmse_before": 16.99579288337688,
+          "rmse_after": 16.99579288337688,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 90.5,
+          "to_deg": 91.5,
+          "rmse_before": 9.307862278351415,
+          "rmse_after": 9.307862278351415,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 91.0,
+          "to_deg": 92.0,
+          "rmse_before": 5.416007211734919,
+          "rmse_after": 5.416007211734919,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 91.5,
+          "to_deg": 92.5,
+          "rmse_before": 5.2067343188542665,
+          "rmse_after": 5.2067343188542665,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 92.0,
+          "to_deg": 93.0,
+          "rmse_before": 4.965493127852251,
+          "rmse_after": 4.965493127852251,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 92.5,
+          "to_deg": 93.5,
+          "rmse_before": 6.249667154838876,
+          "rmse_after": 6.249667154838876,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 93.0,
+          "to_deg": 94.0,
+          "rmse_before": 8.380841908786023,
+          "rmse_after": 8.380841908786023,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 93.5,
+          "to_deg": 94.5,
+          "rmse_before": 8.37683374884525,
+          "rmse_after": 8.37683374884525,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 94.0,
+          "to_deg": 95.0,
+          "rmse_before": 6.1588318497849,
+          "rmse_after": 6.1588318497849,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 94.5,
+          "to_deg": 95,
+          "rmse_before": 3.8382463526643384,
+          "rmse_after": 3.8382463526643384,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        }
+      ],
+      "worst_windows": [
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "rmse_before": 48.24825310948229,
+          "rmse_after": 48.2482531094823,
+          "delta_rmse": 7.105427357601002e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "rmse_before": 16.0204979577018,
+          "rmse_after": 16.020497957701803,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "rmse_before": 15.896999710252231,
+          "rmse_after": 15.896999710252235,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "rmse_before": 24.163769786858484,
+          "rmse_after": 24.163769786858488,
+          "delta_rmse": 3.552713678800501e-15,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "rmse_before": 8.765195114245422,
+          "rmse_after": 8.765195114245424,
+          "delta_rmse": 1.7763568394002505e-15,
+          "state": "unchanged",
+          "improved": false
+        }
+      ]
+    },
+    "after_empirical_curve": {
+      "baseline": "before_refine",
+      "n_improved": 61,
+      "n_worsened": 118,
+      "n_unchanged": 1,
+      "windows": [
+        {
+          "from_deg": 5,
+          "to_deg": 6.0,
+          "rmse_before": 9.993224349976314,
+          "rmse_after": 12.981523880742133,
+          "delta_rmse": 2.9882995307658184,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 5.5,
+          "to_deg": 6.5,
+          "rmse_before": 9.725539555953828,
+          "rmse_after": 9.854307559874824,
+          "delta_rmse": 0.12876800392099597,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 6.0,
+          "to_deg": 7.0,
+          "rmse_before": 10.37992932600705,
+          "rmse_after": 10.362571805226152,
+          "delta_rmse": -0.017357520780898028,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 6.5,
+          "to_deg": 7.5,
+          "rmse_before": 8.882218077424834,
+          "rmse_after": 8.87324197543002,
+          "delta_rmse": -0.008976101994814911,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 7.0,
+          "to_deg": 8.0,
+          "rmse_before": 7.0285382726738215,
+          "rmse_after": 7.029968927379994,
+          "delta_rmse": 0.0014306547061728736,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 7.5,
+          "to_deg": 8.5,
+          "rmse_before": 7.607771758075501,
+          "rmse_after": 7.607771758075501,
+          "delta_rmse": 0.0,
+          "state": "unchanged",
+          "improved": false
+        },
+        {
+          "from_deg": 8.0,
+          "to_deg": 9.0,
+          "rmse_before": 9.535515952423392,
+          "rmse_after": 9.536855212892315,
+          "delta_rmse": 0.0013392604689226317,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 8.5,
+          "to_deg": 9.5,
+          "rmse_before": 9.324472974755963,
+          "rmse_after": 9.325034414688695,
+          "delta_rmse": 0.000561439932731389,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 9.0,
+          "to_deg": 10.0,
+          "rmse_before": 7.9633954131328135,
+          "rmse_after": 7.968881469800527,
+          "delta_rmse": 0.0054860566677135125,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 9.5,
+          "to_deg": 10.5,
+          "rmse_before": 7.483789853031529,
+          "rmse_after": 7.48160340251932,
+          "delta_rmse": -0.002186450512208893,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 10.0,
+          "to_deg": 11.0,
+          "rmse_before": 6.2083085369124005,
+          "rmse_after": 6.609553178008737,
+          "delta_rmse": 0.4012446410963362,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 10.5,
+          "to_deg": 11.5,
+          "rmse_before": 5.405928987091143,
+          "rmse_after": 5.8939464777225865,
+          "delta_rmse": 0.4880174906314432,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 11.0,
+          "to_deg": 12.0,
+          "rmse_before": 5.871766263524073,
+          "rmse_after": 5.889164660191395,
+          "delta_rmse": 0.017398396667322125,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 11.5,
+          "to_deg": 12.5,
+          "rmse_before": 6.42374026630052,
+          "rmse_after": 6.4289488865511615,
+          "delta_rmse": 0.005208620250641616,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 12.0,
+          "to_deg": 13.0,
+          "rmse_before": 5.855810392658006,
+          "rmse_after": 5.856069911731695,
+          "delta_rmse": 0.0002595190736895958,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 12.5,
+          "to_deg": 13.5,
+          "rmse_before": 4.829899865476037,
+          "rmse_after": 4.83097989731643,
+          "delta_rmse": 0.0010800318403934028,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 13.0,
+          "to_deg": 14.0,
+          "rmse_before": 5.0712231524469145,
+          "rmse_after": 5.075547835111758,
+          "delta_rmse": 0.004324682664843316,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 13.5,
+          "to_deg": 14.5,
+          "rmse_before": 5.002521638573766,
+          "rmse_after": 5.005925369690545,
+          "delta_rmse": 0.003403731116779163,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 14.0,
+          "to_deg": 15.0,
+          "rmse_before": 4.91078075533885,
+          "rmse_after": 4.91008485083296,
+          "delta_rmse": -0.000695904505890077,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 14.5,
+          "to_deg": 15.5,
+          "rmse_before": 4.792496764119007,
+          "rmse_after": 4.793433113426973,
+          "delta_rmse": 0.0009363493079659335,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 15.0,
+          "to_deg": 16.0,
+          "rmse_before": 5.123212593235706,
+          "rmse_after": 5.024734194906213,
+          "delta_rmse": -0.09847839832949301,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 15.5,
+          "to_deg": 16.5,
+          "rmse_before": 11.088577245224512,
+          "rmse_after": 7.018810396175931,
+          "delta_rmse": -4.06976684904858,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 16.0,
+          "to_deg": 17.0,
+          "rmse_before": 10.885610808782523,
+          "rmse_after": 6.695809019850643,
+          "delta_rmse": -4.189801788931881,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 16.5,
+          "to_deg": 17.5,
+          "rmse_before": 5.16228063902955,
+          "rmse_after": 5.222193666019364,
+          "delta_rmse": 0.05991302698981382,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 17.0,
+          "to_deg": 18.0,
+          "rmse_before": 5.084947142769507,
+          "rmse_after": 5.4160954293833266,
+          "delta_rmse": 0.33114828661381956,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 17.5,
+          "to_deg": 18.5,
+          "rmse_before": 5.952068318638336,
+          "rmse_after": 5.938083723271788,
+          "delta_rmse": -0.013984595366547836,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 18.0,
+          "to_deg": 19.0,
+          "rmse_before": 5.717497180080018,
+          "rmse_after": 5.618106402087858,
+          "delta_rmse": -0.09939077799216012,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 18.5,
+          "to_deg": 19.5,
+          "rmse_before": 5.33904707336592,
+          "rmse_after": 4.496665586778015,
+          "delta_rmse": -0.8423814865879056,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 19.0,
+          "to_deg": 20.0,
+          "rmse_before": 5.221379932106851,
+          "rmse_after": 4.105704565660602,
+          "delta_rmse": -1.1156753664462489,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 19.5,
+          "to_deg": 20.5,
+          "rmse_before": 4.232440370882525,
+          "rmse_after": 4.277460007836177,
+          "delta_rmse": 0.04501963695365152,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 20.0,
+          "to_deg": 21.0,
+          "rmse_before": 4.279005695510813,
+          "rmse_after": 4.2072880340795,
+          "delta_rmse": -0.07171766143131286,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 20.5,
+          "to_deg": 21.5,
+          "rmse_before": 4.191710321695112,
+          "rmse_after": 4.326123816446556,
+          "delta_rmse": 0.1344134947514437,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 21.0,
+          "to_deg": 22.0,
+          "rmse_before": 15.07714822556763,
+          "rmse_after": 9.427395770820869,
+          "delta_rmse": -5.649752454746761,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 21.5,
+          "to_deg": 22.5,
+          "rmse_before": 15.158029280986552,
+          "rmse_after": 10.419732674013725,
+          "delta_rmse": -4.738296606972828,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 22.0,
+          "to_deg": 23.0,
+          "rmse_before": 4.757126004023587,
+          "rmse_after": 6.48513330502726,
+          "delta_rmse": 1.7280073010036725,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 22.5,
+          "to_deg": 23.5,
+          "rmse_before": 4.463958731396605,
+          "rmse_after": 4.466370333555612,
+          "delta_rmse": 0.0024116021590065984,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 23.0,
+          "to_deg": 24.0,
+          "rmse_before": 4.780191774150361,
+          "rmse_after": 4.746197822672101,
+          "delta_rmse": -0.03399395147826034,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 23.5,
+          "to_deg": 24.5,
+          "rmse_before": 5.074199441733096,
+          "rmse_after": 5.098333890385115,
+          "delta_rmse": 0.024134448652019636,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 24.0,
+          "to_deg": 25.0,
+          "rmse_before": 5.300379065710262,
+          "rmse_after": 5.453533365321009,
+          "delta_rmse": 0.15315429961074756,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 24.5,
+          "to_deg": 25.5,
+          "rmse_before": 5.44300499718009,
+          "rmse_after": 5.607830596782353,
+          "delta_rmse": 0.1648255996022634,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 25.0,
+          "to_deg": 26.0,
+          "rmse_before": 5.903176306489211,
+          "rmse_after": 6.114766379755161,
+          "delta_rmse": 0.21159007326594992,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 25.5,
+          "to_deg": 26.5,
+          "rmse_before": 6.15285952328254,
+          "rmse_after": 6.3149581153091665,
+          "delta_rmse": 0.16209859202662624,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 26.0,
+          "to_deg": 27.0,
+          "rmse_before": 6.190010094388741,
+          "rmse_after": 5.979841525498856,
+          "delta_rmse": -0.2101685688898849,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 26.5,
+          "to_deg": 27.5,
+          "rmse_before": 20.44185564609726,
+          "rmse_after": 7.86569525431971,
+          "delta_rmse": -12.576160391777549,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 27.0,
+          "to_deg": 28.0,
+          "rmse_before": 20.277102896853613,
+          "rmse_after": 7.680064734342051,
+          "delta_rmse": -12.597038162511563,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 27.5,
+          "to_deg": 28.5,
+          "rmse_before": 4.8749861130748995,
+          "rmse_after": 5.381093024128302,
+          "delta_rmse": 0.5061069110534024,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 28.0,
+          "to_deg": 29.0,
+          "rmse_before": 5.430005952822324,
+          "rmse_after": 6.523473847451097,
+          "delta_rmse": 1.0934678946287733,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 28.5,
+          "to_deg": 29.5,
+          "rmse_before": 7.0464963650289025,
+          "rmse_after": 9.27731061468699,
+          "delta_rmse": 2.2308142496580867,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 29.0,
+          "to_deg": 30.0,
+          "rmse_before": 7.16060231345076,
+          "rmse_after": 13.675343931905594,
+          "delta_rmse": 6.514741618454834,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "rmse_before": 16.0204979577018,
+          "rmse_after": 49.97143355507389,
+          "delta_rmse": 33.95093559737209,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "rmse_before": 15.896999710252231,
+          "rmse_after": 50.214834117261,
+          "delta_rmse": 34.31783440700877,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 30.5,
+          "to_deg": 31.5,
+          "rmse_before": 7.088127827378594,
+          "rmse_after": 14.550825790364659,
+          "delta_rmse": 7.462697962986065,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 31.0,
+          "to_deg": 32.0,
+          "rmse_before": 12.050492057692756,
+          "rmse_after": 11.542715770601458,
+          "delta_rmse": -0.5077762870912981,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 31.5,
+          "to_deg": 32.5,
+          "rmse_before": 18.40454165063013,
+          "rmse_after": 23.028442404166647,
+          "delta_rmse": 4.6239007535365175,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 32.0,
+          "to_deg": 33.0,
+          "rmse_before": 45.639678422049165,
+          "rmse_after": 31.197451117084103,
+          "delta_rmse": -14.442227304965062,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 32.5,
+          "to_deg": 33.5,
+          "rmse_before": 44.5610763269871,
+          "rmse_after": 26.008064833978313,
+          "delta_rmse": -18.553011493008785,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 33.0,
+          "to_deg": 34.0,
+          "rmse_before": 11.725352219590132,
+          "rmse_after": 15.874784684639396,
+          "delta_rmse": 4.149432465049264,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "rmse_before": 20.92582786946112,
+          "rmse_after": 40.52643889308524,
+          "delta_rmse": 19.600611023624122,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "rmse_before": 31.660084573575165,
+          "rmse_after": 127.33985248415954,
+          "delta_rmse": 95.67976791058437,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "rmse_before": 44.12894527774479,
+          "rmse_after": 133.81873902345438,
+          "delta_rmse": 89.6897937457096,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 35.0,
+          "to_deg": 36.0,
+          "rmse_before": 44.18899195166511,
+          "rmse_after": 60.07354548896247,
+          "delta_rmse": 15.884553537297364,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 35.5,
+          "to_deg": 36.5,
+          "rmse_before": 29.420307235072197,
+          "rmse_after": 27.046153967595483,
+          "delta_rmse": -2.3741532674767143,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 36.0,
+          "to_deg": 37.0,
+          "rmse_before": 10.881135055961854,
+          "rmse_after": 12.344107360791451,
+          "delta_rmse": 1.4629723048295968,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 36.5,
+          "to_deg": 37.5,
+          "rmse_before": 8.85721417046163,
+          "rmse_after": 21.25974695400206,
+          "delta_rmse": 12.402532783540432,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 37.0,
+          "to_deg": 38.0,
+          "rmse_before": 8.765195114245422,
+          "rmse_after": 23.246020626631537,
+          "delta_rmse": 14.480825512386115,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 37.5,
+          "to_deg": 38.5,
+          "rmse_before": 7.4248276709848735,
+          "rmse_after": 16.734934775523342,
+          "delta_rmse": 9.310107104538469,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 38.0,
+          "to_deg": 39.0,
+          "rmse_before": 6.953738948231471,
+          "rmse_after": 10.145089997955152,
+          "delta_rmse": 3.191351049723681,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 38.5,
+          "to_deg": 39.5,
+          "rmse_before": 5.838069233092344,
+          "rmse_after": 6.1308892456965705,
+          "delta_rmse": 0.29282001260422685,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 39.0,
+          "to_deg": 40.0,
+          "rmse_before": 6.8061442961813245,
+          "rmse_after": 7.544023825465069,
+          "delta_rmse": 0.7378795292837443,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 39.5,
+          "to_deg": 40.5,
+          "rmse_before": 6.500859144927813,
+          "rmse_after": 8.379413894963216,
+          "delta_rmse": 1.878554750035403,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 40.0,
+          "to_deg": 41.0,
+          "rmse_before": 5.996309688510881,
+          "rmse_after": 7.863376109075811,
+          "delta_rmse": 1.8670664205649299,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 40.5,
+          "to_deg": 41.5,
+          "rmse_before": 6.358298783002097,
+          "rmse_after": 6.798293153464057,
+          "delta_rmse": 0.4399943704619593,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 41.0,
+          "to_deg": 42.0,
+          "rmse_before": 14.947489398423647,
+          "rmse_after": 12.725298780842511,
+          "delta_rmse": -2.222190617581136,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 41.5,
+          "to_deg": 42.5,
+          "rmse_before": 14.961619041879707,
+          "rmse_after": 13.61340965954257,
+          "delta_rmse": -1.3482093823371368,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 42.0,
+          "to_deg": 43.0,
+          "rmse_before": 5.707804036760123,
+          "rmse_after": 9.156979233618411,
+          "delta_rmse": 3.449175196858288,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 42.5,
+          "to_deg": 43.5,
+          "rmse_before": 24.163769786858484,
+          "rmse_after": 12.058798666734742,
+          "delta_rmse": -12.104971120123743,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 43.0,
+          "to_deg": 44.0,
+          "rmse_before": 24.1558750645595,
+          "rmse_after": 11.036386657635353,
+          "delta_rmse": -13.119488406924146,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 43.5,
+          "to_deg": 44.5,
+          "rmse_before": 5.436353317157554,
+          "rmse_after": 6.529934078554307,
+          "delta_rmse": 1.093580761396753,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 44.0,
+          "to_deg": 45.0,
+          "rmse_before": 5.284302637505859,
+          "rmse_after": 6.894568246205774,
+          "delta_rmse": 1.6102656086999145,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 44.5,
+          "to_deg": 45.5,
+          "rmse_before": 5.142836517414176,
+          "rmse_after": 10.312702759504221,
+          "delta_rmse": 5.169866242090045,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 45.0,
+          "to_deg": 46.0,
+          "rmse_before": 5.6179784610537356,
+          "rmse_after": 10.055583333168611,
+          "delta_rmse": 4.437604872114876,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 45.5,
+          "to_deg": 46.5,
+          "rmse_before": 5.736503791868197,
+          "rmse_after": 5.8556328084535165,
+          "delta_rmse": 0.11912901658531982,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 46.0,
+          "to_deg": 47.0,
+          "rmse_before": 5.296674864661486,
+          "rmse_after": 5.310189181543482,
+          "delta_rmse": 0.013514316881996002,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 46.5,
+          "to_deg": 47.5,
+          "rmse_before": 4.5796189088895485,
+          "rmse_after": 4.457857776932139,
+          "delta_rmse": -0.12176113195740967,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 47.0,
+          "to_deg": 48.0,
+          "rmse_before": 4.039212367251589,
+          "rmse_after": 7.0972113631140985,
+          "delta_rmse": 3.0579989958625093,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 47.5,
+          "to_deg": 48.5,
+          "rmse_before": 5.443509447702586,
+          "rmse_after": 7.968136262249485,
+          "delta_rmse": 2.524626814546899,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 48.0,
+          "to_deg": 49.0,
+          "rmse_before": 5.250163347847264,
+          "rmse_after": 5.2657806478192235,
+          "delta_rmse": 0.01561729997195993,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 48.5,
+          "to_deg": 49.5,
+          "rmse_before": 3.9016079913859563,
+          "rmse_after": 3.8363945289030443,
+          "delta_rmse": -0.06521346248291193,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 49.0,
+          "to_deg": 50.0,
+          "rmse_before": 4.2429575858568835,
+          "rmse_after": 4.131995819847035,
+          "delta_rmse": -0.11096176600984897,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 49.5,
+          "to_deg": 50.5,
+          "rmse_before": 4.737565294504536,
+          "rmse_after": 4.7431771025426706,
+          "delta_rmse": 0.005611808038134214,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 50.0,
+          "to_deg": 51.0,
+          "rmse_before": 5.14454428703206,
+          "rmse_after": 14.423998359438713,
+          "delta_rmse": 9.279454072406653,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 50.5,
+          "to_deg": 51.5,
+          "rmse_before": 4.414198759131746,
+          "rmse_after": 14.287587611950778,
+          "delta_rmse": 9.873388852819033,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 51.0,
+          "to_deg": 52.0,
+          "rmse_before": 4.506670785961703,
+          "rmse_after": 5.126644243070443,
+          "delta_rmse": 0.6199734571087401,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 51.5,
+          "to_deg": 52.5,
+          "rmse_before": 5.52949705235644,
+          "rmse_after": 6.248764537996417,
+          "delta_rmse": 0.7192674856399766,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 52.0,
+          "to_deg": 53.0,
+          "rmse_before": 5.129469768991626,
+          "rmse_after": 6.055912086152283,
+          "delta_rmse": 0.9264423171606566,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 52.5,
+          "to_deg": 53.5,
+          "rmse_before": 5.538618773215504,
+          "rmse_after": 7.22392168758666,
+          "delta_rmse": 1.6853029143711566,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 53.0,
+          "to_deg": 54.0,
+          "rmse_before": 9.507590193127198,
+          "rmse_after": 11.491155542162634,
+          "delta_rmse": 1.9835653490354357,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 53.5,
+          "to_deg": 54.5,
+          "rmse_before": 10.044250562473975,
+          "rmse_after": 11.380278870934896,
+          "delta_rmse": 1.3360283084609215,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 54.0,
+          "to_deg": 55.0,
+          "rmse_before": 8.761262417012414,
+          "rmse_after": 7.186645083176966,
+          "delta_rmse": -1.574617333835448,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 54.5,
+          "to_deg": 55.5,
+          "rmse_before": 16.356746612082958,
+          "rmse_after": 14.470163985427103,
+          "delta_rmse": -1.886582626655855,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 55.0,
+          "to_deg": 56.0,
+          "rmse_before": 17.7478936998269,
+          "rmse_after": 17.136088501593917,
+          "delta_rmse": -0.6118051982329824,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 55.5,
+          "to_deg": 56.5,
+          "rmse_before": 39.20447468408844,
+          "rmse_after": 44.70171202348381,
+          "delta_rmse": 5.497237339395369,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 56.0,
+          "to_deg": 57.0,
+          "rmse_before": 44.32771295256101,
+          "rmse_after": 51.18083486623985,
+          "delta_rmse": 6.853121913678841,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 56.5,
+          "to_deg": 57.5,
+          "rmse_before": 47.070534502979804,
+          "rmse_after": 30.47809696041484,
+          "delta_rmse": -16.592437542564962,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 57.0,
+          "to_deg": 58.0,
+          "rmse_before": 48.65485146133357,
+          "rmse_after": 22.496960309879004,
+          "delta_rmse": -26.157891151454567,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 57.5,
+          "to_deg": 58.5,
+          "rmse_before": 27.164738910049078,
+          "rmse_after": 17.81745457468566,
+          "delta_rmse": -9.347284335363419,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 58.0,
+          "to_deg": 59.0,
+          "rmse_before": 5.542745344648087,
+          "rmse_after": 11.278512841508979,
+          "delta_rmse": 5.735767496860892,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 58.5,
+          "to_deg": 59.5,
+          "rmse_before": 4.6963489212532235,
+          "rmse_after": 11.253715069184075,
+          "delta_rmse": 6.557366147930852,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 59.0,
+          "to_deg": 60.0,
+          "rmse_before": 4.694084711519171,
+          "rmse_after": 7.353390134241245,
+          "delta_rmse": 2.659305422722074,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 59.5,
+          "to_deg": 60.5,
+          "rmse_before": 15.119599186964567,
+          "rmse_after": 12.640296329967777,
+          "delta_rmse": -2.4793028569967905,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 60.0,
+          "to_deg": 61.0,
+          "rmse_before": 15.171372861473118,
+          "rmse_after": 12.24590608654539,
+          "delta_rmse": -2.925466774927729,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 60.5,
+          "to_deg": 61.5,
+          "rmse_before": 5.20450414938437,
+          "rmse_after": 6.782393240276915,
+          "delta_rmse": 1.577889090892545,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 61.0,
+          "to_deg": 62.0,
+          "rmse_before": 6.590029363446372,
+          "rmse_after": 8.160180254380302,
+          "delta_rmse": 1.5701508909339301,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 61.5,
+          "to_deg": 62.5,
+          "rmse_before": 10.968137488282698,
+          "rmse_after": 14.850265876661,
+          "delta_rmse": 3.8821283883783018,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 62.0,
+          "to_deg": 63.0,
+          "rmse_before": 48.24825310948229,
+          "rmse_after": 29.082019483621572,
+          "delta_rmse": -19.16623362586072,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 62.5,
+          "to_deg": 63.5,
+          "rmse_before": 71.15479631888016,
+          "rmse_after": 50.454194531429216,
+          "delta_rmse": -20.700601787450942,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 63.0,
+          "to_deg": 64.0,
+          "rmse_before": 53.47562644890918,
+          "rmse_after": 44.62309032080089,
+          "delta_rmse": -8.85253612810829,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 63.5,
+          "to_deg": 64.5,
+          "rmse_before": 6.763829807468622,
+          "rmse_after": 9.130863900542094,
+          "delta_rmse": 2.367034093073472,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 64.0,
+          "to_deg": 65.0,
+          "rmse_before": 5.991597560379398,
+          "rmse_after": 7.5442541656579705,
+          "delta_rmse": 1.5526566052785729,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 64.5,
+          "to_deg": 65.5,
+          "rmse_before": 16.480773769701592,
+          "rmse_after": 13.708153382561965,
+          "delta_rmse": -2.772620387139627,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 65.0,
+          "to_deg": 66.0,
+          "rmse_before": 16.63198505588718,
+          "rmse_after": 13.367310237265597,
+          "delta_rmse": -3.264674818621584,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 65.5,
+          "to_deg": 66.5,
+          "rmse_before": 7.3817539476547225,
+          "rmse_after": 6.816805599191355,
+          "delta_rmse": -0.5649483484633677,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 66.0,
+          "to_deg": 67.0,
+          "rmse_before": 6.122353693642167,
+          "rmse_after": 6.503885737798508,
+          "delta_rmse": 0.3815320441563408,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 66.5,
+          "to_deg": 67.5,
+          "rmse_before": 6.441474648595233,
+          "rmse_after": 6.695763359758465,
+          "delta_rmse": 0.25428871116323215,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 67.0,
+          "to_deg": 68.0,
+          "rmse_before": 6.265464745794147,
+          "rmse_after": 7.41015984925798,
+          "delta_rmse": 1.1446951034638326,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 67.5,
+          "to_deg": 68.5,
+          "rmse_before": 5.3872074392831815,
+          "rmse_after": 6.233337612280736,
+          "delta_rmse": 0.8461301729975546,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 68.0,
+          "to_deg": 69.0,
+          "rmse_before": 4.964470935280945,
+          "rmse_after": 6.957676188792887,
+          "delta_rmse": 1.9932052535119427,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 68.5,
+          "to_deg": 69.5,
+          "rmse_before": 6.716509434904392,
+          "rmse_after": 8.353983107406469,
+          "delta_rmse": 1.637473672502077,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 69.0,
+          "to_deg": 70.0,
+          "rmse_before": 7.651794086228443,
+          "rmse_after": 7.77948699672437,
+          "delta_rmse": 0.12769291049592724,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 69.5,
+          "to_deg": 70.5,
+          "rmse_before": 6.454966936135703,
+          "rmse_after": 6.390418115691374,
+          "delta_rmse": -0.06454882044432875,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 70.0,
+          "to_deg": 71.0,
+          "rmse_before": 4.866401804915489,
+          "rmse_after": 10.754249198294882,
+          "delta_rmse": 5.887847393379394,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 70.5,
+          "to_deg": 71.5,
+          "rmse_before": 4.538490531037841,
+          "rmse_after": 14.863284574409226,
+          "delta_rmse": 10.324794043371385,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 71.0,
+          "to_deg": 72.0,
+          "rmse_before": 5.743372748799653,
+          "rmse_after": 12.357740644132717,
+          "delta_rmse": 6.614367895333063,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 71.5,
+          "to_deg": 72.5,
+          "rmse_before": 6.154193369944857,
+          "rmse_after": 7.76263430818651,
+          "delta_rmse": 1.6084409382416531,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 72.0,
+          "to_deg": 73.0,
+          "rmse_before": 9.769829543142043,
+          "rmse_after": 13.016868644122953,
+          "delta_rmse": 3.24703910098091,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 72.5,
+          "to_deg": 73.5,
+          "rmse_before": 9.949631961115227,
+          "rmse_after": 13.132246282984388,
+          "delta_rmse": 3.1826143218691616,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 73.0,
+          "to_deg": 74.0,
+          "rmse_before": 6.579003488685413,
+          "rmse_after": 8.17546497598315,
+          "delta_rmse": 1.596461487297737,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 73.5,
+          "to_deg": 74.5,
+          "rmse_before": 10.258339519943302,
+          "rmse_after": 11.242571579621854,
+          "delta_rmse": 0.9842320596785523,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 74.0,
+          "to_deg": 75.0,
+          "rmse_before": 15.66712464027603,
+          "rmse_after": 11.869982251829608,
+          "delta_rmse": -3.7971423884464226,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 74.5,
+          "to_deg": 75.5,
+          "rmse_before": 13.58580037712771,
+          "rmse_after": 7.96976617476037,
+          "delta_rmse": -5.61603420236734,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 75.0,
+          "to_deg": 76.0,
+          "rmse_before": 6.7101177878922735,
+          "rmse_after": 6.17887365877386,
+          "delta_rmse": -0.5312441291184138,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 75.5,
+          "to_deg": 76.5,
+          "rmse_before": 5.772415482304,
+          "rmse_after": 6.594955667455574,
+          "delta_rmse": 0.8225401851515741,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 76.0,
+          "to_deg": 77.0,
+          "rmse_before": 5.0056976711465,
+          "rmse_after": 6.8507736604505425,
+          "delta_rmse": 1.8450759893040427,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 76.5,
+          "to_deg": 77.5,
+          "rmse_before": 5.267686362335995,
+          "rmse_after": 6.403705234722983,
+          "delta_rmse": 1.1360188723869875,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 77.0,
+          "to_deg": 78.0,
+          "rmse_before": 6.133082385802789,
+          "rmse_after": 5.994900319633144,
+          "delta_rmse": -0.13818206616964446,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 77.5,
+          "to_deg": 78.5,
+          "rmse_before": 6.162314052171634,
+          "rmse_after": 6.625467738818001,
+          "delta_rmse": 0.4631536866463666,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 78.0,
+          "to_deg": 79.0,
+          "rmse_before": 4.738830513244482,
+          "rmse_after": 5.275594532615121,
+          "delta_rmse": 0.5367640193706391,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 78.5,
+          "to_deg": 79.5,
+          "rmse_before": 3.733308357054644,
+          "rmse_after": 6.949434685984615,
+          "delta_rmse": 3.216126328929971,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 79.0,
+          "to_deg": 80.0,
+          "rmse_before": 4.234088820033984,
+          "rmse_after": 7.675351192482194,
+          "delta_rmse": 3.44126237244821,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 79.5,
+          "to_deg": 80.5,
+          "rmse_before": 5.287470637333287,
+          "rmse_after": 6.082091327953566,
+          "delta_rmse": 0.7946206906202784,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 80.0,
+          "to_deg": 81.0,
+          "rmse_before": 5.851807825888613,
+          "rmse_after": 5.839659702106725,
+          "delta_rmse": -0.012148123781887676,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 80.5,
+          "to_deg": 81.5,
+          "rmse_before": 5.675917923748202,
+          "rmse_after": 5.626637111702933,
+          "delta_rmse": -0.049280812045268796,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 81.0,
+          "to_deg": 82.0,
+          "rmse_before": 4.8526307089347185,
+          "rmse_after": 4.750595362034173,
+          "delta_rmse": -0.1020353469005455,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 81.5,
+          "to_deg": 82.5,
+          "rmse_before": 11.699898959114185,
+          "rmse_after": 6.521295575705352,
+          "delta_rmse": -5.1786033834088325,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 82.0,
+          "to_deg": 83.0,
+          "rmse_before": 13.898275064952784,
+          "rmse_after": 14.14705838328917,
+          "delta_rmse": 0.24878331833638612,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 82.5,
+          "to_deg": 83.5,
+          "rmse_before": 9.360324917002846,
+          "rmse_after": 13.642525779435989,
+          "delta_rmse": 4.282200862433143,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 83.0,
+          "to_deg": 84.0,
+          "rmse_before": 6.777051608553545,
+          "rmse_after": 7.621768082599786,
+          "delta_rmse": 0.8447164740462414,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 83.5,
+          "to_deg": 84.5,
+          "rmse_before": 6.4426330634047595,
+          "rmse_after": 7.323515310411711,
+          "delta_rmse": 0.8808822470069515,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 84.0,
+          "to_deg": 85.0,
+          "rmse_before": 5.427373976260663,
+          "rmse_after": 5.4163940673294535,
+          "delta_rmse": -0.010979908931209259,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 84.5,
+          "to_deg": 85.5,
+          "rmse_before": 5.779130947929138,
+          "rmse_after": 5.616572846577137,
+          "delta_rmse": -0.16255810135200122,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 85.0,
+          "to_deg": 86.0,
+          "rmse_before": 6.3982088995200845,
+          "rmse_after": 6.3462802441900115,
+          "delta_rmse": -0.05192865533007307,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 85.5,
+          "to_deg": 86.5,
+          "rmse_before": 7.184235899163635,
+          "rmse_after": 7.301338938926549,
+          "delta_rmse": 0.11710303976291403,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 86.0,
+          "to_deg": 87.0,
+          "rmse_before": 6.715380677746433,
+          "rmse_after": 9.568378278048295,
+          "delta_rmse": 2.852997600301862,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 86.5,
+          "to_deg": 87.5,
+          "rmse_before": 7.000614082755911,
+          "rmse_after": 10.78767995304292,
+          "delta_rmse": 3.787065870287009,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 87.0,
+          "to_deg": 88.0,
+          "rmse_before": 8.239028801298835,
+          "rmse_after": 11.823746702407082,
+          "delta_rmse": 3.584717901108247,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 87.5,
+          "to_deg": 88.5,
+          "rmse_before": 7.410174043823622,
+          "rmse_after": 10.231140056466483,
+          "delta_rmse": 2.8209660126428613,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 88.0,
+          "to_deg": 89.0,
+          "rmse_before": 12.117686544101666,
+          "rmse_after": 24.023956587180148,
+          "delta_rmse": 11.906270043078482,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 88.5,
+          "to_deg": 89.5,
+          "rmse_before": 15.840512137559605,
+          "rmse_after": 24.956519356362634,
+          "delta_rmse": 9.116007218803029,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 89.0,
+          "to_deg": 90.0,
+          "rmse_before": 20.65171844164416,
+          "rmse_after": 18.094640416691213,
+          "delta_rmse": -2.557078024952947,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 89.5,
+          "to_deg": 90.5,
+          "rmse_before": 22.975082778526197,
+          "rmse_after": 17.947640051510085,
+          "delta_rmse": -5.027442727016112,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 90.0,
+          "to_deg": 91.0,
+          "rmse_before": 16.99579288337688,
+          "rmse_after": 9.13428152394184,
+          "delta_rmse": -7.861511359435038,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 90.5,
+          "to_deg": 91.5,
+          "rmse_before": 9.307862278351415,
+          "rmse_after": 6.420749316298812,
+          "delta_rmse": -2.887112962052603,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 91.0,
+          "to_deg": 92.0,
+          "rmse_before": 5.416007211734919,
+          "rmse_after": 5.916176220090882,
+          "delta_rmse": 0.5001690083559627,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 91.5,
+          "to_deg": 92.5,
+          "rmse_before": 5.2067343188542665,
+          "rmse_after": 5.313975812561254,
+          "delta_rmse": 0.10724149370698743,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 92.0,
+          "to_deg": 93.0,
+          "rmse_before": 4.965493127852251,
+          "rmse_after": 8.331477037618797,
+          "delta_rmse": 3.3659839097665456,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 92.5,
+          "to_deg": 93.5,
+          "rmse_before": 6.249667154838876,
+          "rmse_after": 9.189903944783742,
+          "delta_rmse": 2.9402367899448665,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 93.0,
+          "to_deg": 94.0,
+          "rmse_before": 8.380841908786023,
+          "rmse_after": 8.358361697726412,
+          "delta_rmse": -0.02248021105961051,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 93.5,
+          "to_deg": 94.5,
+          "rmse_before": 8.37683374884525,
+          "rmse_after": 8.168754003409598,
+          "delta_rmse": -0.20807974543565244,
+          "state": "improved",
+          "improved": true
+        },
+        {
+          "from_deg": 94.0,
+          "to_deg": 95.0,
+          "rmse_before": 6.1588318497849,
+          "rmse_after": 8.688105676960461,
+          "delta_rmse": 2.529273827175561,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 94.5,
+          "to_deg": 95,
+          "rmse_before": 3.8382463526643384,
+          "rmse_after": 9.694394636104693,
+          "delta_rmse": 5.856148283440355,
+          "state": "worsened",
+          "improved": false
+        }
+      ],
+      "worst_windows": [
+        {
+          "from_deg": 34.0,
+          "to_deg": 35.0,
+          "rmse_before": 31.660084573575165,
+          "rmse_after": 127.33985248415954,
+          "delta_rmse": 95.67976791058437,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 34.5,
+          "to_deg": 35.5,
+          "rmse_before": 44.12894527774479,
+          "rmse_after": 133.81873902345438,
+          "delta_rmse": 89.6897937457096,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 30.0,
+          "to_deg": 31.0,
+          "rmse_before": 15.896999710252231,
+          "rmse_after": 50.214834117261,
+          "delta_rmse": 34.31783440700877,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 29.5,
+          "to_deg": 30.5,
+          "rmse_before": 16.0204979577018,
+          "rmse_after": 49.97143355507389,
+          "delta_rmse": 33.95093559737209,
+          "state": "worsened",
+          "improved": false
+        },
+        {
+          "from_deg": 33.5,
+          "to_deg": 34.5,
+          "rmse_before": 20.92582786946112,
+          "rmse_after": 40.52643889308524,
+          "delta_rmse": 19.600611023624122,
+          "state": "worsened",
+          "improved": false
+        }
+      ]
+    }
+  }
+}

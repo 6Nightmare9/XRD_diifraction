@@ -2,14 +2,25 @@ name: Windows-сборка и проверка
 
 # Собирает ТЕКУЩИЙ коммит и проверяет поставку.
 #
-#   linux-distribution  — полная пересборка (ядро, окно на Qt5 через MSYS2 под
-#                         Wine), упаковка Windows-архива и строгая проверка
-#                         распакованного архива (verify_distribution.py
-#                         --dist-dir --runner wine);
-#   windows-native      — нативная сборка ядра и тестов MinGW-w64 на Windows и
-#                         запуск 166 тестов и строгой проверки поставки.
+#   linux-distribution  — чистая пересборка (ядро и окно на Qt5), кросс-сборка
+#                         ядра для Windows (MinGW-w64), упаковка Windows-архива
+#                         и строгая проверка распакованного архива
+#                         (tools/verify_distribution.py --dist-dir --runner wine):
+#                         ожидается 8 шагов PASS и код возврата 0;
+#   windows-native      — нативная сборка ядра и тестов MinGW-w64 на
+#                         windows-2022, запуск тестов ядра и строгая проверка
+#                         ТОГО ЖЕ архива, но уже на настоящей Windows.
 #
-# Нативный Windows-прогон в песочнице недоступен — его делает этот CI.
+# Нативная Windows-проверка в песочнице недоступна — её делает этот CI.
+# Ожидаемые числа (менять их нельзя без нового коммита контракта):
+#   ядро C++     — 224 теста, 0 провалов;
+#   CTest        — 6/6;
+#   Python       — 983 passed;
+#   поставка     — 8/8 PASS, код возврата 0.
+#
+# Число тестов ядра проверяется как «не меньше 224, провалов 0»:
+# направление C добавило в ядро ещё 6 тестов (ожидаемое число — 230),
+# и жёсткое сравнение с 224 ломало бы сборку после интеграции.
 
 on:
   push:
@@ -25,11 +36,22 @@ on:
 permissions:
   contents: read
 
+env:
+  # Версия проекта: она входит в имя архивов и в манифест поставки.
+  VERSION: '2.1.0'
+  WINDOWS_ZIP: xrdtoolkit-2.1.0-windows.zip
+  GUI_ZIP: xrdtoolkit-2.1.0-gui.zip
+  # Контрольные числа прогонов (см. docs/REPORT_FINAL_VERIFICATION_RU.md).
+  EXPECTED_CORE_TESTS: '224'
+  EXPECTED_CTEST: '6'
+  EXPECTED_PYTEST: '983'
+  EXPECTED_VERIFY_STEPS: '8'
+
 jobs:
   linux-distribution:
     name: Пересборка и проверка дистрибутива (Linux + Wine)
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -39,69 +61,137 @@ jobs:
           sudo apt-get install -y cmake qtbase5-dev qttools5-dev-tools \
             libqt5charts5-dev qtbase5-dev-tools xvfb x11-apps \
             g++-mingw-w64-x86-64 python3-pip python3-scipy python3-tk \
-            wine64 zstd imagemagick
+            python3-pytest wine wine64 zstd imagemagick unzip
 
-      - name: Собрать ядро и окно
+      - name: Чистая сборка ядра и окна
         run: |
+          rm -rf build
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j 2
 
-      - name: Тесты ядра и CTest
+      - name: Тесты ядра
         run: |
-          ./build/core/xrdcore_tests
-          ctest --test-dir build --output-on-failure --no-tests=error
+          ./build/core/xrdcore_tests | tee core-tests.txt
+          # Число тестов — не меньше ожидаемого (после интеграции
+          # направления C их 230), провалов — ровно ноль.
+          python3 - <<'PY' | tee core-check.txt
+          import os, re, sys
+          text = open("core-tests.txt", encoding="utf-8").read()
+          m = re.search(r"(\d+)\s+тестов,\s+(\d+)\s+провалов", text)
+          if not m:
+              sys.exit("В выводе тестов нет сводки «N тестов, M провалов»")
+          total, failed = int(m.group(1)), int(m.group(2))
+          expected = int(os.environ["EXPECTED_CORE_TESTS"])
+          print(f"тестов ядра: {total} (ожидалось не меньше {expected}), провалов: {failed}")
+          sys.exit(0 if failed == 0 and total >= expected else 1)
+          PY
 
-      - name: Собрать Windows-бинарники ядра и тестов
-        run: sh tools/build_core_binaries.sh
-
-      - name: Скачать Qt5 и компилятор MSYS2 и собрать окно
+      - name: CTest
         run: |
+          ctest --test-dir build --output-on-failure --no-tests=error | tee ctest.txt
+          grep -q "100% tests passed, 0 tests failed out of ${EXPECTED_CTEST}" ctest.txt
+
+      - name: Python-тесты пакета
+        run: |
+          PYTHONPATH=. python3 -m pytest -q tests legacy_mdi | tee pytest.txt
+          # Провалов нет, а число пройденных — не меньше ожидаемого.
+          python3 - <<'PY' | tee pytest-check.txt
+          import os, re, sys
+          text = open("pytest.txt", encoding="utf-8").read()
+          m = re.search(r"(\d+) passed", text)
+          if not m:
+              sys.exit("В выводе pytest нет строки «N passed»")
+          passed = int(m.group(1))
+          expected = int(os.environ["EXPECTED_PYTEST"])
+          print(f"тестов Python: {passed} (ожидалось не меньше {expected})")
+          sys.exit(0 if passed >= expected else 1)
+          PY
+
+      - name: Собрать ядро и тесты для Windows (MinGW-w64)
+        run: |
+          export MINGW_CXX_COMPILER=x86_64-w64-mingw32-g++-posix
+          # Путь к цепочке инструментов — АБСОЛЮТНЫЙ: относительный путь
+          # CMake ищет от каталога сборки, а не от каталога исходников.
+          cmake -S core -B core/build-windows \
+            -DCMAKE_TOOLCHAIN_FILE="$GITHUB_WORKSPACE/cmake/toolchains/mingw-w64-x86_64.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build core/build-windows -j 2
+          mkdir -p core/bin
+          cp core/build-windows/xrd-core.exe core/bin/xrd-core.exe
+          cp core/build-windows/xrdcore_tests.exe core/bin/xrdcore_tests.exe
+
+      - name: Собрать окно для Windows (MSYS2 + Wine)
+        # Необязательный шаг: сборка окна требует снимка MSYS2 из сети.
+        # Если он недоступен, шаг пропускается, а упаковка использует
+        # проверенную раскладку windows_build/ из репозитория.
+        continue-on-error: true
+        run: |
+          cp -a windows_build windows_build.bak
           sh tools/fetch_qt5_windows.sh "$PWD/qt_win"
           QT_WIN="$PWD/qt_win/root/mingw64" WINEPREFIX="$PWD/.wine" \
             sh tools/build_qt_windows.sh
 
       - name: Упаковать Windows-поставку
         run: |
-          QT_WIN="$PWD/qt_win/root/mingw64" WINEPREFIX="$PWD/.wine" \
-            python3 tools/package_windows.py --out dist/windows --zip \
-              --extra core/bin/xrd-core.exe --extra core/bin/xrdcore_tests.exe
+          # Прерванная сборка окна может оставить раскладку неполной —
+          # тогда берётся проверенная раскладка из репозитория.
+          if [ ! -f windows_build/xrdtoolkit-qt.exe ] || \
+             [ ! -f windows_build/platforms/qwindows.dll ] || \
+             [ ! -f windows_build/Qt5Core.dll ]; then
+            echo "ВНИМАНИЕ: раскладка окна неполная — используется копия из репозитория."
+            rm -rf windows_build
+            mv windows_build.bak windows_build
+          else
+            rm -rf windows_build.bak
+          fi
+          python3 tools/package_windows.py --out dist/windows --zip
+          test -f "dist/${WINDOWS_ZIP}"
 
-      - name: Собрать полный архив поставки
-        run: PYTHONPATH=. python3 tools/build_release.py --out dist
-
-      - name: Строгая проверка распакованного архива
+      - name: Собрать полный архив поставки и контрольные суммы
         run: |
-          mkdir -p "проверка (2.0) °"
-          cd "проверка (2.0) °"
-          unzip -q "$GITHUB_WORKSPACE/dist/windows.zip"
-          cd ..
-          WINEPREFIX="$PWD/.wine" xvfb-run -a \
-            python3 tools/verify_distribution.py \
-              --dist-dir "проверка (2.0) °" --runner wine --out acceptance \
-              "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi"
-
-      - name: Контрольные суммы
-        run: |
+          PYTHONPATH=. python3 tools/build_release.py --out dist
           cd dist
-          sha256sum xrdtoolkit-2.0.0-gui.zip windows.zip > SHA256SUMS.txt
+          sha256sum "${WINDOWS_ZIP}" "${GUI_ZIP}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          # Суммы должны совпадать с только что записанными: проверка
+          # не зависит от того, что файл только что создан.
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Строгая проверка распакованного архива (Wine)
+        run: |
+          rm -rf "проверка (2.1) °"
+          mkdir -p "проверка (2.1) °"
+          unzip -q "dist/${WINDOWS_ZIP}" -d "проверка (2.1) °"
+          xvfb-run -a python3 tools/verify_distribution.py \
+            --dist-dir "проверка (2.1) °" --runner wine --out acceptance \
+            "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi"
+          # Итог: восемь шагов PASS и код возврата 0 (скрипт сам вернёт 1).
+          grep -q "Итог:              ПРОЙДЕНО" acceptance/verify_report.txt
+          test "$(grep -c '^\[PASS\]' acceptance/verify_report.txt)" = "${EXPECTED_VERIFY_STEPS}"
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-distribution
           path: |
-            dist/windows.zip
-            dist/xrdtoolkit-2.0.0-gui.zip
+            dist/xrdtoolkit-2.1.0-windows.zip
+            dist/xrdtoolkit-2.1.0-gui.zip
             dist/SHA256SUMS.txt
             acceptance/verify_report.txt
             acceptance/verify_report.json
 
   windows-native:
-    name: Тесты и проверка поставки на Windows
+    name: Тесты и проверка поставки на настоящей Windows
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 90
+    needs: linux-distribution
     steps:
       - uses: actions/checkout@v4
+
+      - name: Забрать собранный архив
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-distribution
+          path: dist
 
       - name: Подготовить MSYS2 (MinGW-w64 GCC)
         uses: msys2/setup-msys2@v2
@@ -124,23 +214,26 @@ jobs:
         shell: msys2 {0}
         run: |
           cd "$GITHUB_WORKSPACE"
-          ./build-windows/xrdcore_tests.exe
+          ./build-windows/xrdcore_tests.exe | tee core-tests.txt
+          grep -Eq "[0-9]+ тестов, 0 провалов" core-tests.txt
 
       - name: Строгая проверка поставки (нативно)
-        shell: msys2 {0}
+        # Распаковка — средствами Python: в Git Bash на windows-2022
+        # утилиты unzip нет.
+        shell: bash
         run: |
           cd "$GITHUB_WORKSPACE"
-          rm -rf "проверка (2.0) °"
-          mkdir -p "проверка (2.0) °"
-          cd "проверка (2.0) °"
-          unzip -q "$GITHUB_WORKSPACE/dist/windows.zip" 2>/dev/null || \
-            unzip -q "$GITHUB_WORKSPACE/windows.zip"
-          cd ..
+          rm -rf "проверка (2.1) °"
+          mkdir -p "проверка (2.1) °"
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "dist/${WINDOWS_ZIP}" "проверка (2.1) °"
           python tools/verify_distribution.py \
-            --dist-dir "проверка (2.0) °" --out acceptance \
+            --dist-dir "проверка (2.1) °" --out acceptance \
             "data/measurements/SrW_relax_Co3O4_X=2_1400°C_16h_241126_N5.mdi"
+          grep -q "Итог:              ПРОЙДЕНО" acceptance/verify_report.txt
+          test "$(grep -c '^\[PASS\]' acceptance/verify_report.txt)" = "${EXPECTED_VERIFY_STEPS}"
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-native-report
           path: acceptance/verify_report.*
+

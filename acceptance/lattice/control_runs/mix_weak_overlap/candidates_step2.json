@@ -1,0 +1,62 @@
+{
+ "phases": [
+  {
+   "phase_id": "COD-1000053",
+   "name": "Periclase",
+   "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
+   "system": "cubic",
+   "cell": {
+    "a": 4.217,
+    "b": 4.217,
+    "c": 4.217,
+    "alpha": 90,
+    "beta": 90,
+    "gamma": 90
+   },
+   "hkl": [
+    [
+     2,
+     0,
+     0
+    ],
+    [
+     2,
+     2,
+     0
+    ],
+    [
+     2,
+     2,
+     2
+    ],
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     1
+    ]
+   ],
+   "reference_intensities": [
+    100,
+    55.63352255051708,
+    16.560964196384862,
+    10.338503037492107,
+    7.6875934716249334,
+    6.944970357963015
+   ],
+   "rir": {
+    "value": 94.82123315516914,
+    "source": "structure"
+   }
+  }
+ ]
+}

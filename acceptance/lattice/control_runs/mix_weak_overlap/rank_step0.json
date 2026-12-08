@@ -1,0 +1,478 @@
+{
+  "schema": "xrdtoolkit/2",
+  "kind": "candidates",
+  "created_utc": "2026-12-06T08:44:45Z",
+  "program": "xrd-core",
+  "program_version": "2.1.0",
+  "candidates": [
+    {
+      "phase_id": "COD-1533163",
+      "name": "(Co0.255 Fe0.745) (Co0.745 Fe1.255) O4",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/05_CoFe2O4_spinel.cif",
+      "decision": "recommended",
+      "decision_reason": "улучшение 93,57 п.п. выше порога 1,00 п.п.; разных новых пиков, впервые объяснённых кандидатом, 9 (минимум 2); совпавших отражений 9 сопоставлено с 9 разными пиками образца",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.06425330700323438,
+        "delta_rwp": 0.9357466929967656,
+        "delta_rwp_percent_points": 93.57466929967656,
+        "n_newly_explained": 9,
+        "n_matched": 9,
+        "n_matched_reflections": 9,
+        "n_matched_peaks": 9,
+        "n_exclusive": 9,
+        "n_expected_lines": 15,
+        "n_expected_strong_lines": 5,
+        "n_unmatched_ref": 0,
+        "n_unmatched_obs": 2
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_deg": 18.321028802425985,
+          "observed_two_theta_deg": 18.32,
+          "deviation_deg": 0.0010288024259850204,
+          "intensity": 0.08829613466388894,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#1,1,1",
+          "group_id": "g1",
+          "observed_peak_index": 0,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 30.13702903241627,
+          "observed_two_theta_deg": 30.14,
+          "deviation_deg": 0.0029709675837317207,
+          "intensity": 0.27892261980892674,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#2,2,0",
+          "group_id": "g2",
+          "observed_peak_index": 1,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 35.497851234984516,
+          "observed_two_theta_deg": 35.5,
+          "deviation_deg": 0.002148765015483889,
+          "intensity": 1,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#3,1,1",
+          "group_id": "g3",
+          "observed_peak_index": 2,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            4,
+            0,
+            0
+          ],
+          "two_theta_deg": 43.142583678283216,
+          "observed_two_theta_deg": 43.14,
+          "deviation_deg": 0.002583678283215818,
+          "intensity": 0.2080900716267268,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#4,0,0",
+          "group_id": "g5",
+          "observed_peak_index": 4,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            4,
+            2,
+            2
+          ],
+          "two_theta_deg": 53.52433082659831,
+          "observed_two_theta_deg": 53.52,
+          "deviation_deg": 0.004330826598305748,
+          "intensity": 0.10111040823854316,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#4,2,2",
+          "group_id": "g7",
+          "observed_peak_index": 5,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 57.057879361095395,
+          "observed_two_theta_deg": 57.06,
+          "deviation_deg": 0.0021206389046071195,
+          "intensity": 0.3412836140173702,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#5,1,1",
+          "group_id": "g8",
+          "observed_peak_index": 6,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 62.65750491383243,
+          "observed_two_theta_deg": 62.66,
+          "deviation_deg": 0.002495086167563443,
+          "intensity": 0.4448730131241563,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#4,4,0",
+          "group_id": "g9",
+          "observed_peak_index": 7,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            5,
+            3,
+            3
+          ],
+          "two_theta_deg": 74.13058502959109,
+          "observed_two_theta_deg": 74.13,
+          "deviation_deg": 0.0005850295910931891,
+          "intensity": 0.10474734126538214,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#5,3,3",
+          "group_id": "g13",
+          "observed_peak_index": 9,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            2
+          ],
+          "two_theta_deg": 75.13459903524488,
+          "observed_two_theta_deg": 75.13,
+          "deviation_deg": 0.004599035244879701,
+          "intensity": 0.046444587794759726,
+          "phase_id": "COD-1533163",
+          "reflection_id": "COD-1533163#6,2,2",
+          "group_id": "g14",
+          "observed_peak_index": 10,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        }
+      ],
+      "unmatched_ref": [],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 36.85,
+          "intensity": 266.90290306712234
+        },
+        {
+          "two_theta_deg": 65.24,
+          "intensity": 101.24293672543897
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-9005887",
+      "name": "9005887",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/15_Co3O4_spinel.cif",
+      "decision": "recommended",
+      "decision_reason": "улучшение 57,42 п.п. выше порога 1,00 п.п.; разных новых пиков, впервые объяснённых кандидатом, 3 (минимум 2); совпавших отражений 3 сопоставлено с 3 разными пиками образца",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.42575128885790386,
+        "delta_rwp": 0.5742487111420962,
+        "delta_rwp_percent_points": 57.42487111420962,
+        "n_newly_explained": 3,
+        "n_matched": 3,
+        "n_matched_reflections": 3,
+        "n_matched_peaks": 3,
+        "n_exclusive": 3,
+        "n_expected_lines": 14,
+        "n_expected_strong_lines": 4,
+        "n_unmatched_ref": 2,
+        "n_unmatched_obs": 8
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 36.85512666467314,
+          "observed_two_theta_deg": 36.85,
+          "deviation_deg": 0.005126664673142045,
+          "intensity": 0.946678638629301,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#3,1,1",
+          "group_id": "g3",
+          "observed_peak_index": 3,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            4,
+            4,
+            0
+          ],
+          "two_theta_deg": 65.25176745895986,
+          "observed_two_theta_deg": 65.24,
+          "deviation_deg": 0.011767458959866417,
+          "intensity": 0.33322256687403745,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#4,4,0",
+          "group_id": "g9",
+          "observed_peak_index": 8,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        },
+        {
+          "hkl": [
+            6,
+            2,
+            0
+          ],
+          "two_theta_deg": 74.13988541177812,
+          "observed_two_theta_deg": 74.13,
+          "deviation_deg": 0.009885411778128628,
+          "intensity": 1,
+          "phase_id": "COD-9005887",
+          "reflection_id": "COD-9005887#6,2,0",
+          "group_id": "g12",
+          "observed_peak_index": 9,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        }
+      ],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 31.27803502900473,
+          "intensity": 0.27586780856190996,
+          "deviation_deg": null
+        },
+        {
+          "hkl": [
+            5,
+            1,
+            1
+          ],
+          "two_theta_deg": 59.37143246999855,
+          "intensity": 0.2892665860659407,
+          "deviation_deg": null
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 18.32,
+          "intensity": 294.31160187450166
+        },
+        {
+          "two_theta_deg": 30.14,
+          "intensity": 886.1137133762384
+        },
+        {
+          "two_theta_deg": 35.5,
+          "intensity": 3000.1404411544227
+        },
+        {
+          "two_theta_deg": 43.14,
+          "intensity": 648.6797935384755
+        },
+        {
+          "two_theta_deg": 53.52,
+          "intensity": 330.7599451112434
+        },
+        {
+          "two_theta_deg": 57.06,
+          "intensity": 1037.586822684369
+        },
+        {
+          "two_theta_deg": 62.66,
+          "intensity": 1424.3271042327744
+        },
+        {
+          "two_theta_deg": 75.13,
+          "intensity": 154.26144989908016
+        }
+      ]
+    },
+    {
+      "phase_id": "COD-1000053",
+      "name": "Periclase",
+      "source": "cif:/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/wt_rank2/data/cif/44_MgO_periclase.cif",
+      "decision": "ambiguous",
+      "decision_reason": "улучшение 57,67 п.п. не подтверждено независимыми свидетельствами: разных новых пиков, впервые объяснённых кандидатом, 1 (минимум 2); совпавших отражений 1 сопоставлено с 1 разными пиками образца",
+      "status": "evaluated",
+      "ambiguous_with": null,
+      "exclusion_reason": null,
+      "trial": {
+        "rwp_before": 1,
+        "rwp_after": 0.42334850117497846,
+        "delta_rwp": 0.5766514988250215,
+        "delta_rwp_percent_points": 57.665149882502156,
+        "n_newly_explained": 1,
+        "n_matched": 1,
+        "n_matched_reflections": 1,
+        "n_matched_peaks": 1,
+        "n_exclusive": 1,
+        "n_expected_lines": 5,
+        "n_expected_strong_lines": 2,
+        "n_unmatched_ref": 3,
+        "n_unmatched_obs": 10
+      },
+      "matched_ref": [
+        {
+          "hkl": [
+            1,
+            1,
+            1
+          ],
+          "two_theta_deg": 36.888981918047286,
+          "observed_two_theta_deg": 36.85,
+          "deviation_deg": 0.038981918047284125,
+          "intensity": 0.951743704434788,
+          "phase_id": "COD-1000053",
+          "reflection_id": "COD-1000053#1,1,1",
+          "group_id": "g1",
+          "observed_peak_index": 3,
+          "exclusive": true,
+          "overlap": false,
+          "redistributed": false
+        }
+      ],
+      "unmatched_ref": [
+        {
+          "hkl": [
+            2,
+            0,
+            0
+          ],
+          "two_theta_deg": 42.85588470810312,
+          "intensity": 0.7482756064046392,
+          "deviation_deg": 0.28411529189688167
+        },
+        {
+          "hkl": [
+            2,
+            2,
+            0
+          ],
+          "two_theta_deg": 62.21638764149677,
+          "intensity": 1,
+          "deviation_deg": 0.44361235850322345
+        },
+        {
+          "hkl": [
+            3,
+            1,
+            1
+          ],
+          "two_theta_deg": 74.57755800163277,
+          "intensity": 0.31997410082521044,
+          "deviation_deg": 0.44755800163277115
+        }
+      ],
+      "unmatched_obs": [
+        {
+          "two_theta_deg": 18.32,
+          "intensity": 294.31160187450166
+        },
+        {
+          "two_theta_deg": 30.14,
+          "intensity": 886.1137133762384
+        },
+        {
+          "two_theta_deg": 35.5,
+          "intensity": 3000.1404411544227
+        },
+        {
+          "two_theta_deg": 43.14,
+          "intensity": 648.6797935384755
+        },
+        {
+          "two_theta_deg": 53.52,
+          "intensity": 330.7599451112434
+        },
+        {
+          "two_theta_deg": 57.06,
+          "intensity": 1037.586822684369
+        },
+        {
+          "two_theta_deg": 62.66,
+          "intensity": 1424.3271042327744
+        },
+        {
+          "two_theta_deg": 65.24,
+          "intensity": 101.24293672543897
+        },
+        {
+          "two_theta_deg": 74.13,
+          "intensity": 326.11524454048805
+        },
+        {
+          "two_theta_deg": 75.13,
+          "intensity": 154.26144989908016
+        }
+      ]
+    }
+  ],
+  "stop_rule": {
+    "text": "правило остановки: кандидат добавляется, если (1) улучшение Rwp ≥ 1,00 п.п., (2) улучшение положительно, (3) независимых свидетельств (разных новых пиков, впервые объяснённых кандидатом) ≥ 2, (4) кандидат не неразличим с другим (порог 0,25 п.п.)",
+    "has_recommended": true,
+    "reason": null
+  },
+  "spectrum": [
+    {
+      "wavelength_A": 1.5406,
+      "intensity_ratio": 1,
+      "role": "primary",
+      "source": "default"
+    }
+  ]
+}

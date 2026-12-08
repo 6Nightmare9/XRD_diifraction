@@ -1,0 +1,57 @@
+{
+  "name": "ext_asym_025",
+  "description": "одиночный асимметричный пик, sigma_L:sigma_R = 1:2.5",
+  "from_deg": 10.0,
+  "to_deg": 50.0,
+  "step_deg": 0.01,
+  "background": {
+    "kind": "flat",
+    "level": 35.0,
+    "slope": 0.0,
+    "curvature": 0.0
+  },
+  "peaks": [
+    {
+      "two_theta": 30.0,
+      "area": 250.0,
+      "fwhm": 0.18,
+      "shape": "split_normal",
+      "mixing": 0.5,
+      "tag": "",
+      "sigma_left": 0.038219481012960854,
+      "sigma_right": 0.09554870253240214,
+      "fwhm_truth": 0.1575000001607485,
+      "fwhm_left": 0.09,
+      "fwhm_right": 0.22499999999999998,
+      "area_truth_numeric": 250.0,
+      "area_window30": 250.0,
+      "fwhm_moment": 0.16392865719147712
+    }
+  ],
+  "noise": "gaussian",
+  "noise_sigma": 0.5,
+  "noise_seed": 303,
+  "offset_frac": 0.0,
+  "gap": null,
+  "mask": null,
+  "signal_type": "single_asymmetric",
+  "group": "R_asym",
+  "cli": {},
+  "n_points": 4001,
+  "group_id": [
+    0
+  ],
+  "regime": "R1_одиночный",
+  "split": "tune",
+  "units": {
+    "two_theta": "degree",
+    "intensity": "counts",
+    "area": "counts*degree",
+    "fwhm": "degree",
+    "noise_sigma": "counts"
+  },
+  "separation_ratio": null,
+  "area_ratio": 1.0,
+  "profile_points": 4001,
+  "noise_std_measured": 0.49783048102937844
+}

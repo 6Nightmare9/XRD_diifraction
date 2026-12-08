@@ -1,0 +1,30 @@
+{
+  "name": "flat_background_isolated",
+  "description": "постоянный фон, изолированные пики, шума нет",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.01,
+  "background": {
+    "level": 40.0,
+    "slope": 0.0
+  },
+  "noise": 0.0,
+  "noise_seed": 1,
+  "peaks": [
+    {
+      "two_theta": 20.0,
+      "area": 300.0,
+      "fwhm": 0.18
+    },
+    {
+      "two_theta": 32.5,
+      "area": 180.0,
+      "fwhm": 0.22
+    },
+    {
+      "two_theta": 45.0,
+      "area": 90.0,
+      "fwhm": 0.25
+    }
+  ]
+}

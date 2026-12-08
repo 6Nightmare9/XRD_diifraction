@@ -1,0 +1,29 @@
+{
+  "name": "measurement_gap",
+  "description": "пропуск измерения: сегменты обрабатываются раздельно",
+  "from_deg": 10.0,
+  "to_deg": 60.0,
+  "step_deg": 0.01,
+  "background": {
+    "level": 30.0,
+    "slope": 0.0
+  },
+  "noise": 0.0,
+  "noise_seed": 5,
+  "gap": [
+    33.0,
+    35.0
+  ],
+  "peaks": [
+    {
+      "two_theta": 25.0,
+      "area": 220.0,
+      "fwhm": 0.18
+    },
+    {
+      "two_theta": 40.0,
+      "area": 150.0,
+      "fwhm": 0.2
+    }
+  ]
+}
